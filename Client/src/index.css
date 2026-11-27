@@ -7,19 +7,30 @@
   --navbar-height: 80px;
 
   /* === MARKA PALETİ === */
-  --ember: #E63B11;          /* ana renk: CTA, ilerleme, aktif durum */
-  --ember-deep: #C2300C;     /* hover/pressed ve küçük turuncu metin (AA) */
-  --ember-soft: #FCE6DE;     /* rozet ve vurgu zemini */
-  --wine: #780038;           /* derinlik: başlık, link, footer, bantlar */
-  --wine-deep: #55002A;
+  --ember: #E63B11;
+  /* ana renk: CTA, ilerleme, aktif durum */
+  --ember-deep: #C2300C;
+  /* hover/pressed ve küçük turuncu metin (AA) */
+  --ember-soft: #FCE6DE;
+  /* rozet ve vurgu zemini */
+  --wine: #130009;
+  /* derinlik: başlık, link, footer, bantlar */
+  --wine-deep: #34001a;
   --wine-soft: #F3E4EA;
-  --ink: #574A4A;            /* gövde metni */
-  --ink-strong: #3A2F2F;     /* yoğun vurgu metni, koyu dolgular */
-  --ink-soft: #7D7070;       /* ikincil metin (kağıtta AA) */
-  --ink-faint: #A99D9B;      /* yalnızca dekor ve devre dışı durum */
-  --paper: #F9F5F4;          /* sayfa zemini */
-  --paper-light: #FFFBFB;    /* kart ve yüzey */
-  --paper-deep: #EFE6E3;     /* gömülü alan, kağıt kenarı */
+  --ink: #574A4A;
+  /* gövde metni */
+  --ink-strong: #3A2F2F;
+  /* yoğun vurgu metni, koyu dolgular */
+  --ink-soft: #7D7070;
+  /* ikincil metin (kağıtta AA) */
+  --ink-faint: #A99D9B;
+  /* yalnızca dekor ve devre dışı durum */
+  --paper: #F9F5F4;
+  /* sayfa zemini */
+  --paper-light: #FFFBFB;
+  /* kart ve yüzey */
+  --paper-deep: #EFE6E3;
+  /* gömülü alan, kağıt kenarı */
   --rule: rgba(120, 0, 56, 0.14);
   --rule-strong: rgba(120, 0, 56, 0.28);
   --on-ember: #FFFBFB;
@@ -39,8 +50,10 @@
   --ember-focus: rgba(230, 59, 17, 0.16);
   --wine-glow: rgba(120, 0, 56, 0.12);
   --wine-glow-soft: rgba(120, 0, 56, 0.08);
-  --wine-scrim: rgba(85, 0, 42, 0.45); /* modal arka örtüsü */
-  --paper-glass: rgba(249, 245, 244, 0.86); /* buzlu cam çubuklar */
+  --wine-scrim: rgba(85, 0, 42, 0.45);
+  /* modal arka örtüsü */
+  --paper-glass: rgba(249, 245, 244, 0.86);
+  /* buzlu cam çubuklar */
   --shadow-panel: 12px 0 32px -28px rgba(85, 0, 42, 0.5);
   /* Kitap kapakları: gölge ve cilt kırığı ışığı */
   --shadow-book: 0 1px 1px rgba(58, 47, 47, 0.12), 0 14px 22px -14px rgba(85, 0, 42, 0.55);
@@ -156,7 +169,9 @@
 }
 
 /* === TEMEL === */
-*, *::before, *::after {
+*,
+*::before,
+*::after {
   margin: 0;
   padding: 0;
   box-sizing: border-box;
@@ -204,7 +219,10 @@ body::after {
   background: radial-gradient(ellipse at center, transparent 55%, rgba(85, 0, 42, 0.05) 100%);
 }
 
-h1, h2, h3, h4 {
+h1,
+h2,
+h3,
+h4 {
   font-family: var(--font-display);
   color: var(--wine);
   font-weight: 600;
@@ -214,7 +232,8 @@ h1, h2, h3, h4 {
   text-wrap: balance;
 }
 
-h5, h6 {
+h5,
+h6 {
   font-family: var(--font-ui);
   color: var(--ink-strong);
   font-weight: 600;
@@ -235,11 +254,17 @@ a:hover {
   color: var(--ember-deep);
 }
 
-img, svg, video, canvas {
+img,
+svg,
+video,
+canvas {
   max-width: 100%;
 }
 
-button, input, select, textarea {
+button,
+input,
+select,
+textarea {
   font: inherit;
   color: inherit;
 }
@@ -275,13 +300,33 @@ code {
 
 /* Küçük yardımcılar (birkaç sayfada kullanılıyor; önceden yalnızca
    BookDetail.css içinde tanımlıydı ve o sayfa açılmadan çalışmıyordu) */
-.mb-4 { margin-bottom: 1rem; }
-.mt-2 { margin-top: 0.5rem; }
-.flex { display: flex; }
-.justify-end { justify-content: flex-end; }
-.no-underline { text-decoration: none; }
-.leading-relaxed { line-height: 1.8; }
-.capitalize { text-transform: capitalize; }
+.mb-4 {
+  margin-bottom: 1rem;
+}
+
+.mt-2 {
+  margin-top: 0.5rem;
+}
+
+.flex {
+  display: flex;
+}
+
+.justify-end {
+  justify-content: flex-end;
+}
+
+.no-underline {
+  text-decoration: none;
+}
+
+.leading-relaxed {
+  line-height: 1.8;
+}
+
+.capitalize {
+  text-transform: capitalize;
+}
 
 /* Dergi etiketi: "01 / NASIL ÇALIŞIR" */
 .eyebrow {
@@ -393,7 +438,10 @@ code {
 
 /* Hareket hassasiyeti: tüm animasyonları kapat */
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
+
+  *,
+  *::before,
+  *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
