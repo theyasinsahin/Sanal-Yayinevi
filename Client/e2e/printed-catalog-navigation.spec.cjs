@@ -65,6 +65,8 @@ test('side arrows preserve scroll and layout on the shorter final page', async (
   expect(await grid.evaluate(element => element.getBoundingClientRect().height)).toBeCloseTo(height, 0);
   expect(await page.evaluate(() => window.catalogScrollCalls)).toEqual([]);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  // Yeni sayfanın kayarak giriş animasyonu bitmeden konum ölçme.
+  await grid.evaluate(element => Promise.all(element.getAnimations().map(animation => animation.finished.catch(() => {}))));
   const left = await previous.boundingBox(), right = await next.boundingBox(), middle = await grid.boundingBox();
   expect(left.x + left.width).toBeLessThanOrEqual(middle.x);
   expect(right.x).toBeGreaterThanOrEqual(middle.x + middle.width);

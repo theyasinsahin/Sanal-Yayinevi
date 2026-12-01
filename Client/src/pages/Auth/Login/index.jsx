@@ -22,6 +22,7 @@ import { MainLayout } from '../../../components/Layout/MainLayout';
 import { GOOGLE_LOGIN_URI } from '../../../config/api';
 import { googleLoginNonce } from '../../../utils/googleLoginNonce';
 import { authReturnTo, finishRegistrationIntent, registrationUrl, rememberAuthReturnTo } from '../../../utils/registrationIntent';
+import AuthQuotePanel from '../../../components/Auth/AuthQuotePanel';
 
 const LoginPage = () => {
   const [googleNonce] = useState(googleLoginNonce);
@@ -50,6 +51,8 @@ const LoginPage = () => {
     const err = searchParams.get('error');
     if (err === 'google_auth_failed') {
       setCustomError('Google ile giriş yapılamadı. Lütfen tekrar deneyin.');
+    } else if (err === 'google_csrf_failed') {
+      setCustomError('Google oturum doğrulaması yenilendi. Lütfen tekrar deneyin.');
     } else if (err === 'account_deleted') {
       setCustomError('Bu e-posta adresine ait hesap silinmiş.');
     } else if (err === 'google_no_credential') {
@@ -80,7 +83,8 @@ const LoginPage = () => {
   return (
     <MainLayout>
     <div className="auth-page-wrapper">
-      <Container maxWidth="lg">
+      <Container maxWidth="6xl" className="auth-stage">
+        <AuthQuotePanel variant="login" />
         <div className="auth-card">
           
           {/* Başlık */}

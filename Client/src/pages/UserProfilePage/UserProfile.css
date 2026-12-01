@@ -8,7 +8,7 @@
   align-items: flex-start;
   padding-top: 6rem;
   padding-bottom: 4rem;
-  background-color: var(--bg-app);
+  background-color: var(--paper);
 }
 
 /* Kağıt dokusu */
@@ -26,8 +26,8 @@
 .profile-header-card {
   position: relative;
   z-index: 1;
-  background-color: var(--bg-surface);
-  border: 2px solid var(--text-main);
+  background-color: var(--paper-light);
+  border: 2px solid var(--ink);
   border-radius: 4px;
   padding: 2.5rem 2.5rem 2rem;
   margin-bottom: 2.5rem;
@@ -53,10 +53,10 @@
   width: 120px;
   height: 120px;
   border-radius: 50%;
-  border: 4px solid var(--bg-app);
-  outline: 2px solid var(--text-main);
+  border: 4px solid var(--paper);
+  outline: 2px solid var(--ink);
   overflow: hidden;
-  background-color: var(--bg-app);
+  background-color: var(--paper);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -80,8 +80,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background-color: #e5e5e5;
-  color: var(--text-muted);
+  background-color: var(--paper-deep);
+  color: var(--ink-soft);
 }
 
 .avatar-placeholder {
@@ -94,10 +94,10 @@
   align-items: center;
   gap: 0.35rem;
   padding: 0.2rem 0.65rem;
-  background-color: var(--text-main);
-  color: var(--bg-surface);
+  background-color: var(--ink);
+  color: var(--paper-light);
   border-radius: 4px;
-  font-family: sans-serif;
+  font-family: var(--font-ui);
   font-size: 0.7rem;
   font-weight: 700;
   text-transform: uppercase;
@@ -122,18 +122,18 @@
 
 .name-section h2 {
   margin: 0;
-  font-family: var(--font-main);
+  font-family: var(--font-ui);
   font-size: 2rem;
   font-weight: 800;
-  color: var(--text-main);
+  color: var(--ink);
   line-height: 1.15;
   letter-spacing: -0.02em;
 }
 
 .username-text {
-  font-family: sans-serif;
+  font-family: var(--font-ui);
   font-size: 0.95rem;
-  color: var(--text-muted);
+  color: var(--ink-soft);
   font-weight: 500;
 }
 
@@ -162,8 +162,8 @@
   bottom: 130%;
   left: 50%;
   transform: translateX(-50%);
-  background-color: #333;
-  color: #fff;
+  background-color: var(--wine);
+  color: var(--paper-light);
   padding: 5px 9px;
   border-radius: 6px;
   font-size: 11px;
@@ -183,7 +183,7 @@
   transform: translateX(-50%);
   border-width: 5px;
   border-style: solid;
-  border-color: #333 transparent transparent transparent;
+  border-color: var(--wine) transparent transparent transparent;
   opacity: 0;
   visibility: hidden;
   transition: opacity 0.2s ease;
@@ -197,10 +197,10 @@
 
 /* Bio */
 .bio-text {
-  font-family: var(--font-main);
+  font-family: var(--font-ui);
   font-size: var(--reading-font-size, 18px);
   line-height: 1.65;
-  color: var(--text-main);
+  color: var(--ink);
   font-style: italic;
   margin: 0 0 0.75rem;
   max-width: 580px;
@@ -219,7 +219,7 @@
   align-items: center;
   gap: 0.4rem;
   font-size: 0.875rem;
-  color: var(--text-muted);
+  color: var(--ink-soft);
   font-weight: 500;
 }
 
@@ -229,7 +229,7 @@
   align-items: center;
   gap: 1.75rem;
   padding-top: 1.25rem;
-  border-top: 1px solid var(--accent-start);
+  border-top: 1px solid var(--rule);
   flex-wrap: wrap;
 }
 
@@ -241,26 +241,28 @@
 }
 
 .stat-value {
-  font-family: var(--font-main);
+  font-family: var(--font-ui);
   font-size: 1.6rem;
   font-weight: 700;
-  color: var(--text-main);
+  color: var(--ink);
   line-height: 1;
 }
 
 .stat-label {
-  font-family: sans-serif;
+  font-family: var(--font-ui);
   font-size: 0.7rem;
   text-transform: uppercase;
   letter-spacing: 0.1em;
-  color: var(--text-muted);
+  color: var(--ink-soft);
   font-weight: 600;
 }
 
 .stat-divider {
   width: 1px;
   height: 28px;
-  background-color: var(--accent-start);
+  /* Eğik çizgi, satır başına düştüğünde de satırın içinde kalsın */
+  margin-inline: 4px;
+  background-color: var(--rule);
   transform: skew(-15deg);
   flex-shrink: 0;
 }
@@ -273,8 +275,8 @@
   gap: 0.75rem;
   margin-top: 0.75rem;
   font-size: 0.82rem;
-  color: var(--text-muted);
-  font-family: sans-serif;
+  color: var(--ink-soft);
+  font-family: var(--font-ui);
 }
 
 .mini-stats-row svg {
@@ -312,7 +314,7 @@
 }
 
 .profile-funding-link:focus-visible {
-  outline: 2px solid var(--text-main);
+  outline: 2px solid var(--ink);
   outline-offset: 3px;
 }
 
@@ -342,7 +344,7 @@
   display: flex;
   gap: 0;
   margin-bottom: 2rem;
-  border-bottom: 2px solid #e5e5e5;
+  border-bottom: 1px solid var(--rule-strong);
 }
 
 .tab-btn {
@@ -354,10 +356,10 @@
   border: none;
   border-bottom: 3px solid transparent;
   margin-bottom: -2px;
-  font-family: sans-serif;
+  font-family: var(--font-ui);
   font-size: 0.85rem;
   font-weight: 600;
-  color: var(--text-muted);
+  color: var(--ink-soft);
   cursor: pointer;
   transition: color 0.2s ease, border-color 0.2s ease;
   text-transform: uppercase;
@@ -366,17 +368,17 @@
 }
 
 .tab-btn:hover {
-  color: var(--text-main);
+  color: var(--ink);
 }
 
 .tab-btn.active {
-  color: var(--text-main);
-  border-bottom-color: var(--text-main);
+  color: var(--ink);
+  border-bottom-color: var(--ink);
 }
 
 .draft-count-badge {
-  background: var(--color-warning, #f59e0b);
-  color: white;
+  background: var(--warning);
+  color: var(--paper-light);
   font-size: 0.62rem;
   font-weight: 700;
   padding: 1px 6px;
@@ -391,10 +393,10 @@
 }
 
 .section-title {
-  font-family: var(--font-main);
+  font-family: var(--font-ui);
   font-size: 1.75rem;
   font-weight: 700;
-  border-bottom: 1px solid var(--accent-start);
+  border-bottom: 1px solid var(--rule);
   padding-bottom: 0.5rem;
   margin-bottom: 1.5rem;
   display: inline-block;
@@ -402,7 +404,7 @@
 
 /* Empty State */
 .empty-state {
-  border: 2px dashed var(--accent-start);
+  border: 2px dashed var(--rule);
   border-radius: 4px;
   padding: 4rem;
   display: flex;
@@ -411,7 +413,7 @@
   justify-content: center;
   gap: 1rem;
   text-align: center;
-  color: var(--text-muted);
+  color: var(--ink-soft);
   background-color: rgba(0,0,0,0.02);
 }
 
@@ -445,8 +447,8 @@
 .loading-spinner {
   width: 40px;
   height: 40px;
-  border: 4px solid #e5e5e5;
-  border-top-color: var(--text-main);
+  border: 4px solid var(--paper-light);
+  border-top-color: var(--ink);
   border-radius: 50%;
   animation: spin 1s linear infinite;
 }
@@ -533,7 +535,7 @@
 }
 
 .stat-item-profile.clickable:hover {
-  background-color: var(--bg-muted, #f3f4f6);
+  background-color: var(--paper-deep);
   transform: scale(1.05);
 }
 
@@ -553,7 +555,7 @@
 }
 
 .follow-modal-content {
-  background: var(--bg-card, #ffffff);
+  background: var(--paper-light);
   width: 100%;
   max-width: 400px;
   border-radius: 16px;
@@ -572,7 +574,7 @@
 
 .follow-modal-header {
   padding: 20px;
-  border-bottom: 1px solid var(--border-color, #e5e7eb);
+  border-bottom: 1px solid var(--rule);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -582,7 +584,7 @@
   background: none;
   border: none;
   cursor: pointer;
-  color: var(--text-muted, #6b7280);
+  color: var(--ink-soft);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -592,8 +594,8 @@
 }
 
 .close-modal-btn:hover {
-  background-color: var(--bg-muted, #f3f4f6);
-  color: var(--text-main, #111827);
+  background-color: var(--paper-deep);
+  color: var(--ink);
 }
 
 .follow-modal-list {
@@ -618,20 +620,20 @@
 }
 
 .follow-user-item:hover {
-  background-color: var(--bg-muted, #f9fafb);
+  background-color: var(--paper-deep);
 }
 
 .follow-user-avatar {
   width: 44px;
   height: 44px;
   border-radius: 50%;
-  background-color: var(--bg-muted, #e5e7eb);
+  background-color: var(--paper-deep);
   display: flex;
   align-items: center;
   justify-content: center;
   overflow: hidden;
   flex-shrink: 0;
-  color: var(--text-muted, #9ca3af);
+  color: var(--ink-soft);
 }
 
 .follow-user-avatar img {
@@ -652,13 +654,13 @@
 
 .follow-user-name {
   font-weight: 600;
-  color: var(--text-main, #111827);
+  color: var(--ink);
   font-size: 0.95rem;
 }
 
 .follow-user-username {
   font-size: 0.85rem;
-  color: var(--text-muted, #6b7280);
+  color: var(--ink-soft);
 }
 
 @media (max-width: 640px) {
@@ -802,8 +804,8 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 0;
     padding-top: 0;
-    border-top: 1px solid var(--accent-start);
-    border-bottom: 1px solid var(--accent-start);
+    border-top: 1px solid var(--rule);
+    border-bottom: 1px solid var(--rule);
   }
 
   .stat-item-profile {
@@ -815,11 +817,11 @@
   }
 
   .stat-item-profile:nth-of-type(odd) {
-    border-right: 1px solid var(--accent-start);
+    border-right: 1px solid var(--rule);
   }
 
   .stat-item-profile:nth-of-type(-n + 2) {
-    border-bottom: 1px solid var(--accent-start);
+    border-bottom: 1px solid var(--rule);
   }
 
   /* DOM içinde divider elemanları da bulunduğu için mobilde tamamen kaldırıyoruz */
@@ -990,4 +992,78 @@
   .contact-item {
     font-size: 0.78rem;
   }
+}
+
+/* =====================================================================
+   TASARIM KATMANI — yazar sayfası: dergi portresi
+   ===================================================================== */
+.profile-page {
+  padding-top: calc(var(--navbar-height) + clamp(1.5rem, 4vw, 3rem));
+  background-color: var(--paper);
+}
+
+.profile-header-card {
+  border: 1px solid var(--rule);
+  border-top: 4px solid var(--wine);
+  border-radius: 0 0 var(--radius-xl) var(--radius-xl);
+  background-color: var(--paper-light);
+  box-shadow: var(--shadow-lg);
+  animation: profile-in var(--dur-cinema) var(--ease-cinema) both;
+}
+
+@keyframes profile-in {
+  from { opacity: 0; transform: translate3d(0, 16px, 0); }
+  to   { opacity: 1; transform: none; }
+}
+
+.avatar-wrapper-lg {
+  border-color: var(--paper-light);
+  outline: 2px solid var(--wine);
+  box-shadow: var(--shadow-md);
+}
+
+.name-section h2 {
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 4vw, 2.75rem);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  color: var(--wine);
+}
+
+.username-text { color: var(--ember-deep); font-weight: 600; }
+
+.bio-text {
+  font-family: var(--font-display);
+  font-style: italic;
+  color: var(--ink);
+}
+
+.profile-stats-row { border-top-color: var(--rule-strong); }
+
+.stat-value {
+  font-family: var(--font-display);
+  font-size: 1.9rem;
+  font-weight: 600;
+  color: var(--ember);
+}
+
+.stat-label { color: var(--ink-soft); }
+
+.tab-btn {
+  color: var(--ink-soft);
+  letter-spacing: 0.1em;
+}
+
+.tab-btn:hover { color: var(--wine); }
+
+.tab-btn.active {
+  color: var(--wine);
+  border-bottom-color: var(--ember);
+}
+
+.draft-count-badge { background: var(--ember); color: var(--on-ember); }
+
+.profile-page .section-title {
+  font-family: var(--font-display);
+  color: var(--wine);
 }
