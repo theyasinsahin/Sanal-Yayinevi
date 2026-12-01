@@ -5,7 +5,7 @@
 #   tool/configure_google_sign_in.sh --fingerprints
 #
 # WEB_CLIENT_ID  the backend's GOOGLE_CLIENT_ID (web application client)
-# IOS_CLIENT_ID  the iOS client of the SAME Google Cloud project (bundle id com.betik.mobile)
+# IOS_CLIENT_ID  the iOS client of the SAME Google Cloud project (bundle id tr.betik.app)
 #
 # Writes (both git-ignored):
 #   google_sign_in.json               -> flutter run/build --dart-define-from-file=google_sign_in.json
@@ -17,7 +17,7 @@ set -eu
 cd "$(dirname "$0")/.."
 
 fingerprints() {
-  echo "Android signing certificates to register in the Android OAuth client (package com.betik.mobile):"
+  echo "Android signing certificates to register in the Android OAuth client (package tr.betik.app):"
   if [ -f "$HOME/.android/debug.keystore" ]; then
     echo "- debug key of this machine ($HOME/.android/debug.keystore):"
     keytool -list -v -keystore "$HOME/.android/debug.keystore" -alias androiddebugkey \

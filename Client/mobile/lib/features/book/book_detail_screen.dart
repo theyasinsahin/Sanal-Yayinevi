@@ -367,12 +367,18 @@ class _DigitalHeaderState extends State<_DigitalHeader> {
               ),
               const SizedBox(width: 8),
               Expanded(
-                child: OutlinedButton(
-                  // Protected route: guests are sent to sign in first.
-                  onPressed: () => context.services.auth.isSignedIn
-                      ? context.push('/donate/${book.id}')
-                      : context.push('/login?returnTo=${Uri.encodeComponent('/donate/${book.id}')}'),
-                  child: const Text('DESTEK OL'),
+                child: ListenableBuilder(
+                  listenable: context.services.release,
+                  builder: (context, _) => OutlinedButton(
+                    // Protected route: guests are sent to sign in first. Disabled
+                    // while the server keeps payments closed for this app version.
+                    onPressed: !context.services.release.fundingEnabled
+                        ? null
+                        : () => context.services.auth.isSignedIn
+                              ? context.push('/donate/${book.id}')
+                              : context.push('/login?returnTo=${Uri.encodeComponent('/donate/${book.id}')}'),
+                    child: Text(context.services.release.fundingEnabled ? 'DESTEK OL' : 'DESTEK · YAKINDA'),
+                  ),
                 ),
               ),
             ],

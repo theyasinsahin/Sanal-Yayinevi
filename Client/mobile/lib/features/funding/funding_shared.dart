@@ -310,11 +310,23 @@ Future<Json?> runPrintAction(BuildContext context, String document, Json variabl
 /// Payment card (F-FUND-04, F-FUND-10): state, breakdown, reservation,
 /// order, refund, and the provider-specific actions for pending payments.
 class PaymentCard extends StatelessWidget {
-  const PaymentCard({super.key, required this.payment, required this.mode, required this.onChanged, this.showLinks = true});
+  const PaymentCard({
+    super.key,
+    required this.payment,
+    required this.mode,
+    required this.onChanged,
+    this.showLinks = true,
+    this.allowPayment = true,
+  });
   final Json payment;
   final String mode;
   final Future<void> Function() onChanged;
   final bool showLinks;
+
+  /// False while the server keeps payments closed for this app version
+  /// (`mobileAppConfig.fundingEnabled`): a waiting reservation can still be
+  /// cancelled, but no payment can be continued.
+  final bool allowPayment;
 
   @override
   Widget build(BuildContext context) {
@@ -406,7 +418,14 @@ class PaymentCard extends StatelessWidget {
               ],
             ),
           ),
-        if (mode == 'IYZICO_SANDBOX' && provider == 'IYZICO_SANDBOX' && pending) ...[
+        if (pending && !allowPayment) ...[
+          const SizedBox(height: 10),
+          const Notice(
+            'Ödeme bu uygulama sürümünde şu an kapalı. Rezervasyon süresi dolunca otomatik serbest bırakılır; isterseniz hemen iptal edebilirsiniz.',
+          ),
+          TextButton(onPressed: () => act(cancel, {'paymentId': p['id']}), child: const Text('Ödemeyi iptal et')),
+        ],
+        if (allowPayment && mode == 'IYZICO_SANDBOX' && provider == 'IYZICO_SANDBOX' && pending) ...[
           const SizedBox(height: 10),
           Text(
             'Kart bilgilerinizi iyzico\'nun güvenli test ödeme sayfasında girin. Yalnızca iyzico test kartları kullanılır.',
@@ -435,7 +454,7 @@ class PaymentCard extends StatelessWidget {
             ],
           ),
         ],
-        if (mode == 'SANDBOX' && provider == 'SANDBOX' && pending) ...[
+        if (allowPayment && mode == 'SANDBOX' && provider == 'SANDBOX' && pending) ...[
           const SizedBox(height: 10),
           Text('Test sağlayıcısında bir sonuç seçin. Kart bilgisi girmeyin.', style: sans(size: 13)),
           const SizedBox(height: 8),
@@ -574,6 +593,10 @@ class BookFundingPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final services = context.services;
+    return ListenableBuilder(listenable: services.release, builder: (context, _) => _panel(context, services));
+  }
+
+  Widget _panel(BuildContext context, AppServices services) {
     return Loader<Json>(
       pollEvery: const Duration(seconds: 30),
       load: () => services.api.run(printOverviewQuery, variables: {'bookId': bookId}),
@@ -617,7 +640,9 @@ class BookFundingPanel extends StatelessWidget {
             if (campaign != null) ...[
               CampaignCard(campaign),
               if (campaign['state'] == 'ACTIVE')
-                mode == 'SANDBOX' || mode == 'IYZICO_SANDBOX'
+                !services.release.fundingEnabled
+                    ? const Notice('Destek ve kitap ön siparişi bu uygulama sürümünde henüz açılmadı. Çok yakında.')
+                    : mode == 'SANDBOX' || mode == 'IYZICO_SANDBOX'
                     ? OutlinedButton(
                         onPressed: () => context.push('/donate/$bookId'),
                         child: const Text('DESTEK VE ÖN SİPARİŞ SEÇENEKLERİ →'),

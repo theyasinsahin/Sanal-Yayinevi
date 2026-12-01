@@ -60,6 +60,9 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
 
   Future<void> _start(Json campaign) async {
     final services = context.services;
+    // The release gate is the last line of defence: even if a stale screen still
+    // shows the button, no checkout request leaves a build the server has closed.
+    if (!services.release.fundingEnabled) return;
     final donationMinor = parseTlToMinor(_donation.text);
     if (donationMinor == null || !_accepted) return;
     final campaignId = jsonString(campaign['id']);
@@ -111,6 +114,13 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
   @override
   Widget build(BuildContext context) {
     final services = context.services;
+    // Rebuild when the server's funding switch arrives or changes.
+    return ListenableBuilder(listenable: services.release, builder: (context, _) => _page(context));
+  }
+
+  Widget _page(BuildContext context) {
+    final services = context.services;
+    final fundingOpen = services.release.fundingEnabled;
     return PageScaffold(
       title: 'Destek ve Ön Sipariş',
       body: Loader<Json>(
@@ -125,7 +135,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
         builder: (context, data, _) {
           final mode = jsonString(data['printPaymentMode']);
           final campaign = jsonMap(jsonMap(data['printOverview'])?['campaign']);
-          final paymentsEnabled = mode == 'SANDBOX' || mode == 'IYZICO_SANDBOX';
+          final paymentsEnabled = fundingOpen && (mode == 'SANDBOX' || mode == 'IYZICO_SANDBOX');
           return ListView(
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
             children: [
@@ -139,11 +149,11 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
               const SizedBox(height: 12),
               if (campaign != null) CampaignCard(campaign) else const Notice('Kitabın onaylı destek kampanyası yok.'),
               if (_payment != null && campaign != null) ...[
-                PaymentCard(payment: _payment!, mode: mode, onChanged: _refreshPayment),
+                PaymentCard(payment: _payment!, mode: mode, onChanged: _refreshPayment, allowPayment: fundingOpen),
                 if (!const {'CREATED', 'PENDING'}.contains(_payment!['state']))
                   OutlinedButton(onPressed: () => _resetBasket(jsonString(campaign['id'])), child: const Text('YENİ TEST İŞLEMİ HAZIRLA')),
               ] else if (campaign != null)
-                _basket(campaign, mode, paymentsEnabled),
+                _basket(campaign, mode, paymentsEnabled, fundingOpen: fundingOpen),
               const SizedBox(height: 8),
               TextButton(onPressed: () => context.push('/funding-history'), child: const Text('Desteklerim ve ön siparişlerim →')),
             ],
@@ -163,7 +173,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     }
   }
 
-  Widget _basket(Json campaign, String mode, bool paymentsEnabled) {
+  Widget _basket(Json campaign, String mode, bool paymentsEnabled, {required bool fundingOpen}) {
     final policy = jsonMap(campaign['policy']) ?? const {};
     final unitPrice = jsonInt(campaign['unitPriceMinor']);
     final maxQuantity = jsonInt(policy['maxOrderQuantity'], 10);
@@ -189,7 +199,12 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     return PanelCard(
       title: 'Sepet',
       children: [
-        if (!paymentsEnabled)
+        if (!fundingOpen)
+          const Padding(
+            padding: EdgeInsets.only(bottom: 10),
+            child: Notice('Destek ve kitap ön siparişi bu uygulama sürümünde henüz açılmadı. Çok yakında.'),
+          )
+        else if (!paymentsEnabled)
           const Padding(
             padding: EdgeInsets.only(bottom: 10),
             child: Notice('Ödemeler kapalı. Test ödeme sistemi sunucuda etkinleştirilmelidir.'),
@@ -341,6 +356,10 @@ class _FundingHistoryScreenState extends State<FundingHistoryScreen> {
   @override
   Widget build(BuildContext context) {
     final services = context.services;
+    return ListenableBuilder(listenable: services.release, builder: (context, _) => _historyPage(context, services));
+  }
+
+  Widget _historyPage(BuildContext context, AppServices services) {
     return PageScaffold(
       title: 'Desteklerim',
       body: Loader<Json>(
@@ -365,7 +384,13 @@ class _FundingHistoryScreenState extends State<FundingHistoryScreen> {
                 if (payments.isEmpty)
                   const EmptyView(title: 'Henüz destek veya ön sipariş işleminiz yok.')
                 else
-                  for (final payment in payments) PaymentCard(payment: payment, mode: mode, onChanged: () => loader.reload(silent: true)),
+                  for (final payment in payments)
+                    PaymentCard(
+                      payment: payment,
+                      mode: mode,
+                      allowPayment: services.release.fundingEnabled,
+                      onChanged: () => loader.reload(silent: true),
+                    ),
                 // The API has no total; a full page means there may be more.
                 PagerBar(page: _page, hasNext: payments.length >= 20, onPage: (page) => setState(() => _page = page)),
               ],

@@ -10,6 +10,7 @@ import printedBookResolvers from './printedBook.js';
 import printedReadingResolvers from './printedReading.js';
 import printFundingResolvers from './printFunding.js';
 import communityResolvers from './community.js';
+import mobileAppResolvers from './mobileApp.js';
 import userResolvers from "./user.js";
 import bookResolvers from "./book.js";
 import chapterResolvers from "./chapter.js";
@@ -43,6 +44,7 @@ export default [
     printedReadingResolvers,
     followRequestResolvers,
     communityResolvers,
+    mobileAppResolvers,
     userResolvers,
     bookResolvers,
     chapterResolvers,
