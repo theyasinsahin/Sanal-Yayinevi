@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/widgets.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -12,6 +13,7 @@ import 'config/app_config.dart';
 import 'network/api_error.dart';
 import 'network/graphql_client.dart';
 import 'network/subscription_client.dart';
+import 'release/release_gate.dart';
 
 /// Device-local key/value store (reading progress, font size, unsent
 /// reading time, checkout idempotency keys). Never holds credentials.
@@ -206,6 +208,7 @@ class AppServices with WidgetsBindingObserver {
     required this.subscriptions,
     required this.local,
     required this.google,
+    required this.release,
   }) {
     readingPreferences = ReadingPreferences(local);
     badges = BadgeController(this);
@@ -217,6 +220,7 @@ class AppServices with WidgetsBindingObserver {
   final SubscriptionClient subscriptions;
   final LocalStore local;
   final GoogleIdTokenSource google;
+  final ReleaseGate release;
   final IntentStore intents = IntentStore();
   late final ReadingPreferences readingPreferences;
   late final BadgeController badges;
@@ -233,6 +237,7 @@ class AppServices with WidgetsBindingObserver {
     GraphQLClient? api,
     SubscriptionClient? subscriptions,
     GoogleIdTokenSource? google,
+    String? appVersion,
   }) async {
     final resolvedConfig = config ?? AppConfig.fromEnvironment();
     final auth = AuthController(store: sessionStore ?? SecureSessionStore());
@@ -245,12 +250,24 @@ class AppServices with WidgetsBindingObserver {
       subscriptions: subscriptions ?? SubscriptionClient(url: resolvedConfig.wsUrl, readToken: () => auth.token),
       local: localStore ?? PrefsLocalStore(await SharedPreferences.getInstance()),
       google: google ?? PluginGoogleIdTokenSource(resolvedConfig),
+      release: ReleaseGate(api: client, installedVersion: appVersion ?? await _installedVersion()),
     );
     await auth.initialise();
     auth.sessionEpoch.addListener(services._onSessionChanged);
     services._onSessionChanged();
     WidgetsBinding.instance.addObserver(services);
+    if (resolvedConfig.isConfigured && services.release.installedVersion.isNotEmpty) unawaited(services.release.refresh());
     return services;
+  }
+
+  /// Unknown (empty) when the platform plugin is unavailable, e.g. in unit
+  /// tests; the release gate then never blocks.
+  static Future<String> _installedVersion() async {
+    try {
+      return (await PackageInfo.fromPlatform()).version;
+    } catch (_) {
+      return '';
+    }
   }
 
   void _onSessionChanged() {
@@ -270,6 +287,7 @@ class AppServices with WidgetsBindingObserver {
       auth.onAppResumed();
       subscriptions.resume();
       badges.start();
+      if (release.installedVersion.isNotEmpty) unawaited(release.refresh());
     } else if (state == AppLifecycleState.paused || state == AppLifecycleState.detached) {
       auth.onAppPaused();
       subscriptions.suspend();

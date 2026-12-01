@@ -1,4 +1,4 @@
-package com.betik.betik
+package tr.betik.app
 
 import io.flutter.embedding.android.FlutterActivity
 

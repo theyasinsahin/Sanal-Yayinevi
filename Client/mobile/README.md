@@ -25,6 +25,20 @@ Debug builds default to `http://localhost:5000` (iOS simulator) or `http://10.0.
 | `BETIK_GOOGLE_IOS_CLIENT_ID` | iOS OAuth client of the same project; also needs the URL scheme. Generate both with `tool/configure_google_sign_in.sh <web id> <ios id>`, then build with `--dart-define-from-file=google_sign_in.json` (see `mobile-docs/stage-3/google_sign_in_setup.md`) |
 | `BETIK_DEV_API_PORT`, `BETIK_DEV_WEB_PORT` | Ports of the debug defaults (5000 / 3000) |
 
+## Release build
+
+The store identity is `tr.betik.app` (Android `applicationId`, iOS bundle id). It cannot change after the first store upload.
+
+```sh
+cp config/production.example.json config/production.json   # fill in the values; the file is git-ignored
+flutter build appbundle --release --dart-define-from-file=config/production.json   # Android (Play)
+flutter build ipa --release --dart-define-from-file=config/production.json         # iOS (App Store)
+```
+
+* Android release builds are **refused** without `android/key.properties` (`storeFile`, `storePassword`, `keyAlias`, `keyPassword`; the file and keystores are git-ignored). For a local, non-distributable run use `BETIK_ALLOW_DEBUG_SIGNING=1 flutter run --release`.
+* `BETIK_GOOGLE_*` values come from `tool/configure_google_sign_in.sh` (see its header).
+* The server can retire old app versions (`MOBILE_MIN_VERSION`) and hide payments in store builds (`MOBILE_FUNDING_ENABLED=false`); see `Server/.env.example`. An unsupported version shows an "update required" screen.
+
 ## Check
 
 ```sh

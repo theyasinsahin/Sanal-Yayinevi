@@ -1,0 +1,8 @@
+{
+  "BETIK_API_URL": "https://sanal-yayinevi.onrender.com",
+  "BETIK_WEB_URL": "https://sanal-yayinevi-pi.vercel.app",
+  "BETIK_CLOUDINARY_CLOUD_NAME": "",
+  "BETIK_CLOUDINARY_UPLOAD_PRESET": "",
+  "BETIK_GOOGLE_SERVER_CLIENT_ID": "",
+  "BETIK_GOOGLE_IOS_CLIENT_ID": ""
+}
