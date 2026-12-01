@@ -1,7 +1,7 @@
-.chapter-music-editor { flex: 0 0 auto; margin: 8px 20px; border: 1px solid var(--border-color, #ccc); border-radius: 8px; }
+.chapter-music-editor { flex: 0 0 auto; margin: 8px 20px; border: 1px solid var(--rule-strong); border-radius: 8px; }
 .chapter-music-editor > summary { display: flex; justify-content: space-between; gap: 12px; padding: 8px 12px; cursor: pointer; font-weight: 600; }
-.chapter-music-editor > summary:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }
-.chapter-music-editor > summary span { color: var(--color-text-secondary, #666); font-size: .85rem; font-weight: 400; }
+.chapter-music-editor > summary:focus-visible { outline: 2px solid var(--ember-deep); outline-offset: 2px; }
+.chapter-music-editor > summary span { color: var(--ink-soft); font-size: .85rem; font-weight: 400; }
 .chapter-music-editor-content { padding: 0 12px 12px; }
 .chapter-music-editor-content > p:first-child { margin-top: 0; }
 .chapter-music-editor fieldset { display: flex; flex-wrap: wrap; gap: 12px; min-width: 0; margin-top: 12px; }

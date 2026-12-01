@@ -16,6 +16,7 @@ case "$target" in
   lint)
     npm --prefix Server run lint
     npm --prefix Client run lint
+    npm --prefix Client run lint:colors
     ;;
   server) npm --prefix Server run test:ci -- "$@" ;;
   fresh)
@@ -27,6 +28,7 @@ case "$target" in
   unit)
     npm --prefix Server run lint
     npm --prefix Client run lint
+    npm --prefix Client run lint:colors
     npm --prefix Server run test:ci
     npm --prefix Client run test:ci
     ;;
