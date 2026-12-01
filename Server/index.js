@@ -59,12 +59,8 @@ const startServer = async () => {
       await models.Notification.createIndexes();
     }
 
-    // CORS: web (localhost:3000), prod frontend (CLIENT_URL) ve mobil
-    // uygulamanın (Capacitor) kullandığı origin'lere izin ver.
-    // Capacitor'ın androidScheme:'http' ayarıyla uygulamanın origin'i
-    // "http://localhost" (port'suz) oluyor — varsayılan https şemasında ise
-    // "https://localhost" veya "capacitor://localhost" olabiliyor. Hangi
-    // ayarla test edersen et diye üçünü de baştan ekliyoruz.
+    // CORS: geliştirme web istemcisi, CLIENT_URL ve CORS_ALLOWED_ORIGINS.
+    // Flutter mobil uygulaması Origin başlığı göndermez.
     const allowedOrigins = getAllowedOrigins();
 
     app.use(cors({

@@ -1,7 +1,7 @@
 import { rateError } from './rateLimit.js';
 
 export function allowedOrigins(env = process.env) {
-  const origins = new Set(['capacitor://localhost', 'https://localhost', 'http://localhost']);
+  const origins = new Set();
   if (env.NODE_ENV !== 'production') origins.add('http://localhost:3000');
   for (const value of [env.CLIENT_URL, ...(env.CORS_ALLOWED_ORIGINS || '').split(',')].filter(Boolean)) {
     const url = new URL(value.trim());

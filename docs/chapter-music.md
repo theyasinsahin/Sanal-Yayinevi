@@ -42,9 +42,8 @@ sınırlarını denemek için aynı kitaptaki diğer örnek bölümler kullanıl
 - Gizli bölümün müzik alanı yetkisiz API yanıtlarında gösterilmez. Daha önce
   edinilmiş Cloudinary bağlantıları geri alınabilir DRM değildir; bu sürüm özel,
   kısa ömürlü imzalı medya teslimi sunmaz.
-- Web ve Android WebView aynı oynatıcıyı kullanır; kilit ekranı/arka plan ses
-  hizmeti ve çevrimdışı müzik indirme kapsam dışındadır. Fiziksel Android cihaz
-  doğrulaması ayrıca yapılmalıdır.
+- Oynatıcı yalnız web istemcisindedir; Flutter mobil uygulamasında (`Client/mobile`)
+  bölüm müziği henüz yoktur.
 
 Cloudinary sesleri `video` kaynak türüyle işler:
 [ses dokümantasyonu](https://cloudinary.com/documentation/audio_transformations).
