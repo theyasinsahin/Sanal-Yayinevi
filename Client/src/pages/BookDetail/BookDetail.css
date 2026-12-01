@@ -264,6 +264,14 @@
 .admin-actions .btn { white-space: normal; }
 .admin-actions p { width: 100%; font-size: 0.85rem; color: var(--ink-soft); }
 
+/* Telefonda yazar işlemleri tek satırda yan yana kalır; uyarı metni alta iner */
+@media (max-width: 600px) {
+  .admin-actions { padding: 0.75rem; }
+  .admin-actions > .btn { flex: 1 1 0; min-width: 0; padding-inline: 0.5rem; font-size: 0.75rem; }
+  .admin-actions > a > svg { display: none; }
+  .admin-actions p { order: 1; }
+}
+
 /* Özet ve yorumlar */
 .description-box,
 .comments-wrapper {

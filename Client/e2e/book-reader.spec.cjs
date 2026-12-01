@@ -182,7 +182,7 @@ test('draft publication is visible in the editor and author detail actions fit s
   await expect(publish).toBeVisible();
   const actions = page.locator('.admin-actions');
   await actions.scrollIntoViewIfNeeded();
-  const buttons = await actions.locator('button').all();
+  const buttons = await actions.locator('a, button').all();
   const bounds = await Promise.all(buttons.map(button => button.boundingBox()));
   expect(bounds).toHaveLength(3);
   expect(Math.max(...bounds.map(box => box.y)) - Math.min(...bounds.map(box => box.y))).toBeLessThan(12);

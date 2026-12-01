@@ -260,6 +260,8 @@
 .stat-divider {
   width: 1px;
   height: 28px;
+  /* Eğik çizgi, satır başına düştüğünde de satırın içinde kalsın */
+  margin-inline: 4px;
   background-color: var(--rule);
   transform: skew(-15deg);
   flex-shrink: 0;
