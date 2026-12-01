@@ -49,7 +49,7 @@ class ShareLinks {
   /// [item] is the `SocialShare` object from `getSocialShare`.
   factory ShareLinks.fromSocialShare(Json item, AppConfig config) {
     // A native app has no browser origin: use the configured website, else
-    // the origin the server reports (same fallback as the Capacitor build).
+    // the origin the server reports (the server is the source of truth).
     final webOrigin = config.webUrl.isNotEmpty ? config.webUrl : (item['webOrigin'] as String? ?? '');
     final path = item['path'] as String? ?? '/';
     final type = (item['type'] as String? ?? '').toLowerCase();

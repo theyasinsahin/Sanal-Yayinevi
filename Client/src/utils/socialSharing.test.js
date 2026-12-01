@@ -30,7 +30,7 @@ test('development stays local and native app origins use the configured public s
   expect(publicWebOrigin('https://betik.example', 'http://localhost:3000', 'https://native.example')).toBe('http://localhost:3000');
   expect(publicWebOrigin('https://betik.example', 'https://custom.example', undefined)).toBe('https://custom.example');
   expect(publicWebOrigin('https://betik.example', 'http://localhost', undefined)).toBe('https://betik.example');
-  expect(publicWebOrigin('https://betik.example', 'capacitor://localhost', 'https://native.example')).toBe('https://native.example');
+  expect(publicWebOrigin('https://betik.example', 'app://localhost', 'https://native.example')).toBe('https://native.example');
   expect(publicWebOrigin('https://betik.example', 'null', undefined)).toBe('https://betik.example');
 });
 

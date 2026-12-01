@@ -52,7 +52,7 @@ test.each([undefined, 'https://sanal-yayinevi.onrender.com/auth/google/callback'
   });
 });
 
-test.each(['http://localhost:3000', 'capacitor://localhost', 'null', 'https://vercel.app.example.test'])('other runtimes retain their explicit callback (%s)', origin => {
+test.each(['http://localhost:3000', 'app://localhost', 'null', 'https://vercel.app.example.test'])('other runtimes retain their explicit callback (%s)', origin => {
   const explicit = 'https://custom.example.test/auth/google/callback';
   expect(createApiConfig('http://localhost:5000', undefined, explicit, origin).GOOGLE_LOGIN_URI).toBe(explicit);
 });
