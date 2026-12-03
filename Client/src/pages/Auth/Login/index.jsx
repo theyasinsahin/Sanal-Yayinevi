@@ -83,9 +83,9 @@ const LoginPage = () => {
   return (
     <MainLayout>
     <div className="auth-page-wrapper">
-      <Container maxWidth="6xl" className="auth-stage">
+      <Container maxWidth="6xl" className="auth-stage open-book-shell">
         <AuthQuotePanel variant="login" />
-        <div className="auth-card">
+        <div className="auth-card ruled-paper">
           
           {/* Başlık */}
           <div className="auth-header">

@@ -29,7 +29,7 @@ const COLUMNS = [
 ];
 
 const Footer = () => (
-  <footer className="footer cinema-band">
+  <footer className="footer">
     <Container maxWidth="7xl">
 
       {/* Kapanış sahnesi: büyük edebi cümle + çağrı */}
@@ -46,7 +46,7 @@ const Footer = () => (
       <div className="footer-grid">
         <div className="footer-brand">
           <Link to="/" className="footer-logo">
-            <Logo variant="light" />
+            <Logo />
             <span className="footer-logo-text">Betik</span>
           </Link>
           <p className="brand-desc">

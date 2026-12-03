@@ -23,7 +23,6 @@ const SECTIONS = [
   { to: '/feed', label: 'Keşfet' },
   { to: '/quotes', label: 'Alıntılar' },
   { to: '/printed-books', label: 'Basılı Kitaplar' },
-  { to: '/leaderboard', label: 'Aktiflik Tablosu' },
   { to: '/sessions', label: 'Oturumlar' },
 ];
 

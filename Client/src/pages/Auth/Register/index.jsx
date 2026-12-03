@@ -146,9 +146,9 @@ const RegisterPage = () => {
   return (
     <MainLayout>
       <div className="auth-page-wrapper">
-        <Container maxWidth="6xl" className="auth-stage">
+        <Container maxWidth="6xl" className="auth-stage open-book-shell">
           <AuthQuotePanel variant="register" />
-          <div className="auth-card">
+          <div className="auth-card ruled-paper">
             
             <div className="auth-header">
               <div className="auth-icon-circle">

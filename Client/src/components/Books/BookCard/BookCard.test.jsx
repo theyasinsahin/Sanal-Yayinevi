@@ -36,12 +36,6 @@ test('missing or failed cover images use the shared placeholder', () => {
   fireEvent.error(image);
   expect(image).toHaveAttribute('src', '/images/book-placeholder.svg');
 });
-test('metadata provides reading time and popularity while long descriptions are capped', () => {
-  show({ book: { ...book, description: 'a'.repeat(150) } });
-  expect(screen.getByText('~10 dk okuma')).toBeInTheDocument();
-  expect(screen.getByText('Popüler')).toBeInTheDocument();
-  expect(screen.getByText(`${'a'.repeat(120)}...`)).toBeInTheDocument();
-});
 test('unresolved books render no broken card and skeletons render before data is available', () => {
   const { rerender } = render(<MockedProvider mocks={[]}><MemoryRouter><BookCard /></MemoryRouter></MockedProvider>);
   // Inspect structural markup that has no independent accessible control.

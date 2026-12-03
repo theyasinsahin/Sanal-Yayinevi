@@ -45,7 +45,7 @@
   font-size: 0.95rem;
   color: var(--ink-soft);
   padding: 4px 8px;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   transition: all 0.15s;
 }
 
@@ -77,7 +77,7 @@
   font-size: 0.95rem;
   color: var(--ink-soft);
   padding: 4px 8px;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   transition: all 0.15s;
   line-height: 1;
 }
@@ -126,3 +126,9 @@
     font-size: 0.78rem;
   }
 }
+
+.book-reader .paragraph-block { padding-left: 0.75rem; }
+.book-reader .paragraph-action-row { padding-block: 0.4rem 1.15rem; }
+.book-reader .paragraph-bookmark-btn, .book-reader .paragraph-comment-trigger { min-width: 36px; min-height: 36px; font-family: var(--font-ui); }
+.book-reader .paragraph-bookmark-indicator { font-family: var(--font-ui); }
+@media (max-width: 768px) { .book-reader .paragraph-bookmark-btn, .book-reader .paragraph-comment-trigger { min-width: 44px; min-height: 44px; } }

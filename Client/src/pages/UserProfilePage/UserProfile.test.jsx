@@ -17,6 +17,7 @@ jest.mock('../../components/Books/PrintedReadingLibrary', () => ({ __esModule: t
 jest.mock('../../components/ImageUpload', () => () => null);
 jest.mock('../../components/Quote/QuoteCard', () => ({ quote }) => <blockquote>{quote.text}</blockquote>);
 jest.mock('../../components/Settings/UserSettings', () => () => null);
+jest.mock('../../components/Score/Leaderboard', () => () => <div>Aktiflik tablosu içeriği</div>);
 jest.mock('../../components/Follow/UserFollowButton', () => () => null);
 jest.mock('../../components/Follow/RemoveFollowerButton', () => () => null);
 jest.mock('../../components/Sharing/SocialShareButton', () => () => null);
@@ -149,4 +150,17 @@ test('saved physical books do not appear as read or as saved digital editions', 
   show(); fireEvent.click(screen.getByRole('button', { name: 'Dijital Kitaplık' }));
   expect(screen.getByText('Kaydedilmiş dijital kitap')).toBeInTheDocument();
   expect(screen.queryByText('Sadece kaydedilmiş fiziksel kitap')).not.toBeInTheDocument();
+});
+
+test('the owner opens the activity ranking from the Aktiflik tab', () => {
+  show();
+  expect(screen.queryByText('Aktiflik tablosu içeriği')).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'Aktiflik' }));
+  expect(screen.getByText('Aktiflik tablosu içeriği')).toBeInTheDocument();
+});
+
+test('visitors do not see the Aktiflik tab', () => {
+  useAuth.mockReturnValue({ user: { id: 'visitor' } });
+  show();
+  expect(screen.queryByRole('button', { name: 'Aktiflik' })).not.toBeInTheDocument();
 });

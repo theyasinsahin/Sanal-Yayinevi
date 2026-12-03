@@ -44,7 +44,6 @@ import BookFundingPanel from '../../components/PrintFunding/BookFundingPanel';
 import PrintedBookDetail from '../../components/Books/PrintedBookDetail';
 import BookShareButton from '../../components/Books/BookShareButton';
 
-import { Book3D } from '../../components/UI/Book3D';
 import { getOptimizedImage } from '../../utils/ImageUtils';
 import './BookDetail.css';
 import { useRegistration, useRestoredRegistration } from '../../hooks/useRegistration';
@@ -316,55 +315,32 @@ const BookDetailPage = ({ resolvedId } = {}) => {
             <ArrowBack fontSize="small" /> Kitaplığa Dön
           </CatalogBackLink>
 
-          <div className="book-detail-grid">
-            
-            <aside className="left-panel">
-              <div className="cover-wrapper">
-                <Book3D
-                  src={book.imageUrl ? getOptimizedImage(book.imageUrl, 480, 720) : ''}
-                  alt={book.title}
-                  size="lg"
-                  angle={-20}
-                  loading="eager"
-                  className="book-cover-3d"
-                />
-              </div>
-
-              <div className="meta-info-card">
-                <div className="meta-row">
-                  <span className="meta-label">Biçim / Tür:</span>
-                  <ClassificationSummary book={book} compact />
-                </div>
-                <div className="meta-row">
-                  <span className="meta-label">Sayfa:</span>
-                  <span className="meta-value">{book.pageCount}</span>
-                </div>
-                <div className="meta-row">
-                  <span className="meta-label">Yayın:</span>
-                  <span className="meta-value">{formattedPublishDate}</span>
-                </div>
-                <div className="meta-row">
-                  <span className="meta-label">Beğeni:</span>
-                  <CompactNumber className="meta-value" value={likeCount} label="beğeni" />
-                </div>
-              </div>
-            </aside>
-
-            <main className="right-panel">
-              
+          <section className="detail-open-book open-book-shell" aria-label="Kitabın başlık sayfası">
+            <div className="detail-cover-page">
+              <img src={book.imageUrl ? getOptimizedImage(book.imageUrl, 720, 1120) : '/images/book-placeholder.svg'}
+                alt={book.title} loading="eager" onError={event => { event.currentTarget.onerror = null; event.currentTarget.src = '/images/book-placeholder.svg'; }} />
+            </div>
+            <div className="detail-title-page">
+              <p className="type-label">Betik · Başlık sayfası</p>
               <div className="book-header">
-                <Typography variant="h1" weight="bold" className="book-title-lg">
-                  {book.title}
-                </Typography>
+                <Typography variant="h1" weight="bold" className="book-title-lg">{book.title}</Typography>
                 <div className="author-link-wrapper">
                   <Typography variant="body" color="muted">Yazar:</Typography>
-                  <Link to={profilePath(book.author || { id: book.authorId })} className="author-link">
-                    {displayAuthorName}
-                  </Link>
+                  <Link to={profilePath(book.author || { id: book.authorId })} className="author-link">{displayAuthorName}</Link>
                 </div>
-                <BookFollowButton bookId={book.id} />
               </div>
-
+              <div className="meta-info-card">
+                <div className="meta-row"><span className="meta-label">Biçim / Tür:</span><ClassificationSummary book={book} compact /></div>
+                <div className="meta-row"><span className="meta-label">Sayfa:</span><span className="meta-value">{book.pageCount}</span></div>
+                <div className="meta-row"><span className="meta-label">Yayın:</span><span className="meta-value">{formattedPublishDate}</span></div>
+                <div className="meta-row"><span className="meta-label">Beğeni:</span><CompactNumber className="meta-value" value={likeCount} label="beğeni" /></div>
+              </div>
+              <span className="detail-publication-stamp">{book.status === 'DRAFT' ? 'Taslak' : book.status === 'FUNDING' ? 'Desteğe açık' : 'Yayında'}</span>
+              <BookFollowButton bookId={book.id} />
+            </div>
+          </section>
+          <div className="book-detail-grid detail-body">
+            <main className="right-panel">
               <div className="action-toolbar">
                 <div className="primary-actions">
                   <Link to={readerPath(book)} className="btn btn-primary btn-large">
@@ -445,6 +421,18 @@ const BookDetailPage = ({ resolvedId } = {}) => {
               <ClassificationSummary book={book} />
               {(isAuthor || isAdmin) && <ClassificationEditor key={book.id} book={book} />}
               <BookFundingPanel bookId={book.id} />
+              <section className="detail-contents" aria-label="İçindekiler">
+                <Typography variant="h5" tag="h2" className="detail-section-title">İçindekiler</Typography>
+                <ol>{(book.chapters || []).map((chapter, index) => <li key={chapter.id}>
+                  <Link to={`${readerPath(book)}?chapter=${encodeURIComponent(chapter.id)}`}>
+                    <span className="contents-number">{String(index + 1).padStart(2, '0')}</span>
+                    <span className="contents-title">{chapter.title}</span>
+                    <span className="contents-leader" aria-hidden="true" />
+                    <span className="contents-pages">{chapter.pageCount || 0} s.</span>
+                  </Link>
+                </li>)}</ol>
+              </section>
+
 
               <div className="comments-wrapper" id="comments">
                 <Typography variant="h5" tag="h2" weight="bold" className="detail-section-title">

@@ -40,6 +40,8 @@ import UserFollowButton from '../../components/Follow/UserFollowButton';
 import RemoveFollowerButton from '../../components/Follow/RemoveFollowerButton';
 import SocialShareButton from '../../components/Sharing/SocialShareButton';
 
+import Leaderboard from '../../components/Score/Leaderboard';
+
 import './UserProfile.css';
 
 const UserProfile = ({ resolvedId } = {}) => {
@@ -236,7 +238,7 @@ const followedBooks = followedBooksData?.getFollowedBooks || [];
       <div className="profile-page">
         <Container maxWidth="5xl">
           
-          <div className="profile-header-card">
+          <div className="profile-header-card" data-card-label="OKUYUCU KARTI" data-card-no={profile?.id ? `No. ${String(profile.id).slice(-6).toUpperCase()}` : undefined}>
             
             <div className="header-left">
               <div className="avatar-wrapper-lg">
@@ -431,6 +433,12 @@ const followedBooks = followedBooksData?.getFollowedBooks || [];
             )}
 
             {isMe && (
+              <Button variant="ghost" className={`tab-btn ${activeTab === 'activity' ? 'active' : ''}`} onClick={() => setActiveTab('activity')} aria-pressed={activeTab === 'activity'}>
+                <TrendingUp fontSize="small" /><span>Aktiflik</span>
+              </Button>
+            )}
+
+            {isMe && (
               <button
                 className={`tab-btn ${activeTab === 'settings' ? 'active' : ''}`}
                 onClick={() => setActiveTab('settings')}
@@ -469,6 +477,8 @@ const followedBooks = followedBooksData?.getFollowedBooks || [];
             {isMe && activeTab === 'followed' && (
               <BookCarousel books={followedBooks} loading={false} />
             )}
+
+            {isMe && activeTab === 'activity' && <Leaderboard />}
 
             {isMe && activeTab === 'settings' && (
               <UserSettings

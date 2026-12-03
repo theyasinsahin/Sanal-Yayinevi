@@ -1,11 +1,13 @@
-/* Footer — bordo sinematik bant (temel zemin: index.css .cinema-band) */
+/* Footer — kâğıt bandı */
 
 .footer {
   position: relative;
   margin-top: auto;
+  background: var(--paper-deep);
+  border-top: 1px solid var(--rule-strong);
   padding: clamp(3.5rem, 7vw, 6rem) 0 2rem;
   overflow: hidden;
-  color: var(--on-wine-strong);
+  color: var(--ink-muted);
 }
 
 /* Kağıt greni bantta da devam eder */
@@ -28,7 +30,7 @@
   gap: 1.25rem;
   padding-bottom: clamp(2.5rem, 5vw, 4rem);
   margin-bottom: clamp(2.5rem, 5vw, 3.5rem);
-  border-bottom: 1px solid var(--on-wine-line);
+  border-bottom: 1px solid var(--rule);
 }
 
 .footer-curtain-eyebrow {
@@ -39,7 +41,7 @@
   font-weight: 600;
   letter-spacing: var(--tracking-eyebrow);
   text-transform: uppercase;
-  color: var(--on-wine-muted);
+  color: var(--ink-muted);
 }
 
 .footer-curtain-eyebrow::before {
@@ -52,17 +54,17 @@
 .footer-curtain-title {
   max-width: 18ch;
   font-family: var(--font-display);
-  font-size: clamp(2.25rem, 5.5vw, 4.75rem);
+  font-size: var(--fs-h1);
   font-weight: 500;
   line-height: 1.02;
-  letter-spacing: -0.03em;
-  color: var(--on-wine);
+  letter-spacing: 0;
+  color: var(--ink);
   text-wrap: balance;
 }
 
 .footer-curtain-title em {
   font-style: italic;
-  color: var(--ember-soft);
+  color: var(--accent-strong);
 }
 
 .footer-curtain-cta {
@@ -81,7 +83,7 @@
   align-items: center;
   gap: 0.7rem;
   margin-bottom: 1.1rem;
-  color: var(--on-wine);
+  color: var(--ink);
   text-decoration: none;
 }
 
@@ -91,7 +93,7 @@
   font-family: var(--font-display);
   font-size: 1.75rem;
   font-weight: 600;
-  letter-spacing: -0.02em;
+  letter-spacing: 0;
 }
 
 .brand-desc {
@@ -101,7 +103,7 @@
   font-size: 1.05rem;
   font-style: italic;
   line-height: 1.6;
-  color: var(--on-wine-strong);
+  color: var(--ink-muted);
 }
 
 .footer .col-title {
@@ -111,7 +113,7 @@
   font-weight: 600;
   letter-spacing: var(--tracking-eyebrow);
   text-transform: uppercase;
-  color: var(--on-wine-muted);
+  color: var(--ink-muted);
 }
 
 .footer-links {
@@ -122,7 +124,7 @@
 
 .footer .footer-links a {
   position: relative;
-  color: var(--on-wine);
+  color: var(--ink);
   font-size: 0.975rem;
   text-decoration: none;
   transition: color var(--dur-fast) var(--ease-out);
@@ -141,7 +143,7 @@
   transition: transform var(--dur-base) var(--ease-cinema);
 }
 
-.footer .footer-links a:hover { color: var(--ember-soft); }
+.footer .footer-links a:hover { color: var(--accent-strong); }
 .footer .footer-links a:hover::after { transform: scaleX(1); }
 
 /* === SOSYAL === */
@@ -157,9 +159,9 @@
   justify-content: center;
   width: 42px;
   height: 42px;
-  border: 1px solid var(--on-wine-border);
-  border-radius: 50%;
-  color: var(--on-wine);
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius-sm);
+  color: var(--ink);
   transition:
     background-color var(--dur-fast) var(--ease-out),
     border-color var(--dur-fast) var(--ease-out),
@@ -181,7 +183,7 @@
   margin-bottom: 1rem;
   font-size: 0.925rem;
   line-height: 1.55;
-  color: var(--on-wine-strong);
+  color: var(--ink-muted);
 }
 
 .newsletter-form {
@@ -192,27 +194,28 @@
 .newsletter-form > label:first-child {
   font-size: 0.85rem;
   font-weight: 600;
-  color: var(--on-wine);
+  color: var(--ink);
 }
 
 .footer-input {
   width: 100%;
   min-height: 46px;
   padding: 0.7rem 1rem;
-  border: 1px solid var(--on-wine-border);
+  border: 1px solid var(--rule-strong);
   border-radius: var(--radius-md);
-  background: var(--on-wine-fill);
-  color: var(--on-wine);
+  background: var(--paper-raised);
+  color: var(--ink);
+  background-image: var(--field-lines);
   font-size: 0.975rem;
   transition: border-color var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out);
 }
 
-.footer-input:hover { border-color: var(--on-wine-hover); }
+.footer-input:hover { border-color: var(--ink); }
 
 .footer-input:focus {
   outline: none;
-  border-color: var(--paper-light);
-  background: var(--on-wine-fill-strong);
+  border-color: var(--accent-strong);
+  background: var(--paper-raised);
   box-shadow: 0 0 0 3px var(--ember-ring);
 }
 
@@ -222,7 +225,7 @@
   gap: 0.55rem;
   font-size: 0.82rem;
   line-height: 1.5;
-  color: var(--on-wine-strong);
+  color: var(--ink-muted);
 }
 
 .newsletter-consent input {
@@ -236,11 +239,11 @@
 .footer .ui-text-link,
 .footer .ui-text-link:visited {
   justify-self: start;
-  color: var(--on-wine);
+  color: var(--ink);
   font-size: 0.85rem;
 }
 
-.footer .ui-text-link:hover { color: var(--ember-soft); }
+.footer .ui-text-link:hover { color: var(--accent-strong); }
 
 .footer .newsletter-form .btn { justify-self: stretch; }
 
@@ -248,7 +251,7 @@
 
 /* Koyu zeminde odak halkası açık renk */
 .footer :focus-visible {
-  outline-color: var(--paper-light);
+  outline-color: var(--accent-strong);
 }
 
 /* === ALT ŞERİT === */
@@ -260,9 +263,9 @@
   gap: 0.75rem;
   margin-top: clamp(2.5rem, 5vw, 4rem);
   padding-top: 1.5rem;
-  border-top: 1px solid var(--on-wine-line);
+  border-top: 1px solid var(--rule);
   font-size: 0.85rem;
-  color: var(--on-wine-muted);
+  color: var(--ink-muted);
 }
 
 .footer-colophon {

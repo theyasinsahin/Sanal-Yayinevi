@@ -100,7 +100,7 @@
 .meta-label {
   font-size: var(--fs-caption);
   font-weight: 600;
-  letter-spacing: 0.1em;
+  letter-spacing: 0;
   text-transform: uppercase;
   color: var(--ink-soft);
 }
@@ -151,9 +151,9 @@
 }
 
 .book-header .typography.book-title-lg {
-  font-size: clamp(2.25rem, 5vw, 3.75rem);
+  font-size: var(--fs-h1);
   line-height: 1;
-  letter-spacing: -0.035em;
+  letter-spacing: 0;
   overflow-wrap: anywhere;
 }
 
@@ -382,4 +382,52 @@
   .primary-actions { flex-direction: column; }
   .primary-actions .btn { width: 100%; }
   .secondary-actions { justify-content: center; }
+}
+
+/* One real open book, then unframed content bands. */
+.book-detail-page::before { display: none; }
+.detail-open-book { max-width: 920px; margin: 0 auto 3rem; border: 1px solid var(--paper-edge); border-radius: var(--radius-sm); box-shadow: var(--shadow-book-lift), 0 3px 0 var(--paper-edge), 0 5px 0 var(--paper-raised); }
+.detail-open-book > * { aspect-ratio: 135 / 210; min-width: 0; }
+.detail-cover-page { overflow: hidden; }
+.detail-cover-page img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.detail-title-page { display: flex; flex-direction: column; justify-content: space-between; gap: 1rem; padding: 2rem; overflow-y: auto; background-color: var(--paper-raised); }
+.detail-title-page .book-header { gap: 1rem; padding: 0; border: 0; }
+.detail-title-page .book-title-lg { font-size: var(--fs-h1); line-height: 1.2; }
+.detail-title-page .meta-info-card { padding: 0; border: 0; background: transparent; }
+.detail-title-page .author-link { font-size: var(--fs-body); font-style: normal; }
+.detail-title-page .classification-summary span { border-radius: var(--radius-sm); background: transparent; }
+.detail-publication-stamp { align-self: flex-start; padding: 0.25rem 0.6rem; border: 2px solid var(--accent-strong); color: var(--accent-strong); transform: rotate(-3deg); font-family: var(--font-display); font-size: var(--fs-small); }
+.book-detail-grid.detail-body { display: block; max-width: 920px; margin: auto; }
+.detail-body .right-panel { animation: none; gap: 2rem; }
+.detail-body .action-toolbar { padding-bottom: 1.5rem; border-bottom: 1px solid var(--rule-strong); }
+.detail-body .book-icon-action { border-radius: var(--radius-sm); }
+.detail-body .classification-detail { border: 0; border-block: 1px solid var(--rule); padding: 1.5rem 0; background: transparent; box-shadow: none; }
+.detail-body .book-description-text::first-letter { float: none; font-size: inherit; margin: 0; line-height: inherit; }
+.detail-body .print-panel { border: 0; border-block: 1px solid var(--rule-strong); border-radius: 0; background: transparent; padding: 1.5rem 0; box-shadow: none; }
+.detail-body .print-stats div { border: 0; border-left: 1px solid var(--rule); border-radius: 0; background: transparent; }
+.detail-body .print-stats dd { font-family: var(--font-ui); font-size: var(--fs-lead); }
+.detail-body .print-stats dt { letter-spacing: 0; }
+.detail-body .print-status { border: 1px solid currentColor; border-radius: var(--radius-sm); background: transparent; font-family: var(--font-display); }
+.detail-body progress { accent-color: var(--accent); }
+.detail-contents ol { list-style: none; margin-top: 1rem; }
+.detail-contents a { display: flex; align-items: baseline; gap: 0.75rem; padding: 1rem 0; border-bottom: 1px solid var(--rule); text-decoration: none; font-family: var(--font-body); }
+.contents-number, .contents-pages { font-family: var(--font-ui); font-size: var(--fs-small); color: var(--ink-muted); flex-shrink: 0; }
+.contents-title { min-width: 0; overflow-wrap: anywhere; }
+.contents-leader { flex: 1; min-width: 1rem; border-bottom: 1px dotted var(--rule-strong); }
+.detail-body .comment-item { border-left: 1px solid var(--margin-line); padding-left: 1rem; }
+.detail-body .comment-content { font-family: var(--font-body); line-height: 1.8; }
+.detail-body .reply-form { background-image: var(--field-lines); }
+@media (max-width: 767px) {
+  .detail-title-page { padding: 1rem; gap: 0.65rem; }
+  .detail-title-page .book-title-lg { font-size: var(--fs-h3); }
+  .detail-title-page .meta-row { font-size: var(--fs-small); padding: 0.35rem 0; }
+  .detail-title-page .type-label { font-size: var(--fs-caption); }
+  .detail-title-page .author-link-wrapper .typography { display: none; }
+}
+@media (max-width: 480px) {
+  .detail-open-book { grid-template-columns: 1fr; max-width: 360px; }
+  .detail-title-page { padding: 1.5rem; }
+  .detail-title-page .book-title-lg { font-size: var(--fs-h2); }
+  .detail-title-page .meta-row { font-size: var(--fs-body); padding: 0.65rem 0; }
+  .detail-open-book > :last-child { background-image: var(--paper-grain); }
 }

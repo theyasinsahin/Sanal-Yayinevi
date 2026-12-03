@@ -4,10 +4,15 @@ import * as THREE from 'three';
 
 // Bu dosya yalnızca React.lazy ile yüklenir; three.js ana pakete girmez.
 
-const WINE = '#780038';
-const WINE_DEEP = '#55002A';
-const EMBER = '#E63B11';
-const PAPER = '#FFFBFB';
+// Colors come from the site tokens in src/index.css, so the scene follows the theme and accent.
+const token = (name, fallback) => {
+  const value = typeof document === 'undefined' ? '' : getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  return /^#|^rgb/.test(value) ? value : fallback;
+};
+const WINE = token('--ink', '#1f1b16');
+const WINE_DEEP = token('--ink-soft', '#3a342c');
+const EMBER = token('--accent-base', '#FF4A1C');
+const PAPER = token('--paper-raised', '#fbf8f2');
 
 const BOOK = { w: 2, h: 3, d: 0.38, board: 0.035 };
 const FLIP_MS = 1300;

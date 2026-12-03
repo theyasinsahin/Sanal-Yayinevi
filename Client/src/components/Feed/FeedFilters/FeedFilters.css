@@ -3,9 +3,9 @@
 .feed-filters {
   padding: 1.35rem;
   border: 1px solid var(--rule);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-sm);
   background-color: var(--paper-light);
-  box-shadow: var(--shadow-sm);
+  box-shadow: var(--shadow-paper);
 }
 
 .filter-section {
@@ -103,3 +103,9 @@
 
 /* Sınıflandırma filtreleri panelin içinde sade görünür */
 .feed-filters .classification-fields { margin-bottom: 1.5rem; }
+
+.feed-filters { position: relative; background-image: var(--paper-grain); border-top: 3px double var(--rule-strong); }
+.feed-filters .filter-title { font-family: var(--font-display); font-size: var(--fs-small); text-transform: none; }
+.feed-filters .classification-select { font-family: var(--font-body); font-weight: 700; }
+.feed-filters .classification-fields :is(select, input) { border: 0; border-bottom: 1px solid var(--rule-strong); border-radius: 0; background-color: var(--paper-raised); background-image: var(--field-lines); }
+.sort-option:has(input:checked) { background: var(--accent-soft); color: var(--ink); }

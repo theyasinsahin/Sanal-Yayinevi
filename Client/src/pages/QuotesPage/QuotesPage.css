@@ -198,3 +198,40 @@
 }
 
 .quotes-list { gap: 1.5rem; }
+
+/* ── Editorial quotes: clipped pages (presentation only) ── */
+.quotes-page-header h1 { font-family: var(--font-display); border-bottom: 3px double var(--ink); padding-bottom: 0.5rem; }
+.quotes-sort-tabs { font-family: var(--font-ui); text-transform: uppercase; letter-spacing: 0.1em; }
+.quotes-list { columns: 2 22rem; column-gap: 2rem; }
+.quotes-list > * { break-inside: avoid; margin-bottom: 2rem; }
+.quotes-page .quote-card {
+  position: relative;
+  background: var(--paper-raised);
+  border: 1px solid var(--paper-edge);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-paper);
+  padding-top: 2.25rem;
+  transform: rotate(-0.5deg);
+  transition: transform 200ms ease, box-shadow 200ms ease;
+}
+.quotes-list > *:nth-child(even) .quote-card { transform: rotate(0.6deg); }
+.quotes-page .quote-card:hover { transform: rotate(0deg) translateY(-3px); box-shadow: var(--shadow-lg); }
+.quotes-page .quote-card::before {
+  content: ""; position: absolute; top: -10px; left: 2rem; width: 12px; height: 34px;
+  border: 2px solid var(--ink-muted); border-radius: 6px; border-bottom-color: transparent;
+}
+.quotes-page .quote-card-text-wrapper { position: relative; padding-left: 1.75rem; }
+.quotes-page .quote-card-text-wrapper::before {
+  content: "“"; position: absolute; left: -0.25rem; top: -1.25rem;
+  font-family: var(--font-display); font-size: 4rem; line-height: 1; color: var(--accent);
+}
+.quotes-page .quote-card-text, .quote-detail-page .quote-card-text { font-family: var(--font-reading, var(--font-body)); font-size: 1.08rem; line-height: 1.75; }
+.quotes-page .quote-card-source, .quote-detail-page .quote-card-source {
+  border-top: 1px dashed var(--ink-faint); font-family: var(--font-ui); font-size: 0.8rem; letter-spacing: 0.04em;
+}
+.quotes-page .quote-card-book-title::before, .quote-detail-page .quote-card-book-title::before { content: "— "; color: var(--accent-strong); }
+@media (max-width: 640px) {
+  .quotes-list { columns: 1; }
+  .quotes-page .quote-card, .quotes-list > *:nth-child(even) .quote-card { transform: none; }
+}
+@media (prefers-reduced-motion: reduce) { .quotes-page .quote-card { transition: none; } }

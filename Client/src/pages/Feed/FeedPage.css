@@ -56,7 +56,7 @@
   margin-bottom: 1.5rem;
   padding: 0.3rem;
   border: 1px solid var(--rule);
-  border-radius: var(--radius-full);
+  border-radius: var(--radius-sm);
   background: var(--paper-light);
 }
 
@@ -68,7 +68,7 @@
   min-height: 40px;
   padding: 0.5rem 1.15rem;
   border: 0;
-  border-radius: var(--radius-full);
+  border-radius: var(--radius-sm);
   background: transparent;
   color: var(--ink);
   font-size: 0.9rem;
@@ -80,18 +80,19 @@
 .feed-tab:hover { color: var(--wine); background: var(--wine-soft); }
 
 .feed-tab.active {
-  background: var(--wine);
-  color: var(--on-wine);
+  background: var(--paper-raised);
+  color: var(--ink);
+  border-bottom: 2px solid var(--accent);
 }
 
 .feed-tab-badge {
   padding: 0.1rem 0.45rem;
-  border-radius: var(--radius-full);
+  border-radius: var(--radius-sm);
   background: var(--ember);
   color: var(--on-ember);
   font-size: 0.62rem;
   font-weight: 700;
-  letter-spacing: 0.06em;
+  letter-spacing: 0;
 }
 
 /* === TERCİH KUTUSU === */
@@ -118,7 +119,7 @@
 .preference-genre-tag {
   padding: 0.2rem 0.6rem;
   border: 1px solid;
-  border-radius: var(--radius-full);
+  border-radius: var(--radius-sm);
   font-size: 0.75rem;
   font-weight: 600;
 }
@@ -154,7 +155,7 @@
   min-height: 48px;
   padding: 0.75rem 2rem;
   border: 0;
-  border-radius: var(--radius-full);
+  border-radius: var(--radius-sm);
   background: var(--ember);
   color: var(--on-ember);
   font-size: 0.95rem;
@@ -272,3 +273,14 @@
 
   .feed-sidebar { margin-bottom: 0.5rem; }
 }
+
+/* Typed catalog drawer: controls remain the existing filter and URL controls. */
+.feed-sidebar { gap: 1.5rem; }
+.feed-search { padding: 0.85rem; border: 1px solid var(--rule-strong); border-radius: var(--radius-sm); background: var(--paper-raised); box-shadow: var(--shadow-paper); }
+.feed-search .form-input { border: 0; border-bottom: 1px solid var(--rule-strong); border-radius: 0; }
+.feed-tabs { padding: 0; gap: 0.4rem; border: 0; border-bottom: 1px solid var(--rule-strong); background: transparent; }
+.feed-tab { border: 1px solid var(--rule); border-bottom: 2px solid transparent; border-radius: var(--radius-sm) var(--radius-sm) 0 0; font-family: var(--font-ui); }
+.preference-genre-tag { color: var(--ink); border-color: var(--rule-strong); background: var(--paper-deep); }
+.feed-main-content .book-grid { gap: 2.5rem 2rem; padding-block: 0.5rem 1.5rem; }
+.no-results-box, .feed-error { border-radius: var(--radius-sm); background-image: var(--paper-grain); box-shadow: var(--shadow-paper); }
+@media (max-width: 768px) { .feed-main-content .book-grid { gap: 1.75rem; } }

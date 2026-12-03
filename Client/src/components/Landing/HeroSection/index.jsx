@@ -19,6 +19,7 @@ const HeroSection = ({ search, onSearchChange }) => (
             <span>{issueDate}</span>
           </p>
 
+          <p className="hero-brand" aria-hidden="true">Betik<span className="type-caret" /></p>
           <h1 id="home-title" className="hero-title">
             Fikriniz <em className="accent-italic">kitaplaşsın.</em>
           </h1>
@@ -58,7 +59,7 @@ const HeroSection = ({ search, onSearchChange }) => (
         </div>
 
         <div className="hero-visual">
-          <HeroBook3D />
+          <HeroBook3D manuscript />
         </div>
       </div>
     </Container>

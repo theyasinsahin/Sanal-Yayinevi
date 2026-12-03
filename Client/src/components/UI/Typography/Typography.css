@@ -2,7 +2,7 @@
 
 .typography {
   margin: 0;
-  font-family: var(--font-ui);
+  font-family: var(--font-body);
   line-height: 1.65;
   color: var(--ink);
   text-rendering: optimizeLegibility;
@@ -22,21 +22,21 @@
   font-size: var(--fs-h1);
   font-weight: 600;
   line-height: 1.05;
-  letter-spacing: -0.025em;
+  letter-spacing: 0;
 }
 
 .typography.h2 {
   font-size: var(--fs-h2);
   font-weight: 600;
   line-height: 1.12;
-  letter-spacing: -0.02em;
+  letter-spacing: 0;
 }
 
 .typography.h3 {
   font-size: var(--fs-h3);
   font-weight: 600;
   line-height: 1.2;
-  letter-spacing: -0.01em;
+  letter-spacing: 0;
 }
 
 .typography.h4 {
@@ -88,7 +88,7 @@
 /* color-default bilinçli olarak tanımsız: başlıklar bordo, gövde mürekkep
    rengini varyanttan alır. Tanımlansaydı tüm başlıkları griye ezerdi. */
 .typography.color-muted   { color: var(--ink-soft); }
-.typography.color-subtle  { color: var(--ink-faint); }
+.typography.color-subtle  { color: var(--ink-muted); }
 .typography.color-primary { color: var(--wine); }
 .typography.color-accent  { color: var(--ember-deep); }
 .typography.color-danger  { color: var(--danger); }

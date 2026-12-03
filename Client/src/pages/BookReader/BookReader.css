@@ -32,7 +32,7 @@
   transition: width 0.1s ease-out; /* Akıcı ilerleme efekti */
   
   /* Opsiyonel: Hafif bir gölge ile derinlik kat */
-  box-shadow: 0 0 10px rgba(0, 0, 0, 0.2); 
+  box-shadow: 0 0 10px var(--ink-shadow); 
 }
 
 /* Paper texture overlay */
@@ -214,7 +214,7 @@
   font-family: var(--font-ui);
   font-size: 0.75rem;
   text-transform: uppercase;
-  letter-spacing: 0.05em;
+  letter-spacing: 0;
   color: var(--ink-soft);
   font-weight: 700;
   margin-bottom: 0.25rem;
@@ -346,7 +346,7 @@
   border-bottom: 1px solid var(--paper-deep);
   font-size: 0.875rem;
   text-transform: uppercase;
-  letter-spacing: 0.2em;
+  letter-spacing: 0;
   color: var(--ink);
   margin: 2rem 0;
 }
@@ -465,7 +465,7 @@
   color: var(--ink-soft);
   font-size: 2rem;
   font-weight: 700;
-  letter-spacing: 0.5rem;
+  letter-spacing: 0;
 }
 
 /* === LOADING STATE === */
@@ -541,7 +541,7 @@
   align-items: center;
   gap: 12px;
   font-size: 0.88rem;
-  box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+  box-shadow: 0 8px 32px var(--ink-shadow);
   z-index: 999;
   animation: slideUp 0.3s ease;
 }
@@ -650,14 +650,14 @@
   font-size: 1.4rem;
   font-weight: 600;
   line-height: 1.15;
-  letter-spacing: -0.01em;
+  letter-spacing: 0;
   color: var(--wine);
 }
 
 .book-progress {
   font-family: var(--font-ui);
   font-size: var(--fs-caption);
-  letter-spacing: 0.1em;
+  letter-spacing: 0;
   text-transform: uppercase;
   color: var(--ink-soft);
 }
@@ -786,7 +786,7 @@
   font-size: clamp(2.75rem, 7vw, 5rem);
   font-weight: 600;
   line-height: 0.98;
-  letter-spacing: -0.035em;
+  letter-spacing: 0;
   color: var(--wine);
   text-wrap: balance;
 }
@@ -829,7 +829,7 @@
   font-size: clamp(2rem, 4vw, 2.75rem);
   font-weight: 600;
   line-height: 1.08;
-  letter-spacing: -0.025em;
+  letter-spacing: 0;
   color: var(--wine);
 }
 
@@ -913,4 +913,99 @@
 
 @media (prefers-reduced-motion: reduce) {
   .title-page-section { animation: none; }
+}
+
+/* Printed manuscript reading measure; all existing reader state stays intact. */
+.book-reader { background: var(--paper-deep); }
+.book-reader::before, .title-page-section::before { display: none; }
+.book-reader .chapter-reading-mode { max-width: 78ch; padding: 2.5rem 3rem 3rem; margin: 2rem auto; background-color: var(--paper-raised); background-image: var(--paper-grain); border-inline: 1px solid var(--paper-edge); box-shadow: var(--shadow-paper); }
+.book-reader .chapter-content { max-width: 66ch; margin-inline: auto; font-family: var(--font-reading); font-size: var(--reading-font-size, 18px); line-height: 1.9; text-align: left; }
+.book-reader .paragraph-content { font-family: inherit; }
+.book-reader .paragraph-content p { line-height: 1.9; text-indent: 0; margin-bottom: 0; }
+.book-reader .chapter-content p:first-of-type::first-letter { float: none; font-size: inherit; line-height: inherit; margin: 0; font-weight: inherit; }
+.book-reader .chapter-header { margin: 1rem 0 2rem; padding-bottom: 1.5rem; }
+.book-reader .chapter-header h2 { font-size: var(--fs-h2); line-height: 1.3; }
+.book-reader .chapter-header::after { content: ''; display: none; }
+.book-reader .reader-controls { box-shadow: none; border-bottom: 1px solid var(--rule); }
+.book-reader .control-btn, .book-reader .chapter-nav-btn, .reader-chapters-toggle, .reader-quote-help-toggle, .reader-sidebar-close { border-radius: var(--radius-sm); }
+.book-reader .chapters-sidebar { background-image: var(--paper-grain); box-shadow: none; }
+.book-reader .chapter-title { font-family: var(--font-body); }
+.book-reader .title-page-section { min-height: 65vh; margin-bottom: 2rem; animation: none; }
+.book-reader .title-page-section h1 { font-size: var(--fs-h1); line-height: 1.25; }
+.book-reader .reading-progress-fill { box-shadow: none; }
+.book-reader .idle-warning-banner { border-radius: var(--radius-md); }
+.book-reader .idle-warning-banner button { color: var(--accent-contrast); }
+@media (max-width: 1100px) { .book-reader .chapter-reading-mode { margin: 1.5rem auto; width: calc(100% - 3rem); } }
+@media (max-width: 600px) {
+ .book-reader .chapter-reading-mode { width: calc(100% - 1rem); margin: 1rem auto; padding: 1.5rem 0.75rem 2rem; }
+ .book-reader .chapter-header h2 { font-size: var(--fs-h3); }
+ .book-reader .chapter-content { font-size: var(--reading-font-size, 18px); }
+}
+
+/* ── Typeset page finish (presentation only) ───────────────── */
+.chapter-reading-mode {
+  position: relative;
+  box-shadow: var(--shadow-paper), inset 0 0 0 1px color-mix(in srgb, var(--paper-edge) 60%, transparent),
+    inset 0 2px 0 color-mix(in srgb, var(--paper-raised) 80%, transparent);
+}
+.chapter-reading-mode[data-running-head]::before {
+  content: attr(data-running-head);
+  display: block;
+  margin: 0 auto 1.75rem;
+  padding-bottom: 0.4rem;
+  border-bottom: 1px solid var(--rule, var(--paper-edge));
+  font-family: var(--font-ui);
+  font-size: 0.7rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  text-align: center;
+  color: var(--ink-muted);
+}
+.chapter-reading-mode[data-folio]::after {
+  content: "— " attr(data-folio) " —";
+  display: block;
+  margin-top: 2.5rem;
+  font-family: var(--font-ui);
+  font-size: 0.78rem;
+  letter-spacing: 0.18em;
+  text-align: center;
+  color: var(--ink-muted);
+}
+.chapter-reading-mode .chapter-header h2 { text-wrap: balance; }
+.chapter-reading-mode .chapter-number-label {
+  display: inline-block;
+  padding: 0.15rem 0.55rem;
+  border: 1.5px solid var(--accent-strong);
+  color: var(--accent-strong);
+  font-family: var(--font-ui);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  transform: rotate(-1.5deg);
+}
+.chapter-reading-mode .paragraph-block:first-of-type .paragraph-content::first-letter {
+  float: left;
+  margin: 0.08em 0.12em 0 0;
+  font-family: var(--font-display);
+  font-size: 3.4em;
+  line-height: 0.82;
+  color: var(--accent-strong);
+}
+.reader-controls {
+  opacity: 0.45;
+  transition: opacity 200ms ease;
+  background: var(--paper-glass);
+  border: 1px solid var(--paper-edge);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-ui);
+}
+.reader-controls:hover, .reader-controls:focus-within { opacity: 1; }
+.reader-quote-help {
+  background: var(--paper-raised)
+    repeating-linear-gradient(to bottom, transparent 0 1.6rem, var(--ruled-line) 1.6rem calc(1.6rem + 1px));
+  border-top: 4px solid var(--accent);
+  box-shadow: var(--shadow-lg);
+}
+@media (hover: none) { .reader-controls { opacity: 1; } }
+@media (max-width: 640px) {
+  .chapter-reading-mode .paragraph-block:first-of-type .paragraph-content::first-letter { font-size: 2.6em; }
 }

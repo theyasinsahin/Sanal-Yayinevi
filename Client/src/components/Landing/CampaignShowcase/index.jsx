@@ -39,10 +39,10 @@ const CampaignShowcase = () => {
   if (!campaigns.length) return <div ref={ref} aria-hidden="true" />;
 
   return (
-    <section ref={ref} className="campaign-showcase cinema-band" aria-labelledby="campaign-showcase-title">
+    <section ref={ref} className="campaign-showcase" aria-labelledby="campaign-showcase-title">
       <Container maxWidth="7xl">
         <SectionHeading
-          tone="light"
+          number="03"
           eyebrow="Basım kampanyaları"
           titleId="campaign-showcase-title"
           title={<>Okurların desteğiyle <em>rafa yürüyen</em> kitaplar</>}

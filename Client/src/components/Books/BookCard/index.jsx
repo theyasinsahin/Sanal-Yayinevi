@@ -1,6 +1,5 @@
 import UserProfileLink from '../../UI/UserProfileLink';
 import CompactNumber from '../../UI/CompactNumber';
-import ClassificationSummary from '../Classification/ClassificationSummary';
 import { bookPath } from '../../../utils/publicPaths';
 import React, { lazy, Suspense, useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
@@ -10,8 +9,6 @@ import {
   Pages, 
   Visibility as EyeIcon, 
   Comment as CommentIcon,
-  TrendingUp,
-  Star,
   Share,
 } from '@mui/icons-material';
 
@@ -20,12 +17,12 @@ import { getOptimizedImage } from '../../../utils/ImageUtils';
 import { useAuth } from '../../../context/AuthContext';
 
 import { Typography } from '../../UI/Typography';
-import { Badge } from '../../UI/Badge';
-import ReasonBadge from '../../Recommendation/ReasonBadge';
 import PrintedBookCard from '../PrintedBookCard';
+import ReasonBadge from '../../Recommendation/ReasonBadge';
 
 import './BookCard.css';
 import BookFundingProgress from './BookFundingProgress';
+import { cardCategory } from './cardCategory';
 
 // Share dialogs are downloaded only after the visitor opens them.
 const ShareModal = lazy(() => import('../../Messaging/ShareModal'));
@@ -59,7 +56,6 @@ const BookCard = ({ book: bookProp, bookId, skeleton, reason }) => {
 
   const {
     title,
-    description,
     imageUrl,
     pageCount,
     stats,
@@ -73,8 +69,7 @@ const BookCard = ({ book: bookProp, bookId, skeleton, reason }) => {
   const finalCoverImage  = imageUrl
     ? getOptimizedImage(imageUrl, 300, 450)
     : '/images/book-placeholder.svg';
-  const estimatedReadTime = pageCount ? Math.ceil(pageCount / 3) : 0;
-  const isTrending        = stats?.views > 1000;
+  const category = cardCategory(book);
 
   const handleBookClick = () => navigate(bookPath(book), {
     state: { catalogReturn: ['/feed', '/printed-books'].includes(location.pathname) ? location.pathname + location.search : undefined },
@@ -87,7 +82,8 @@ const BookCard = ({ book: bookProp, bookId, skeleton, reason }) => {
 
   return (
     <>
-      <div className="book-card" onClick={handleBookClick}>
+      <div className="book-card open-book-shell" onClick={handleBookClick}>
+        <button type="button" className="book-card-open" aria-label={`Kitabı aç: ${title}`} onClick={event => { event.stopPropagation(); handleBookClick(); }} />
 
         <div className="card-media">
           <img
@@ -99,37 +95,14 @@ const BookCard = ({ book: bookProp, bookId, skeleton, reason }) => {
             onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = '/images/book-placeholder.svg'; }}
           />
 
-          <div className="meta-overlay">
-            {pageCount && (
-              <Badge variant="neutral" className="shadow-sm">
-                <Pages style={{ fontSize: 12 }} />
-                {pageCount}s.
-              </Badge>
-            )}
-            {isTrending && (
-              <Badge variant="warning" className="shadow-sm badge-glow">
-                <TrendingUp style={{ fontSize: 12 }} />
-                Popüler
-              </Badge>
-            )}
-          </div>
-
-          {status === 'FUNDING' && (
-            <div className="status-badge funding">
-              <Star style={{ fontSize: 14 }} />
-              <span>Basım bilgileri</span>
-            </div>
-          )}
-          {status === 'PUBLISHED' && (
-            <div className="status-badge published">Yayımlandı</div>
-          )}
         </div>
 
         <div className="card-content">
-          <ClassificationSummary book={book} compact />
+          {category && <span className="book-category">{category}</span>}
           <Typography variant="h6" weight="bold" className="book-title" title={title}>
             {title}
           </Typography>
+
 
           {reason && <div className="book-card-reason"><ReasonBadge reason={reason} /></div>}
 
@@ -140,19 +113,8 @@ const BookCard = ({ book: bookProp, bookId, skeleton, reason }) => {
             </Typography>
           </div>
 
-          <Typography variant="body" color="muted" className="book-excerpt">
-            {description
-              ? description.length > 120 ? description.substring(0, 120) + '...' : description
-              : 'Henüz açıklama eklenmemiş.'}
-          </Typography>
-
-          {estimatedReadTime > 0 && (
-            <div className="reading-time">
-              <Typography variant="caption" color="muted">
-                ~{estimatedReadTime} dk okuma
-              </Typography>
-            </div>
-          )}
+          {pageCount > 0 && <p className="book-page-count"><Pages aria-hidden="true" /> {pageCount} sayfa</p>}
+          {status === 'PUBLISHED' && <span className="stamp book-published">Yayımlandı</span>}
 
           <BookFundingProgress funding={book.fundingSummary} />
 

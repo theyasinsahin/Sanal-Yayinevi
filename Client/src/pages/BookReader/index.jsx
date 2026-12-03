@@ -371,7 +371,7 @@ const BookReaderContent = ({ resolvedId, resolvedChapterId } = {}) => {
         {/* CHAPTER READING MODE — Tek bölüm göster */}
         {missingSharedChapter && <p className="ui-notice" role="status">Paylaşılan bölüm bulunamadı. Kitabın diğer bölümlerini okuyabilirsiniz.</p>}
         {chapterId && (
-          <div className="chapter-reading-mode">
+          <div className="chapter-reading-mode" data-running-head={book?.title || undefined} data-folio={currentChapterIndex + 1}>
 
             {/* Bölüm Başlığı */}
             <div className="chapter-header">

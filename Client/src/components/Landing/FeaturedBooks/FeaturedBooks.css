@@ -1,96 +1,10 @@
-/* FeaturedBooks — "01 / Seçki" */
-
-.featured-books-section {
-  padding: clamp(3rem, 6vw, 5.5rem) 0;
-  scroll-margin-top: var(--navbar-height);
-}
-
-.featured-books-grid {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 2.25rem 1.5rem;
-}
-
-.featured-book {
-  position: relative;
-  min-width: 0;
-  animation: featured-in var(--dur-slow) var(--ease-cinema) both;
-}
-
-.featured-book:nth-child(2) { animation-delay: 60ms; }
-.featured-book:nth-child(3) { animation-delay: 120ms; }
-.featured-book:nth-child(4) { animation-delay: 180ms; }
-.featured-book:nth-child(5) { animation-delay: 240ms; }
-.featured-book:nth-child(n + 6) { animation-delay: 300ms; }
-
-/* Sıralı seçki: dergideki "ilk 10" listesi gibi numara */
-.featured-books-grid--ranked .featured-book {
-  padding-top: 1.75rem;
-}
-
-.featured-book-rank {
-  position: absolute;
-  top: 0;
-  left: 0.15rem;
-  z-index: 3;
-  font-family: var(--font-display);
-  font-size: 2.75rem;
-  font-style: italic;
-  font-weight: 500;
-  line-height: 1;
-  letter-spacing: -0.04em;
-  color: var(--ember);
-  pointer-events: none;
-}
-
-.featured-books-grid > .book-card,
-.featured-book > .book-card {
-  height: 100%;
-}
-
-.featured-books-message {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 1.25rem;
-  padding: 3rem 1rem;
-  text-align: center;
-}
-
-.featured-books-more {
-  margin-top: 2.5rem;
-  text-align: center;
-}
-
-@keyframes featured-in {
-  from { opacity: 0; transform: translate3d(0, 16px, 0); }
-  to   { opacity: 1; transform: none; }
-}
-
-@media (max-width: 1100px) {
-  .featured-books-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-}
-
-@media (max-width: 860px) {
-  .featured-books-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 1.75rem 1rem;
-  }
-}
-
-@media (max-width: 640px) {
-  .featured-books-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1.5rem 0.85rem;
-  }
-
-  .featured-book-rank { font-size: 2.25rem; }
-}
-
-@media (max-width: 360px) {
-  .featured-books-grid {
-    grid-template-columns: minmax(0, 1fr);
-    max-width: 260px;
-    margin: 0 auto;
-  }
-}
+.featured-books-section { padding: 3.5rem 0 4.5rem; scroll-margin-top: var(--navbar-height); }
+.featured-books-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem 1.5rem; }
+.featured-book { position: relative; min-width: 0; }
+.featured-books-grid--ranked .featured-book { padding-top: 1.75rem; }
+.featured-book-rank { position: absolute; top: 0; font-family: var(--font-ui); font-size: .7rem; color: var(--ink-muted); }
+.featured-book-rank::after { content: ' /'; color: var(--accent-strong); }
+.featured-books-message { display: grid; justify-items: center; gap: 1rem; padding: 3rem 0; text-align: center; }
+.featured-books-more { margin-top: 2rem; text-align: center; }
+@media (max-width: 1100px) { .featured-books-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 650px) { .featured-books-grid { grid-template-columns: minmax(0, 1fr); gap: 1.75rem; } .featured-books-section { padding: 2rem 0 3rem; } }

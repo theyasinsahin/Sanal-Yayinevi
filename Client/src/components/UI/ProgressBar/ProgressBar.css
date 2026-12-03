@@ -21,7 +21,7 @@
   width: 100%;
   height: 8px;
   overflow: hidden;
-  border-radius: var(--radius-full);
+  border-radius: var(--radius-sm);
   background: var(--color-progress-track-bg);
   box-shadow: var(--shadow-inset);
 }
@@ -34,18 +34,3 @@
   transition: width var(--dur-cinema) var(--ease-cinema);
 }
 
-/* Işık süzmesi: dolu kısımda yavaş akan parıltı */
-.progress-fill::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  background: linear-gradient(90deg, transparent, rgba(255, 251, 251, 0.35), transparent);
-  background-size: 200% 100%;
-  animation: progress-sheen 2.8s var(--ease-cinema) infinite;
-}
-
-@keyframes progress-sheen {
-  from { background-position: 150% 0; }
-  to   { background-position: -50% 0; }
-}

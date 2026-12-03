@@ -66,22 +66,22 @@
 
 /* Variants */
 .toast-success {
-  background: var(--color-success-bg);
+  background: var(--paper-raised);
   color: var(--color-success-text);
   border-color: var(--color-success-border);
 }
 .toast-error {
-  background: var(--color-danger-bg);
+  background: var(--paper-raised);
   color: var(--color-danger-text);
   border-color: var(--color-danger-border);
 }
 .toast-info {
-  background: var(--wine-soft);
-  color: var(--wine);
-  border-color: var(--wine);
+  background: var(--paper-raised);
+  color: var(--info);
+  border-color: var(--info);
 }
 .toast-warning {
-  background: var(--color-warning-bg);
+  background: var(--paper-raised);
   color: var(--color-warning-text);
   border-color: var(--color-warning-border);
 }

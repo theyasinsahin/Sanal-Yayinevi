@@ -1,2 +1,17 @@
 .quote-detail-page { min-height: 60vh; padding: calc(var(--navbar-height) + 2rem) 0 4rem; }
 .quote-detail-page h1 { font-size: clamp(1.75rem, 4vw, 2.5rem); margin: 1.5rem 0 2rem; }
+
+/* ── Single framed page with marginalia (presentation only) ── */
+.quote-detail-page h1 { font-family: var(--font-display); text-align: center; margin: 1.5rem 0 2rem; }
+.quote-detail-page h1::after { content: "❦"; display: block; color: var(--accent); font-size: 1.2rem; margin-top: 0.5rem; }
+.quote-detail-page .quote-card {
+  background: var(--paper-raised);
+  border: 1px solid var(--paper-edge);
+  outline: 1px solid var(--paper-edge); outline-offset: 8px;
+  box-shadow: var(--shadow-xl);
+  padding: clamp(1.5rem, 5vw, 3.5rem);
+}
+.quote-detail-page .quote-card-text { font-size: clamp(1.15rem, 2.4vw, 1.45rem); text-align: center; text-wrap: balance; }
+.quote-detail-page .quote-card-comments { border-left: 2px solid var(--accent-soft); padding-left: 1rem; margin-top: 2rem; }
+.quote-detail-page .quote-card-comment-item { font-family: var(--font-body); font-style: italic; }
+@media (max-width: 640px) { .quote-detail-page .quote-card { outline-offset: 4px; } }

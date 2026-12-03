@@ -1,643 +1,90 @@
-/* Page Wrapper */
+/* Auth forms are the right-hand page of one proportioned open book.
+   Auth handlers, validation and Google controls remain in their existing pages. */
 .auth-page-wrapper {
-  min-height: calc(100vh - var(--navbar-height));
-  display: flex;
-  justify-content: center;
-  align-items: flex-start;
-  padding-top: 6rem;
-  padding-bottom: 4rem;
-  background: linear-gradient(
-    135deg,
-    var(--paper) 0%,
-    var(--paper-deep) 50%,
-    var(--paper-deep) 100%
-  );
-  position: relative;
-  overflow: hidden;
-}
-
-/* DÜZELTME: .google-auth-wrapper için hiç CSS kuralı yoktu — LoginPage'de
-   inline style ile ortalanmaya çalışılıyordu, RegisterPage'de o bile yoktu.
-   Asıl sorun şu: @react-oauth/google kütüphanesi butonu render ederken
-   genellikle sabit bir piksel genişliği kullanıyor (parent genişliğine göre
-   otomatik küçülmüyor). Dar/mobil ekranlarda bu sabit genişlik konteynerden
-   taşıyor; flex ile "ortalama" da taşan kısmı eşit dağıtmıyor gibi görünüp
-   sağa kaymış bir izlenim veriyor. max-width:100% zorlaması ile Google'ın
-   render ettiği elemanı (ve varsa içindeki iframe'i) konteynerin gerçek
-   genişliğine sıkıştırıyoruz. */
-.google-auth-wrapper {
-  display: flex;
-  justify-content: center;
-  width: 100%;
-  margin-bottom: 1.5rem;
-  overflow: hidden;
-}
-
-.google-auth-wrapper > * {
-  max-width: 100%;
-}
-
-.google-auth-wrapper iframe {
-  max-width: 100% !important;
-}
-
-/* Vintage ledger lines background */
-.auth-page-wrapper::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  opacity: 0.05;
-  pointer-events: none;
-  background-image: 
-    repeating-linear-gradient(
-      0deg,
-      transparent 0px,
-      transparent 2rem,
-      rgba(26, 26, 26, 0.08) 2rem,
-      rgba(26, 26, 26, 0.08) calc(2rem + 1px)
-    );
-}
-
-/* Decorative quill & ink illustration */
-.auth-page-wrapper::after {
-  content: '✒';
-  position: absolute;
-  bottom: 3rem;
-  right: 3rem;
-  font-size: 10rem;
-  color: var(--paper-deep);
-  opacity: 0.15;
-  transform: rotate(-15deg);
-  pointer-events: none;
-}
-
-/* Card Design - Vintage Paper Document */
-.auth-card {
-  background-color: var(--paper-light);
-  padding: 3rem;
-  border-radius: 8px;
-  border: 2px solid var(--paper-deep);
-  box-shadow: 
-    var(--shadow-lg),
-    inset 0 1px 0 rgba(255, 255, 255, 0.5);
-  position: relative;
-  z-index: 1;
-  animation: authCardFadeIn 0.8s ease-out;
-  max-width: 480px;
-  width: 100%;
-  /* DÜZELTME: box-sizing:border-box olmadan, 3rem'lik padding
-     width:100%'in ÜSTÜNE ekleniyordu (96px fazladan). Bu da kartı
-     kapsayıcısından geniş render edip sağa taşırıyordu — overflow:hidden
-     de taşan kısmı sessizce kırpıp sanki kart sağa yaslanmış gibi bir
-     görüntü veriyordu. border-box ile padding artık width'in içinde
-     hesaplanıyor. */
-  box-sizing: border-box;
-  margin: 0 auto;
-}
-
-@keyframes authCardFadeIn {
-  from {
-    opacity: 0;
-    transform: translateY(40px) scale(0.95);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
-
-/* Paper texture overlay on card */
-.auth-card::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: 8px;
-  opacity: 0.1;
-  pointer-events: none;
-  background-image: 
-    url("data:image/svg+xml,%3Csvg width='100' height='100' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' /%3E%3C/filter%3E%3Crect width='100' height='100' filter='url(%23noise)' opacity='0.4'/%3E%3C/svg%3E");
-}
-
-/* Corner fold decoration */
-.auth-card::after {
-  content: '';
-  position: absolute;
-  top: 0;
-  right: 0;
-  width: 0;
-  height: 0;
-  border-style: solid;
-  border-width: 0 25px 25px 0;
-  border-color: transparent var(--paper) transparent transparent;
-  filter: drop-shadow(-2px 2px 3px rgba(26, 26, 26, 0.15));
-  z-index: 2;
-}
-
-/* HEADER Section */
-.auth-header {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  margin-bottom: 2.5rem;
-  position: relative;
-}
-
-/* Icon Circle - Wax Seal Style */
-.auth-icon-circle {
-  width: 80px;
-  height: 80px;
-  border-radius: 50%;
-  border: 3px double var(--ink-strong);
-  background: radial-gradient(
-    circle at 30% 30%,
-    var(--paper) 0%,
-    var(--paper-deep) 100%
-  );
+  min-height: calc(100dvh - var(--navbar-height));
   display: flex;
   align-items: center;
   justify-content: center;
-  margin-bottom: 1.5rem;
-  box-shadow: 
-    inset 0 2px 6px rgba(26, 26, 26, 0.15),
-    var(--shadow-md);
-  position: relative;
-}
-
-/* Inner circle for seal effect */
-.auth-icon-circle::before {
-  content: '';
-  position: absolute;
-  inset: 8px;
-  border: 1px solid var(--ink-strong);
-  border-radius: 50%;
-  opacity: 0.5;
-}
-
-.auth-icon-circle svg {
-  color: var(--ink-strong);
-  font-size: 2.25rem;
-  position: relative;
-  z-index: 1;
-}
-
-/* Title */
-.auth-header h2 {
-  font-family: var(--font-display);
-  font-size: 2rem;
-  font-weight: 700;
-  color: var(--ink-strong);
-  margin-bottom: 0.5rem;
-  text-shadow: 1px 1px 0 rgba(26, 26, 26, 0.05);
-  position: relative;
-}
-
-/* Decorative underline */
-.auth-header h2::after {
-  content: '';
-  display: block;
-  width: 80px;
-  height: 2px;
-  background: repeating-linear-gradient(
-    90deg,
-    var(--ink-strong) 0px,
-    var(--ink-strong) 4px,
-    transparent 4px,
-    transparent 8px
-  );
-  margin: 0.5rem auto 0;
-  opacity: 0.4;
-}
-
-.auth-header p {
-  font-family: var(--font-display);
-  color: var(--ink);
-  text-align: center;
-  font-style: italic;
-  font-size: 0.9375rem;
-}
-
-.mb-2 {
-  margin-bottom: 0.5rem;
-}
-
-/* FORM ELEMENTS */
-.auth-card > .ui-notice,
-.auth-form > .ui-notice { margin-bottom: 1.5rem; }
-
-.auth-header p { overflow-wrap: anywhere; }
-
-.auth-form > .btn[type="submit"] {
-  min-height: 48px;
-  padding: 0.875rem 1rem;
-  font-size: 0.9375rem;
-  line-height: 1.5;
-  letter-spacing: 0.01em;
-  text-transform: none;
-  white-space: normal;
-}
-
-.auth-form .password-strength-wrapper { margin: 0.25rem 0 1.25rem; }
-.auth-form .password-strength-wrapper {
-  --color-strength-very-weak: var(--color-danger-text);
-  --color-strength-weak: var(--color-warning-text);
-  --color-strength-medium: var(--color-warning-text);
-  --color-strength-good: var(--color-success-text);
-  --color-strength-strong: var(--color-success-text);
-  --color-strength-track: var(--paper-deep);
-  --color-strength-text-muted: var(--ink-soft);
-  --color-strength-rule-fail: var(--ink-soft);
-  --color-rule-pass-icon: var(--color-success-text);
-  --color-rule-fail-icon: var(--ink-faint);
-}
-.auth-form .auth-secondary-action { margin-top: 0.75rem; min-height: 44px; text-transform: none; }
-.auth-result { display: grid; gap: 1.5rem; text-align: center; }
-.auth-footer { line-height: 1.8; }
-
-/* Options Row (Forgot password, etc) */
-.auth-options {
-  display: flex;
-  justify-content: flex-end;
-  margin-bottom: 1.75rem;
-  margin-top: -0.5rem;
-}
-
-/* Footer Section */
-.auth-footer {
-  margin-top: 2rem;
-  text-align: center;
-  padding-top: 1.5rem;
-  border-top: 1px solid var(--paper-deep);
-  position: relative;
-}
-
-/* Decorative diamond on divider */
-.auth-footer::before {
-  content: '◆';
-  position: absolute;
-  top: -0.625rem;
-  left: 50%;
-  transform: translateX(-50%);
-  background-color: var(--paper-light);
-  padding: 0 1rem;
-  color: var(--ink-soft);
-  opacity: 0.5;
-  font-size: 0.75rem;
-}
-
-.auth-footer p {
-  font-family: var(--font-display);
-  color: var(--ink);
-  font-size: 0.9375rem;
-}
-
-/* Helper Utilities */
-.w-full {
-  width: 100%;
-}
-
-/* Form Row - Side by side inputs */
-.form-row {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 1rem;
-  align-items: start;
-}
-
-/* Grid item'ların (Input bileşenleri) kendi kolonlarının tam
-   genişliğine yayılmasını garanti eder — bileşenin kendi iç
-   genişlik davranışından bağımsız olarak sağa/sola kaymayı önler. */
-.form-row > * {
-  width: 100%;
-  min-width: 0;
-}
-
-/* DÜZELTME: RegisterPage "auth-divider" + "divider-text" class'larını
-   kullanıyordu ama bunlar için hiç CSS kuralı tanımlı değildi (LoginPage
-   aynı görünümü inline style ile sağlıyordu). Sonuç: RegisterPage'de
-   "VEYA E-POSTA İLE" satırı düz, ortalanmamış, çizgisiz bir metin olarak
-   görünüyordu. */
-.auth-divider {
-  position: relative;
-  text-align: center;
-  margin: 1.5rem 0;
-}
-
-.auth-divider::before {
-  content: '';
-  position: absolute;
-  top: 50%;
-  left: 0;
-  right: 0;
-  border-top: 1px solid var(--paper-deep);
-  z-index: 0;
-}
-
-.divider-text {
-  position: relative;
-  z-index: 1;
-  display: inline-block;
-  background-color: var(--paper-light);
-  padding: 0 10px;
-  font-family: var(--font-ui);
-  font-size: 0.875rem;
-  color: var(--ink);
-}
-
-/* CHECKBOX & TERMS */
-.terms-wrapper {
-  display: flex;
-  align-items: flex-start;
-  margin: 1.25rem 0 1.5rem;
-  gap: 0.75rem;
-}
-
-.terms-checkbox {
-  width: 20px;
-  height: 20px;
-  margin: 0.2rem 0 0;
-  border: 2px solid var(--ink);
-  border-radius: 3px;
-  cursor: pointer;
-  transition: all var(--transition-base);
-  flex-shrink: 0;
-  appearance: none;
-  background-color: var(--paper-light);
-  position: relative;
-}
-
-.terms-checkbox:checked {
-  background-color: var(--ink-strong);
-  border-color: var(--ink-strong);
-}
-
-.terms-checkbox:checked::after {
-  content: '✓';
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  color: var(--paper-light);
-  font-size: 0.875rem;
-  font-weight: 700;
-}
-
-.terms-checkbox:hover {
-  border-color: var(--ink-strong);
-  transform: scale(1.05);
-}
-.terms-checkbox:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
-
-.terms-label {
-  font-family: var(--font-display);
-  font-size: 0.9375rem;
-  color: var(--ink);
-  cursor: pointer;
-  user-select: none;
-  line-height: 1.6;
-}
-
-/* SPECIAL DECORATIVE ELEMENTS */
-
-/* Guest book style header */
-.auth-card[data-type="login"] .auth-header h2::before {
-  content: '[ ';
-  opacity: 0.3;
-  margin-right: 0.25rem;
-}
-
-.auth-card[data-type="login"] .auth-header h2::after {
-  content: ' ]';
-  opacity: 0.3;
-  margin-left: 0.25rem;
-  display: inline;
-  width: auto;
-  height: auto;
-  background: none;
-  margin-top: 0;
-}
-
-/* Signature line for submit button area */
-.auth-card .signature-line {
-  margin-top: 2rem;
-  padding-top: 1.5rem;
-  border-top: 1px solid var(--paper-deep);
-  position: relative;
-}
-
-.auth-card .signature-line::before {
-  content: 'İmza:';
-  position: absolute;
-  top: -0.75rem;
-  left: 0;
-  background-color: var(--paper-light);
-  padding: 0 0.5rem;
-  font-family: var(--font-display);
-  font-size: 0.875rem;
-  color: var(--ink-soft);
-}
-
-/* Ornamental corners */
-.auth-card .corner-ornament-tl,
-.auth-card .corner-ornament-br {
-  position: absolute;
-  font-size: 1.5rem;
-  color: var(--paper-deep);
-  opacity: 0.4;
-  pointer-events: none;
-}
-
-.auth-card .corner-ornament-tl {
-  top: 1rem;
-  left: 1rem;
-  content: '❦';
-}
-
-.auth-card .corner-ornament-br {
-  bottom: 1rem;
-  right: 1rem;
-  content: '❦';
-  transform: rotate(180deg);
-}
-
-/* RESPONSIVE */
-@media (max-width: 640px) {
-  .auth-page-wrapper {
-    padding-top: 6rem;
-    padding-bottom: 2rem;
-    /* DÜZELTME: Kenar boşluğu artık kartın kendi margin'i yerine
-       wrapper'ın padding'inden geliyor — böylece kart, width:100%
-       ile birlikte hep kapsayıcısının GERÇEK genişliğine göre
-       hesaplanıyor, taşma olmuyor. */
-    padding-left: 1rem;
-    padding-right: 1rem;
-    box-sizing: border-box;
-  }
-
-  .auth-card {
-    padding: 2rem 1.5rem;
-    /* Eski "margin: 0 1rem;" kaldırıldı — width:100%'in üstüne
-       margin eklemek kartı kapsayıcısından geniş yapıp sağa
-       taşırıyordu. Kenar boşluğu artık yukarıdaki wrapper padding'i
-       ile sağlanıyor. */
-  }
-
-  .form-row {
-    grid-template-columns: 1fr;
-    gap: 1rem;
-  }
-
-  .auth-header h2 {
-    font-size: 1.5rem;
-  }
-
-  .auth-icon-circle {
-    width: 70px;
-    height: 70px;
-  }
-
-  .auth-icon-circle svg {
-    font-size: 2rem;
-  }
-
-  .auth-page-wrapper::after {
-    font-size: 6rem;
-    bottom: 2rem;
-    right: 2rem;
-  }
-
-  .auth-card::after {
-    border-width: 0 20px 20px 0;
-  }
-}
-
-/* Print-friendly for registration confirmation */
-@media print {
-  .auth-page-wrapper {
-    background: var(--paper-light);
-  }
-
-  .auth-page-wrapper::before,
-  .auth-page-wrapper::after,
-  .auth-card::after {
-    display: none;
-  }
-
-  .auth-card {
-    border: 2px solid black;
-    box-shadow: none;
-  }
-}
-
-/* =====================================================================
-   TASARIM KATMANI — bordo sahne + kağıt form kartı
-   ===================================================================== */
-.auth-page-wrapper {
-  align-items: center;
-  padding-top: calc(var(--navbar-height) + clamp(1.5rem, 4vw, 3rem));
+  padding: calc(var(--navbar-height) + var(--space-section)) 1rem 3rem;
   background: var(--paper);
 }
-
-.auth-page-wrapper::before,
-.auth-page-wrapper::after { display: none; }
-
-.auth-stage {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 480px);
-  gap: clamp(1.5rem, 4vw, 3rem);
+.auth-stage.open-book-shell {
+  width: 100%;
+  max-width: 1160px;
+  padding: 0;
+  gap: 0;
   align-items: stretch;
-}
-
-.auth-stage > .auth-card { margin: 0; }
-
-.auth-card {
-  padding: clamp(1.75rem, 4vw, 3rem);
-  border: 1px solid var(--rule);
-  border-top: 4px solid var(--ember);
-  border-radius: 0 0 var(--radius-xl) var(--radius-xl);
-  background-color: var(--paper-light);
-  box-shadow: var(--shadow-lg);
-  animation: auth-card-in var(--dur-cinema) var(--ease-cinema) 120ms both;
-}
-
-.auth-card::before,
-.auth-card::after,
-.auth-card .corner-ornament-br,
-.auth-card .corner-ornament-tl { display: none; }
-
-@keyframes auth-card-in {
-  from { opacity: 0; transform: translate3d(0, 18px, 0); }
-  to   { opacity: 1; transform: none; }
-}
-
-.auth-header { margin-bottom: 2rem; }
-
-.auth-icon-circle {
-  width: 64px;
-  height: 64px;
-  border: 0;
-  background: var(--wine-soft);
-  box-shadow: none;
-}
-
-.auth-icon-circle::before { border-color: var(--rule-strong); opacity: 1; }
-.auth-icon-circle svg { color: var(--wine); font-size: 1.9rem; }
-
-.auth-header h2,
-.auth-header .typography.h3 {
-  font-family: var(--font-display);
-  font-size: clamp(1.9rem, 3vw, 2.4rem);
-  font-weight: 600;
-  letter-spacing: -0.025em;
-  color: var(--wine);
-  text-shadow: none;
-}
-
-.auth-header h2::after,
-.auth-header .typography.h3::after {
-  width: 48px;
-  height: 2px;
-  background: var(--ember);
-  opacity: 1;
-}
-
-.auth-header p,
-.auth-header .typography.body {
-  font-family: var(--font-display);
-  color: var(--ink);
-}
-
-.auth-form > .btn[type="submit"] { width: 100%; }
-
-.auth-divider::before { background: var(--rule-strong); }
-
-.divider-text {
-  background: var(--paper-light);
-  color: var(--ink-soft);
-  font-size: var(--fs-caption);
-  letter-spacing: 0.12em;
-}
-
-.auth-footer::before { background: var(--rule); }
-
-.terms-checkbox {
-  border: 1.5px solid var(--rule-strong);
+  position: relative;
+  border: 1px solid var(--paper-edge);
   border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-book-lift), 0 3px 0 var(--paper-raised), 0 5px 0 var(--paper-edge), 0 7px 0 var(--paper-raised);
 }
-
-.terms-checkbox:checked {
-  border-color: var(--ember);
-  background-color: var(--ember);
+.auth-stage > * { min-width: 0; aspect-ratio: 135 / 210; }
+.auth-stage > .auth-card.ruled-paper {
+  --ruled-margin: 1.5rem;
+  --ruled-gap: 2rem;
+  width: 100%;
+  min-height: 0;
+  padding: 2rem 2rem 2rem 2.75rem;
+  margin: 0;
+  border: 0;
+  border-left: 1px solid var(--rule);
+  border-radius: 0;
+  box-shadow: inset 16px 0 22px -20px var(--gutter-shadow);
+  background-image:
+    linear-gradient(90deg, transparent calc(var(--ruled-margin) - 1px), var(--margin-line) calc(var(--ruled-margin) - 1px), var(--margin-line) var(--ruled-margin), transparent var(--ruled-margin)),
+    repeating-linear-gradient(180deg, transparent 0, transparent calc(var(--ruled-gap) - 1px), var(--ruled-line) calc(var(--ruled-gap) - 1px), var(--ruled-line) var(--ruled-gap));
+  line-height: var(--leading-body);
+  overflow-y: auto;
+  scrollbar-width: thin;
+  overscroll-behavior: auto;
 }
-
-.terms-checkbox:focus-visible { outline-color: var(--ember-deep); }
-
-@media (max-width: 900px) {
-  .auth-stage { grid-template-columns: minmax(0, 1fr); max-width: 32rem; }
+.auth-header { margin-bottom: 1.5rem; text-align: center; }
+.auth-header .typography.h3 { font-size: var(--fs-h3); line-height: 1.3; letter-spacing: 0; }
+.auth-header .typography.body { font-family: var(--font-body); font-size: var(--fs-small); margin-top: 0.5rem; }
+.auth-icon-circle { display: grid; place-items: center; margin: 0 auto 0.75rem; width: 40px; height: 40px; color: var(--accent-strong); }
+.auth-icon-circle svg { font-size: 1.7rem; }
+.auth-card .input-wrapper { margin-bottom: 0.85rem; }
+.auth-card .input-label { font-size: var(--fs-small); font-weight: 700; }
+.auth-card .form-input { background-color: var(--paper-glass); min-height: 44px; font-size: var(--fs-body); padding: 0.5rem 0.75rem; }
+.auth-form > .btn[type="submit"] { width: 100%; min-height: 46px; padding: 0.65rem; font-size: var(--fs-small); }
+.auth-form { display: flex; flex-direction: column; }
+.auth-form .password-strength-wrapper { margin: 0 0 0.75rem; }
+.auth-card .rule-item { font-size: var(--fs-caption); }
+.auth-card .rule-item.failed { color: var(--ink-muted); }
+.auth-card > .ui-notice, .auth-form > .ui-notice { margin-bottom: 1rem; }
+.auth-result { display: grid; gap: 1.25rem; text-align: center; }
+.auth-options { display: flex; justify-content: flex-end; margin: 0 0 1rem; font-size: var(--fs-small); }
+.auth-footer { margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid var(--rule-strong); text-align: center; }
+.auth-footer .typography { font-family: var(--font-body); font-size: var(--fs-small); }
+.auth-secondary-action { margin-top: 0.75rem; }
+.auth-form > .typography.small { margin: 0.75rem 0; }
+.google-auth-wrapper { display: flex; justify-content: center; width: 100%; margin-bottom: 1rem; overflow: hidden; }
+.google-auth-wrapper > *, .google-auth-wrapper iframe { max-width: 100%; }
+.auth-divider { display: flex; align-items: center; gap: 0.75rem; margin: 0.25rem 0 1rem; }
+.auth-divider::before, .auth-divider::after { content: ''; flex: 1; height: 1px; background: var(--rule); }
+.divider-text { font-family: var(--font-ui); font-size: var(--fs-caption); color: var(--ink-muted); }
+.form-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; }
+.form-row > * { min-width: 0; }
+.terms-wrapper { display: flex; gap: 0.65rem; align-items: flex-start; margin: 0.25rem 0 1rem; }
+.terms-checkbox { flex-shrink: 0; width: 18px; height: 18px; margin-top: 0.2rem; accent-color: var(--accent-strong); cursor: pointer; }
+.terms-label { font-family: var(--font-body); font-size: var(--fs-small); line-height: 1.5; }
+.w-full { width: 100%; }
+.mb-2 { margin-bottom: 0.5rem; }
+@media (max-width: 1024px) and (min-width: 768px) {
+  .auth-stage > .auth-card.ruled-paper { padding: 1.5rem 1rem 1.5rem 2rem; }
+  .form-row { grid-template-columns: 1fr; gap: 0; }
 }
-
-@media (prefers-reduced-motion: reduce) {
-  .auth-card { animation: none; }
+@media (max-width: 767px) {
+  .auth-page-wrapper { padding: calc(var(--navbar-height) + 1.5rem) 1rem 2.5rem; }
+  .auth-stage.open-book-shell { display: block; max-width: 480px; }
+  .auth-stage > .auth-card.ruled-paper { padding: 1.5rem 1.25rem 1.5rem 2rem; }
+  .auth-header { margin-bottom: 1rem; }
+  .auth-header .typography.h3 { font-size: var(--fs-h4); }
+  .auth-icon-circle { margin-bottom: 0.5rem; }
+  .form-row { grid-template-columns: 1fr; gap: 0; }
+}
+@media print {
+  .auth-stage.open-book-shell { box-shadow: none; }
+  .auth-stage > .auth-card.ruled-paper { overflow: visible; aspect-ratio: auto; }
 }

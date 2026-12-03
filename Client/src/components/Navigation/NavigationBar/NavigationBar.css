@@ -7,7 +7,7 @@
   width: 100%;
   height: var(--navbar-height);
   z-index: 1000;
-  background-color: rgba(249, 245, 244, 0.86);
+  background-color: var(--paper-glass);
   -webkit-backdrop-filter: saturate(1.4) blur(14px);
   backdrop-filter: saturate(1.4) blur(14px);
   transition:
@@ -29,8 +29,8 @@
 }
 
 .navigation-bar.scrolled {
-  background-color: rgba(255, 251, 251, 0.94);
-  box-shadow: 0 10px 30px -18px rgba(85, 0, 42, 0.35);
+  background-color: var(--paper-glass);
+  box-shadow: var(--shadow-paper);
 }
 
 .h-full { height: 100%; }
@@ -73,7 +73,7 @@
   font-family: var(--font-display);
   font-size: 1.65rem;
   font-weight: 600;
-  letter-spacing: -0.02em;
+  letter-spacing: 0;
   color: var(--wine);
 }
 
@@ -123,7 +123,7 @@
   font-family: var(--font-ui);
   font-size: 0.875rem;
   font-weight: 500;
-  letter-spacing: 0.01em;
+  letter-spacing: 0;
   color: var(--ink);
   text-decoration: none;
   transition: color var(--dur-fast) var(--ease-out);
@@ -169,7 +169,7 @@
   height: 42px;
   flex-shrink: 0;
   border: 1px solid var(--rule);
-  border-radius: 50%;
+  border-radius: var(--radius-sm);
   background-color: var(--paper-light);
   color: var(--wine);
   text-decoration: none;
@@ -221,7 +221,7 @@
   width: 44px;
   height: 44px;
   border: 1px solid var(--rule-strong);
-  border-radius: 50%;
+  border-radius: var(--radius-sm);
   background: var(--paper-light);
   color: var(--wine);
   cursor: pointer;
