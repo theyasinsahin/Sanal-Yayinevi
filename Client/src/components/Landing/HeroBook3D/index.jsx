@@ -20,19 +20,37 @@ const FEED_OPTIONS = { limit: 10 };
 const prefersReducedMotion = () =>
   typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
-// WebGL var mı ve cihaz 3D'yi kaldırır mı? Değilse CSS 3D kitap kullanılır.
-export function canRenderWebGL() {
-  if (typeof window === 'undefined' || !window.WebGLRenderingContext) return false;
-  if (prefersReducedMotion()) return false;
-  if (navigator.connection?.saveData) return false;
-  if (navigator.deviceMemory && navigator.deviceMemory < 4) return false;
+const matches = query => typeof window !== 'undefined' && !!window.matchMedia?.(query).matches;
+
+/**
+ * Cihaza göre 3D kademesi:
+ * - 'static': WebGL yok, hareket azaltma, veri tasarrufu veya çok düşük bellek → CSS kitap.
+ * - 'light': WebGL1, < 4 GB bellek, ≤ 4 çekirdek ya da dokunmatik ekran → dpr 1, kenar yumuşatma yok.
+ * - 'full': dpr en çok 1.5.
+ * Sahne ilk karelerde yavaş kalırsa bir kademe düşülür (bkz. onSlow).
+ */
+export function heroSceneTier() {
+  if (typeof window === 'undefined' || !window.WebGLRenderingContext) return 'static';
+  if (prefersReducedMotion()) return 'static';
+  const { connection, deviceMemory, hardwareConcurrency } = navigator;
+  if (connection?.saveData) return 'static';
+  if (deviceMemory && deviceMemory < 2) return 'static';
+  let webgl2 = false;
   try {
     const canvas = document.createElement('canvas');
-    return !!(canvas.getContext('webgl2') || canvas.getContext('webgl'));
+    webgl2 = !!canvas.getContext('webgl2');
+    if (!webgl2 && !canvas.getContext('webgl')) return 'static';
   } catch {
-    return false;
+    return 'static';
   }
+  const constrained = !webgl2
+    || (deviceMemory && deviceMemory < 4)
+    || (hardwareConcurrency && hardwareConcurrency <= 4)
+    || matches('(pointer: coarse)');
+  return constrained ? 'light' : 'full';
 }
+
+export const canRenderWebGL = () => heroSceneTier() !== 'static';
 
 const authorName = book => book?.author?.fullName || book?.author?.username || book?.printedAuthor || '';
 const coverOf = book => (book?.imageUrl ? getOptimizedImage(book.imageUrl, 480, 720) : '');
@@ -41,7 +59,8 @@ const HeroBook3D = () => {
   const { books } = useBookFeed(POPULAR, true, FEED_OPTIONS);
   const navigate = useNavigate();
   const { ref, inView } = useInView({ threshold: 0.05, fallbackInView: true });
-  const [webgl] = useState(canRenderWebGL);
+  const [tier, setTier] = useState(heroSceneTier);
+  const webgl = tier !== 'static';
   const [reducedMotion] = useState(prefersReducedMotion);
   const [sceneWanted, setSceneWanted] = useState(false);
   const [sceneReady, setSceneReady] = useState(false);
@@ -93,13 +112,15 @@ const HeroBook3D = () => {
 
   const open = useCallback(() => { if (book) navigate(bookPath(book)); }, [book, navigate]);
   const markReady = useCallback(() => setSceneReady(true), []);
+  // Ölçülen kare hızı düşükse önce hafif kademeye, sonra CSS kitaba geçilir
+  const degrade = useCallback(() => setTier(current => (current === 'full' ? 'light' : 'static')), []);
   const title = book?.title || 'Betik';
   const author = authorName(book);
 
   return (
     <div
       ref={ref}
-      className={`hero-book${sceneReady ? ' is-webgl' : ''}`}
+      className={`hero-book${webgl && sceneReady ? ' is-webgl' : ''}`}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
       onFocus={() => setHovered(true)}
@@ -121,7 +142,7 @@ const HeroBook3D = () => {
           />
         </div>
 
-        {sceneWanted && (
+        {sceneWanted && webgl && (
           <Suspense fallback={null}>
             <Book3DScene
               coverUrl={coverOf(book)}
@@ -129,6 +150,8 @@ const HeroBook3D = () => {
               active={inView && pageVisible}
               onActivate={open}
               onReady={markReady}
+              quality={tier}
+              onSlow={degrade}
             />
           </Suspense>
         )}

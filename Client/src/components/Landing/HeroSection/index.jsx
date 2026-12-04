@@ -59,7 +59,7 @@ const HeroSection = ({ search, onSearchChange }) => (
         </div>
 
         <div className="hero-visual">
-          <HeroBook3D manuscript />
+          <HeroBook3D />
         </div>
       </div>
     </Container>

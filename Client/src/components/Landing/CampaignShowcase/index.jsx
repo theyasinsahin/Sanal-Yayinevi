@@ -27,7 +27,7 @@ const daysLeft = endsAt => {
 const authorName = book => book.author?.fullName || book.author?.username || book.printedAuthor || '';
 
 /**
- * Hedefe en yakın basım kampanyaları için bordo vitrin. Sorgu yalnızca
+ * Hedefe en yakın basım kampanyaları vitrini. Sorgu yalnızca
  * bölüme yaklaşıldığında atılır; gösterilecek kampanya yoksa bölüm çizilmez.
  */
 const CampaignShowcase = () => {
@@ -46,7 +46,7 @@ const CampaignShowcase = () => {
           eyebrow="Basım kampanyaları"
           titleId="campaign-showcase-title"
           title={<>Okurların desteğiyle <em>rafa yürüyen</em> kitaplar</>}
-          description="Hedefine en yakın kampanyalar. Bir kitabın basılmasına siz de ortak olun."
+          description="Hedefine en yakın kampanyalar. Bağış ya da ön siparişle bir kitabın basılmasına destek olun."
           action={<Link to="/feed" className="section-link" onClick={() => updateFilters?.('sortBy', 'closestToTarget')}>Tüm kampanyalar →</Link>}
         />
 

@@ -7,7 +7,7 @@
   "components/Registration/RegistrationPrompt.css": 1,
   "components/Settings/UserSettings/UserSettings.css": 15,
   "components/Sharing/SocialShare.css": 1,
-  "components/UI/Book3D/Book3D.css": 7,
+  "components/UI/Book3D/Book3D.css": 4,
   "pages/BookDashboard/BookDashboard.css": 1,
   "pages/DonationPage/DonationPage.css": 1,
   "pages/LeaderboardPage/LeaderboardPage.css": 2,

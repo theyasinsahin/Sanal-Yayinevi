@@ -2,11 +2,11 @@ import React from 'react';
 import './SectionHeading.css';
 
 /**
- * Dergi bölüm başlığı: "01 / Seçki" etiketi, Fraunces başlık, açıklama
- * ve sağda isteğe bağlı bağlantı. `tone="light"` bordo bantlar içindir.
+ * Bölüm başlığı: "01 / Seçki" etiketi, daktilo başlık, açıklama
+ * ve sağda isteğe bağlı bağlantı.
  */
-const SectionHeading = ({ number, eyebrow, title, titleId, description, descriptionProps = {}, action, tone = 'default', className = '' }) => (
-  <header className={`section-heading section-heading--${tone} ${className}`}>
+const SectionHeading = ({ number, eyebrow, title, titleId, description, descriptionProps = {}, action, className = '' }) => (
+  <header className={`section-heading ${className}`.trim()}>
     <div className="section-heading__text">
       {(number || eyebrow) && (
         <p className="section-heading__eyebrow">

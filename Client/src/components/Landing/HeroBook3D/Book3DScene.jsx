@@ -9,10 +9,17 @@ const token = (name, fallback) => {
   const value = typeof document === 'undefined' ? '' : getComputedStyle(document.documentElement).getPropertyValue(name).trim();
   return /^#|^rgb/.test(value) ? value : fallback;
 };
-const WINE = token('--ink', '#1f1b16');
-const WINE_DEEP = token('--ink-soft', '#3a342c');
+const INK = token('--ink', '#1f1b16');
+const INK_SOFT = token('--ink-soft', '#3a342c');
 const EMBER = token('--accent-base', '#FF4A1C');
 const PAPER = token('--paper-raised', '#fbf8f2');
+
+// Kanvas çizimleri için mürekkep tonunda saydam renk
+const inkAlpha = alpha => {
+  const hex = /^#([0-9a-f]{6})$/i.exec(INK);
+  const n = parseInt(hex ? hex[1] : '1f1b16', 16);
+  return `rgba(${n >> 16}, ${(n >> 8) & 255}, ${n & 255}, ${alpha})`;
+};
 
 const BOOK = { w: 2, h: 3, d: 0.38, board: 0.035 };
 const FLIP_MS = 1300;
@@ -29,7 +36,7 @@ function makePageEdgeTexture() {
   ctx.fillStyle = PAPER;
   ctx.fillRect(0, 0, 64, 256);
   for (let y = 0; y < 256; y += 3) {
-    ctx.fillStyle = `rgba(87, 74, 74, ${0.08 + Math.random() * 0.1})`;
+    ctx.fillStyle = inkAlpha(0.06 + Math.random() * 0.08);
     ctx.fillRect(0, y, 64, 1);
   }
   const texture = new THREE.CanvasTexture(canvas);
@@ -37,15 +44,15 @@ function makePageEdgeTexture() {
   return texture;
 }
 
-// Zemin gölgesi: yumuşak bordo elips
+// Zemin gölgesi: yumuşak mürekkep elipsi
 function makeShadowTexture() {
   const canvas = document.createElement('canvas');
   canvas.width = 256;
   canvas.height = 256;
   const ctx = canvas.getContext('2d');
   const gradient = ctx.createRadialGradient(128, 128, 0, 128, 128, 128);
-  gradient.addColorStop(0, 'rgba(85, 0, 42, 0.45)');
-  gradient.addColorStop(1, 'rgba(85, 0, 42, 0)');
+  gradient.addColorStop(0, inkAlpha(0.35));
+  gradient.addColorStop(1, inkAlpha(0));
   ctx.fillStyle = gradient;
   ctx.fillRect(0, 0, 256, 256);
   return new THREE.CanvasTexture(canvas);
@@ -156,22 +163,22 @@ function Book({ coverUrl, flipKey, pointer, onActivate, onReady }) {
       {/* Ön kapak */}
       <mesh position={[0, 0, half - BOOK.board / 2]}>
         <boxGeometry args={[BOOK.w, BOOK.h, BOOK.board]} />
-        <meshStandardMaterial attach="material-0" color={WINE} roughness={0.6} />
-        <meshStandardMaterial attach="material-1" color={WINE} roughness={0.6} />
-        <meshStandardMaterial attach="material-2" color={WINE} roughness={0.6} />
-        <meshStandardMaterial attach="material-3" color={WINE} roughness={0.6} />
+        <meshStandardMaterial attach="material-0" color={INK} roughness={0.6} />
+        <meshStandardMaterial attach="material-1" color={INK} roughness={0.6} />
+        <meshStandardMaterial attach="material-2" color={INK} roughness={0.6} />
+        <meshStandardMaterial attach="material-3" color={INK} roughness={0.6} />
         <meshStandardMaterial attach="material-4" ref={coverMaterial} color="#ffffff" roughness={0.45} metalness={0.02} />
-        <meshStandardMaterial attach="material-5" color={WINE} roughness={0.6} />
+        <meshStandardMaterial attach="material-5" color={INK} roughness={0.6} />
       </mesh>
       {/* Arka kapak */}
       <mesh position={[0, 0, -half + BOOK.board / 2]}>
         <boxGeometry args={[BOOK.w, BOOK.h, BOOK.board]} />
-        <meshStandardMaterial color={WINE_DEEP} roughness={0.55} />
+        <meshStandardMaterial color={INK_SOFT} roughness={0.55} />
       </mesh>
       {/* Sırt + turuncu şerit */}
       <mesh position={[-BOOK.w / 2 + BOOK.board / 2, 0, 0]}>
         <boxGeometry args={[BOOK.board, BOOK.h, BOOK.d]} />
-        <meshStandardMaterial color={WINE_DEEP} roughness={0.5} />
+        <meshStandardMaterial color={INK_SOFT} roughness={0.5} />
       </mesh>
       <mesh position={[-BOOK.w / 2 - 0.001, BOOK.h * 0.32, 0]}>
         <boxGeometry args={[0.004, 0.12, BOOK.d * 0.98]} />
@@ -192,7 +199,27 @@ function Shadow() {
   );
 }
 
-export default function Book3DScene({ coverUrl, flipKey, active, onActivate, onReady }) {
+// İlk karelerden sonra ortalama kare süresini ölçer; 30 fps'in altında kalınırsa bir kez onSlow çağrılır.
+const WARMUP_FRAMES = 30;
+const SAMPLE_FRAMES = 90;
+const SLOW_FRAME_S = 1 / 30;
+
+function FrameBudget({ onSlow }) {
+  const sample = useRef({ frames: 0, total: 0, done: false });
+  useFrame((_, delta) => {
+    const s = sample.current;
+    if (s.done) return;
+    s.frames += 1;
+    if (s.frames <= WARMUP_FRAMES) return;
+    s.total += Math.min(delta, 0.25); // sekme değişimi gibi tek seferlik sıçramalar sınırlanır
+    if (s.frames - WARMUP_FRAMES < SAMPLE_FRAMES) return;
+    s.done = true;
+    if (s.total / SAMPLE_FRAMES > SLOW_FRAME_S) onSlow?.();
+  });
+  return null;
+}
+
+export default function Book3DScene({ coverUrl, flipKey, active, onActivate, onReady, quality = 'full', onSlow }) {
   const pointer = useRef({ x: 0, y: 0 });
 
   // İmleç konumu (yalnızca fare): -1..1 aralığına normalize
@@ -210,9 +237,9 @@ export default function Book3DScene({ coverUrl, flipKey, active, onActivate, onR
     <Canvas
       className="hero-book-canvas"
       frameloop={active ? 'always' : 'never'}
-      dpr={[1, 1.5]}
+      dpr={quality === 'full' ? [1, 1.5] : 1}
       camera={{ position: [0, 0.1, 7.4], fov: 32 }}
-      gl={{ antialias: true, alpha: true, powerPreference: 'low-power' }}
+      gl={{ antialias: quality === 'full', alpha: true, powerPreference: 'low-power' }}
       aria-hidden="true"
     >
       <ambientLight intensity={0.55} color="#fff3ec" />
@@ -220,9 +247,11 @@ export default function Book3DScene({ coverUrl, flipKey, active, onActivate, onR
       <directionalLight position={[-3.5, 4, 5]} intensity={2.2} color="#fff1e6" />
       {/* Sinematik turuncu kenar ışığı (sağ arka) */}
       <directionalLight position={[4, 1.5, -3]} intensity={1.6} color={EMBER} />
-      <pointLight position={[0, -2, 3]} intensity={0.6} color="#F3E4EA" />
+      <pointLight position={[0, -2, 3]} intensity={0.6} color={PAPER} />
       <Book coverUrl={coverUrl} flipKey={flipKey} pointer={pointer} onActivate={onActivate} onReady={onReady} />
       <Shadow />
+      {/* Kademe değişince ölçüm yeniden başlar */}
+      <FrameBudget key={quality} onSlow={onSlow} />
     </Canvas>
   );
 }
