@@ -103,7 +103,7 @@ const ParagraphRenderer = ({
         return (
           <div
             key={i}
-            className={`paragraph-block ${isBookmarked ? 'has-bookmark' : ''}`}
+            className={`paragraph-block${segment.index === 0 ? ' paragraph-block--first' : ''}${isBookmarked ? ' has-bookmark' : ''}`}
             ref={(el) => { blockRefs.current[segment.index] = el; }}
             tabIndex={0}
             onKeyDown={(e) => handleKeyDown(e, segment.index)}

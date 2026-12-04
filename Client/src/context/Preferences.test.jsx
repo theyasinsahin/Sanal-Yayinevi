@@ -22,10 +22,29 @@ test('valid font size changes persist and unsupported values leave the reader un
   act(() => result.current.saveFontSize('huge'));
   expect(result.current.fontSize).toBe('sm');
 });
+test('the reading font defaults to the book serif and a typewriter choice persists on <html>', () => {
+  const { result } = renderHook(useReadingPreferences, { wrapper: ReadingPreferencesProvider });
+  expect(result.current.readingFont).toBe('book');
+  expect(document.documentElement).toHaveAttribute('data-reading-font', 'book');
+  act(() => result.current.saveReadingFont('typewriter'));
+  expect(localStorage.getItem('app_reading_font')).toBe('typewriter');
+  expect(document.documentElement).toHaveAttribute('data-reading-font', 'typewriter');
+  act(() => result.current.saveReadingFont('comic'));
+  expect(result.current.readingFont).toBe('typewriter');
+});
+test('a saved typewriter font is restored and an unknown one falls back to the book serif', () => {
+  localStorage.setItem('app_reading_font', 'typewriter');
+  const { result, unmount } = renderHook(useReadingPreferences, { wrapper: ReadingPreferencesProvider });
+  expect(result.current.readingFont).toBe('typewriter');
+  unmount();
+  localStorage.setItem('app_reading_font', 'gothic');
+  expect(renderHook(useReadingPreferences, { wrapper: ReadingPreferencesProvider }).result.current.readingFont).toBe('book');
+});
 test('unavailable browser storage still allows the reader to initialize', () => {
   jest.spyOn(Storage.prototype, 'getItem').mockImplementation(() => { throw new Error('Blocked'); });
   const { result } = renderHook(useReadingPreferences, { wrapper: ReadingPreferencesProvider });
   expect(result.current.fontSize).toBe('md');
+  expect(result.current.readingFont).toBe('book');
 });
 test('catalog filter updates keep previous search and classification selections', () => {
   const { result } = renderHook(useFilters, { wrapper: FiltersProvider });

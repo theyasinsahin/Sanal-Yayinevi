@@ -8,6 +8,11 @@
 /* Display: Special Elite (Apache-2.0, tek ağırlık 400). Cutive Mono elendi: lang="tr" iken locl
    küçük i'yi İ çiziyor, ş/Ş virgüllü (ș) — Türkçe için hatalı. */
 @import '@fontsource/special-elite/400.css';
+/* Okuma fontu (kitap serif, OFL). Dosyalar yalnızca bölüm metni çizilirken indirilir. */
+@import '@fontsource/literata/400.css';
+@import '@fontsource/literata/400-italic.css';
+@import '@fontsource/literata/700.css';
+@import '@fontsource/literata/700-italic.css';
 
 /* To try a new accent, change --accent-base only below.
    All component accents derive from it. Paper/ink base tokens can be overridden for a future night theme. */
@@ -195,6 +200,9 @@
   --shadow-book-feature: var(--shadow-lg);
   --book-sheen: linear-gradient(90deg, var(--gutter-shadow), transparent 8%);
   --font-reading: var(--font-body);
+  /* Okuyucudaki bölüm metni: varsayılan kitap serif, Ayarlar'dan daktilo seçilebilir. */
+  --font-book: 'Literata', Georgia, 'Times New Roman', serif;
+  --font-reader: var(--font-book);
   --fs-display: 4.5rem;
   --fs-h1: 2.75rem;
   --fs-h2: 2.25rem;
@@ -214,6 +222,8 @@
   --dur-cinema: 1100ms;
   --paper-grain: var(--grain);
 }
+/* Okuma fontu tercihi: ReadingPreferencesContext <html data-reading-font> yazar. */
+:root[data-reading-font="typewriter"] { --font-reader: var(--font-body); }
 
 
 /* === TEMEL === */

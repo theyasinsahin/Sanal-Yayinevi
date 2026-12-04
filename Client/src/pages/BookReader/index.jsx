@@ -31,6 +31,7 @@ import { useAuth } from '../../context/AuthContext';
 
 import { useReadingTracker } from '../../hooks/useReadingTracker';
 import { useReaderProgress } from '../../hooks/useReaderProgress';
+import { chapterFolio, runningHead } from '../../utils/readerFolio';
 
 const BookReaderContent = ({ resolvedId, resolvedChapterId } = {}) => {
   const params = useParams();
@@ -371,7 +372,9 @@ const BookReaderContent = ({ resolvedId, resolvedChapterId } = {}) => {
         {/* CHAPTER READING MODE — Tek bölüm göster */}
         {missingSharedChapter && <p className="ui-notice" role="status">Paylaşılan bölüm bulunamadı. Kitabın diğer bölümlerini okuyabilirsiniz.</p>}
         {chapterId && (
-          <div className="chapter-reading-mode" data-running-head={book?.title || undefined} data-folio={currentChapterIndex + 1}>
+          <div className="chapter-reading-mode">
+            {/* Dizgi sayfası süsleri: ekran okuyucular başlığı ve bölüm etiketini zaten duyar. */}
+            <p className="reader-running-head" aria-hidden="true">{runningHead(book?.title, currentChapter.title)}</p>
 
             {/* Bölüm Başlığı */}
             <div className="chapter-header">
@@ -403,6 +406,8 @@ const BookReaderContent = ({ resolvedId, resolvedChapterId } = {}) => {
               onSetBookmark={handleSetBookmark}
               onRemoveBookmark={user ? handleRemoveBookmark : null}
             />}
+
+            <p className="reader-folio" aria-hidden="true">{chapterFolio(chapters, currentChapterIndex)}</p>
 
             {/* Bölüm Navigasyonu */}
             <div className="chapter-navigation">

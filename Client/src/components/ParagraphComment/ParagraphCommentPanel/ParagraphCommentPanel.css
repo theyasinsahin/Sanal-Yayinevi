@@ -85,10 +85,9 @@
 
 .pcpanel-skeleton {
   height: 56px;
-  background: var(--rule);
   border-radius: var(--radius-sm);
   animation: shimmer 1.5s infinite;
-  background: linear-gradient(90deg, var(--rule) 25%, var(--rule) 50%, var(--rule) 75%);
+  background: linear-gradient(90deg, var(--paper-deep) 25%, var(--paper-raised) 50%, var(--paper-deep) 75%);
   background-size: 200% 100%;
 }
 

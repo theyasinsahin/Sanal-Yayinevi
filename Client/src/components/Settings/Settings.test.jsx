@@ -72,6 +72,17 @@ test('reading size persists across remounts; theme and language controls are abs
   expect(screen.getByLabelText('Büyük')).toBeChecked();
 });
 
+test('the reading font can switch from the book serif to the typewriter', async () => {
+  show();
+  fireEvent.click(screen.getByRole('button', { name: 'Görünüm' }));
+  expect(screen.getByLabelText('Kitap (serif)')).toBeChecked();
+  expect(screen.queryByRole('button', { name: 'Kaydet' })).not.toBeInTheDocument();
+  fireEvent.click(screen.getByLabelText('Daktilo'));
+  fireEvent.click(screen.getByRole('button', { name: 'Kaydet' }));
+  expect(localStorage.getItem('app_reading_font')).toBe('typewriter');
+  await waitFor(() => expect(document.documentElement).toHaveAttribute('data-reading-font', 'typewriter'));
+});
+
 test('author settings use real genres and send only supported fields', async () => {
   const genre = { id: 'genre-1', name: 'Roman', isActive: true, slug: 'roman', group: 'FICTION', sortOrder: 0, description: '', iconUrl: '', hexColor: '#000', createdAt: '', updatedAt: '' };
   const authorSettings = { copyrightNote: 'Telif notum', weeklyWordGoal: 200, preferredGenres: ['Roman'] };
