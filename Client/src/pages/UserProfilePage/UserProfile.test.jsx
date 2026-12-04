@@ -166,3 +166,21 @@ test('visitors do not see the Aktiflik tab', () => {
   show();
   expect(screen.queryByRole('button', { name: 'Aktiflik' })).not.toBeInTheDocument();
 });
+
+describe('library card', () => {
+  test('the card names the member and stamps the join month without exposing the account id', () => {
+    profile = { ...profile, id: '665f1c2ab4d3e9a1c0ffee42', createdAt: '2026-11-03T10:00:00.000Z' };
+    show();
+    expect(screen.getByText('Okuyucu kartı')).toBeInTheDocument();
+    expect(screen.getByText('Üye: @owner')).toBeInTheDocument();
+    expect(screen.getByText('Kayıt: Kasım 2026')).toBeInTheDocument();
+    expect(screen.queryByText(/C0FFEE42|No\./i)).not.toBeInTheDocument();
+  });
+
+  test('a private profile seen by a visitor shows no join stamp', () => {
+    useAuth.mockReturnValue({ user: { id: 'visitor' } });
+    profile = { ...profile, canViewProfile: false, createdAt: '2026-11-03T10:00:00.000Z' };
+    show();
+    expect(screen.queryByText(/Kayıt:/)).not.toBeInTheDocument();
+  });
+});

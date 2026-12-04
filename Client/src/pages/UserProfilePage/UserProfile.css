@@ -1080,39 +1080,36 @@
   box-shadow: var(--shadow-paper);
   animation: card-slide-in 420ms cubic-bezier(.2,.7,.2,1) both;
 }
-.profile-header-card::before {
-  content: attr(data-card-label);
+.library-card-strip {
   position: absolute; inset: 0 0 auto 0;
+  display: flex; justify-content: space-between; align-items: baseline; gap: 1rem;
   padding: 0.7rem 1.25rem 0.55rem;
-  font-family: var(--font-ui); font-size: 0.72rem; letter-spacing: 0.28em;
+  font-family: var(--font-ui); font-size: 0.75rem; letter-spacing: 0.2em; text-transform: uppercase;
   color: var(--accent-strong);
   border-bottom: 2px solid var(--accent);
   background: radial-gradient(circle at 50% 0, var(--paper) 0 4px, transparent 5px) 0 -1px / 14px 8px repeat-x;
 }
-.profile-header-card[data-card-no]::after {
-  content: attr(data-card-no);
-  position: absolute; top: 0.7rem; right: 1.25rem;
-  font-family: var(--font-ui); font-size: 0.72rem; letter-spacing: 0.14em; color: var(--ink-muted);
-}
-.profile-header-card .avatar-wrapper-lg {
+.library-card-member { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; letter-spacing: 0.08em; text-transform: none; color: var(--ink-muted); }
+/* Fotoğraf baskısı: köşe yapıştırıcıları kırpılmasın diye dış çerçevede; hover büyütmesi içteki avatarda kalır. */
+.profile-header-card .profile-photo {
   position: relative; padding: 6px; background: var(--paper);
   box-shadow: var(--shadow-md); transform: rotate(-2deg);
 }
-.profile-header-card .avatar-wrapper-lg::before, .profile-header-card .avatar-wrapper-lg::after {
+.profile-header-card .profile-photo.is-editing { transform: none; }
+.profile-header-card .profile-photo::before, .profile-header-card .profile-photo::after {
   content: ""; position: absolute; width: 18px; height: 18px; z-index: 1;
   border: 3px solid var(--ink-soft);
 }
-.profile-header-card .avatar-wrapper-lg::before { top: -3px; left: -3px; border-right: 0; border-bottom: 0; }
-.profile-header-card .avatar-wrapper-lg::after { bottom: -3px; right: -3px; border-left: 0; border-top: 0; }
+.profile-header-card .profile-photo::before { top: -3px; left: -3px; border-right: 0; border-bottom: 0; }
+.profile-header-card .profile-photo::after { bottom: -3px; right: -3px; border-left: 0; border-top: 0; }
+.profile-header-card .avatar-wrapper-lg { border: 0; outline: 0; border-radius: var(--radius-sm); }
+.profile-joined-stamp { align-self: flex-start; margin: 0.35rem 0 0.25rem; font-size: 0.72rem; }
 .profile-header-card .profile-stats-row { border-top: 1px dashed var(--ink-faint); border-bottom: 1px dashed var(--ink-faint); }
 .profile-header-card .stat-value { font-family: var(--font-ui); font-variant-numeric: tabular-nums; }
 .profile-header-card .stat-label { font-family: var(--font-ui); text-transform: uppercase; letter-spacing: 0.12em; font-size: 0.68rem; }
 .profile-header-card .stat-divider { background: var(--ink-faint); }
-.profile-header-card .other-actions .btn,
-.profile-header-card .other-actions button {
-  border: 2px solid var(--accent-strong); color: var(--accent-strong); background: transparent;
-  text-transform: uppercase; letter-spacing: 0.14em; transform: rotate(-1deg);
-}
+/* Damga yazısı; renk, hover ve disabled durumları Button varyantından gelir. */
+.profile-header-card .other-actions .btn { text-transform: uppercase; letter-spacing: 0.1em; }
 .tabs-wrapper {
   display: flex; gap: 0.3rem; flex-wrap: wrap; align-items: flex-end;
   border-bottom: 2px solid var(--paper-edge);
@@ -1143,5 +1140,6 @@
 @media (max-width: 640px) {
   .tabs-wrapper { flex-wrap: nowrap; overflow-x: auto; }
   .tabs-wrapper .tab-btn { flex: 0 0 auto; }
-  .profile-header-card[data-card-no]::after { display: none; }
+  .library-card-strip { padding-inline: 1rem; letter-spacing: 0.14em; }
+  .profile-joined-stamp { align-self: center; }
 }

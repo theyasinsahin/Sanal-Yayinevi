@@ -51,6 +51,7 @@ export const GET_USER_BY_ID = gql`
           },
           bio,
           profilePicture,
+          createdAt,
           followers{
             id
             username
