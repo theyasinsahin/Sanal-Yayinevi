@@ -433,9 +433,9 @@ const followedBooks = followedBooksData?.getFollowedBooks || [];
             )}
 
             {isMe && (
-              <Button variant="ghost" className={`tab-btn ${activeTab === 'activity' ? 'active' : ''}`} onClick={() => setActiveTab('activity')} aria-pressed={activeTab === 'activity'}>
+              <button className={`tab-btn ${activeTab === 'activity' ? 'active' : ''}`} onClick={() => setActiveTab('activity')}>
                 <TrendingUp fontSize="small" /><span>Aktiflik</span>
-              </Button>
+              </button>
             )}
 
             {isMe && (
@@ -478,7 +478,7 @@ const followedBooks = followedBooksData?.getFollowedBooks || [];
               <BookCarousel books={followedBooks} loading={false} />
             )}
 
-            {isMe && activeTab === 'activity' && <Leaderboard />}
+            {isMe && activeTab === 'activity' && <Leaderboard variant="section" />}
 
             {isMe && activeTab === 'settings' && (
               <UserSettings

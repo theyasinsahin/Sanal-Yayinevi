@@ -17,7 +17,7 @@ jest.mock('../../components/Books/PrintedReadingLibrary', () => ({ __esModule: t
 jest.mock('../../components/ImageUpload', () => () => null);
 jest.mock('../../components/Quote/QuoteCard', () => ({ quote }) => <blockquote>{quote.text}</blockquote>);
 jest.mock('../../components/Settings/UserSettings', () => () => null);
-jest.mock('../../components/Score/Leaderboard', () => () => <div>Aktiflik tablosu içeriği</div>);
+jest.mock('../../components/Score/Leaderboard', () => ({ variant }) => <div data-variant={variant}>Aktiflik tablosu içeriği</div>);
 jest.mock('../../components/Follow/UserFollowButton', () => () => null);
 jest.mock('../../components/Follow/RemoveFollowerButton', () => () => null);
 jest.mock('../../components/Sharing/SocialShareButton', () => () => null);
@@ -156,7 +156,9 @@ test('the owner opens the activity ranking from the Aktiflik tab', () => {
   show();
   expect(screen.queryByText('Aktiflik tablosu içeriği')).not.toBeInTheDocument();
   fireEvent.click(screen.getByRole('button', { name: 'Aktiflik' }));
-  expect(screen.getByText('Aktiflik tablosu içeriği')).toBeInTheDocument();
+  // Profil zaten bir h1 taşıdığı için tablo bölüm başlığıyla (h2) çizilir.
+  expect(screen.getByText('Aktiflik tablosu içeriği')).toHaveAttribute('data-variant', 'section');
+  expect(screen.getByRole('button', { name: 'Aktiflik' })).toHaveClass('tab-btn', 'active');
 });
 
 test('visitors do not see the Aktiflik tab', () => {

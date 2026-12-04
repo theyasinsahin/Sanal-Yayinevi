@@ -1,3 +1,97 @@
-.leaderboard-body { min-width: 0; }
-.leaderboard-body .leaderboard-tabs { flex-wrap: wrap; }
-.leaderboard-body .leaderboard-tab { font-size: .85rem; padding: .5rem 1rem; }
+/* Aktiflik tablosu: kâğıt üstünde şeref kürsüsü ve defter satırları.
+   Sayfada da profil sekmesinde de aynı bileşen; renkler yalnızca token. */
+.leaderboard { min-width: 0; }
+
+.leaderboard-heading { margin-bottom: 1.5rem; padding-bottom: 1rem; border-bottom: 1px solid var(--rule); }
+.leaderboard-heading__title { margin: 0.35rem 0 0.25rem; font-family: var(--font-display); font-size: var(--fs-h3); font-weight: var(--font-display-weight); line-height: 1.2; color: var(--ink); }
+.leaderboard-heading__title em { font-style: normal; color: var(--accent-strong); }
+.leaderboard-heading__description { margin: 0; font-family: var(--font-body); font-size: var(--fs-small); color: var(--ink-muted); }
+
+/* Dönem seçimi: fiş sekmeleri */
+.leaderboard-periods { display: flex; flex-wrap: wrap; gap: 0.3rem; margin-bottom: 2.25rem; border-bottom: 2px solid var(--paper-edge); }
+.leaderboard-tab {
+  min-height: 40px;
+  padding: 0.5rem 1rem 0.4rem;
+  font-family: var(--font-ui); font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--ink-muted);
+  background: var(--paper-deep);
+  border: 1px solid var(--paper-edge); border-bottom: 0;
+  border-radius: var(--radius-md) var(--radius-md) 0 0;
+  cursor: pointer;
+  transition: color var(--transition-base), background var(--transition-base);
+}
+.leaderboard-tab:hover { color: var(--ink); }
+.leaderboard-tab:focus-visible { outline: 2px solid var(--accent-strong); outline-offset: 2px; }
+.leaderboard-tab.active { color: var(--ink); background: var(--paper-raised); box-shadow: inset 0 3px 0 var(--accent); }
+
+/* Kürsü: ilk üç, damgalı kâğıt kartlar */
+.leaderboard-podium { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; gap: 1rem; max-width: 40rem; margin: 0 auto 2.5rem; padding: 0; list-style: none; }
+.podium-item {
+  display: flex; flex-direction: column; align-items: center; gap: 0.45rem; min-width: 0;
+  padding: 1.1rem 0.75rem 1rem;
+  background: var(--paper-raised);
+  border: 1px solid var(--paper-edge);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-paper);
+}
+.podium-item--1 { padding-top: 1.6rem; padding-bottom: 1.5rem; border-top: 3px solid var(--accent); }
+.podium-stamp { font-size: 0.72rem; }
+.podium-item--2 .podium-stamp, .podium-item--3 .podium-stamp { color: var(--ink-muted); transform: rotate(3deg); }
+.podium-avatar-link { display: block; }
+.podium-avatar, .podium-avatar-placeholder { width: 56px; height: 56px; border-radius: 50%; border: 3px solid var(--paper); box-shadow: var(--shadow-sm); }
+.podium-avatar { display: block; object-fit: cover; }
+.podium-avatar-placeholder { display: flex; align-items: center; justify-content: center; color: var(--ink-muted); background: var(--paper-deep); }
+.podium-item--1 .podium-avatar, .podium-item--1 .podium-avatar-placeholder { width: 68px; height: 68px; }
+.podium-username {
+  display: block; max-width: 100%;
+  font-family: var(--font-ui); font-size: 0.8rem; color: var(--ink); text-decoration: none; text-align: center;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.podium-username:hover { color: var(--accent-strong); }
+.podium-points { font-family: var(--font-ui); font-size: 0.75rem; font-variant-numeric: tabular-nums; color: var(--ink-muted); }
+
+/* Defter satırları */
+.leaderboard-list { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--rule-strong); }
+.leaderboard-row { display: flex; align-items: center; gap: 0.85rem; min-height: 64px; padding: 0.6rem 0.75rem; border-bottom: 1px dashed var(--rule-strong); }
+.leaderboard-row.is-top .leaderboard-rank { color: var(--accent-strong); }
+.leaderboard-row.is-me { background: var(--paper-deep); box-shadow: inset 3px 0 0 var(--accent); }
+.leaderboard-rank { flex-shrink: 0; min-width: 3ch; font-family: var(--font-ui); font-size: 0.9rem; font-variant-numeric: tabular-nums; color: var(--ink-muted); }
+.leaderboard-user { display: flex; align-items: center; gap: 0.7rem; flex: 1; min-width: 0; color: inherit; text-decoration: none; }
+.leaderboard-user:hover .leaderboard-fullname { color: var(--accent-strong); }
+.leaderboard-avatar, .leaderboard-avatar-placeholder { flex-shrink: 0; width: 40px; height: 40px; border-radius: 50%; }
+.leaderboard-avatar { object-fit: cover; }
+.leaderboard-avatar-placeholder { display: flex; align-items: center; justify-content: center; color: var(--ink-muted); background: var(--paper-deep); }
+.leaderboard-names { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.leaderboard-fullname, .leaderboard-username { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.leaderboard-fullname { font-family: var(--font-body); font-size: 0.92rem; font-weight: 700; color: var(--ink); }
+.leaderboard-username { font-family: var(--font-ui); font-size: 0.75rem; color: var(--ink-muted); }
+.leaderboard-points { flex-shrink: 0; font-family: var(--font-ui); font-size: 0.85rem; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--accent-strong); }
+
+.leaderboard-skeleton {
+  height: 64px;
+  border-bottom: 1px dashed var(--rule);
+  background: linear-gradient(90deg, var(--paper-deep) 25%, var(--paper-raised) 50%, var(--paper-deep) 75%);
+  background-size: 200% 100%;
+  animation: leaderboard-shimmer 1.5s infinite;
+}
+@keyframes leaderboard-shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+
+/* Okurun kendi sırası: kesik kenarlı fiş */
+.leaderboard-my-rank { display: flex; align-items: center; gap: 0.85rem; margin-top: 1rem; padding: 0.75rem; background: var(--paper-raised); border: 2px dashed var(--ink-faint); border-radius: var(--radius-sm); }
+.leaderboard-my-rank-label { flex: 1; font-family: var(--font-ui); font-size: 0.8rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink); }
+
+@media (max-width: 640px) {
+  .leaderboard-periods { flex-wrap: nowrap; overflow-x: auto; }
+  .leaderboard-tab { flex: 0 0 auto; padding-inline: 0.8rem; }
+  .leaderboard-podium { gap: 0.5rem; margin-bottom: 2rem; }
+  .podium-item { padding: 0.8rem 0.4rem; gap: 0.35rem; }
+  .podium-item--1 { padding-top: 1.1rem; padding-bottom: 1rem; }
+  .podium-avatar, .podium-avatar-placeholder { width: 42px; height: 42px; }
+  .podium-item--1 .podium-avatar, .podium-item--1 .podium-avatar-placeholder { width: 52px; height: 52px; }
+  .podium-username { font-size: 0.75rem; }
+  .podium-stamp { font-size: 0.66rem; }
+  .leaderboard-row { gap: 0.6rem; padding-inline: 0.4rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .leaderboard-skeleton { animation: none; }
+}
