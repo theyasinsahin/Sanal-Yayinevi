@@ -9,6 +9,7 @@ import {
   Pages, 
   Visibility as EyeIcon, 
   Comment as CommentIcon,
+  TrendingUp,
   Share,
 } from '@mui/icons-material';
 
@@ -23,6 +24,9 @@ import ReasonBadge from '../../Recommendation/ReasonBadge';
 import './BookCard.css';
 import BookFundingProgress from './BookFundingProgress';
 import { cardCategory } from './cardCategory';
+import { bookStatusStamp, estimatedReadMinutes, isPopularBook } from '../../../utils/bookStatus';
+
+const EXCERPT_LENGTH = 120;
 
 // Share dialogs are downloaded only after the visitor opens them.
 const ShareModal = lazy(() => import('../../Messaging/ShareModal'));
@@ -56,6 +60,7 @@ const BookCard = ({ book: bookProp, bookId, skeleton, reason }) => {
 
   const {
     title,
+    description,
     imageUrl,
     pageCount,
     stats,
@@ -70,6 +75,10 @@ const BookCard = ({ book: bookProp, bookId, skeleton, reason }) => {
     ? getOptimizedImage(imageUrl, 300, 450)
     : '/images/book-placeholder.svg';
   const category = cardCategory(book);
+  const readMinutes = estimatedReadMinutes(pageCount);
+  const statusStamp = bookStatusStamp(status);
+  const popular = isPopularBook(book);
+  const excerpt = description && (description.length > EXCERPT_LENGTH ? `${description.substring(0, EXCERPT_LENGTH)}...` : description);
 
   const handleBookClick = () => navigate(bookPath(book), {
     state: { catalogReturn: ['/feed', '/printed-books'].includes(location.pathname) ? location.pathname + location.search : undefined },
@@ -98,23 +107,40 @@ const BookCard = ({ book: bookProp, bookId, skeleton, reason }) => {
         </div>
 
         <div className="card-content">
-          {category && <span className="book-category">{category}</span>}
-          <Typography variant="h6" weight="bold" className="book-title" title={title}>
-            {title}
-          </Typography>
-
-
-          {reason && <div className="book-card-reason"><ReasonBadge reason={reason} /></div>}
-
-          <div className="book-author">
-            <Typography variant="caption" color="muted">Yazar:</Typography>
-            <Typography variant="caption" weight="medium" color="primary">
-              <UserProfileLink user={author}>{displayAuthor}</UserProfileLink>
+          {/* Sağ sayfa: künye, destek ve sayaçlar. Sayfa içerik kadar uzar, hiçbir bilgi kırpılmaz. */}
+          <div className="card-body">
+            {category && <span className="book-category">{category}</span>}
+            <Typography variant="h6" weight="bold" className="book-title" title={title}>
+              {title}
             </Typography>
-          </div>
 
-          {pageCount > 0 && <p className="book-page-count"><Pages aria-hidden="true" /> {pageCount} sayfa</p>}
-          {status === 'PUBLISHED' && <span className="stamp book-published">Yayımlandı</span>}
+            {reason && <div className="book-card-reason"><ReasonBadge reason={reason} /></div>}
+
+            <div className="book-author">
+              <Typography variant="caption" color="muted">Yazar:</Typography>
+              <Typography variant="caption" weight="medium" color="primary">
+                <UserProfileLink user={author}>{displayAuthor}</UserProfileLink>
+              </Typography>
+            </div>
+
+            {pageCount > 0 && (
+              <p className="book-meta">
+                <Pages aria-hidden="true" />
+                <span>{pageCount} sayfa</span>
+                <span className="book-meta-sep" aria-hidden="true">·</span>
+                <span>~{readMinutes} dk okuma</span>
+              </p>
+            )}
+
+            {(statusStamp || popular) && (
+              <div className="book-stamps">
+                {statusStamp && <span className="stamp book-status-stamp">{statusStamp}</span>}
+                {popular && <span className="stamp book-popular-stamp"><TrendingUp aria-hidden="true" />Popüler</span>}
+              </div>
+            )}
+
+            {excerpt && <p className="book-excerpt">{excerpt}</p>}
+          </div>
 
           <BookFundingProgress funding={book.fundingSummary} />
 

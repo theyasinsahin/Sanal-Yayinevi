@@ -49,28 +49,6 @@
   align-items: start;
 }
 
-/* === SOL: KAPAK + KÜNYE === */
-.left-panel {
-  position: sticky;
-  top: calc(var(--navbar-height) + 1.5rem);
-  display: flex;
-  flex-direction: column;
-  gap: 2rem;
-}
-
-.cover-wrapper {
-  display: flex;
-  justify-content: center;
-  padding: 1rem 0 1.5rem;
-}
-
-.book-cover-3d { animation: detail-cover-in var(--dur-cinema) var(--ease-cinema) both; }
-
-@keyframes detail-cover-in {
-  from { opacity: 0; transform: translate3d(0, 20px, 0) rotate(-2deg); }
-  to   { opacity: 1; transform: none; }
-}
-
 .meta-info-card {
   padding: 1.1rem 1.25rem;
   border: 1px solid var(--rule);
@@ -355,25 +333,10 @@
     gap: 2rem;
   }
 
-  .left-panel {
-    position: static;
-    flex-direction: row;
-    align-items: center;
-  }
-
-  .cover-wrapper { flex-shrink: 0; }
-  .cover-wrapper .book3d--lg { --book-w: 170px; --book-depth: 26px; }
   .meta-info-card { flex-grow: 1; }
 }
 
 @media (max-width: 600px) {
-  .left-panel {
-    flex-direction: column;
-    align-items: stretch;
-  }
-
-  .cover-wrapper { margin: 0 auto; }
-
   .action-toolbar {
     flex-direction: column;
     align-items: stretch;
@@ -387,10 +350,14 @@
 /* One real open book, then unframed content bands. */
 .book-detail-page::before { display: none; }
 .detail-open-book { max-width: 920px; margin: 0 auto 3rem; border: 1px solid var(--paper-edge); border-radius: var(--radius-sm); box-shadow: var(--shadow-book-lift), 0 3px 0 var(--paper-edge), 0 5px 0 var(--paper-raised); }
-.detail-open-book > * { aspect-ratio: 135 / 210; min-width: 0; }
+.detail-open-book > * { aspect-ratio: 135 / 210; min-width: 0; } /* oran en az yüksekliktir; uzun künye sayfayı uzatır */
 .detail-cover-page { overflow: hidden; }
+/* Geniş ekranda kapak sayfasında CSS 3D kitap durur (WebGL yok); dar ekranda düz kapak görseli. */
+.detail-cover-page--3d { overflow: visible; display: grid; place-items: center; padding: 2.5rem 1.5rem; background: var(--paper-deep); }
+.detail-cover-page--3d .detail-cover-3d { --book-w: min(72%, 280px); --book-depth: 30px; animation: detail-cover-in var(--dur-cinema) var(--ease-cinema) both; }
+@keyframes detail-cover-in { from { opacity: 0; transform: translate3d(0, 16px, 0); } to { opacity: 1; transform: none; } }
 .detail-cover-page img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.detail-title-page { display: flex; flex-direction: column; justify-content: space-between; gap: 1rem; padding: 2rem; overflow-y: auto; background-color: var(--paper-raised); }
+.detail-title-page { display: flex; flex-direction: column; justify-content: space-between; gap: 1rem; padding: 2rem; background-color: var(--paper-raised); }
 .detail-title-page .book-header { gap: 1rem; padding: 0; border: 0; }
 .detail-title-page .book-title-lg { font-size: var(--fs-h1); line-height: 1.2; }
 .detail-title-page .meta-info-card { padding: 0; border: 0; background: transparent; }
@@ -414,6 +381,8 @@
 .contents-number, .contents-pages { font-family: var(--font-ui); font-size: var(--fs-small); color: var(--ink-muted); flex-shrink: 0; }
 .contents-title { min-width: 0; overflow-wrap: anywhere; }
 .contents-leader { flex: 1; min-width: 1rem; border-bottom: 1px dotted var(--rule-strong); }
+.contents-access { display: block; margin-top: 0.2rem; font-family: var(--font-ui); font-size: var(--fs-caption); color: var(--ink-muted); }
+.contents-restricted .contents-title { color: var(--ink-muted); }
 .detail-body .comment-item { border-left: 1px solid var(--margin-line); padding-left: 1rem; }
 .detail-body .comment-content { font-family: var(--font-body); line-height: 1.8; }
 .detail-body .reply-form { background-image: var(--field-lines); }

@@ -5,22 +5,42 @@
 .book-card .card-media { position: relative; aspect-ratio: 135 / 210; min-width: 0; min-height: 0; overflow: hidden; border-radius: var(--radius-sm) 0 0 var(--radius-sm); background: var(--paper-deep); }
 .book-card .cover-image { display: block; width: 100%; height: 100%; object-fit: cover; }
 .book-card .card-media::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, transparent 80%, var(--gutter-shadow)); }
-.book-card .card-content { aspect-ratio: 135 / 210; min-width: 0; min-height: 0; overflow: hidden; display: flex; flex-direction: column; align-items: flex-start; gap: 1.3cqi; padding: 5cqi 3.6cqi 3cqi 4.5cqi; border: 1px solid var(--rule); border-left: 0; }
-.book-card .book-category { font-family: var(--font-ui); font-size: 2.1cqi; line-height: 1.3; color: var(--ink-muted); border-bottom: 1px solid var(--rule); padding-bottom: 1cqi; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.book-card .book-title { font-family: var(--font-display); font-size: 4.2cqi; font-weight: 700; line-height: 1.2; letter-spacing: 0; color: var(--ink); overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-.book-card .book-author { width: 100%; min-width: 0; display: flex; gap: .6cqi; position: relative; z-index: 2; white-space: nowrap; }
-.book-card .book-author .typography { font-family: var(--font-body); font-size: 2.6cqi; line-height: 1.3; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+/* Sağ sayfa. Yazılar hiçbir genişlikte 12px'in altına inmez (clamp). 135/210 oranı en az yüksekliktir:
+   dar kartta destek bilgisi sığmazsa sayfa uzar, hiçbir bilgi kırpılmaz. Sayaçlar her zaman en altta. */
+.book-card .card-content { aspect-ratio: 135 / 210; min-width: 0; display: flex; flex-direction: column; gap: clamp(6px, 1.6cqi, 10px); padding: clamp(10px, 4.4cqi, 24px) clamp(10px, 3.6cqi, 20px) clamp(8px, 3cqi, 16px) clamp(12px, 4.5cqi, 24px); border: 1px solid var(--rule); border-left: 0; }
+.book-card .card-body { flex: 1 1 auto; display: flex; flex-direction: column; align-items: flex-start; gap: clamp(4px, 1.3cqi, 8px); }
+.book-card .book-category { flex-shrink: 0; font-family: var(--font-ui); font-size: clamp(12px, 2.3cqi, 13px); line-height: 1.3; color: var(--ink-muted); border-bottom: 1px solid var(--rule); padding-bottom: 3px; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.book-card .book-title { flex-shrink: 0; font-family: var(--font-display); font-size: clamp(14px, 4.2cqi, 22px); font-weight: var(--font-display-weight); line-height: 1.2; letter-spacing: 0; color: var(--ink); overflow-wrap: break-word; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.book-card .book-author { flex-shrink: 0; width: 100%; min-width: 0; display: flex; gap: 4px; position: relative; z-index: 2; white-space: nowrap; }
+.book-card .book-author .typography { font-family: var(--font-body); font-size: clamp(12px, 2.6cqi, 14px); line-height: 1.3; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .book-card .book-author .typography:first-child { flex-shrink: 0; }
 .book-card .book-author a { color: var(--ink); display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.book-card .book-page-count { display: flex; align-items: center; gap: 1cqi; font-family: var(--font-ui); font-size: 2.2cqi; line-height: 1.3; color: var(--ink-muted); }
-.book-card .book-page-count svg { font-size: 2.8cqi; }
-.book-card .book-published { font-size: 2.1cqi; margin: 1cqi 0; }
-.book-card .book-card-reason { width: 100%; min-width: 0; }
-.book-card .reason-badge { display: block; padding: 0; border: 0; border-radius: 0; background: transparent; font-family: var(--font-ui); font-size: 1.85cqi; line-height: 1.3; font-weight: 400; overflow: hidden; text-overflow: ellipsis; max-width: 100%; color: var(--accent-strong); }
-.book-card .card-stats { display: flex; flex-wrap: wrap; align-items: center; gap: 1.4cqi; width: 100%; margin-top: auto; padding-top: 2cqi; border-top: 1px solid var(--rule); }
-.book-card .stat-item { display: inline-flex; align-items: center; gap: .6cqi; font-family: var(--font-ui); font-size: 1.9cqi; color: var(--ink-muted); white-space: nowrap; }
-.book-card .stat-icon { font-size: 2.5cqi; }
-.book-card .book-card-share-btn { position: relative; z-index: 2; margin-left: auto; width: 5cqi; height: 6cqi; padding: 0; flex-shrink: 0; justify-content: center; border: 0; background: transparent; cursor: pointer; }
+.book-card .book-meta { flex-shrink: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 5px; font-family: var(--font-ui); font-size: clamp(12px, 2.3cqi, 13px); line-height: 1.3; color: var(--ink-muted); }
+.book-card .book-meta svg { font-size: 14px; }
+.book-card .book-stamps { flex-shrink: 0; display: flex; flex-wrap: wrap; gap: 6px; padding: 3px 2px; }
+.book-card .book-stamps .stamp { font-size: 12px; padding: 1px 6px; border-width: 1.5px; }
+.book-card .book-stamps .stamp svg { font-size: 13px; }
+.book-card .book-status-stamp { color: var(--ink-muted); transform: rotate(-2deg); }
+.book-card .book-popular-stamp { transform: rotate(2deg); }
+/* Açıklama yalnızca geniş kartlarda; dar kartta künye ve destek bilgisine yer kalsın. */
+.book-card .book-excerpt { display: none; font-family: var(--font-body); font-size: clamp(12px, 2.4cqi, 14px); line-height: 1.5; color: var(--ink-muted); overflow: hidden; -webkit-line-clamp: 3; -webkit-box-orient: vertical; }
+@container book-card (min-width: 460px) { .book-card .book-excerpt { display: -webkit-box; } }
+/* Destek bloğu olan dar kartta özet gizlenir; tutar, hedef ve yüzde her genişlikte görünür kalır. */
+@container book-card (max-width: 519px) { .book-card .card-content:has(.book-funding-progress) .book-excerpt { display: none; } }
+/* 200px'ten dar kartta (gerçek düzenlerde en dar kart ~230px) iki sayfa yan yana 12px yazıyı taşıyamaz:
+   kitap dikey açılır, kapak üstte, künye sayfası altta tam genişlikte. */
+@container book-card (max-width: 199px) {
+  .book-card > .card-media, .book-card > .card-content { grid-column: 1 / -1; }
+  .book-card > .card-media { aspect-ratio: auto; height: calc(100cqi * 210 / 135); border-radius: var(--radius-sm) var(--radius-sm) 0 0; }
+  .book-card > .card-media::after { content: none; }
+  .book-card > .card-content { aspect-ratio: auto; border-left: 1px solid var(--rule); border-top: 0; background-image: var(--grain); }
+}
+.book-card .book-card-reason { flex-shrink: 0; width: 100%; min-width: 0; }
+.book-card .reason-badge { display: block; padding: 0; border: 0; border-radius: 0; background: transparent; font-family: var(--font-ui); font-size: 12px; line-height: 1.3; font-weight: 400; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; color: var(--accent-strong); }
+.book-card .card-stats { flex-shrink: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; width: 100%; padding-top: 6px; border-top: 1px solid var(--rule); }
+.book-card .stat-item { display: inline-flex; align-items: center; gap: 3px; font-family: var(--font-ui); font-size: 12px; color: var(--ink-muted); white-space: nowrap; }
+.book-card .stat-icon { font-size: 14px; }
+.book-card .book-card-share-btn { position: relative; z-index: 2; margin-left: auto; min-width: 28px; min-height: 28px; padding: 0; flex-shrink: 0; justify-content: center; border: 0; background: transparent; cursor: pointer; }
 .book-card .book-card-share-btn:hover { color: var(--accent-strong); }
 .book-card .book-card-open { position: absolute; inset: 0; z-index: 1; border: 0; border-radius: var(--radius-sm); background: transparent; cursor: pointer; }
 .book-card .book-card-open:focus-visible { outline: 2px solid var(--accent-strong); outline-offset: 4px; }
@@ -33,10 +53,10 @@
 .book-funding-progress progress::-moz-progress-bar { background: var(--accent); }
 .book-funding-progress p { margin: .15rem 0; overflow-wrap: anywhere; }
 .book-funding-percent { color: var(--ink-muted); }
-.book-card .book-funding-progress { font-size: 1.9cqi; line-height: 1.35; margin: .5cqi 0; }
-.book-card .book-funding-labels { gap: .5cqi; }
-.book-card .book-funding-progress progress { height: 1.2cqi; margin: 1.2cqi 0; }
-.book-card .book-funding-progress p { margin: .5cqi 0; }
+.book-card .book-funding-progress { flex-shrink: 0; font-size: 12px; line-height: 1.35; margin: 0; }
+.book-card .book-funding-labels { gap: 2px 6px; }
+.book-card .book-funding-progress progress { height: 5px; margin: 4px 0; }
+.book-card .book-funding-progress p { margin: 1px 0; }
 .book-card.skeleton { background: var(--paper-deep); cursor: default; }
 .book-card .skeleton-shimmer { position: absolute; inset: 0; background: linear-gradient(90deg, transparent, var(--paper-raised), transparent); background-size: 200% 100%; animation: book-card-shimmer 1.8s ease infinite; }
 @keyframes book-card-shimmer { to { background-position: -200% 0; } }
