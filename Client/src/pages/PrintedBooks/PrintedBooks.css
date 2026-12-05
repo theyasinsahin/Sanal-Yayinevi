@@ -262,3 +262,13 @@
   .printed-page-arrow:hover:not(:disabled),
   .printed-page-arrow:active:not(:disabled) { transform: none; }
 }
+
+/* ── Katalog çekmecesi: paneller kâğıt fiş (yalnızca sunum) ── */
+.printed-panel { border: 1px solid var(--paper-edge); border-radius: var(--radius-sm); background-color: var(--paper-raised); box-shadow: var(--shadow-paper); }
+.printed-panel h2 { font-family: var(--font-display); font-weight: var(--font-display-weight); }
+.printed-panel summary { font-family: var(--font-ui); letter-spacing: 0.04em; color: var(--ink); }
+.printed-panel summary:hover { color: var(--accent-strong); }
+.printed-panel summary:focus-visible { outline: 2px solid var(--accent-strong); outline-offset: 3px; }
+.printed-submissions li { border-bottom: 1px dashed var(--rule-strong); }
+.printed-empty { border: 2px dashed var(--ink-faint); background: var(--paper-raised); }
+.printed-empty p { font-family: var(--font-body); color: var(--ink-muted); }

@@ -52,8 +52,8 @@
 .text-green-600 { color: var(--success); }
 .bg-green-100 { background-color: var(--success-soft); }
 .bg-blue-100 { background-color: var(--wine-soft); }
-.text-blue-600 { color: var(--wine); }
-/* Tasarım katmanı: istatistik kartları */
-.admin-stat-card { border-top: 3px solid var(--wine); border-radius: 0 0 var(--radius-md) var(--radius-md); }
+.text-blue-600 { color: var(--ink); }
+/* İstatistik kartları: yoğun defter hücresi; dekor yok, sayılar sayısal hizalı */
+.admin-stat-card { background: var(--paper-raised); border: 1px solid var(--paper-edge); border-top: 3px solid var(--accent); border-radius: var(--radius-sm); box-shadow: var(--shadow-paper); }
 .admin-stat-card .typography.h3,
-.admin-stat-card .typography.h2 { font-family: var(--font-display); color: var(--ink-strong); font-variant-numeric: tabular-nums; }
+.admin-stat-card .typography.h2 { font-family: var(--font-ui); color: var(--ink); font-variant-numeric: tabular-nums; }

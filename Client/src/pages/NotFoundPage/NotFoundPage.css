@@ -27,12 +27,11 @@
   position: absolute;
   font-family: var(--font-display);
   font-size: clamp(9rem, 22vw, 17rem);
-  font-weight: 600;
-  font-style: italic;
+  font-weight: var(--font-display-weight);
   line-height: 1;
-  letter-spacing: -0.06em;
+  letter-spacing: 0;
   color: transparent;
-  -webkit-text-stroke: 1.5px var(--ember);
+  -webkit-text-stroke: 1.5px var(--accent);
   opacity: 0.85;
   user-select: none;
 }
@@ -60,19 +59,22 @@
 
 .notfound-title {
   font-size: clamp(2.5rem, 6vw, 4.5rem);
-  line-height: 0.98;
-  letter-spacing: -0.035em;
+  line-height: 1.02;
+  letter-spacing: 0;
 }
 
 .notfound-title em {
   font-style: italic;
-  font-weight: 500;
-  color: var(--ember);
+  font-weight: var(--font-display-weight);
+  color: var(--accent-strong);
 }
+
+/* Katalog fişi: sayfa raftan kayıp */
+.notfound-stamp { margin: 0; }
 
 .notfound-subtitle {
   max-width: 40ch;
-  font-family: var(--font-display);
+  font-family: var(--font-body);
   font-size: var(--fs-lead);
   font-style: italic;
   line-height: 1.55;

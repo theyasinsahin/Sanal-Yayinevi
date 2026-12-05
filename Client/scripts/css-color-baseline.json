@@ -1,6 +1,4 @@
 {
-  "components/Messaging/MessageBubble/MessageBubble.css": 20,
-  "components/Messaging/ShareModal/ShareModal.css": 2,
   "components/PersonalFoxes/PersonalFoxes.css": 1,
   "components/Quote/QuoteCard/QuoteCard.css": 2,
   "components/Quote/QuotePopup/QuotePopup.css": 10,
@@ -9,9 +7,6 @@
   "components/Sharing/SocialShare.css": 1,
   "components/UI/Book3D/Book3D.css": 4,
   "pages/BookDashboard/BookDashboard.css": 1,
-  "pages/DonationPage/DonationPage.css": 1,
   "pages/QuotesPage/QuotesPage.css": 1,
-  "pages/SessionDetail/SessionDetail.css": 4,
-  "pages/SessionsPage/SessionsPage.css": 6,
   "pages/UserProfilePage/UserProfile.css": 5
 }

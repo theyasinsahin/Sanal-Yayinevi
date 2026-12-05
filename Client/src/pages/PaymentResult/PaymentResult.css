@@ -14,7 +14,7 @@
 .result-card {
   background: var(--paper-light);
   padding: 3rem 2rem;
-  border-radius: 24px;
+  border-radius: var(--radius-sm);
   box-shadow: var(--shadow-lg);
   text-align: center;
   max-width: 480px;
@@ -91,17 +91,30 @@
   color: var(--ink);
   font-family: var(--font-ui);
 }
-/* Tasarım katmanı: ödeme sonucu */
+/* ── Makbuz: ödeme sonucu (yalnızca sunum) ──
+   Sonuç sayfası tarayıcı yönlendirmesidir, ödeme kanıtı değildir; metinler değişmez. */
 .payment-result-page { padding-top: calc(var(--navbar-height) + clamp(1.5rem, 4vw, 3rem)); }
 
 .result-card {
-  border: 1px solid var(--rule);
-  border-top: 4px solid var(--ember);
-  border-radius: 0 0 var(--radius-xl) var(--radius-xl);
-  box-shadow: var(--shadow-lg);
+  border: 1px solid var(--paper-edge);
+  border-top: 4px solid var(--accent);
+  border-radius: var(--radius-sm);
+  background-color: var(--paper-raised);
+  background-image: var(--grain);
+  box-shadow: 6px 6px 0 -1px var(--paper), 6px 6px 0 0 var(--paper-edge), var(--shadow-lg);
 }
-
 .result-card h1,
 .result-card h2,
 .result-card .typography.h3,
-.result-card .typography.h2 { font-family: var(--font-display); color: var(--wine); }
+.result-card .typography.h4,
+.result-card .typography.h2 { font-family: var(--font-display); font-weight: var(--font-display-weight); color: var(--ink); }
+
+/* İkon damga halkası */
+.icon-wrapper { border-radius: 50%; border: 3px solid currentColor; background: transparent; }
+.icon-wrapper.success, .icon-wrapper.failure { background: transparent; }
+.detail-box { border-radius: var(--radius-sm); }
+.detail-box.success { border: 1px dashed var(--rule-strong); }
+.detail-box.failure { background: var(--danger-soft); border: 2px dashed var(--danger); }
+.detail-label { color: var(--ink-muted); }
+.detail-value { font-variant-numeric: tabular-nums; }
+@media (prefers-reduced-motion: reduce) { .result-card, .result-icon { animation: none; } }

@@ -73,7 +73,7 @@
   color: var(--ink);
 }
 
-.page-masthead__aside { flex-shrink: 0; }
+.page-masthead__aside { flex-shrink: 0; max-width: 100%; overflow-wrap: anywhere; }
 
 @keyframes page-masthead-in {
   from { opacity: 0; transform: translate3d(0, 16px, 0); }

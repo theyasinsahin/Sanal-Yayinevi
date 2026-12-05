@@ -20,6 +20,7 @@ const NotFoundPage = () => (
           </div>
 
           <div className="notfound-text">
+            <p className="stamp notfound-stamp">Katalogda kayıtlı değil</p>
             <p className="eyebrow">Sayfa bulunamadı</p>
             <h1 className="notfound-title">
               Bu sayfa <em>kitapta yok.</em>

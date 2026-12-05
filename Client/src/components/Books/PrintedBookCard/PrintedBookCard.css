@@ -121,3 +121,21 @@
   .printed-book-card:hover,
   .printed-book-card--cover-only:hover .printed-book-cover { transform: none; }
 }
+
+/* ── Katalog fişi: basılı eser künyesi (yalnızca sunum) ──
+   Künye satırları daktilo yazısı; ISBN ve yıl sayısal hizalı. */
+.printed-book-card:not(.printed-book-card--cover-only) {
+  border: 1px solid var(--paper-edge);
+  border-radius: var(--radius-sm);
+  background-color: var(--paper-raised);
+  background-image: var(--grain);
+  box-shadow: var(--shadow-paper);
+}
+.printed-book-card:not(.printed-book-card--cover-only):hover { border-color: var(--rule-strong); box-shadow: var(--shadow-lg); }
+.printed-book-card:focus-visible { outline: 2px solid var(--accent-strong); outline-offset: 4px; }
+.printed-book-cover { border-radius: 2px 4px 4px 2px; background: var(--ink); }
+.printed-book-cover span { font-weight: var(--font-display-weight); color: var(--paper); }
+.printed-book-card-body .ui-badge { background: transparent; border: 2px solid var(--ink-muted); color: var(--ink-muted); font-family: var(--font-display); font-size: 0.7rem; letter-spacing: 0.04em; text-transform: uppercase; }
+.printed-book-card-body h2 { font-family: var(--font-display); font-weight: var(--font-display-weight); }
+.printed-book-card-body .printed-book-author { font-family: var(--font-body); font-weight: 600; color: var(--ink); }
+.printed-book-card-body p:not(.printed-book-author) { font-family: var(--font-ui); font-variant-numeric: tabular-nums; color: var(--ink-muted); border-top: 1px dashed var(--ink-faint); padding-top: 0.35rem; }
