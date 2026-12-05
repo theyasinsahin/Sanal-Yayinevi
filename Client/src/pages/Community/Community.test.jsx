@@ -54,4 +54,5 @@ test('contact presents bounded labelled fields and privacy notice', async () => 
 test.each(['terms', 'privacy'])('legal %s page clearly marks draft content', kind => {
   show(<LegalPage kind={kind} />); expect(screen.getByText(/Bu metin taslaktır/)).toBeInTheDocument();
   expect(screen.getByRole('navigation', { name: 'İçindekiler' })).toBeInTheDocument();
+  expect(screen.getByText('Taslak · Hukuki inceleme bekliyor')).toHaveAttribute('aria-hidden', 'true');
 });

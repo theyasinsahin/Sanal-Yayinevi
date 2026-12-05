@@ -44,34 +44,52 @@
 .community-form input, .community-form textarea { border: 1px solid var(--rule-strong); border-radius: var(--radius-md); background: var(--paper-light); }
 .community-form input:focus, .community-form textarea:focus { outline: none; border-color: var(--ember-deep); box-shadow: 0 0 0 3px var(--ember-focus); }
 
-/* ── Literary salon: letters on a reading-room board (presentation only) ── */
+/* ── Okuma salonu panosu: iğnelenmiş notlar (yalnızca sunum) ──
+   Raptiye kartın dışına taştığı için kart kırpmaz (biyografi kendi satır sınırını tutar).
+   Hukuki metinler döndürülmez; taslak uyarısı belirgin kalır. */
 .community-page h1, .community-page h2 { font-family: var(--font-display); letter-spacing: 0; }
+/* "Topluluğumuzdaki" gibi uzun tek kelimeler dar ekranda satıra sığsın */
+.community-page h1 { font-size: clamp(1.75rem, 7vw, 4.5rem); line-height: 1.05; overflow-wrap: break-word; }
 .community-page header::after { border-top-color: var(--ink); border-bottom-color: var(--paper-edge); }
 .community-eyebrow { color: var(--accent-strong); }
 .community-grid { gap: 2rem 1.75rem; padding: 1.5rem; background: var(--paper-deep); border: 1px solid var(--paper-edge); box-shadow: var(--shadow-inset); }
 .community-card {
   position: relative;
+  overflow: visible;
   border: 1px solid var(--paper-edge); border-top: 1px solid var(--paper-edge); border-radius: var(--radius-sm);
   background-color: var(--paper-raised);
   background-image: repeating-linear-gradient(to bottom, transparent 0 1.75rem, var(--ruled-line) 1.75rem calc(1.75rem + 1px));
   background-position: 0 5.5rem;
   box-shadow: var(--shadow-paper);
-  transform: rotate(-0.7deg);
+  --tilt: -0.7deg;
+  transform: rotate(var(--tilt));
 }
-.community-grid > .community-card:nth-child(3n+2) { transform: rotate(0.8deg); }
-.community-grid > .community-card:nth-child(3n) { transform: rotate(-0.2deg); }
+.community-grid > .community-card:nth-child(3n+2) { --tilt: 0.8deg; }
+.community-grid > .community-card:nth-child(3n) { --tilt: -0.2deg; }
+/* Yalnızca bağlantı olan kartlar (yazarlar) kalkar; Hakkında notları yerinde kalır */
+.community-card:hover { transform: rotate(var(--tilt)); box-shadow: var(--shadow-paper); }
+a.community-card:hover, a.community-card:focus-visible { transform: translateY(-3px); box-shadow: var(--shadow-lg); }
 .community-card::before {
   content: ""; position: absolute; top: -7px; left: 50%; width: 14px; height: 14px; margin-left: -7px;
   border-radius: 50%; background: var(--accent); box-shadow: 0 2px 3px var(--ink-shadow);
 }
-.community-card:hover { transform: rotate(0) translateY(-3px); }
 .community-card h2 { color: var(--ink); }
 .community-avatar { border-radius: var(--radius-sm); box-shadow: 0 0 0 4px var(--paper), var(--shadow-md); transform: rotate(-3deg); }
-.community-bio { font-family: var(--font-reading, var(--font-body)); font-style: italic; }
+.community-bio { font-family: var(--font-body); font-style: italic; }
 .community-cta a { border-radius: var(--radius-sm); background: transparent; color: var(--accent-strong); border: 2px solid var(--accent-strong); text-transform: uppercase; letter-spacing: 0.14em; font-family: var(--font-ui); }
 .community-cta a:hover { background: var(--accent-soft); color: var(--accent-strong); }
-.community-document section { border-left: 3px solid var(--accent-soft); }
+
+/* Hukuki metinler: düz, okunaklı sayfalar ve taslak damgası */
+.community-document section { border-left: 3px solid var(--accent-soft); transform: none; }
+.community-draft-stamp { margin: 0 0 1rem; transform: none; }
+.community-document .ui-notice--warning { border: 2px dashed currentColor; font-weight: 600; }
+
 .community-form input, .community-form textarea { border: 0; border-bottom: 1px solid var(--ink-muted); border-radius: 0; background: transparent; }
 .community-form input:focus, .community-form textarea:focus { border-bottom-color: var(--accent); box-shadow: 0 2px 0 var(--accent-ring); }
-@media (max-width: 640px) { .community-grid { padding: 1rem; } .community-card, .community-grid > .community-card:nth-child(n) { transform: none; } }
-@media (prefers-reduced-motion: reduce) { .community-card:hover { transform: none; } }
+@media (max-width: 640px) {
+  .community-grid { padding: 1rem; }
+  .community-grid > .community-card:nth-child(n) { --tilt: 0deg; }
+  .community-avatar { transform: none; }
+  .community-document section { padding: 1.25rem 1rem; }
+}
+@media (prefers-reduced-motion: reduce) { a.community-card:hover, a.community-card:focus-visible { transform: rotate(var(--tilt)); } }
