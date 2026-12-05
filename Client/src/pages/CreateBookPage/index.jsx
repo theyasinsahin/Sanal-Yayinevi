@@ -108,6 +108,10 @@ const CreateBookPage = () => {
             description="Kitabınızı taslak olarak kaydedin, bölümlerinizi yazın ve hazır olduğunuzda yayınlayın."
           />
           <div className="create-book-card">
+            <div className="manuscript-head">
+              <p className="type-label manuscript-head__label" aria-hidden="true">Elyazması · Kapak sayfası</p>
+              <p className="stamp create-book-stamp" aria-hidden="true">Taslak · Yeni elyazması</p>
+            </div>
             <form ref={formRef} onSubmit={handleSubmit} className="book-form-grid" noValidate aria-busy={creating}>
               {Object.keys(errors).some(name => name !== 'submit' && errors[name]) && (
                 <div className="create-book-errors" role="alert">
@@ -122,15 +126,18 @@ const CreateBookPage = () => {
               <div className={`form-left-col ${errors.imageUrl ? 'create-field-invalid' : ''}`} data-field="imageUrl" tabIndex={-1} aria-describedby={errors.imageUrl ? 'cover-error' : undefined}>
                 <Typography variant="h6" className="section-title">Kapak Görseli</Typography>
                 
-                <div className="cover-upload-wrapper">
-                  <ImageUpload 
-                      disabled={creating}
-                      onLoadingChange={setUploading}
-                      onError={message => setErrors(prev => ({ ...prev, imageUrl: message }))}
-                      onUploadSuccess={handleImageSuccess} 
-                      label="Kapak Yükle"
-                      currentImage={bookData.imageUrl}
-                  />
+                <div className="cover-sheet">
+                  <span className="cover-clip" aria-hidden="true" />
+                  <div className="cover-upload-wrapper">
+                    <ImageUpload
+                        disabled={creating}
+                        onLoadingChange={setUploading}
+                        onError={message => setErrors(prev => ({ ...prev, imageUrl: message }))}
+                        onUploadSuccess={handleImageSuccess}
+                        label="Kapak Yükle"
+                        currentImage={bookData.imageUrl}
+                    />
+                  </div>
                 </div>
                 {DOCKER_DEV && <Button type="button" variant="outline" disabled={creating || uploading} onClick={() => handleImageSuccess(new URL('/images/development-book-cover.svg', window.location.origin).href)}>Yerel örnek kapağı kullan</Button>}
                 {!IMAGE_UPLOAD_ENABLED && !bookData.imageUrl && <p role="alert">{DOCKER_DEV ? 'Kapak yükleme bu ortamda devre dışı. Devam etmek için yerel örnek kapağı seçebilirsiniz.' : 'Kapak yükleme bu ortamda devre dışı. Kitap oluşturmak için kapak zorunludur; yöneticinin görsel yükleme entegrasyonunu etkinleştirmesi gerekiyor.'}</p>}
