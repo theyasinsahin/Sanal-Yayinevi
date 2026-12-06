@@ -1,4 +1,4 @@
-import { frameIndexFor, frameUrl, loadOrder, nearestLoaded, overlayState, SNAP_POINTS, stillUrl } from './storyFrames';
+import { frameIndexFor, frameUrl, loadOrder, nearestLoaded, overlayState, STEP_POINTS, stillUrl } from './storyFrames';
 
 test('scroll progress maps onto the whole sequence and is clamped', () => {
   expect(frameIndexFor(-1, 150)).toBe(0);
@@ -20,9 +20,9 @@ test('the closest loaded frame stands in for one still downloading', () => {
 });
 
 test('stamps and the funding meter are complete where the scroll comes to rest', () => {
-  expect(overlayState(SNAP_POINTS[2])).toMatchObject({ publish: true, funding: false, success: false });
-  expect(overlayState(SNAP_POINTS[3])).toMatchObject({ publish: false, funding: true, success: true, fill: 1 });
-  expect(overlayState(SNAP_POINTS[4])).toMatchObject({ publish: false, funding: false, success: false });
+  expect(overlayState(STEP_POINTS[2])).toMatchObject({ publish: true, funding: false, success: false });
+  expect(overlayState(STEP_POINTS[3])).toMatchObject({ publish: false, funding: true, success: true, fill: 1 });
+  expect(overlayState(STEP_POINTS[4])).toMatchObject({ publish: false, funding: false, success: false });
 });
 
 test('local previews use file names while Cloudinary negotiates the format', () => {

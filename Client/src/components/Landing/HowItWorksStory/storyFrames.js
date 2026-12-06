@@ -9,11 +9,11 @@ export const OVERLAYS = manifest.overlays;
 
 const totalWeight = CLIPS.reduce((sum, clip) => sum + clip.weight, 0);
 
-// Her adımın bitmiş hâli: scroll bu noktalara yumuşakça oturur.
-export const SNAP_POINTS = [0, ...[0, 1, 2, 3].map(step =>
+// Adım sınırları (kare dizisinin klip ağırlıklarından); SVG sahne de aynı sınırları kullanır.
+export const STEP_POINTS = [0, ...[0, 1, 2, 3].map(step =>
   CLIPS.filter(clip => clip.step <= step).reduce((sum, clip) => sum + clip.weight, 0) / totalWeight)];
 
-export const stepAt = progress => SNAP_POINTS.slice(1, 4).filter(point => progress > point + 0.005).length;
+export const stepAt = progress => STEP_POINTS.slice(1, 4).filter(point => progress > point + 0.005).length;
 
 const clamp = value => Math.min(1, Math.max(0, value));
 

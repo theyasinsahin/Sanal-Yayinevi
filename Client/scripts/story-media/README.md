@@ -4,7 +4,8 @@ AI ile üretilen 5 klip → PNG kareler → arka plan silme → şeffaf WebP →
 Sayılar ve zamanlama tek yerde: `src/components/Landing/HowItWorksStory/storyFrames.json`.
 Ham ve ara dosyalar repo kökünde `media/story/` altındadır ve git'e girmez.
 
-Kareler yayımlanana kadar (`"published": false`) bölüm çizim yedeğiyle çalışır.
+Kareler yayımlanana kadar (`"published": false`) bölümde SVG sahne (`StoryScene`, durumları `sceneStates.js`)
+görünür. Kareler yayımlanıp yüklenince sahnenin üstünde oynar; adım sınırları (`STEP_POINTS`) ikisinde de aynıdır.
 
 ## Kurulum (bir kez)
 
