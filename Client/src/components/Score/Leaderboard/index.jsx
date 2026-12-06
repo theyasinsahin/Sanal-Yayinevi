@@ -20,8 +20,8 @@ const PERIODS = [
 ];
 
 const PODIUM_ORDER = [2, 1, 3]; // ortada birinci
-const TITLE = <>Okurların <em>şeref kürsüsü</em></>;
-const DESCRIPTION = 'En çok puan kazanan okuyucular';
+const TITLE = <>Betik'te <em>kim ne yapmış</em></>;
+const DESCRIPTION = 'Yazılan bölümler, okunan dakikalar, düşülen notlar: hepsi puan';
 
 // Google profil fotoğrafları referer görünce reddedilir; yüklenemeyen fotoğraf gizlenir,
 // yerine kişi simgesi görünür.

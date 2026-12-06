@@ -28,7 +28,7 @@ test('leaderboard profiles use public paths and a reader outside the leaders see
 test('the page has a single h1 and the period buttons report which one is selected', () => {
   show();
   expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
-  expect(screen.getByRole('region', { name: 'Okurların şeref kürsüsü' })).toBeInTheDocument();
+  expect(screen.getByRole('region', { name: "Betik'te kim ne yapmış" })).toBeInTheDocument();
   expect(screen.getByRole('button', { name: 'Genel' })).toHaveAttribute('aria-pressed', 'true');
   fireEvent.click(screen.getByRole('button', { name: 'Aylık' }));
   expect(screen.getByRole('button', { name: 'Aylık' })).toHaveAttribute('aria-pressed', 'true');
