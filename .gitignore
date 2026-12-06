@@ -39,3 +39,6 @@ Server/printed-editorial-report-*.json
 /media/
 Client/public/story-media-preview/
 __pycache__/
+
+# Local demo images (public-domain art downloaded by docker/fetch-demo-covers.py)
+Client/public/dev-covers/
