@@ -1,9 +1,11 @@
+import 'package:flutter/foundation.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import 'core/app_services.dart';
 import 'core/auth/auth_controller.dart';
+import 'core/release/release_gate.dart';
 import 'core/theme/app_theme.dart';
 import 'core/widgets/ui.dart';
 import 'features/discovery/feed_screen.dart';
@@ -50,7 +52,12 @@ class _BetikAppState extends State<BetikApp> {
         localizationsDelegates: [...GlobalMaterialLocalizations.delegates, ...quillBridgeLocalizationDelegates],
         builder: (context, child) {
           if (!services.config.isConfigured) return const _MissingConfiguration();
-          return QuillMaterialBridge(child: child ?? const SizedBox.shrink());
+          return ListenableBuilder(
+            listenable: services.release,
+            builder: (context, _) => services.release.updateRequired
+                ? UpdateRequiredScreen(config: services.release.config!, installedVersion: services.release.installedVersion)
+                : QuillMaterialBridge(child: child ?? const SizedBox.shrink()),
+          );
         },
       ),
     );
@@ -70,4 +77,29 @@ class _MissingConfiguration extends StatelessWidget {
           'Lütfen uygulamayı doğru yapılandırmayla yeniden derleyin.',
     ),
   );
+}
+
+/// Shown instead of the app when the server no longer supports this version.
+class UpdateRequiredScreen extends StatelessWidget {
+  const UpdateRequiredScreen({super.key, required this.config, required this.installedVersion, this.platform});
+  final MobileAppConfig config;
+  final String installedVersion;
+
+  /// Test hook; defaults to the running platform.
+  final TargetPlatform? platform;
+
+  @override
+  Widget build(BuildContext context) {
+    final storeUrl = config.storeUrlFor(platform ?? defaultTargetPlatform);
+    return Scaffold(
+      body: ErrorView(
+        title: 'Güncelleme gerekli',
+        message:
+            'Betik\'in bu sürümü ($installedVersion) artık desteklenmiyor. '
+            'Devam etmek için uygulamayı ${config.minimumVersion} veya daha yeni bir sürüme güncelleyin.',
+        retryLabel: 'Mağazada aç',
+        onRetry: storeUrl.isEmpty ? null : () => openExternal(context, storeUrl),
+      ),
+    );
+  }
 }

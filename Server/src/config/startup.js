@@ -1,4 +1,5 @@
 import { allowedOrigins } from '../security/httpSecurity.js';
+import { mobileConfigProblems } from '../services/mobileAppService.js';
 
 export async function requireDatabaseTransactions(connection) {
   const hello = await connection.db.admin().command({ hello: 1 });
@@ -14,6 +15,7 @@ export function validateServerEnvironment(env = process.env) {
   if (!env.JWT_SECRET || Buffer.byteLength(env.JWT_SECRET) < 32) problems.push('JWT_SECRET en az 32 bayt olmalı. Rastgele bir oturum anahtarı oluşturun.');
   if (env.NODE_ENV === 'production' && !env.CLIENT_URL) problems.push('Üretimde CLIENT_URL gerekli. HTTPS istemci origin adresini tanımlayın.');
   try { allowedOrigins(env); } catch { problems.push('CLIENT_URL / CORS_ALLOWED_ORIGINS geçersiz. Yol içermeyen origin kullanın; üretimde HTTPS gerekli.'); }
+  problems.push(...mobileConfigProblems(env));
   const port = env.PORT || '5000';
   if (!/^\d+$/.test(port) || Number(port) < 1 || Number(port) > 65535) problems.push('PORT 1–65535 arasında bir sayı olmalı.');
   if (problems.length) {
