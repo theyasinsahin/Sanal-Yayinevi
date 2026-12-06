@@ -1,6 +1,6 @@
 import ClassificationFilters from '../../components/Books/Classification/ClassificationFilters';
 import { bookPath } from '../../utils/publicPaths';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useQuery } from '@apollo/client';
 import { MainLayout } from '../../components/Layout/MainLayout';
@@ -12,6 +12,8 @@ import { Badge } from '../../components/UI/Badge';
 import PrintedBookCard from '../../components/Books/PrintedBookCard';
 import PrintedBookSubmissionForm from '../../components/Books/PrintedBookSubmissionForm';
 import { useAuth } from '../../context/AuthContext';
+import { useGridColumns } from '../../hooks/useGridColumns';
+import { PRINTED_BOOK_ROWS, PRINTED_COLUMNS } from '../../utils/catalogRows';
 import { GET_PRINTED_BOOKS, GET_MY_PRINTED_SUBMISSIONS } from '../../graphql/printedBooks';
 import './PrintedBooks.css';
 
@@ -24,11 +26,26 @@ export default function PrintedBooksPage() {
   const search = (params.get('search') || '').slice(0, 150);
   const classification = Object.fromEntries(['formats', 'genres', 'tags', 'features', 'audiences'].map(key => [key, params.getAll(key)]));
   const hasClassification = Object.values(classification).some(values => values.length);
+  // Sayfa tam PRINTED_BOOK_ROWS satırdır: sayfa boyutu sütun sayısıyla birlikte değişir. Başka kitaplar yalnızca ok ile yeni sayfa gelince görünür.
+  const columns = useGridColumns(PRINTED_COLUMNS);
+  const pageSize = columns * PRINTED_BOOK_ROWS;
   const [adding, setAdding] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [pageDirection, setPageDirection] = useState(1);
   useEffect(() => { setAdding(false); setSubmitted(false); }, [user?.id]);
-  const { data, previousData, loading, error, refetch } = useQuery(GET_PRINTED_BOOKS, { variables: { page, search, ...(hasClassification ? { classification } : {}) }, fetchPolicy: 'cache-and-network', notifyOnNetworkStatusChange: true });
+  // Ekran genişliği değişip sayfa boyutu farklılaşırsa eski sayfa numarası başka kitapları gösterirdi: başa dön.
+  const lastPageSize = useRef(pageSize);
+  useEffect(() => {
+    if (lastPageSize.current === pageSize) return;
+    lastPageSize.current = pageSize;
+    setParams(previous => {
+      if (!previous.has('page') || previous.get('page') === '1') return previous;
+      const next = new URLSearchParams(previous);
+      next.set('page', '1');
+      return next;
+    }, { replace: true, preventScrollReset: true });
+  }, [pageSize, setParams]);
+  const { data, previousData, loading, error, refetch } = useQuery(GET_PRINTED_BOOKS, { variables: { page, pageSize, search, ...(hasClassification ? { classification } : {}) }, fetchPolicy: 'cache-and-network', notifyOnNetworkStatusChange: true });
   const { data: mine, error: mineError, refetch: refreshMine } = useQuery(GET_MY_PRINTED_SUBMISSIONS, { skip: !user, fetchPolicy: 'network-only' });
   const catalog = (data || previousData)?.getPrintedBooks;
   const changePage = direction => {
@@ -67,9 +84,9 @@ export default function PrintedBooksPage() {
     {catalog && <><p className="printed-count">{catalog.total} basılı eser</p>{catalog.books.length ? <section className={`printed-catalog${catalog.totalPages > 1 ? ' printed-catalog--paginated' : ''}`} aria-label="Basılı kitap listesi" aria-busy={loading}>
       {catalog.totalPages > 1 && <button type="button" className="printed-page-arrow printed-page-arrow--previous" aria-label="Önceki kitaplar" title="Önceki kitaplar" aria-controls="printed-book-list" disabled={loading || page <= 1} onClick={() => changePage(-1)}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m14 6-6 6 6 6" /></svg></button>}
       <div className={`printed-catalog-viewport${loading ? ' is-loading' : ''}`}>
-        <div id="printed-book-list" className="printed-grid printed-grid--transition" key={`${catalog.page}:${search}:${JSON.stringify(classification)}`} style={{ '--printed-enter-x': `${pageDirection * 18}px` }}>
+        <div id="printed-book-list" className="printed-grid printed-grid--transition" key={`${catalog.page}:${pageSize}:${search}:${JSON.stringify(classification)}`} style={{ '--printed-enter-x': `${pageDirection * 18}px`, '--printed-columns': columns }}>
           {catalog.books.map(book => <PrintedBookCard key={book.id} book={book} coverOnly />)}
-          {catalog.totalPages > 1 && Array.from({ length: Math.max(0, 12 - catalog.books.length) }, (_, index) => <div key={`empty-${index}`} className="printed-grid-spacer" aria-hidden="true" />)}
+          {catalog.totalPages > 1 && Array.from({ length: Math.max(0, pageSize - catalog.books.length) }, (_, index) => <div key={`empty-${index}`} className="printed-grid-spacer" aria-hidden="true" />)}
         </div>
       </div>
       {catalog.totalPages > 1 && <button type="button" className="printed-page-arrow printed-page-arrow--next" aria-label="Sonraki kitaplar" title="Sonraki kitaplar" aria-controls="printed-book-list" disabled={loading || page >= catalog.totalPages} onClick={() => changePage(1)}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m10 6 6 6-6 6" /></svg></button>}

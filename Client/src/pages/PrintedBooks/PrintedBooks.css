@@ -114,7 +114,8 @@
 /* === RAF IZGARASI === */
 .printed-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr));
+  /* Sütun sayısı utils/catalogRows.js'ten gelir (--printed-columns); sayfa boyutuyla birlikte hep tam 2 satır. */
+  grid-template-columns: repeat(var(--printed-columns, 6), minmax(0, 1fr));
   gap: 2rem 1.5rem;
 }
 
@@ -243,16 +244,12 @@
   color: var(--ink-soft);
 }
 
-@media (max-width: 400px) {
-  .printed-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem 1rem; }
-}
-
 @media (max-width: 640px) {
   .printed-form-grid { grid-template-columns: minmax(0, 1fr); }
   .printed-isbn-row, .printed-search { flex-direction: column; align-items: stretch; gap: 0; }
   .printed-actions > .btn { white-space: normal; }
   .printed-catalog--paginated { grid-template-columns: 36px minmax(0, 1fr) 36px; gap: 0.375rem; }
-  .printed-catalog--paginated .printed-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem 1rem; }
+  .printed-grid { gap: 1.25rem 1rem; }
   .printed-page-arrow { width: 36px; height: 44px; border-radius: 18px; }
   .printed-page-arrow svg { width: 22px; height: 22px; }
 }

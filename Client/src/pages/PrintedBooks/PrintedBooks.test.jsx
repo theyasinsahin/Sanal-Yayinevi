@@ -1,6 +1,6 @@
 import React from 'react';
 import { GET_CLASSIFICATION_OPTIONS } from '../../graphql/classification';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MockedProvider } from '@apollo/client/testing';
 import { MemoryRouter, useLocation } from 'react-router-dom';
 import PrintedBooks from './index';
@@ -19,7 +19,7 @@ jest.mock('../../components/Comments/CommentList', () => ({ __esModule: true, de
 jest.mock('../../components/Books/PrintedReadingEditor', () => () => <section>Reading editor</section>);
 
 const book = { id: 'printed', title: 'Raflardaki Kitap', printedAuthor: 'Bir Yazar', publisher: 'Yayınevi', publicationYear: 2020, isbn: '9780140328721', imageUrl: '', pageCount: 200, description: 'Basılı eser için uzun bir tanıtım metni.', kind: 'PRINTED', publicationStatus: 'APPROVED', authorId: null, author: null, canEditContent: false, purchaseUrl: 'https://example.test/buy', chapters: [], myClaim: null };
-const catalog = books => ({ request: { query: GET_PRINTED_BOOKS, variables: { page: 1, search: '' } }, result: { data: { getPrintedBooks: { books, total: books.length, page: 1, totalPages: 1 } } } });
+const catalog = books => ({ request: { query: GET_PRINTED_BOOKS, variables: { page: 1, pageSize: 12, search: '' } }, result: { data: { getPrintedBooks: { books, total: books.length, page: 1, totalPages: 1 } } } });
 const mine = () => ({ request: { query: GET_MY_PRINTED_SUBMISSIONS }, result: { data: { getMyPrintedSubmissions: [] } } });
 const quotes = () => ({ request: { query: GET_QUOTES_BY_BOOK, variables: { bookId: book.id } }, result: { data: { getQuotesByBook: [] } } });
 const show = (element, mocks = []) => render(<MockedProvider mocks={mocks} addTypename={false}><MemoryRouter>{element}</MemoryRouter></MockedProvider>);
@@ -31,7 +31,7 @@ test('search updates for every character, deletion and clearing without submitti
   window.scrollTo = jest.fn();
   const prefixes = ['E', 'Ey', 'Eyr', 'Eyrü', 'Eyrük', 'Eyrüki', 'Eyrükit', 'Eyrüki', ''];
   const response = (search, page, title) => ({
-    request: { query: GET_PRINTED_BOOKS, variables: { search, page } },
+    request: { query: GET_PRINTED_BOOKS, variables: { search, page, pageSize: 12 } },
     result: { data: { getPrintedBooks: { books: [{ ...book, title }], total: 30, page, totalPages: 3 } } },
   });
   function Location() { return <output data-testid="catalog-location">{useLocation().search}</output>; }
@@ -76,7 +76,7 @@ test('side arrows preserve scroll and search params, retain books while loading 
   useAuth.mockReturnValue({ user: null });
   window.scrollTo = jest.fn();
   const response = (page, delay = 0) => ({
-    request: { query: GET_PRINTED_BOOKS, variables: { page, search: 'roman' } },
+    request: { query: GET_PRINTED_BOOKS, variables: { page, pageSize: 12, search: 'roman' } },
     delay,
     result: { data: { getPrintedBooks: {
       books: [{ ...book, id: `page-${page}`, title: `Sayfa ${page} kitabı` }],
@@ -252,4 +252,62 @@ test('admin review requires a rejection reason and approval removes the pending 
   expect(screen.getByRole('alert')).toHaveTextContent('gerekçe');
   fireEvent.click(screen.getByRole('button', { name: 'Onayla' }));
   expect(await screen.findByText('Bekleyen kitap isteği yok.')).toBeInTheDocument();
+});
+
+describe('the catalog always shows exactly two rows per page', () => {
+  // jsdom matchMedia sunmaz: min-width sorgularına yanıt veren, genişliği sonradan değiştirilebilen bir ekran taklidi.
+  let width, listeners;
+  const setViewport = value => {
+    width = value; listeners = new Set();
+    window.matchMedia = query => ({
+      get matches() { return width >= Number(/min-width:\s*(\d+)px/.exec(query)?.[1] ?? Infinity); },
+      addEventListener: (_type, listener) => listeners.add(listener),
+      removeEventListener: (_type, listener) => listeners.delete(listener),
+    });
+  };
+  afterEach(() => { delete window.matchMedia; });
+  const page = (size, current = 1, count = 1) => ({
+    request: { query: GET_PRINTED_BOOKS, variables: { page: current, pageSize: size, search: '' } },
+    result: { data: { getPrintedBooks: { books: Array.from({ length: count }, (_, index) => ({ ...book, id: `p${current}-${index}`, title: `Kitap ${current}-${index}` })), total: 40, page: current, totalPages: 4 } } },
+  });
+  // eslint-disable-next-line testing-library/no-node-access
+  const grid = () => document.getElementById('printed-book-list');
+
+  test.each([
+    [1440, 6, 12], [1000, 5, 10], [800, 4, 8], [700, 3, 6], [390, 2, 4],
+  ])('at %ipx the grid has %i columns and requests a page of %i books (2 rows)', async (viewport, columns, size) => {
+    useAuth.mockReturnValue({ user: null });
+    setViewport(viewport);
+    show(<PrintedBooks />, [page(size, 1, size)]);
+    await screen.findByRole('link', { name: /Kitap 1-0/ });
+    expect(grid().style.getPropertyValue('--printed-columns')).toBe(String(columns));
+    expect(size / columns).toBe(2);
+    // eslint-disable-next-line testing-library/no-node-access
+    expect(grid().children).toHaveLength(size);
+  });
+
+  test('a short page keeps the two-row footprint with invisible spacers so the arrows do not jump', async () => {
+    useAuth.mockReturnValue({ user: null });
+    setViewport(1000);
+    show(<PrintedBooks />, [page(10, 1, 3)]);
+    await screen.findByRole('link', { name: /Kitap 1-0/ });
+    // eslint-disable-next-line testing-library/no-node-access
+    expect(grid().children).toHaveLength(10);
+    // eslint-disable-next-line testing-library/no-node-access
+    expect(grid().querySelectorAll('.printed-grid-spacer')).toHaveLength(7);
+  });
+
+  test('resizing to a different column count returns to the first page', async () => {
+    useAuth.mockReturnValue({ user: null });
+    setViewport(1440);
+    function Location() { return <output data-testid="catalog-location">{useLocation().search}</output>; }
+    render(<MockedProvider addTypename={false} mocks={[{ ...page(12, 3, 12), request: { query: GET_PRINTED_BOOKS, variables: { page: 3, pageSize: 12, search: '' } } }, page(8, 1, 8)]}>
+      <MemoryRouter initialEntries={['/printed-books?page=3']}><PrintedBooks /><Location /></MemoryRouter>
+    </MockedProvider>);
+    await screen.findByRole('link', { name: /Kitap 3-0/ });
+    act(() => { width = 800; listeners.forEach(listener => listener()); });
+    await screen.findByRole('link', { name: /Kitap 1-0/ });
+    expect(screen.getByTestId('catalog-location')).toHaveTextContent('page=1');
+    expect(grid().style.getPropertyValue('--printed-columns')).toBe('4');
+  });
 });

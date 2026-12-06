@@ -97,7 +97,7 @@ input PrintedBookInput {
   publicationEvidenceUrl: String!
 }
 extend type Query {
-  getPrintedBooks(page: Int = 1, search: String = "", classification: ClassificationFilter): PrintedBookPage!
+  getPrintedBooks(page: Int = 1, search: String = "", classification: ClassificationFilter, pageSize: Int = 12): PrintedBookPage!
   lookupPrintedBook(isbn: String!): IsbnLookup!
   getMyPrintedSubmissions: [Book!]!
   getPrintedBookReviews: [Book!]!

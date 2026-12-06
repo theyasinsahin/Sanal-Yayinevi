@@ -279,3 +279,24 @@ test('edit approval protects unique ISBNs and existing printed quote pages', asy
   await expect(printed.reviewPrintedBookEdit({ requestId: pagesRequest.id, approve: true }, admin)).rejects.toThrow('alıntılar');
   expect((await Book.findById(book.id)).pageCount).toBe(200);
 });
+
+test('page size is configurable within bounds so clients can show exactly two rows', async () => {
+  const first = await approved();
+  const copies = Array.from({ length: 6 }, (_, index) => {
+    const { _id, ...fields } = first.toObject();
+    return { ...fields, title: `Kopya ${index}` };
+  });
+  await Book.collection.insertMany(copies.map((copy, index) => ({ ...copy, _id: new Book()._id, isbn: `9786050000${String(index).padStart(3, '0')}` })));
+  const defaults = await printed.getPrintedBooks({});
+  expect(defaults).toMatchObject({ total: 7, totalPages: 1 });
+  const small = await printed.getPrintedBooks({ pageSize: 4 });
+  expect(small.books).toHaveLength(4);
+  expect(small.totalPages).toBe(2);
+  expect((await printed.getPrintedBooks({ pageSize: 4, page: 2 })).books).toHaveLength(3);
+  const response = await graphql({ schema, source: '{getPrintedBooks(pageSize:2){total totalPages books{id}}}', contextValue: context(other) });
+  expect(response.errors).toBeUndefined();
+  expect(response.data.getPrintedBooks).toMatchObject({ total: 7, totalPages: 4 });
+  expect(response.data.getPrintedBooks.books).toHaveLength(2);
+  for (const pageSize of [0, -4, 49, 1.5]) await expect(printed.getPrintedBooks({ pageSize })).rejects.toThrow('sayfa boyutu');
+  expect(printed.PRINTED_PAGE_SIZE_DEFAULT).toBe(12);
+});
