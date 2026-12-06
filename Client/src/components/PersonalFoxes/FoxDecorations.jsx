@@ -10,7 +10,7 @@ export function foxScene(pathname) {
   if (/^\/book-reader\/|^\/kitap\/[^/]+\/(oku|bolum)(\/|$)/.test(pathname)) return { kind: 'reader', fox: 'plane', anchors: ['.chapter-number-label', '.sidebar-header h3'] };
   if (/^\/messages(\/|$)/.test(pathname)) return { kind: 'messages', fox: 'plane', anchors: [pathname === '/messages' ? '.conv-list-header' : '.chat-header', '.conv-list-header'] };
   if (pathname === '/') return { kind: 'welcome', fox: 'plane', anchors: ['.hero-title'] };
-  if (/^\/(profile|user|yazar)(\/|$)/.test(pathname)) return { kind: 'portrait', fox: 'standing', anchors: ['.profile-header-card h2'] };
+  if (/^\/(profile|user|yazar)(\/|$)/.test(pathname)) return { kind: 'portrait', fox: 'standing', anchors: ['.profile-header-card h1', '.profile-header-card h2'] };
   if (/^\/(book-detail|kitap)(\/|$)/.test(pathname)) return { kind: 'bookmark', fox: 'standing', anchors: ['.book-title-lg', '.printed-book-title', '.printed-detail h1'] };
   if (/^\/(feed|printed-books|authors)(\/|$)/.test(pathname)) return { kind: 'discovery', fox: 'plane', anchors: ['.feed-header h4', '.community-page > header h1'] };
   if (/^\/(quotes|sessions|oturum)(\/|$)/.test(pathname)) return { kind: 'conversation', fox: 'standing', anchors: ['.quotes-page-title h3', '.session-detail-header h1'] };

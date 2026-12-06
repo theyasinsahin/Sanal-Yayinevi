@@ -69,9 +69,9 @@ for (const width of [320, 393, 768, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     const unexpected = await mockCounts(page);
     await page.goto('/yazar/sayac-yazari');
-    await expect(page.locator('.profile-stats-row [title="21.530"]')).toBeVisible();
-    await expect(page.locator('.profile-stats-row [title="2.147.483.647"]')).toContainText('2,1');
-    await expectMetricsToFit(page, '.profile-stats-row, .mini-stats-row');
+    await expect(page.locator('.profile-ledger [title="21.530"]')).toBeVisible();
+    await expect(page.locator('.profile-points [title="2.147.483.647"]')).toContainText('2,1');
+    await expectMetricsToFit(page, '.profile-ledger, .profile-summary, .profile-points');
 
     // Test the actual BookCard at each supported container size, independent of viewport.
     await expect(page.locator('.book-card')).toHaveCount(values.length);
@@ -83,7 +83,7 @@ for (const width of [320, 393, 768, 1440]) {
     }
     await page.screenshot({ path: testInfo.outputPath(`profile-${width}.png`), fullPage: true });
 
-    await page.getByRole('button', { name: /Alıntılar/ }).click();
+    await page.getByRole('tab', { name: /Alıntılar/ }).click();
     await expect(page.locator('.quote-card').getByRole('button', { name: '21.530 beğeni' })).toBeVisible();
     await expectMetricsToFit(page, '.quote-card-actions');
 
