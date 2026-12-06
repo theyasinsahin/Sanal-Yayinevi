@@ -34,3 +34,8 @@ Server/.eslintcache
 Client/.eslintcache
 Server/printed-catalog-report-*.json
 Server/printed-editorial-report-*.json
+
+# "Nasıl çalışır" ham ve ara medya
+/media/
+Client/public/story-media-preview/
+__pycache__/

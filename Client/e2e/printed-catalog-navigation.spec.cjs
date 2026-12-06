@@ -12,8 +12,9 @@ async function mockCatalog(page) {
     if (operationName === 'GetPrintedBooks') {
       const current = variables.page || 1;
       if (current === 2) await new Promise(resolve => setTimeout(resolve, 350));
-      data = { getPrintedBooks: { total: 13, page: current, totalPages: 2,
-        books: Array.from({ length: current === 1 ? 12 : 1 }, (_, index) => ({
+      const size = variables.pageSize || 12;
+      data = { getPrintedBooks: { total: size + 1, page: current, totalPages: 2,
+        books: Array.from({ length: current === 1 ? size : 1 }, (_, index) => ({
           __typename: 'Book', id: `printed-${current}-${index}`, publicPath: `/kitap/printed-${current}-${index}`,
           title: `Sayfa ${current} Kitap ${index + 1}`, printedAuthor: 'Deneme Yazarı', publisher: 'Yayınevi',
           publicationYear: 2026, isbn: '', imageUrl: '', pageCount: 200, description: 'Kitap tanıtımı.',
@@ -32,6 +33,23 @@ async function mockCatalog(page) {
   });
 }
 
+// Izgarada görünen kitap kapaklarının kaç satıra dizildiği (boşluk bırakıcılar sayılmaz).
+const visibleRows = grid => grid.evaluate(element => new Set(
+  [...element.children].filter(child => child.getAttribute('aria-hidden') !== 'true').map(child => Math.round(child.getBoundingClientRect().top)),
+).size);
+
+for (const [name, size] of [['tablet', { width: 800, height: 900 }], ['phone', { width: 390, height: 844 }]]) {
+  test(`the catalog page is exactly two rows on a ${name}`, async ({ page }) => {
+    await page.setViewportSize(size);
+    await mockCatalog(page);
+    await page.goto('/printed-books?page=1');
+    await expect(page.getByRole('link', { name: 'Sayfa 1 Kitap 1 — Deneme Yazarı', exact: true })).toBeVisible();
+    const grid = page.locator('#printed-book-list');
+    expect(await visibleRows(grid)).toBe(2);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  });
+}
+
 test('side arrows preserve scroll and layout on the shorter final page', async ({ page }, testInfo) => {
   test.setTimeout(60000);
   await mockCatalog(page);
@@ -45,6 +63,7 @@ test('side arrows preserve scroll and layout on the shorter final page', async (
   const grid = page.locator('#printed-book-list');
   await grid.evaluate(element => Promise.all(element.getAnimations().map(animation => animation.finished.catch(() => {}))));
   const height = await grid.evaluate(element => element.getBoundingClientRect().height);
+  expect(await visibleRows(grid)).toBe(2);
   await grid.evaluate(element => window.scrollTo({ top: element.getBoundingClientRect().top + window.scrollY - 120, behavior: 'instant' }));
   const scrollY = await page.evaluate(() => window.scrollY);
   expect(scrollY).toBeGreaterThan(0);

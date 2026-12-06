@@ -166,8 +166,12 @@ export async function getEditReviews(user) {
   return PrintedBookEditRequest.find({ status: 'PENDING' }).sort({ createdAt: 1 }).limit(100);
 }
 
-export async function getPrintedBooks({ page = 1, search = '', classification }) {
+export const PRINTED_PAGE_SIZE_DEFAULT = 12;
+export const PRINTED_PAGE_SIZE_MAX = 48;
+
+export async function getPrintedBooks({ page = 1, search = '', classification, pageSize = PRINTED_PAGE_SIZE_DEFAULT }) {
   if (!Number.isInteger(page) || page < 1 || page > 10000) throw new Error('Geçersiz sayfa.');
+  if (!Number.isInteger(pageSize) || pageSize < 1 || pageSize > PRINTED_PAGE_SIZE_MAX) throw new Error('Geçersiz sayfa boyutu.');
   const searchText = text(search, 'Arama', 0, 150);
   const escaped = searchText.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   const filter = { kind: 'PRINTED', publicationStatus: 'APPROVED', isDeleted: false, ...await classificationFilter(classification) };
@@ -175,8 +179,8 @@ export async function getPrintedBooks({ page = 1, search = '', classification })
   if (searchText) {
     try { filter.$or.push({ isbn: normalizeIsbn(searchText) }); } catch { /* A title or author search is not an ISBN. */ }
   }
-  const [books, total] = await Promise.all([Book.find(filter).sort({ recognitionScore: -1, createdAt: -1, _id: -1 }).skip((page - 1) * 12).limit(12), Book.countDocuments(filter)]);
-  return { books, total, page, totalPages: Math.max(1, Math.ceil(total / 12)) };
+  const [books, total] = await Promise.all([Book.find(filter).sort({ recognitionScore: -1, createdAt: -1, _id: -1 }).skip((page - 1) * pageSize).limit(pageSize), Book.countDocuments(filter)]);
+  return { books, total, page, totalPages: Math.max(1, Math.ceil(total / pageSize)) };
 }
 
 export async function lookupPrintedBook(isbnValue, user) {

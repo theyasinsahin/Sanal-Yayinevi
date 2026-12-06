@@ -1,6 +1,8 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { useBookFeed } from '../../../hooks/useBookFeed';
+import { useGridColumns } from '../../../hooks/useGridColumns';
+import { FEATURED_BOOK_ROWS, FEATURED_COLUMNS, FEATURED_FETCH_LIMIT } from '../../../utils/catalogRows';
 import { Typography } from '../../UI/Typography';
 import { Button } from '../../UI/Button';
 import { Container } from '../../UI/Container';
@@ -8,13 +10,20 @@ import BookCard from '../../Books/BookCard';
 import SectionHeading from '../SectionHeading';
 import './FeaturedBooks.css';
 
-const BOOKS_PER_PAGE = 10;
+// Arama sonuçları sayfalanır; popüler vitrin ise sabit bir satır sınırıyla kesilir (FEATURED_BOOK_ROWS).
+const SEARCH_BOOKS_PER_PAGE = 10;
 
 const FeaturedBooks = ({ search = '', onClearSearch }) => {
-  const { books, loading, searchPending, error, refetch, loadMore, loadingMore, moreError, hasNextPage } = useBookFeed(
-    { search, sortBy: 'popular' }, true, { limit: BOOKS_PER_PAGE }
-  );
   const term = search.trim();
+  const columns = useGridColumns(FEATURED_COLUMNS);
+  const visibleCount = columns * FEATURED_BOOK_ROWS;
+  const { books: fetched, loading, searchPending, error, refetch, loadMore, loadingMore, moreError, hasNextPage: feedHasNextPage } = useBookFeed(
+    { search, sortBy: 'popular' }, true, { limit: term ? SEARCH_BOOKS_PER_PAGE : FEATURED_FETCH_LIMIT }
+  );
+  // Popüler vitrin: katı sınır, "daha fazla" yok. Arama: sayfalı liste.
+  const books = term ? fetched : fetched.slice(0, visibleCount);
+  const hasNextPage = term && feedHasNextPage;
+  const gridStyle = { '--featured-columns': columns };
   const isLoading = loading || searchPending;
 
   return (
@@ -33,8 +42,8 @@ const FeaturedBooks = ({ search = '', onClearSearch }) => {
         />
 
         {isLoading ? (
-          <div className="featured-books-grid">
-            {Array.from({ length: BOOKS_PER_PAGE }, (_, index) => <BookCard key={index} skeleton />)}
+          <div className="featured-books-grid" style={gridStyle}>
+            {Array.from({ length: term ? SEARCH_BOOKS_PER_PAGE : visibleCount }, (_, index) => <BookCard key={index} skeleton />)}
           </div>
         ) : error ? (
           <div className="featured-books-message" role="alert">
@@ -43,7 +52,7 @@ const FeaturedBooks = ({ search = '', onClearSearch }) => {
           </div>
         ) : books.length ? (
           <>
-            <div className={`featured-books-grid${term ? '' : ' featured-books-grid--ranked'}`}>
+            <div className={`featured-books-grid${term ? '' : ' featured-books-grid--ranked'}`} style={gridStyle}>
               {books.map((book, index) => (
                 <div className="featured-book" key={book.id}>
                   {!term && <span className="featured-book-rank" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>}
@@ -51,7 +60,7 @@ const FeaturedBooks = ({ search = '', onClearSearch }) => {
                 </div>
               ))}
             </div>
-            {moreError && <p role="alert">Diğer kitaplar yüklenemedi. Tekrar deneyin.</p>}
+            {term && moreError && <p role="alert">Diğer kitaplar yüklenemedi. Tekrar deneyin.</p>}
             {hasNextPage && (
               <div className="featured-books-more">
                 <Button variant="outline" disabled={loadingMore} onClick={loadMore}>

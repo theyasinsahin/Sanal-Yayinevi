@@ -1,0 +1,56 @@
+/* "Nasıl çalışır" SVG sahnesi: mürekkep çizgi, kâğıt dolgu, tek vurgu rengi. Renkler yalnızca token. */
+.story-scene { display: block; width: 100%; height: 100%; overflow: visible; }
+
+.story-scene .scene-desk { stroke: var(--rule-strong); stroke-width: 1.5; }
+.story-scene .scene-ink { fill: var(--ink); }
+.story-scene .scene-muted { fill: var(--ink-muted); }
+.story-scene .scene-accent { fill: var(--accent); }
+.story-scene .scene-paper-edge { fill: var(--paper-edge); }
+.story-scene .scene-paper-raised { fill: var(--paper-raised); }
+.story-scene .scene-outline { stroke: var(--ink); stroke-width: 2; }
+.story-scene .scene-ink-line { fill: none; stroke: var(--ink); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+.story-scene .scene-line { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; }
+
+/* Daktilo gövdesinin önündeki klavye tablası: koyu emayenin bir ton açığı */
+.story-scene .scene-deck { fill: color-mix(in srgb, var(--ink) 86%, var(--paper)); }
+
+/* Tuşlar: renkler <use> gölge ağacına özel özelliklerle geçer */
+.story-scene .scene-key {
+  --key-rim: color-mix(in srgb, var(--paper-edge) 70%, var(--ink-muted));
+  --key-face: var(--paper-raised);
+  --key-lip: var(--paper-edge);
+  transition: transform 60ms linear;
+}
+.story-scene .scene-key.is-pressed { --key-face: var(--paper-edge); transform: translateY(2px); }
+
+/* Kâğıt ve yazı */
+.story-scene .scene-sheet { fill: var(--paper-raised); stroke: var(--paper-edge); stroke-width: 1.5; }
+.story-scene .scene-sheet-fill { fill: var(--paper-raised); }
+.story-scene .scene-typed { font-family: var(--font-body); fill: var(--ink); }
+.story-scene .scene-caret { fill: var(--accent); }
+.story-scene .scene-bar { fill: color-mix(in srgb, var(--ink) 18%, transparent); }
+
+/* Kitap */
+.story-scene .scene-cover { fill: var(--paper-deep); }
+.story-scene .scene-title { font-family: var(--font-display); fill: var(--ink); }
+.story-scene .scene-label { font-family: var(--font-ui); fill: var(--ink-muted); }
+
+/* Mühürler */
+.story-scene .scene-stamp { fill: var(--paper-raised); stroke: var(--accent-strong); stroke-width: 2.5; }
+.story-scene .scene-stamp-text { font-family: var(--font-ui); font-weight: 600; fill: var(--accent-strong); letter-spacing: 0.06em; }
+
+/* Fişler ve makbuz */
+.story-scene .scene-slip { fill: var(--paper-raised); stroke: var(--rule-strong); stroke-width: 1.5; }
+.story-scene .scene-dash { stroke: var(--rule-strong); stroke-width: 1.5; stroke-dasharray: 4 4; }
+.story-scene .scene-percent { font-family: var(--font-display); fill: var(--accent-strong); font-variant-numeric: tabular-nums; }
+
+/* Raf */
+.story-scene .scene-wood { fill: var(--paper-deep); }
+.story-scene .scene-spine-a { fill: var(--paper-edge); }
+.story-scene .scene-spine-b { fill: var(--paper-deep); }
+.story-scene .scene-spine-c { fill: color-mix(in srgb, var(--ink) 45%, var(--paper-deep)); }
+.story-scene .scene-band { fill: color-mix(in srgb, var(--ink) 55%, transparent); }
+
+@media (prefers-reduced-motion: reduce) {
+  .story-scene .scene-key { transition: none; }
+}

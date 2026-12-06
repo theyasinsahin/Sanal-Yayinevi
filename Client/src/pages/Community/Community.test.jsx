@@ -12,7 +12,7 @@ jest.mock('../../components/Layout/MainLayout', () => ({ MainLayout: ({ children
 jest.mock('../../context/AuthContext', () => ({ useAuth: () => ({ user: null }) }));
 const show = (component, mocks = []) => render(<MockedProvider mocks={mocks} addTypename={false}><MemoryRouter>{component}</MemoryRouter></MockedProvider>);
 test('printed catalog shows a real empty state and offers authenticated submission', async () => {
-  show(<PublishedBooksPage />, [{ request: { query: GET_PRINTED_BOOKS, variables: { page: 1, search: '' } }, result: { data: { getPrintedBooks: { books: [], total: 0, page: 1, totalPages: 1 } } } }]);
+  show(<PublishedBooksPage />, [{ request: { query: GET_PRINTED_BOOKS, variables: { page: 1, pageSize: 12, search: '' } }, result: { data: { getPrintedBooks: { books: [], total: 0, page: 1, totalPages: 1 } } } }]);
   expect(await screen.findByText('Raflarımız ilk eserlerini bekliyor')).toBeInTheDocument();
   expect(screen.getByRole('link', { name: 'Kitap eklemek için giriş yapın' })).toHaveAttribute('href', '/login');
 });
