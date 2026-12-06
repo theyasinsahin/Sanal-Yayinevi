@@ -63,28 +63,14 @@
   transform: rotate(-6deg) scale(1.05);
 }
 
-.logo-wordmark {
-  display: flex;
-  flex-direction: column;
-  line-height: 1;
-}
-
 .logo-text {
   font-family: var(--font-display);
-  font-size: 1.65rem;
+  font-size: 1.9rem;
   font-weight: 600;
+  line-height: 1;
+  padding-top: 0.12em; /* Special Elite satır kutusunda yukarı oturur; simgeyle optik ortalama */
   letter-spacing: 0;
   color: var(--wine);
-}
-
-.logo-tagline {
-  margin-top: 0.3rem;
-  font-family: var(--font-ui);
-  font-size: 0.625rem;
-  font-weight: 600;
-  letter-spacing: var(--tracking-eyebrow);
-  text-transform: uppercase;
-  color: var(--ink-soft);
 }
 
 /* === MASAÜSTÜ MENÜ === */
@@ -242,6 +228,5 @@
 }
 
 @media (max-width: 480px) {
-  .logo-tagline { display: none; }
-  .logo-text { font-size: 1.45rem; }
+  .logo-text { font-size: 1.6rem; }
 }

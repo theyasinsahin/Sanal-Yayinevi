@@ -17,7 +17,7 @@ const AuthQuotePanel = ({ variant = 'login' }) => {
   const line = LINES[variant] || LINES.login;
   return (
     <aside className="auth-quote-panel" aria-hidden="true">
-      <p className="auth-quote-eyebrow">Betik · Sanal Yayınevi</p>
+      <p className="auth-quote-eyebrow">Betik</p>
       <p className="auth-quote-text">
         {line.lead} <em>{line.accent}</em>
       </p>
