@@ -588,7 +588,7 @@ class _NewsletterScreenState extends State<NewsletterScreen> {
   );
 }
 
-/// 404 (F-NAV-05).
+/// 404 (F-NAV-05): kitaptan yırtılmış bir sayfa.
 class NotFoundScreen extends StatelessWidget {
   const NotFoundScreen({super.key});
   @override
@@ -600,20 +600,23 @@ class NotFoundScreen extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
+            const _TornPageIllustration(),
+            const SizedBox(height: 22),
             Text(
-              '❝404❞',
-              style: serif(size: 54, weight: FontWeight.w700, color: BetikColors.lightSmoke),
+              'EKSİK SAYFA · 404',
+              style: sans(size: 11, weight: FontWeight.w600, color: BetikColors.bookmark, letterSpacing: 1.6),
             ),
             const SizedBox(height: 8),
             Text(
-              'Bu Sayfa Kitapta Yok',
-              style: serif(size: 22, weight: FontWeight.w700),
+              'Kitaptan yırtılmış bir sayfaya denk geldin.',
+              style: serif(size: 22, weight: FontWeight.w700, height: 1.3),
               textAlign: TextAlign.center,
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: 10),
             Text(
-              'Aradığınız sayfa taşınmış, kaldırılmış veya hiç yazılmamış olabilir.',
-              style: serif(size: 14.5, style: FontStyle.italic, color: BetikColors.graphite),
+              'Aradığın sayfa yerinde değil; hiç yazılmamış, kopmuş ya da başka bir yere taşınmış olabilir. '
+              'Hikâyeye kaldığın yerden devam edebilirsin.',
+              style: serif(size: 14.5, style: FontStyle.italic, color: BetikColors.graphite, height: 1.5),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 18),
@@ -624,5 +627,195 @@ class NotFoundScreen extends StatelessWidget {
         ),
       ),
     ),
+  );
+}
+
+/// Çiltte kalan şerit ile kopup düşmüş sayfa. Süs olduğu için ekran okuyuculardan gizlidir.
+class _TornPageIllustration extends StatelessWidget {
+  const _TornPageIllustration();
+
+  static const _stubEdge = [
+    Offset(0, 0),
+    Offset(.92, 0),
+    Offset(1, .07),
+    Offset(.94, .15),
+    Offset(.99, .25),
+    Offset(.92, .34),
+    Offset(1, .45),
+    Offset(.93, .55),
+    Offset(.99, .66),
+    Offset(.92, .76),
+    Offset(1, .87),
+    Offset(.94, .94),
+    Offset(.9, 1),
+    Offset(0, 1),
+  ];
+  static const _leafEdge = [
+    Offset(.06, 0),
+    Offset(1, 0),
+    Offset(1, 1),
+    Offset(.09, 1),
+    Offset(.02, .94),
+    Offset(.08, .88),
+    Offset(.01, .8),
+    Offset(.07, .71),
+    Offset(0, .63),
+    Offset(.08, .55),
+    Offset(.02, .47),
+    Offset(.09, .39),
+    Offset(.01, .3),
+    Offset(.08, .22),
+    Offset(.03, .13),
+    Offset(.09, .06),
+  ];
+
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(
+    key: const ValueKey('not-found-illustration'),
+    child: FittedBox(
+      fit: BoxFit.scaleDown,
+      child: SizedBox(
+        width: 300,
+        height: 250,
+        child: Stack(
+          clipBehavior: Clip.none,
+          children: [
+            // Cildin koyu kapağı şeridin arkasında görünür.
+            const Positioned(
+              left: 0,
+              top: 0,
+              bottom: 0,
+              width: 54,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  color: BetikColors.inkBlack,
+                  borderRadius: BorderRadius.horizontal(left: Radius.circular(3)),
+                ),
+              ),
+            ),
+            Positioned(
+              left: 12,
+              top: 10,
+              bottom: 10,
+              width: 78,
+              child: _tornSheet(
+                _stubEdge,
+                const Padding(
+                  padding: EdgeInsets.fromLTRB(12, 22, 6, 12),
+                  child: _Bars(widths: [1, .68, 1, .68, 1, .68, 1], alignEnd: true),
+                ),
+              ),
+            ),
+            Positioned(
+              right: 0,
+              top: 0,
+              bottom: 0,
+              width: 206,
+              child: Transform.rotate(
+                angle: .05,
+                alignment: const Alignment(-.6, -1),
+                child: _tornSheet(
+                  _leafEdge,
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(26, 24, 14, 14),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'BETİK · EKSİK SAYFA',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: sans(size: 9, color: BetikColors.ashGray, letterSpacing: 1.4),
+                        ),
+                        const SizedBox(height: 6),
+                        _OutlinedFolio(),
+                        const SizedBox(height: 8),
+                        // Sayfa kısalırsa son satırlar yarıda kesilir (sayfa zaten yırtık).
+                        const Expanded(
+                          child: ClipRect(
+                            child: OverflowBox(
+                              alignment: Alignment.topLeft,
+                              maxHeight: double.infinity,
+                              child: _Bars(widths: [.62, .86, 1, .62, .94, .86, .62]),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+
+  static Widget _tornSheet(List<Offset> edge, Widget child) => PhysicalShape(
+    clipper: _TearClipper(edge),
+    color: BetikColors.paperWhite,
+    elevation: 6,
+    shadowColor: BetikColors.inkBlack,
+    child: child,
+  );
+}
+
+class _TearClipper extends CustomClipper<Path> {
+  const _TearClipper(this.points);
+  final List<Offset> points;
+
+  @override
+  Path getClip(Size size) {
+    final path = Path()..moveTo(points.first.dx * size.width, points.first.dy * size.height);
+    for (final p in points.skip(1)) {
+      path.lineTo(p.dx * size.width, p.dy * size.height);
+    }
+    return path..close();
+  }
+
+  @override
+  bool shouldReclip(_TearClipper old) => old.points != points;
+}
+
+/// Yalnızca çerçevesi çizilmiş büyük "404".
+class _OutlinedFolio extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) => Text(
+    '404',
+    style: serif(size: 58, weight: FontWeight.w700, height: .95).copyWith(
+      color: null,
+      foreground: Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.5
+        ..color = BetikColors.bookmark,
+    ),
+  );
+}
+
+/// Okunamayan satırlar: yırtılan kenarda yarıda kesilmiş metin.
+class _Bars extends StatelessWidget {
+  const _Bars({required this.widths, this.alignEnd = false});
+  final List<double> widths;
+  final bool alignEnd;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: alignEnd ? CrossAxisAlignment.end : CrossAxisAlignment.start,
+    children: [
+      for (final w in widths)
+        Padding(
+          padding: const EdgeInsets.only(bottom: 11),
+          child: FractionallySizedBox(
+            widthFactor: w,
+            child: const SizedBox(
+              height: 5,
+              child: DecoratedBox(
+                decoration: BoxDecoration(color: Color(0x291A1A1A), borderRadius: BorderRadius.all(Radius.circular(2))),
+              ),
+            ),
+          ),
+        ),
+    ],
   );
 }
