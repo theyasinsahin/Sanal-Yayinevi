@@ -1,7 +1,7 @@
 import {
   BOXES, MOTION_SHARE, SIDE_SHIFT, TYPE, TYPED_LINES, VIEW, holdPoint, motionEnd, sceneAt, stateAt, typingAt, wrapTyped,
 } from './sceneStates';
-import { STEP_POINTS, stepAt } from './storyFrames';
+import { STEP_POINTS, stepAt } from './stepPoints';
 
 const visible = part => part && part.o > 0.02;
 

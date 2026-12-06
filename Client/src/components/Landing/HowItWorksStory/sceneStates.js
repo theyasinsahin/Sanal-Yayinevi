@@ -1,6 +1,6 @@
 // "Nasıl çalışır" SVG sahnesinin saf durum fonksiyonları. Çizim (StoryScene) ve testler aynı sayıları kullanır.
 // Koordinatlar viewBox birimidir (640 × 480). Kaydırma ilerlemesi 0–1; adım sınırları kare dizisiyle ortaktır.
-import { STEP_POINTS } from './storyFrames';
+import { STEP_POINTS } from './stepPoints';
 import { storySteps } from './steps';
 
 // Görünüm biraz yukarıdan başlar: masa çizgisi alta, altyazıya yakın oturur.

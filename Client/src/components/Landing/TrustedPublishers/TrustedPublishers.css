@@ -5,14 +5,10 @@
 }
 
 .publishers-strip {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  justify-content: space-between;
-  gap: 2rem;
-  padding: 2rem 0;
-  border-top: 1px solid var(--wine);
-  border-bottom: 1px solid var(--rule-strong);
+  gap: clamp(1.5rem, 5vw, 4rem);
 }
 
 .publishers-copy { max-width: 40rem; }
@@ -42,36 +38,34 @@
 .publishers-grid {
   display: flex;
   flex-wrap: wrap;
+  justify-content: flex-end;
   gap: 1rem;
 }
 
 .publisher-logo-link {
   display: block;
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-full);
   text-decoration: none;
 }
 
 .logo-wrapper {
   display: grid;
   place-items: center;
-  width: 160px;
-  height: 96px;
-  padding: 0.75rem;
-  border: 0;
-  border-radius: var(--radius-lg);
-  background: transparent;
-  box-shadow: none;
-  transition: transform var(--dur-base) var(--ease-out), box-shadow var(--dur-base) var(--ease-out), border-color var(--dur-fast) var(--ease-out);
+  width: 8rem;
+  height: 8rem;
+  transition: transform var(--dur-base) var(--ease-out), filter var(--dur-base) var(--ease-out);
 }
 
-.publisher-logo-link:hover .logo-wrapper {
-  border-color: var(--wine);
-  box-shadow: var(--shadow-lg);
-  transform: translateY(-3px);
+.publisher-logo-link:hover .logo-wrapper { transform: translateY(-3px); filter: drop-shadow(var(--shadow-md)); }
+
+@media (max-width: 640px) {
+  .publishers-strip { grid-template-columns: 1fr; }
+  .publishers-grid { justify-content: flex-start; }
+  .logo-wrapper { width: 6.5rem; height: 6.5rem; }
 }
 
 .publisher-img {
-  max-width: 100%;
-  max-height: 100%;
+  width: 100%;
+  height: 100%;
   object-fit: contain;
 }
