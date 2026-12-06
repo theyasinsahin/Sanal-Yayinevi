@@ -10,14 +10,14 @@ const preferReducedMotion = () => {
   window.matchMedia = query => ({ matches: query.includes('reduce'), media: query, addEventListener() {}, removeEventListener() {} });
 };
 
-test('reduced motion shows every step stacked, without pinning or frames', () => {
+test('reduced motion shows every step stacked, without pinning', () => {
   preferReducedMotion();
   expect(canScrubStory()).toBe(false);
   const { container } = render(<MemoryRouter><HowItWorksStory /></MemoryRouter>);
   ['Yaz', 'Yayınla', 'Destek Al', 'Basılsın'].forEach(title => expect(screen.getByRole('heading', { name: title })).toBeInTheDocument());
   // eslint-disable-next-line testing-library/no-container, testing-library/no-node-access
-  expect(container.querySelector('.story-runway, canvas')).toBeNull();
-  // Her adım kendi hareketsiz çizimiyle (kareler yayımlanmadığı için SVG sahne).
+  expect(container.querySelector('.story-runway')).toBeNull();
+  // Her adım kendi hareketsiz SVG sahnesiyle.
   // eslint-disable-next-line testing-library/no-container, testing-library/no-node-access
   expect(container.querySelectorAll('svg.story-scene')).toHaveLength(4);
   expect(screen.getByRole('link', { name: /Yazmaya başla/ })).toHaveAttribute('href', '/create-book');

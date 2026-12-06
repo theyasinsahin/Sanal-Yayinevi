@@ -4,16 +4,12 @@ import { FiArrowRight } from 'react-icons/fi';
 import { Button } from '../../UI/Button';
 import { Container } from '../../UI/Container';
 import SectionHeading from '../SectionHeading';
-import StoryFrameSequence from './StoryFrameSequence';
-import StoryOverlays from './StoryOverlays';
 import StoryScene from './StoryScene';
-import StoryStill from './StoryStill';
 import { holdPoint } from './sceneStates';
-import { frameSource, stepAt } from './storyFrames';
+import { stepAt } from './stepPoints';
 import { storySteps } from './steps';
 import './HowItWorksStory.css';
 
-const MOBILE_QUERY = '(max-width: 767px)';
 const CAPTIONS = ['İlk satır', 'İlk okur', 'Birlikte mümkün', 'Rafta bir yer'];
 const pad = value => String(value).padStart(2, '0');
 
@@ -33,26 +29,10 @@ export default function HowItWorksStory() {
   const listeners = useRef(new Set());
   const [active, setActive] = useState(0);
   const [pinned] = useState(canScrubStory);
-  const [source] = useState(frameSource);
-  const [mobile, setMobile] = useState(() => typeof window !== 'undefined' && !!window.matchMedia?.(MOBILE_QUERY)?.matches);
-  const [framesWanted, setFramesWanted] = useState(false);
-  const [framesReady, setFramesReady] = useState(false);
-  const [framesFailed, setFramesFailed] = useState(false);
   const subscribe = useCallback(listener => {
     listeners.current.add(listener);
     listener();
     return () => listeners.current.delete(listener);
-  }, []);
-  const markReady = useCallback(() => setFramesReady(true), []);
-  const markFailed = useCallback(() => { setFramesFailed(true); setFramesReady(false); }, []);
-  const showFrames = Boolean(source) && framesWanted && !framesFailed;
-
-  useEffect(() => {
-    const query = window.matchMedia?.(MOBILE_QUERY);
-    if (!query) return undefined;
-    const update = () => { setFramesReady(false); setMobile(query.matches); };
-    query.addEventListener?.('change', update);
-    return () => query.removeEventListener?.('change', update);
   }, []);
 
   useEffect(() => {
@@ -63,7 +43,6 @@ export default function HowItWorksStory() {
     const observer = new IntersectionObserver(entries => {
       if (!entries.some(entry => entry.isIntersecting)) return;
       observer.disconnect();
-      if (pinned) setFramesWanted(true);
       Promise.all([import('gsap'), import('gsap/ScrollTrigger')]).then(([gsapModule, triggerModule]) => {
         if (cancelled) return;
         const gsap = gsapModule.gsap;
@@ -121,12 +100,8 @@ export default function HowItWorksStory() {
     {pinned && <div ref={runway} className="story-runway">
       <div className="story-sticky"><Container maxWidth="7xl"><div className="story-layout">
         <figure className="story-figure">
-          <div className={`story-stage${framesReady ? ' is-ready' : ''}`}>
+          <div className="story-stage">
             <StoryScene progressRef={progress} subscribe={subscribe} />
-            {showFrames && <div className="story-frame-wrap"><div className="story-frame">
-              <StoryFrameSequence key={mobile ? 'mobile' : 'desktop'} source={source} set={mobile ? 'mobile' : 'desktop'} progressRef={progress} subscribe={subscribe} onReady={markReady} onFail={markFailed} />
-              {framesReady && <StoryOverlays progressRef={progress} subscribe={subscribe} />}
-            </div></div>}
           </div>
           <figcaption className="story-caption" aria-hidden="true">Şekil {pad(active + 1)} · {CAPTIONS[active]}</figcaption>
         </figure>
@@ -148,7 +123,7 @@ export default function HowItWorksStory() {
       <p className="story-counter">{pad(index + 1)} / 04</p>
       <h3>{step.title}</h3>
       <p className="story-card-copy">{step.copy}</p>
-      <figure className="story-art"><StoryStill step={index} source={source} /><figcaption className="story-caption" aria-hidden="true">Şekil {pad(index + 1)} · {CAPTIONS[index]}</figcaption></figure>
+      <figure className="story-art"><StoryScene step={index} /><figcaption className="story-caption" aria-hidden="true">Şekil {pad(index + 1)} · {CAPTIONS[index]}</figcaption></figure>
       {index === 3 && actions}
     </li>)}</ol></Container>}
   </section>;

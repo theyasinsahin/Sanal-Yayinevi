@@ -1,9 +1,0 @@
-numpy
-pillow
-# Yalnızca matte.py için (CUDA sürümü: https://pytorch.org/get-started/locally/)
-torch
-torchvision
-transformers<5
-timm
-einops
-kornia
