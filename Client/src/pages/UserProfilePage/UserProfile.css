@@ -31,7 +31,7 @@
   border-radius: 4px;
   padding: 2.5rem 2.5rem 2rem;
   margin-bottom: 2.5rem;
-  box-shadow: 6px 6px 0px rgba(0, 0, 0, 0.12);
+  box-shadow: 6px 6px 0px color-mix(in srgb, var(--ink) 12%, transparent);
 
   display: grid;
   /* Avatar sabit, orta esnek, sağ butonlar sabit */
@@ -414,7 +414,7 @@
   gap: 1rem;
   text-align: center;
   color: var(--ink-soft);
-  background-color: rgba(0,0,0,0.02);
+  background-color: color-mix(in srgb, var(--ink) 2%, transparent);
 }
 
 .empty-state svg {
@@ -546,7 +546,7 @@
   left: 0;
   width: 100vw;
   height: 100vh;
-  background-color: rgba(0, 0, 0, 0.5);
+  background-color: color-mix(in srgb, var(--ink) 50%, transparent);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -559,7 +559,7 @@
   width: 100%;
   max-width: 400px;
   border-radius: 16px;
-  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+  box-shadow: 0 10px 25px color-mix(in srgb, var(--ink) 20%, transparent);
   display: flex;
   flex-direction: column;
   max-height: 80vh;
@@ -733,7 +733,7 @@
     gap: 1.15rem;
     margin-bottom: 1.75rem;
     overflow: hidden;
-    box-shadow: 5px 7px 0 rgba(0, 0, 0, 0.10);
+    box-shadow: 5px 7px 0 color-mix(in srgb, var(--ink) 10%, transparent);
   }
 
   .header-left {

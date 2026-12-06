@@ -48,7 +48,7 @@
   background: var(--paper-light);
   color: var(--wine);
   font-weight: 600;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--ink) 8%, transparent);
 }
 
 .sort-tab:hover:not(.active) { color: var(--ink-strong); }
@@ -100,7 +100,6 @@
   flex-direction: column;
   align-items: center;
   gap: 12px;
-  opacity: 0.6;
 }
 
 .quotes-search-wrapper {
