@@ -509,7 +509,7 @@
 }
 .reader-quote-help p { margin: .4rem 0 0; font-size: .875rem; line-height: 1.6; }
 .reader-quote-help > button { flex-shrink: 0; border: 0; background: none; color: inherit; font-size: 1.4rem; min-width: 32px; min-height: 32px; cursor: pointer; }
-.reader-chapters-toggle, .reader-quote-help-toggle, .reader-sidebar-close {
+.reader-chapters-toggle, .reader-immersive-toggle, .reader-quote-help-toggle, .reader-sidebar-close {
   min-height: 44px;
   padding: .55rem .75rem;
   border: 1px solid var(--paper-deep);
@@ -583,7 +583,7 @@
 
 @media (max-width: 600px) {
   .book-reader .reader-controls { padding: .5rem .75rem; gap: .5rem; justify-content: flex-start; }
-  .reader-quote-help-toggle { flex: 1 1 auto; }
+  .reader-quote-help-toggle, .reader-immersive-toggle { flex: 1 1 auto; }
   .reader-quote-help { margin: 1rem .75rem 0; padding: .85rem; gap: .25rem; }
   .book-reader .chapter-reading-mode { padding: 1.5rem 1rem 3rem; }
   .book-reader .chapter-header { margin: 1.5rem 0; }
@@ -905,6 +905,7 @@
 }
 
 .reader-chapters-toggle,
+.reader-immersive-toggle,
 .reader-quote-help-toggle,
 .reader-sidebar-close {
   border-color: var(--rule-strong);
@@ -925,7 +926,7 @@
 .book-reader .chapter-header h2 { font-size: var(--fs-h2); line-height: 1.3; }
 .book-reader .chapter-header::after { content: ''; display: none; }
 .book-reader .reader-controls { box-shadow: none; border-bottom: 1px solid var(--rule); }
-.book-reader .control-btn, .book-reader .chapter-nav-btn, .reader-chapters-toggle, .reader-quote-help-toggle, .reader-sidebar-close { border-radius: var(--radius-sm); }
+.book-reader .control-btn, .book-reader .chapter-nav-btn, .reader-chapters-toggle, .reader-immersive-toggle, .reader-quote-help-toggle, .reader-sidebar-close { border-radius: var(--radius-sm); }
 .book-reader .chapters-sidebar { background-image: var(--paper-grain); box-shadow: none; }
 .book-reader .chapter-title { font-family: var(--font-body); }
 .book-reader .title-page-section { min-height: 65vh; margin-bottom: 2rem; animation: none; }
@@ -1010,3 +1011,36 @@
   .book-reader .paragraph-block--first .paragraph-content::first-letter { font-size: 2.6em; }
   .reader-running-head { margin-bottom: 1.25rem; letter-spacing: 0.1em; }
 }
+
+/* ── Tam ekran okuma (telefon) ──────────────────────────────
+   useReaderImmersive html'e .reader-immersive sınıfını ekler: gezinme çubuğu kalkar, çubuk yüksekliği 0 olur.
+   Okuyucu araç çubuğu metnin üstünden kayarak gelir; metne tek dokunuş onu açar/kapatır. */
+html.reader-immersive { --navbar-height: 0px; }
+html.reader-immersive .navigation-bar { display: none; }
+.book-reader.is-immersive { min-height: 100vh; min-height: 100dvh; }
+.book-reader.is-immersive .reader-controls {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  padding-top: calc(0.75rem + env(safe-area-inset-top, 0px));
+  padding-left: calc(0.75rem + env(safe-area-inset-left, 0px));
+  padding-right: calc(0.75rem + env(safe-area-inset-right, 0px));
+  box-shadow: var(--shadow-md);
+  transform: translateY(-100%);
+  visibility: hidden;
+  transition: transform var(--dur-base) var(--ease-out), visibility 0s linear var(--dur-base);
+}
+.book-reader.is-immersive.is-chrome-visible .reader-controls {
+  transform: none;
+  visibility: visible;
+  transition: transform var(--dur-base) var(--ease-out), visibility 0s;
+}
+.book-reader.is-immersive .reading-progress-container { height: 2px; top: 0; }
+.book-reader.is-immersive .chapter-reading-mode {
+  margin-top: calc(0.5rem + env(safe-area-inset-top, 0px));
+  padding-bottom: calc(2rem + env(safe-area-inset-bottom, 0px));
+}
+/* Alıntı ipucu normal görünümün parçasıdır; tam ekranda metnin önünü kapatmasın (çıkınca geri gelir). */
+.book-reader.is-immersive .reader-quote-help,
+.book-reader.is-immersive .reader-quote-help-toggle { display: none; }

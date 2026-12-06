@@ -55,17 +55,34 @@ class ReadingPreferences extends ChangeNotifier {
   ReadingPreferences(this._store) {
     final stored = _store.getString(_key);
     if (sizes.containsKey(stored)) _size = stored!;
+    _immersive = _store.getString(immersiveKey) == '1';
   }
 
   static const _key = 'app_font_size';
+
+  /// Same key as the website's fullscreen reading preference.
+  static const immersiveKey = 'app_reader_immersive';
   static const sizes = {'sm': 16.0, 'md': 18.0, 'lg': 20.0};
   static const labels = {'sm': 'Küçük', 'md': 'Orta', 'lg': 'Büyük'};
 
   final LocalStore _store;
   String _size = 'md';
 
+  bool _immersive = false;
+
   String get size => _size;
   double get fontSize => sizes[_size]!;
+
+  /// Fullscreen reading (system bars and reader toolbar hidden). The last
+  /// choice is remembered across chapters, books and app launches.
+  bool get immersive => _immersive;
+
+  Future<void> setImmersive(bool value) async {
+    if (value == _immersive) return;
+    _immersive = value;
+    notifyListeners();
+    await _store.setString(immersiveKey, value ? '1' : '0');
+  }
 
   Future<void> setSize(String value) async {
     if (!sizes.containsKey(value) || value == _size) return;

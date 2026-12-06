@@ -17,6 +17,7 @@ import '../../core/utils/format.dart';
 import '../../core/widgets/ui.dart';
 import '../share/share_sheet.dart';
 import 'html_view.dart';
+import 'reader_chrome.dart';
 import 'reader_progress.dart';
 import 'reader_widgets.dart';
 import 'reading_tracker.dart';
@@ -76,13 +77,22 @@ class ReaderScreen extends StatefulWidget {
   State<ReaderScreen> createState() => _ReaderScreenState();
 }
 
-class _ReaderScreenState extends State<ReaderScreen> with WidgetsBindingObserver {
+class _ReaderScreenState extends State<ReaderScreen> with WidgetsBindingObserver, RouteAware {
   final _scaffoldKey = GlobalKey<ScaffoldState>();
   final _scroll = ScrollController();
   final _scrollProgress = ValueNotifier<double>(0);
   final Map<int, GlobalKey> _paragraphKeys = {};
 
   late final AppServices _services = context.services;
+  late final ReadingPreferences _prefs = _services.readingPreferences;
+
+  // Fullscreen reading: `_chromeApplied` is what the system bars currently
+  // reflect, `_chromeVisible` is the toolbar a tap reveals temporarily and
+  // `_covered` is true while another page sits on top of the reader.
+  bool _chromeApplied = false;
+  bool _chromeVisible = false;
+  bool _covered = false;
+  PageRoute<dynamic>? _route;
 
   Book? _book;
   Object? _bookError;
@@ -123,6 +133,8 @@ class _ReaderScreenState extends State<ReaderScreen> with WidgetsBindingObserver
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _services.auth.sessionEpoch.addListener(_onSessionChanged);
+    _prefs.addListener(_onPreferencesChanged);
+    _applySystemChrome();
   }
 
   String _location = '';
@@ -134,6 +146,12 @@ class _ReaderScreenState extends State<ReaderScreen> with WidgetsBindingObserver
     super.didChangeDependencies();
     // Router state is an inherited widget: it may not be read in initState.
     _location = GoRouterState.of(context).uri.toString();
+    final route = ModalRoute.of(context);
+    if (route is PageRoute<dynamic> && route != _route) {
+      if (_route != null) readerRouteObserver.unsubscribe(this);
+      _route = route;
+      readerRouteObserver.subscribe(this, route);
+    }
     if (!_started) {
       _started = true;
       _loadBook(countView: true);
@@ -146,6 +164,14 @@ class _ReaderScreenState extends State<ReaderScreen> with WidgetsBindingObserver
     _disposed = true;
     WidgetsBinding.instance.removeObserver(this);
     _services.auth.sessionEpoch.removeListener(_onSessionChanged);
+    _prefs.removeListener(_onPreferencesChanged);
+    readerRouteObserver.unsubscribe(this);
+    // Leaving the reader always brings the system bars back; the choice
+    // itself is remembered for the next visit.
+    if (_chromeApplied) {
+      _chromeApplied = false;
+      unawaited(setReaderFullscreen(false));
+    }
     _progressDebounce?.cancel();
     // Leaving the reader: send what is still unsent.
     unawaited(_writer?.flush());
@@ -160,11 +186,45 @@ class _ReaderScreenState extends State<ReaderScreen> with WidgetsBindingObserver
     _loadBook();
   }
 
+  // --- Fullscreen -------------------------------------------------------
+
+  void _applySystemChrome() {
+    final wanted = _prefs.immersive && !_covered;
+    if (wanted == _chromeApplied) return;
+    _chromeApplied = wanted;
+    unawaited(setReaderFullscreen(wanted));
+  }
+
+  void _onPreferencesChanged() {
+    _applySystemChrome();
+    if (mounted && _chromeVisible) setState(() => _chromeVisible = false);
+  }
+
+  // A page pushed above the reader (sign-in, ...) gets the normal bars back.
+  @override
+  void didPushNext() {
+    _covered = true;
+    _applySystemChrome();
+  }
+
+  @override
+  void didPopNext() {
+    _covered = false;
+    _applySystemChrome();
+  }
+
+  void _toggleChrome() {
+    _activity();
+    setState(() => _chromeVisible = !_chromeVisible);
+  }
+
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     final tracker = _tracker;
     if (state == AppLifecycleState.resumed) {
       _foreground = true;
+      // The system may have shown its bars while the app was in the background.
+      if (_chromeApplied) unawaited(setReaderFullscreen(true));
       tracker?.tick(false);
       tracker?.activity();
       unawaited(tracker?.flush());
@@ -600,96 +660,147 @@ class _ReaderScreenState extends State<ReaderScreen> with WidgetsBindingObserver
         ),
       );
     }
-    final fontSize = context.watch<ReadingPreferences>().fontSize;
+    final prefs = context.watch<ReadingPreferences>();
+    final immersive = prefs.immersive;
+    final fontSize = prefs.fontSize;
     final current = _chapters[_index];
-    return Scaffold(
-      key: _scaffoldKey,
-      appBar: AppBar(
-        title: Text(book.title, maxLines: 1, overflow: TextOverflow.ellipsis),
-        actions: [
-          IconButton(
-            tooltip: 'Alıntı nasıl eklenir?',
-            icon: const Icon(Icons.help_outline),
-            onPressed: () => setState(() => _showHelp = !_showHelp),
-          ),
-          TextButton(onPressed: () => _scaffoldKey.currentState?.openEndDrawer(), child: Text('Bölümler (${_chapters.length})')),
-        ],
-        bottom: PreferredSize(
-          preferredSize: const Size.fromHeight(3),
-          child: ValueListenableBuilder<double>(
-            valueListenable: _scrollProgress,
-            builder: (_, value, _) => LinearProgressIndicator(value: value, minHeight: 3, color: BetikColors.bookmark),
-          ),
-        ),
-      ),
-      endDrawer: _ChapterDrawer(
-        book: book,
-        chapters: _chapters,
-        currentIndex: _index,
-        completed: _completed,
-        showHidden: _userId != null && (book.authorId == _userId || (_services.auth.user?.isAdmin ?? false)),
-        onSelect: (index) {
-          Navigator.of(context).pop();
-          _goTo(index);
+    final reading = Listener(
+      onPointerDown: (_) => _activity(),
+      child: NotificationListener<ScrollNotification>(
+        onNotification: (notification) {
+          if (notification.metrics.axis == Axis.vertical && notification.depth == 0) {
+            final max = notification.metrics.maxScrollExtent;
+            _scrollProgress.value = max <= 0 ? 0 : (notification.metrics.pixels / max).clamp(0, 1).toDouble();
+            _tracker?.activity();
+          }
+          return false;
         },
-        onToggle: _toggleCompleted,
-      ),
-      body: Listener(
-        onPointerDown: (_) => _activity(),
-        child: NotificationListener<ScrollNotification>(
-          onNotification: (notification) {
-            if (notification.metrics.axis == Axis.vertical && notification.depth == 0) {
-              final max = notification.metrics.maxScrollExtent;
-              _scrollProgress.value = max <= 0 ? 0 : (notification.metrics.pixels / max).clamp(0, 1).toDouble();
-              _tracker?.activity();
-            }
-            return false;
-          },
-          child: SingleChildScrollView(
-            controller: _scroll,
-            padding: const EdgeInsets.fromLTRB(18, 14, 18, 40),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                ..._banners(),
-                if (_showHelp) _HelpCard(guest: _userId == null, onClose: () => setState(() => _showHelp = false)),
-                const SizedBox(height: 10),
-                Text(
-                  'Bölüm ${_index + 1} / ${_chapters.length}',
-                  textAlign: TextAlign.center,
-                  style: serif(size: 15, color: BetikColors.graphite),
+        child: SingleChildScrollView(
+          controller: _scroll,
+          padding: const EdgeInsets.fromLTRB(18, 14, 18, 40),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              ..._banners(),
+              if (_showHelp) _HelpCard(guest: _userId == null, onClose: () => setState(() => _showHelp = false)),
+              const SizedBox(height: 10),
+              Text(
+                'Bölüm ${_index + 1} / ${_chapters.length}',
+                textAlign: TextAlign.center,
+                style: serif(size: 15, color: BetikColors.graphite),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                current.title,
+                textAlign: TextAlign.center,
+                style: serif(size: 24, weight: FontWeight.w700, height: 1.25),
+              ),
+              if (current.isHidden)
+                Padding(
+                  padding: const EdgeInsets.only(top: 6),
+                  child: Center(child: const TagChip('Okuyuculara kapalı', dark: true)),
                 ),
-                const SizedBox(height: 4),
-                Text(
-                  current.title,
-                  textAlign: TextAlign.center,
-                  style: serif(size: 24, weight: FontWeight.w700, height: 1.25),
+              const SizedBox(height: 10),
+              if (!current.isHidden && !book.isDraft && current.canReadContent)
+                Center(
+                  child: OutlinedButton.icon(
+                    onPressed: () => showShareSheet(context, type: 'CHAPTER', id: current.id),
+                    icon: const Icon(Icons.ios_share, size: 18),
+                    label: const Text('BÖLÜMÜ PAYLAŞ'),
+                  ),
                 ),
-                if (current.isHidden)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 6),
-                    child: Center(child: const TagChip('Okuyuculara kapalı', dark: true)),
-                  ),
-                const SizedBox(height: 10),
-                if (!current.isHidden && !book.isDraft && current.canReadContent)
-                  Center(
-                    child: OutlinedButton.icon(
-                      onPressed: () => showShareSheet(context, type: 'CHAPTER', id: current.id),
-                      icon: const Icon(Icons.ios_share, size: 18),
-                      label: const Text('BÖLÜMÜ PAYLAŞ'),
-                    ),
-                  ),
-                const OrnamentDivider(),
-                _chapterBody(book, fontSize),
-                const SizedBox(height: 20),
-                _navigation(),
-              ],
-            ),
+              const OrnamentDivider(),
+              _chapterBody(book, fontSize),
+              const SizedBox(height: 20),
+              _navigation(),
+            ],
           ),
         ),
       ),
     );
+    final bar = _appBar(book, prefs);
+    return PopScope(
+      // Fullscreen: the first back press brings the toolbar back, the next leaves.
+      canPop: !immersive || _chromeVisible,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) setState(() => _chromeVisible = true);
+      },
+      child: Scaffold(
+        key: _scaffoldKey,
+        appBar: immersive ? null : bar,
+        endDrawerEnableOpenDragGesture: !immersive,
+        endDrawer: _ChapterDrawer(
+          book: book,
+          chapters: _chapters,
+          currentIndex: _index,
+          completed: _completed,
+          showHidden: _userId != null && (book.authorId == _userId || (_services.auth.user?.isAdmin ?? false)),
+          onSelect: (index) {
+            Navigator.of(context).pop();
+            _goTo(index);
+          },
+          onToggle: _toggleCompleted,
+        ),
+        body: ReaderChromeScope(
+          onTap: immersive ? _toggleChrome : null,
+          hasSelection: () => _selectedText.isNotEmpty,
+          child: immersive ? _immersiveBody(reading, bar) : reading,
+        ),
+      ),
+    );
   }
+
+  AppBar _appBar(Book book, ReadingPreferences prefs) => AppBar(
+    title: Text(book.title, maxLines: 1, overflow: TextOverflow.ellipsis),
+    actions: [
+      IconButton(
+        tooltip: prefs.immersive ? 'Tam ekrandan çık' : 'Tam ekran',
+        icon: Icon(prefs.immersive ? Icons.fullscreen_exit : Icons.fullscreen),
+        onPressed: () => prefs.setImmersive(!prefs.immersive),
+      ),
+      IconButton(
+        tooltip: 'Alıntı nasıl eklenir?',
+        icon: const Icon(Icons.help_outline),
+        onPressed: () => setState(() => _showHelp = !_showHelp),
+      ),
+      TextButton(onPressed: () => _scaffoldKey.currentState?.openEndDrawer(), child: Text('Bölümler (${_chapters.length})')),
+    ],
+    bottom: PreferredSize(
+      preferredSize: const Size.fromHeight(3),
+      child: ValueListenableBuilder<double>(
+        valueListenable: _scrollProgress,
+        builder: (_, value, _) => LinearProgressIndicator(value: value, minHeight: 3, color: BetikColors.bookmark),
+      ),
+    ),
+  );
+
+  /// Fullscreen body: the text fills the screen (inside the display cutout),
+  /// a thin progress line stays at the top and a tap on the text ([ReaderTapZone])
+  /// slides the toolbar over it without moving the text.
+  Widget _immersiveBody(Widget reading, AppBar bar) => Stack(
+    children: [
+      SafeArea(child: reading),
+      if (!_chromeVisible)
+        Positioned(
+          top: 0,
+          left: 0,
+          right: 0,
+          child: IgnorePointer(
+            child: ValueListenableBuilder<double>(
+              valueListenable: _scrollProgress,
+              builder: (_, value, _) => LinearProgressIndicator(value: value, minHeight: 2, color: BetikColors.bookmark),
+            ),
+          ),
+        ),
+      if (_chromeVisible)
+        Positioned(
+          top: 0,
+          left: 0,
+          right: 0,
+          child: SizedBox(height: bar.preferredSize.height + MediaQuery.paddingOf(context).top, child: bar),
+        ),
+    ],
+  );
 
   List<Widget> _banners() => [
     if (_missingSharedChapter) const _Banner('Paylaşılan bölüm bulunamadı. Kitabın ilk okunabilir bölümü açıldı.'),
@@ -772,7 +883,7 @@ class _ReaderScreenState extends State<ReaderScreen> with WidgetsBindingObserver
             if (!segment.isParagraph)
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 4),
-                child: HtmlBlock(segment.node, fontSize: fontSize),
+                child: ReaderTapZone(child: HtmlBlock(segment.node, fontSize: fontSize)),
               )
             else
               _ParagraphBlock(
@@ -959,7 +1070,7 @@ class _ParagraphBlock extends StatelessWidget {
               ],
             ),
           ),
-        HtmlBlock(segment.node, fontSize: fontSize),
+        ReaderTapZone(child: HtmlBlock(segment.node, fontSize: fontSize)),
         // Controls are kept out of the text selection.
         SelectionContainer.disabled(
           child: Row(
