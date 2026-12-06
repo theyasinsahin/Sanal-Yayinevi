@@ -34,3 +34,6 @@ Server/.eslintcache
 Client/.eslintcache
 Server/printed-catalog-report-*.json
 Server/printed-editorial-report-*.json
+
+# Local demo images (public-domain art downloaded by docker/fetch-demo-covers.py)
+Client/public/dev-covers/
