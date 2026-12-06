@@ -1,4 +1,4 @@
-# 🪶 Betik - Sanal Yayınevi ve Kitle Fonlama Platformu
+# 🪶 Betik - Dijital Yayıncılık ve Kitle Fonlama Platformu
 
 WSL2 + Docker ile yerel geliştirme ve izole CI kurulumu için [geliştirme rehberi](docs/docker-development.md).
 

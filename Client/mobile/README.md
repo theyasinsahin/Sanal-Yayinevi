@@ -1,6 +1,6 @@
 # Betik mobile (Flutter)
 
-Native Android and iOS client for Betik (Sanal Yayınevi). It talks to the existing GraphQL backend in `Server/`; it contains no backend code and no secrets.
+Native Android and iOS client for Betik. It talks to the existing GraphQL backend in `Server/`; it contains no backend code and no secrets.
 
 Full documentation lives in `mobile-docs/` on the `MobilePort` branch (not included in `develop`); references to `mobile-docs/...` in this folder point there.
 

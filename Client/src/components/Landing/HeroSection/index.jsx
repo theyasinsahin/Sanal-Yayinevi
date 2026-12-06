@@ -14,8 +14,6 @@ const HeroSection = ({ search, onSearchChange }) => (
       <div className="hero-wrapper">
         <div className="hero-content">
           <p className="hero-masthead">
-            <span>Sanal Yayınevi</span>
-            <span aria-hidden="true">·</span>
             <span>{issueDate}</span>
           </p>
 
