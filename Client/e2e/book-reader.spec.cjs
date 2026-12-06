@@ -184,7 +184,9 @@ test('draft publication is visible in the editor and author detail actions fit s
   await actions.scrollIntoViewIfNeeded();
   const buttons = await actions.locator('a, button').all();
   const bounds = await Promise.all(buttons.map(button => button.boundingBox()));
-  expect(bounds).toHaveLength(3);
+  expect(bounds).toHaveLength(2);
+  // Yazmaya devam etmek açılış ekranındadır.
+  await expect(page.getByRole('region', { name: 'Kitabın başlık sayfası' }).getByRole('link', { name: 'Yazmaya Devam Et' })).toBeVisible();
   expect(Math.max(...bounds.map(box => box.y)) - Math.min(...bounds.map(box => box.y))).toBeLessThan(12);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   await page.screenshot({ path: testInfo.outputPath('author-detail-actions.png'), fullPage: true });

@@ -17,8 +17,8 @@ test('inside a page it uses a section heading instead of a second h1', () => {
   mockLiveQuery.mockReturnValue({ data: undefined, loading: true });
   show({ variant: 'section' });
   expect(screen.queryByRole('heading', { level: 1 })).not.toBeInTheDocument();
-  expect(screen.getByRole('heading', { level: 2, name: 'Okurların şeref kürsüsü' })).toBeInTheDocument();
-  expect(screen.getByRole('region', { name: 'Okurların şeref kürsüsü' })).toBeInTheDocument();
+  expect(screen.getByRole('heading', { level: 2, name: "Betik'te kim ne yapmış" })).toBeInTheDocument();
+  expect(screen.getByRole('region', { name: "Betik'te kim ne yapmış" })).toBeInTheDocument();
 });
 
 test('while loading the list is marked busy and shows placeholder rows', () => {
