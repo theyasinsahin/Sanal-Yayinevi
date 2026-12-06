@@ -1,1145 +1,377 @@
-/* src/pages/UserProfile/UserProfile.css */
+/* Profil: solda sabit "okuyucu kartı", sağda sekmeli içerik.
+   Yalnızca tasarım tokenları kullanılır (docs/design-system.md); kâğıt dokusu, çizgili zemin ve ofset gölge yoktur. */
 
-/* === PAGE WRAPPER === */
 .profile-page {
   min-height: calc(100vh - var(--navbar-height));
-  display: flex;
-  justify-content: center;
-  align-items: flex-start;
-  padding-top: 6rem;
-  padding-bottom: 4rem;
-  background-color: var(--paper);
+  /* Menü çubuğu sabit; içerik onun altından başlar. */
+  padding: calc(var(--navbar-height) + 2rem) 0 4.5rem;
+  background: var(--paper);
 }
 
-/* Kağıt dokusu */
-.profile-page::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  opacity: 0.05;
-  pointer-events: none;
-  z-index: 0;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='1'/%3E%3C/svg%3E");
-}
-
-/* === HEADER CARD === */
-.profile-header-card {
-  position: relative;
-  z-index: 1;
-  background-color: var(--paper-light);
-  border: 2px solid var(--ink);
-  border-radius: 4px;
-  padding: 2.5rem 2.5rem 2rem;
-  margin-bottom: 2.5rem;
-  box-shadow: 6px 6px 0px color-mix(in srgb, var(--ink) 12%, transparent);
-
+.profile-layout {
   display: grid;
-  /* Avatar sabit, orta esnek, sağ butonlar sabit */
-  grid-template-columns: auto 1fr auto;
-  gap: 2.5rem;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.75rem;
   align-items: start;
 }
 
-/* === HEADER LEFT: AVATAR === */
-.header-left {
+@media (min-width: 1000px) {
+  .profile-layout { grid-template-columns: 20rem minmax(0, 1fr); gap: 3rem; }
+}
+
+/* ── Okuyucu kartı ─────────────────────────────────────────── */
+.profile-card {
+  position: relative;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 0.875rem;
-  padding-top: 0.25rem;
+  gap: 1.25rem;
+  min-width: 0;
+  padding: 1.25rem 1.5rem 1.5rem;
+  background: var(--paper-raised);
+  border: 1px solid var(--rule-strong);
+  border-top: 3px solid var(--accent);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
 }
 
-.avatar-wrapper-lg {
-  width: 120px;
-  height: 120px;
-  border-radius: 50%;
-  border: 4px solid var(--paper);
-  outline: 2px solid var(--ink);
-  overflow: hidden;
-  background-color: var(--paper);
+@media (min-width: 1000px) and (min-height: 760px) {
+  .profile-card:not(.is-editing) { position: sticky; top: calc(var(--navbar-height) + 1.5rem); }
+}
+
+.profile-card-caption {
   display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: transform 0.3s ease;
-  flex-shrink: 0;
-}
-
-.avatar-wrapper-lg:hover {
-  transform: scale(1.03);
-}
-
-.avatar-img-lg {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.avatar-placeholder-wrapper {
-  width: 100%;
-  height: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background-color: var(--paper-deep);
-  color: var(--ink-soft);
-}
-
-.avatar-placeholder {
-  font-size: 60px !important;
-}
-
-/* Verified Badge — avatarın hemen altında */
-.verified-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  padding: 0.2rem 0.65rem;
-  background-color: var(--ink);
-  color: var(--paper-light);
-  border-radius: 4px;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px dashed var(--rule-strong);
   font-family: var(--font-ui);
-  font-size: 0.7rem;
-  font-weight: 700;
+  font-size: var(--fs-caption);
   text-transform: uppercase;
-  letter-spacing: 0.05em;
-  white-space: nowrap;
+  color: var(--ink-muted);
+}
+.profile-card-caption span:first-child { color: var(--accent-strong); font-weight: 600; }
+
+.profile-card-body { display: flex; flex-direction: column; gap: 1.1rem; min-width: 0; }
+
+.profile-avatar {
+  position: relative;
+  width: 7rem;
+  height: 7rem;
+  flex-shrink: 0;
+  overflow: hidden;
+  background: var(--paper-deep);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--rule-strong);
+}
+.profile-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.profile-avatar-fallback { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; color: var(--ink-muted); }
+.profile-avatar-fallback svg { font-size: 3.5rem; }
+.profile-card .profile-avatar.is-editing { width: 9rem; max-width: 100%; height: auto; overflow: visible; background: none; border: 0; }
+
+.profile-id-head { display: flex; flex-direction: column; gap: 1rem; min-width: 0; }
+.profile-id-names { display: flex; flex-direction: column; gap: 0.4rem; min-width: 0; }
+
+.profile-name {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  font-weight: 400;
+  line-height: 1.15;
+  color: var(--ink);
+  overflow-wrap: anywhere;
 }
 
-/* === HEADER CENTER: INFO & STATS === */
-.header-center {
+.profile-handle {
   display: flex;
-  flex-direction: column;
-  gap: 0;
-  min-width: 0; /* uzun metinlerin taşmasını engelle */
-}
-
-.name-section {
-  display: flex;
-  flex-direction: column;
-  gap: 0.2rem;
-  margin-bottom: 0.5rem;
-}
-
-.name-section h2 {
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.75rem;
   margin: 0;
   font-family: var(--font-ui);
-  font-size: 2rem;
-  font-weight: 800;
+  font-size: 0.9rem;
+  color: var(--accent-strong);
+  overflow-wrap: anywhere;
+}
+
+.profile-verified {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.1rem 0.5rem;
+  background: var(--ink);
+  color: var(--paper-raised);
+  border-radius: var(--radius-sm);
+  font-size: 0.68rem;
+  text-transform: uppercase;
+}
+.profile-verified svg { font-size: 0.85rem; }
+
+.profile-bio {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 1rem;
+  line-height: 1.6;
   color: var(--ink);
-  line-height: 1.15;
-  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
 }
 
-.username-text {
-  font-family: var(--font-ui);
-  font-size: 0.95rem;
-  color: var(--ink-soft);
-  font-weight: 500;
-}
-
-/* Rozetler */
-.profile-badges {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-bottom: 0.75rem;
-}
-
+.profile-badges { position: relative; display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.25rem 0 0; padding: 0; list-style: none; }
 .profile-badge {
-  position: relative;
-  font-size: 1.35rem;
-  cursor: pointer;
-  transition: transform 0.15s;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  font-size: 1.2rem;
+  background: var(--paper);
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius-md);
+  cursor: default;
 }
-
-.profile-badge:hover {
-  transform: scale(1.15);
-}
-
+.profile-badge:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+/* İpucu rozet satırının genişliğine bağlanır ve varsayılanda hiç çizilmez: kart dışına taşıp sayfayı genişletemez. */
 .profile-badge::after {
   content: attr(data-tooltip);
+  display: none;
   position: absolute;
-  bottom: 130%;
-  left: 50%;
-  transform: translateX(-50%);
-  background-color: var(--wine);
-  color: var(--paper-light);
-  padding: 5px 9px;
-  border-radius: 6px;
-  font-size: 11px;
-  white-space: nowrap;
-  z-index: 10;
-  opacity: 0;
-  visibility: hidden;
-  transition: opacity 0.2s ease;
-  pointer-events: none;
-}
-
-.profile-badge::before {
-  content: "";
-  position: absolute;
-  bottom: 115%;
-  left: 50%;
-  transform: translateX(-50%);
-  border-width: 5px;
-  border-style: solid;
-  border-color: var(--wine) transparent transparent transparent;
-  opacity: 0;
-  visibility: hidden;
-  transition: opacity 0.2s ease;
-}
-
-.profile-badge:hover::after,
-.profile-badge:hover::before {
-  opacity: 1;
-  visibility: visible;
-}
-
-/* Bio */
-.bio-text {
+  bottom: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  padding: 0.4rem 0.6rem;
+  background: var(--ink);
+  color: var(--paper-raised);
+  border-radius: var(--radius-sm);
   font-family: var(--font-ui);
-  font-size: var(--reading-font-size, 18px);
-  line-height: 1.65;
-  color: var(--ink);
-  font-style: italic;
-  margin: 0 0 0.75rem;
-  max-width: 580px;
+  font-size: 0.72rem;
+  line-height: 1.4;
+  pointer-events: none;
+  z-index: 5;
 }
+.profile-badge:hover::after, .profile-badge:focus-visible::after { display: block; }
 
-/* Email / Website */
-.contact-info {
+/* Üç temel sayı: tek satır, ince ayraçlar */
+.profile-ledger {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  margin: 0;
+  padding: 0.9rem 0 0;
+  list-style: none;
+  border-top: 1px solid var(--rule-strong);
+}
+.profile-ledger li + li { border-left: 1px solid var(--rule); }
+.profile-ledger-cell {
   display: flex;
-  flex-wrap: wrap;
-  gap: 1.25rem;
-  margin-bottom: 1.25rem;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.3rem;
+  width: 100%;
+  padding: 0.15rem 0.25rem;
+  background: none;
+  border: 0;
+  border-radius: var(--radius-sm);
+  font: inherit;
+  color: inherit;
 }
+.profile-ledger-cell.is-action { cursor: pointer; }
+.profile-ledger-cell.is-action:hover .profile-ledger-value { color: var(--accent-strong); }
+.profile-ledger-cell.is-action:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.profile-ledger-value { font-family: var(--font-ui); font-size: 1.4rem; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; color: var(--ink); }
+.profile-ledger-value.is-hidden { font-size: 0.95rem; font-weight: 600; line-height: 1.4; color: var(--ink-muted); }
+.profile-ledger-label { font-family: var(--font-ui); font-size: var(--fs-caption); text-transform: uppercase; color: var(--ink-muted); }
 
-.contact-item {
+.profile-points {
   display: flex;
   align-items: center;
   gap: 0.4rem;
-  font-size: 0.875rem;
-  color: var(--ink-soft);
-  font-weight: 500;
-}
-
-/* İstatistikler */
-.profile-stats-row {
-  display: flex;
-  align-items: center;
-  gap: 1.75rem;
-  padding-top: 1.25rem;
-  border-top: 1px solid var(--rule);
-  flex-wrap: wrap;
-}
-
-.stat-item-profile {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0.2rem;
-}
-
-.stat-value {
+  margin: -0.25rem 0 0;
   font-family: var(--font-ui);
-  font-size: 1.6rem;
-  font-weight: 700;
-  color: var(--ink);
-  line-height: 1;
+  font-size: 0.9rem;
+  color: var(--ink-muted);
 }
+.profile-points svg { font-size: 1.05rem; color: var(--accent-strong); }
+.profile-points .compact-number { color: var(--ink); font-weight: 700; }
 
-.stat-label {
-  font-family: var(--font-ui);
-  font-size: 0.7rem;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-  color: var(--ink-soft);
-  font-weight: 600;
-}
+.profile-goal { display: flex; flex-direction: column; gap: 0.45rem; }
+.profile-goal p { display: flex; justify-content: space-between; gap: 0.75rem; margin: 0; font-family: var(--font-ui); font-size: 0.75rem; color: var(--ink-muted); }
+.profile-goal p span:last-child { color: var(--ink); font-variant-numeric: tabular-nums; }
+.profile-goal-track { height: 6px; background: var(--paper-deep); border-radius: var(--radius-full); overflow: hidden; }
+.profile-goal-track span { display: block; height: 100%; background: var(--accent); border-radius: inherit; }
 
-.stat-divider {
-  width: 1px;
-  height: 28px;
-  /* Eğik çizgi, satır başına düştüğünde de satırın içinde kalsın */
-  margin-inline: 4px;
-  background-color: var(--rule);
-  transform: skew(-15deg);
-  flex-shrink: 0;
-}
+.profile-actions { display: flex; flex-direction: column; gap: 0.6rem; }
+.profile-actions .btn, .profile-actions > .btn { width: 100%; justify-content: center; }
+.profile-actions-row { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.profile-actions-row > * { flex: 1 1 auto; justify-content: center; }
+.profile-actions-row .btn { white-space: nowrap; text-decoration: none; }
+.profile-logout { color: var(--ink-muted); }
+.profile-pending { margin: 0; font-family: var(--font-ui); font-size: 0.8rem; color: var(--ink-muted); }
 
-/* Views/likes satırı — istatistiklerin hemen altında */
-.mini-stats-row {
+.profile-edit { display: flex; flex-direction: column; gap: 1rem; }
+.profile-edit-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+
+/* ── İçerik sütunu ─────────────────────────────────────────── */
+.profile-main { min-width: 0; }
+
+.profile-tabs {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.75rem;
-  margin-top: 0.75rem;
-  font-size: 0.82rem;
-  color: var(--ink-soft);
-  font-family: var(--font-ui);
-}
-
-.mini-stats-row svg {
-  font-size: 0.95rem !important;
-  vertical-align: middle;
-}
-
-.mini-stats-row > span {
-  white-space: nowrap;
-}
-
-/* === HEADER RIGHT: ACTIONS === */
-.header-right {
-  flex-shrink: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 0.625rem;
-  /* Kartın üstüne hizala */
-  align-self: start;
-  padding-top: 0.25rem;
-  min-width: 140px;
-}
-
-.my-actions {
-  display: flex;
-  flex-direction: column;
-  gap: 0.625rem;
-}
-
-.profile-funding-link {
-  grid-column: 1 / -1;
-  text-decoration: none;
-  white-space: normal;
-  text-align: center;
-}
-
-.profile-funding-link:focus-visible {
-  outline: 2px solid var(--ink);
-  outline-offset: 3px;
-}
-
-.other-actions {
-  display: flex;
-  flex-direction: column;
-  gap: 0.625rem;
-}
-
-/* === EDIT FORM === */
-.edit-form-grid {
-  display: flex;
-  flex-direction: column;
-  gap: 1.25rem;
-  width: 100%;
-  max-width: 500px;
-}
-
-.edit-actions {
-  display: flex;
-  gap: 1rem;
-  margin-top: 0.5rem;
-}
-
-/* === TABS === */
-.tabs-wrapper {
-  display: flex;
-  gap: 0;
-  margin-bottom: 2rem;
+  gap: 0.25rem;
+  margin: 0 0 1.5rem;
   border-bottom: 1px solid var(--rule-strong);
+  overflow-x: auto;
+  scrollbar-width: none;
 }
+.profile-tabs::-webkit-scrollbar { display: none; }
 
-.tab-btn {
-  display: flex;
+.profile-tab {
+  display: inline-flex;
   align-items: center;
   gap: 0.45rem;
-  padding: 0.75rem 1.25rem;
-  background: transparent;
-  border: none;
+  flex-shrink: 0;
+  padding: 0.8rem 1rem;
+  margin-bottom: -1px;
+  background: none;
+  border: 0;
   border-bottom: 3px solid transparent;
-  margin-bottom: -2px;
   font-family: var(--font-ui);
   font-size: 0.85rem;
   font-weight: 600;
-  color: var(--ink-soft);
+  color: var(--ink-muted);
   cursor: pointer;
-  transition: color 0.2s ease, border-color 0.2s ease;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
   white-space: nowrap;
+  transition: color var(--dur-fast) ease, border-color var(--dur-fast) ease;
 }
-
-.tab-btn:hover {
+.profile-tab:hover { color: var(--ink); }
+.profile-tab.is-active { color: var(--ink); border-bottom-color: var(--accent); }
+.profile-tab:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
+.profile-tab-count, .profile-segment-count {
+  padding: 0 0.4rem;
+  background: var(--paper-deep);
+  border-radius: var(--radius-full);
+  font-size: 0.7rem;
   color: var(--ink);
 }
 
-.tab-btn.active {
-  color: var(--ink);
-  border-bottom-color: var(--ink);
-}
+.profile-panel:focus { outline: none; }
+.profile-panel-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem 1.5rem; margin-bottom: 1.25rem; }
+.profile-summary { display: flex; flex-wrap: wrap; gap: 0.4rem 0.6rem; margin: 0; font-family: var(--font-ui); font-size: 0.85rem; color: var(--ink-muted); }
+.profile-summary .compact-number { color: var(--ink); font-weight: 700; }
 
-.draft-count-badge {
-  background: var(--warning);
-  color: var(--paper-light);
-  font-size: 0.62rem;
-  font-weight: 700;
-  padding: 1px 6px;
-  border-radius: 999px;
-  margin-left: 2px;
-}
-
-/* === BOOKS SECTION === */
-.books-section {
-  position: relative;
-  min-height: 200px;
-}
-
-.section-title {
+.profile-segments { display: inline-flex; flex-wrap: wrap; gap: 0.35rem; }
+.profile-segment {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.4rem 0.85rem;
+  background: var(--paper-raised);
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius-full);
   font-family: var(--font-ui);
-  font-size: 1.75rem;
-  font-weight: 700;
-  border-bottom: 1px solid var(--rule);
-  padding-bottom: 0.5rem;
-  margin-bottom: 1.5rem;
-  display: inline-block;
-}
-
-/* Empty State */
-.empty-state {
-  border: 2px dashed var(--rule);
-  border-radius: 4px;
-  padding: 4rem;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 1rem;
-  text-align: center;
-  color: var(--ink-soft);
-  background-color: color-mix(in srgb, var(--ink) 2%, transparent);
-}
-
-.empty-state svg {
-  font-size: 3rem;
-  opacity: 0.5;
-}
-
-/* Alıntılar grid */
-.quotes-tab-grid {
-  columns: 2;
-  column-gap: 20px;
-  margin-top: 24px;
-}
-
-.quotes-tab-grid .quote-card {
-  margin-bottom: 20px;
-  break-inside: avoid;
-}
-
-/* === LOADING & ERROR === */
-.loading-state, .error-state {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  min-height: 50vh;
-  gap: 1rem;
-}
-
-.loading-spinner {
-  width: 40px;
-  height: 40px;
-  border: 4px solid var(--paper-light);
-  border-top-color: var(--ink);
-  border-radius: 50%;
-  animation: spin 1s linear infinite;
-}
-
-@keyframes spin { to { transform: rotate(360deg); } }
-
-/* === RESPONSIVE === */
-@media (max-width: 900px) {
-  .profile-header-card {
-    grid-template-columns: 1fr;
-    justify-items: center;
-    text-align: center;
-    padding: 2rem;
-    gap: 1.5rem;
-  }
-
-  .header-left {
-    padding-top: 0;
-  }
-
-  .header-center {
-    width: 100%;
-    align-items: center;
-  }
-
-  .bio-text {
-    text-align: center;
-  }
-
-  .contact-info {
-    justify-content: center;
-  }
-
-  .profile-stats-row {
-    justify-content: center;
-    gap: 1.25rem;
-  }
-
-  .stat-item-profile {
-    align-items: center;
-  }
-
-  .stat-divider {
-    height: 22px;
-  }
-
-  .mini-stats-row {
-    justify-content: center;
-  }
-
-  .header-right {
-    width: 100%;
-    align-items: center;
-    min-width: unset;
-    padding-top: 0;
-  }
-
-  .my-actions {
-    flex-direction: row;
-    justify-content: center;
-  }
-
-  .other-actions {
-    flex-direction: row;
-    justify-content: center;
-  }
-
-  .tabs-wrapper {
-    justify-content: center;
-    flex-wrap: wrap;
-  }
-
-  .tab-btn {
-    padding: 0.65rem 0.875rem;
-  }
-}
-
-/* --- TIKLANABİLİR İSTATİSTİKLER --- */
-.stat-item-profile.clickable {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--ink-muted);
   cursor: pointer;
-  transition: transform 0.2s ease, opacity 0.2s ease;
-  padding: 4px 8px;
-  border-radius: 8px;
 }
+.profile-segment:hover { color: var(--ink); border-color: var(--ink); }
+.profile-segment.is-active { background: var(--ink); border-color: var(--ink); color: var(--paper-raised); }
+.profile-segment.is-active .profile-segment-count { background: var(--paper-raised); }
+.profile-segment:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 
-.stat-item-profile.clickable:hover {
-  background-color: var(--paper-deep);
-  transform: scale(1.05);
+.profile-empty, .profile-empty-cta { margin: 1rem 0 0; font-family: var(--font-body); color: var(--ink-muted); }
+.profile-empty-cta a { color: var(--accent-strong); }
+
+.profile-locked {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 3.5rem 1.5rem;
+  text-align: center;
+  background: var(--paper-raised);
+  border: 1px dashed var(--rule-strong);
+  border-radius: var(--radius-md);
 }
+.profile-locked svg { font-size: 2rem; color: var(--ink-muted); }
+.profile-locked h2 { margin: 0; font-family: var(--font-display); font-size: 1.3rem; font-weight: 400; color: var(--ink); }
+.profile-locked p { margin: 0; max-width: 28rem; font-family: var(--font-body); color: var(--ink-muted); }
 
-/* --- TAKİPÇİ MODAL UI --- */
-.follow-modal-overlay {
+/* Alıntı grupları (ProfileQuoteGroups) */
+.quotes-tab-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr)); gap: 1.25rem; margin-top: 1.25rem; }
+
+/* Yükleniyor / hata */
+.profile-state { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1rem; min-height: 50vh; padding: 4rem 1.25rem; text-align: center; }
+.profile-state-copy { margin: 0; }
+.profile-state-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; justify-content: center; }
+.loading-spinner { width: 40px; height: 40px; border: 4px solid var(--paper-deep); border-top-color: var(--ink); border-radius: 50%; animation: profile-spin 1s linear infinite; }
+@keyframes profile-spin { to { transform: rotate(360deg); } }
+
+/* ── Takipçi / takip listesi ───────────────────────────────── */
+.follow-dialog-overlay {
   position: fixed;
-  top: 0;
-  left: 0;
-  width: 100vw;
-  height: 100vh;
-  background-color: color-mix(in srgb, var(--ink) 50%, transparent);
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  inset: 0;
   z-index: 1000;
-  backdrop-filter: blur(2px);
-}
-
-.follow-modal-content {
-  background: var(--paper-light);
-  width: 100%;
-  max-width: 400px;
-  border-radius: 16px;
-  box-shadow: 0 10px 25px color-mix(in srgb, var(--ink) 20%, transparent);
-  display: flex;
-  flex-direction: column;
-  max-height: 80vh;
-  overflow: hidden;
-  animation: modalFadeIn 0.3s ease;
-}
-
-@keyframes modalFadeIn {
-  from { opacity: 0; transform: translateY(20px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-.follow-modal-header {
-  padding: 20px;
-  border-bottom: 1px solid var(--rule);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.close-modal-btn {
-  background: none;
-  border: none;
-  cursor: pointer;
-  color: var(--ink-soft);
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 4px;
-  border-radius: 50%;
-  transition: background-color 0.2s;
+  padding: 1rem;
+  background: color-mix(in srgb, var(--ink) 55%, transparent);
 }
-
-.close-modal-btn:hover {
-  background-color: var(--paper-deep);
-  color: var(--ink);
-}
-
-.follow-modal-list {
-  padding: 10px 0;
-  overflow-y: auto;
-  flex: 1;
-}
-
-.follow-modal-empty {
-  text-align: center;
-  padding: 40px 20px;
-}
-
-.follow-user-item {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px;
-  padding: 12px 20px;
-  cursor: pointer;
-  transition: background-color 0.2s;
-}
-
-.follow-user-item:hover {
-  background-color: var(--paper-deep);
-}
-
-.follow-user-avatar {
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  background-color: var(--paper-deep);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
-  flex-shrink: 0;
-  color: var(--ink-soft);
-}
-
-.follow-user-avatar img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.follow-user-info {
+.follow-dialog {
   display: flex;
   flex-direction: column;
-  flex: 1;
-  min-width: 80px;
-  overflow-wrap: anywhere;
+  width: min(100%, 26rem);
+  max-height: min(80vh, 36rem);
+  background: var(--paper-raised);
+  border: 1px solid var(--ink);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-xl);
 }
-
+.follow-dialog-header { display: flex; align-items: center; justify-content: space-between; padding: 1rem 1.25rem; border-bottom: 1px solid var(--rule-strong); }
+.follow-dialog-header h2 { margin: 0; font-family: var(--font-display); font-size: 1.2rem; font-weight: 400; color: var(--ink); }
+.follow-dialog-close { display: inline-flex; padding: 0.35rem; background: none; border: 0; border-radius: var(--radius-sm); color: var(--ink); cursor: pointer; }
+.follow-dialog-close:hover { background: var(--paper-deep); }
+.follow-dialog-close:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.follow-dialog-empty { margin: 0; padding: 2rem 1.25rem; text-align: center; color: var(--ink-muted); }
+.follow-dialog-list { margin: 0; padding: 0.35rem 0; overflow-y: auto; list-style: none; }
+.follow-dialog-item { display: flex; align-items: center; gap: 0.5rem; padding-right: 1rem; }
+.follow-dialog-item:hover { background: var(--paper); }
+.follow-dialog-link {
+  display: grid;
+  grid-template-columns: 2.5rem minmax(0, 1fr);
+  grid-template-areas: "avatar name" "avatar handle";
+  column-gap: 0.75rem;
+  flex: 1;
+  min-width: 0;
+  padding: 0.6rem 1.25rem;
+  color: inherit;
+  text-decoration: none;
+}
+.follow-dialog-link:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
+.follow-dialog-avatar { grid-area: avatar; align-self: center; display: flex; align-items: center; justify-content: center; width: 2.5rem; height: 2.5rem; overflow: hidden; background: var(--paper-deep); border-radius: var(--radius-md); color: var(--ink-muted); }
+.follow-dialog-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.follow-dialog-name { grid-area: name; font-weight: 600; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.follow-dialog-handle { grid-area: handle; font-family: var(--font-ui); font-size: 0.8rem; color: var(--ink-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .remove-follower-action { display: inline-flex; flex-shrink: 0; margin-left: auto; }
 
-.follow-user-name {
-  font-weight: 600;
-  color: var(--ink);
-  font-size: 0.95rem;
+/* ── Telefon ve dar ekran: kart yatay, sayılar tek satır ───── */
+@media (max-width: 999px) {
+  .profile-page { padding-top: calc(var(--navbar-height) + 1rem); }
+  .profile-card { padding: 1rem 1.1rem 1.25rem; gap: 1rem; }
+  .profile-id-head { flex-direction: row; align-items: center; gap: 1rem; }
+  .profile-avatar { width: 5rem; height: 5rem; }
+  .profile-name { font-size: 1.45rem; }
+  .profile-actions { flex-direction: row; flex-wrap: wrap; }
+  .profile-actions > .btn, .profile-actions > button, .profile-actions > a { flex: 1 1 8rem; width: auto; }
+  .profile-actions-row { flex: 1 1 100%; }
+  .profile-tabs { position: sticky; top: var(--navbar-height); z-index: 5; margin-inline: -1rem; padding-inline: 1rem; background: var(--paper); }
+}
+@media (max-width: 520px) {
+  .profile-edit-actions .btn { flex: 1 1 8rem; }
+  .profile-segments { flex-wrap: nowrap; max-width: 100%; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+  .profile-segments::-webkit-scrollbar { display: none; }
+  .profile-segment { flex-shrink: 0; white-space: nowrap; }
+  .profile-panel-head { flex-direction: column; align-items: stretch; }
 }
 
-.follow-user-username {
-  font-size: 0.85rem;
-  color: var(--ink-soft);
-}
-
-@media (max-width: 640px) {
-  .quotes-tab-grid {
-    columns: 1;
-  }
-}
-
-/* =========================================================
-   MOBILE / TABLET POLISH
-   Navbar çakışması, taşan butonlar, istatistik düzeni,
-   uzun metinler ve modal davranışı için son responsive katman.
-   ========================================================= */
-
-.profile-page,
-.profile-page * {
-  box-sizing: border-box;
-}
-
-.profile-page {
-  position: relative;
-  width: 100%;
-  min-width: 0;
-  overflow-x: clip;
-}
-
-.profile-header-card,
-.header-left,
-.header-center,
-.header-right,
-.books-section,
-.tabs-wrapper {
-  min-width: 0;
-  max-width: 100%;
-}
-
-/* Uzun kullanıcı adı / mail / bio ekranı genişletmesin */
-.name-section,
-.bio-text,
-.contact-info,
-.contact-item,
-.username-text {
-  max-width: 100%;
-}
-
-.contact-item span,
-.username-text,
-.bio-text {
-  overflow-wrap: anywhere;
-  word-break: break-word;
-}
-
-/* Modal her zaman navbarın üstünde */
-.follow-modal-overlay {
-  z-index: 2000;
-}
-
-@media (max-width: 640px) {
-  .profile-page {
-    /* Navbar fixed olduğu için sayfa fiziksel olarak onun altından başlar.
-       + 1.5rem görsel nefes payı bırakıyoruz. */
-    min-height: 100dvh;
-    padding-top: calc(var(--navbar-height) + 1.5rem);
-    padding-bottom: 2.5rem;
-  }
-
-  .profile-header-card {
-    width: 100%;
-    padding: 1.5rem 1rem 1.25rem;
-    gap: 1.15rem;
-    margin-bottom: 1.75rem;
-    overflow: hidden;
-    box-shadow: 5px 7px 0 color-mix(in srgb, var(--ink) 10%, transparent);
-  }
-
-  .header-left {
-    gap: 0.65rem;
-  }
-
-  .avatar-wrapper-lg {
-    width: 118px;
-    height: 118px;
-    border-width: 3px;
-  }
-
-  .name-section {
-    width: 100%;
-    align-items: center;
-    margin-bottom: 0.35rem;
-  }
-
-  .name-section h2 {
-    width: 100%;
-    font-size: clamp(1.75rem, 8vw, 2.2rem);
-    line-height: 1.08;
-    text-align: center;
-    overflow-wrap: anywhere;
-  }
-
-  .username-text {
-    width: 100%;
-    font-size: 0.92rem;
-    text-align: center;
-  }
-
-  .profile-badges {
-    justify-content: center;
-    margin-bottom: 0.55rem;
-  }
-
-  .bio-text {
-    width: 100%;
-    font-size: var(--reading-font-size, 18px);
-    line-height: 1.55;
-    margin-bottom: 0.65rem;
-  }
-
-  .contact-info {
-    width: 100%;
-    justify-content: center;
-    margin-bottom: 1rem;
-  }
-
-  .contact-item {
-    width: 100%;
-    justify-content: center;
-    gap: 0.45rem;
-    font-size: 0.82rem;
-    line-height: 1.35;
-  }
-
-  .contact-item svg {
-    flex: 0 0 auto;
-  }
-
-  /* Mobilde 4 istatistiği temiz bir 2x2 grid yap.
-     Eski eğik divider'lar küçük ekranda hizayı bozuyordu. */
-  .profile-stats-row {
-    width: 100%;
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0;
-    padding-top: 0;
-    border-top: 1px solid var(--rule);
-    border-bottom: 1px solid var(--rule);
-  }
-
-  .stat-item-profile {
-    width: 100%;
-    min-height: 74px;
-    padding: 0.8rem 0.4rem;
-    align-items: center;
-    justify-content: center;
-  }
-
-  .stat-item-profile:nth-of-type(odd) {
-    border-right: 1px solid var(--rule);
-  }
-
-  .stat-item-profile:nth-of-type(-n + 2) {
-    border-bottom: 1px solid var(--rule);
-  }
-
-  /* DOM içinde divider elemanları da bulunduğu için mobilde tamamen kaldırıyoruz */
-  .profile-stats-row .stat-divider {
-    display: none;
-  }
-
-  .stat-item-profile.clickable {
-    padding: 0.8rem 0.4rem;
-    border-radius: 0;
-  }
-
-  .stat-item-profile.clickable:hover {
-    transform: none;
-  }
-
-  .stat-value {
-    font-size: 1.35rem;
-    line-height: 1.05;
-  }
-
-  .stat-label {
-    margin-top: 0.18rem;
-    font-size: 0.64rem;
-    letter-spacing: 0.085em;
-  }
-
-  .mini-stats-row {
-    width: 100%;
-    min-height: 24px;
-    margin-top: 0.8rem;
-    gap: 0.55rem;
-    flex-wrap: wrap;
-    justify-content: center;
-    font-size: 0.78rem;
-  }
-
-  .header-right {
-    width: 100%;
-  }
-
-  /* Ekran görüntüsündeki taşmanın ana sebebi:
-     iki action butonu row'da doğal genişlikleriyle viewport'u aşıyordu. */
-  .my-actions,
-  .other-actions {
-    width: 100%;
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.65rem;
-  }
-
-  .my-actions > *,
-  .other-actions > * {
-    width: 100%;
-    min-width: 0;
-    max-width: 100%;
-  }
-
-  .my-actions > button,
-  .my-actions > .profile-funding-link,
-  .other-actions > button {
-    width: 100%;
-    min-width: 0;
-    min-height: 54px;
-    padding-left: 0.65rem;
-    padding-right: 0.65rem;
-    white-space: normal;
-    line-height: 1.25;
-    text-align: center;
-  }
-
-  .my-actions > button svg,
-  .my-actions > .profile-funding-link svg,
-  .other-actions > button svg {
-    flex: 0 0 auto;
-  }
-
-  .tabs-wrapper {
-    width: 100%;
-    justify-content: flex-start;
-    flex-wrap: nowrap;
-    gap: 0;
-    overflow-x: auto;
-    overflow-y: hidden;
-    scrollbar-width: none;
-    -webkit-overflow-scrolling: touch;
-  }
-
-  .tabs-wrapper::-webkit-scrollbar {
-    display: none;
-  }
-
-  .tab-btn {
-    flex: 0 0 auto;
-    font-size: 0.74rem;
-    padding: 0.65rem 0.7rem;
-  }
-
-  .books-section {
-    width: 100%;
-    overflow: visible;
-  }
-
-  .quotes-tab-grid {
-    columns: 1;
-    margin-top: 16px;
-  }
-
-  .follow-modal-overlay {
-    padding: 1rem;
-    align-items: center;
-  }
-
-  .follow-modal-content {
-    width: min(100%, 400px);
-    max-height: min(80dvh, 620px);
-    border-radius: 12px;
-  }
-
-  .follow-modal-header {
-    padding: 16px;
-  }
-
-  .follow-user-item {
-    padding: 11px 16px;
-  }
-}
-
-@media (max-width: 420px) {
-  .profile-page {
-    padding-top: calc(var(--navbar-height) + 1.25rem);
-  }
-
-  .profile-header-card {
-    padding-left: 0.85rem;
-    padding-right: 0.85rem;
-  }
-
-  .avatar-wrapper-lg {
-    width: 110px;
-    height: 110px;
-  }
-
-  .name-section h2 {
-    font-size: clamp(1.65rem, 8vw, 2rem);
-  }
-
-  .other-actions > button,
-  .my-actions > .profile-funding-link,
-  .my-actions > button {
-    min-height: 52px;
-    font-size: 0.82rem;
-  }
-}
-
-@media (max-width: 360px) {
-  /* Çok dar telefonlarda iki butonu zorla yan yana tutmak yerine alt alta al. */
-  .my-actions,
-  .other-actions {
-    grid-template-columns: 1fr;
-  }
-
-  .profile-header-card {
-    padding-left: 0.75rem;
-    padding-right: 0.75rem;
-  }
-
-  .contact-item {
-    font-size: 0.78rem;
-  }
-}
-
-/* =====================================================================
-   TASARIM KATMANI — yazar sayfası: dergi portresi
-   ===================================================================== */
-.profile-page {
-  padding-top: calc(var(--navbar-height) + clamp(1.5rem, 4vw, 3rem));
-  background-color: var(--paper);
-}
-
-.profile-header-card {
-  border: 1px solid var(--rule);
-  border-top: 4px solid var(--wine);
-  border-radius: 0 0 var(--radius-xl) var(--radius-xl);
-  background-color: var(--paper-light);
-  box-shadow: var(--shadow-lg);
-  animation: profile-in var(--dur-cinema) var(--ease-cinema) both;
-}
-
-@keyframes profile-in {
-  from { opacity: 0; transform: translate3d(0, 16px, 0); }
-  to   { opacity: 1; transform: none; }
-}
-
-.avatar-wrapper-lg {
-  border-color: var(--paper-light);
-  outline: 2px solid var(--wine);
-  box-shadow: var(--shadow-md);
-}
-
-.name-section h2 {
-  font-family: var(--font-display);
-  font-size: clamp(2rem, 4vw, 2.75rem);
-  font-weight: 600;
-  letter-spacing: -0.03em;
-  color: var(--wine);
-}
-
-.username-text { color: var(--ember-deep); font-weight: 600; }
-
-.bio-text {
-  font-family: var(--font-display);
-  font-style: italic;
-  color: var(--ink);
-}
-
-.profile-stats-row { border-top-color: var(--rule-strong); }
-
-.stat-value {
-  font-family: var(--font-display);
-  font-size: 1.9rem;
-  font-weight: 600;
-  color: var(--ember);
-}
-
-.stat-label { color: var(--ink-soft); }
-
-.tab-btn {
-  color: var(--ink-soft);
-  letter-spacing: 0.1em;
-}
-
-.tab-btn:hover { color: var(--wine); }
-
-.tab-btn.active {
-  color: var(--wine);
-  border-bottom-color: var(--ember);
-}
-
-.draft-count-badge { background: var(--ember); color: var(--on-ember); }
-
-.profile-page .section-title {
-  font-family: var(--font-display);
-  color: var(--wine);
-}
-
-/* ── Library card header + index tabs (presentation only) ─── */
-.profile-header-card {
-  position: relative;
-  padding-top: 3rem;
-  background-color: var(--paper-raised);
-  background-image: repeating-linear-gradient(to bottom, transparent 0 1.9rem, var(--ruled-line) 1.9rem calc(1.9rem + 1px));
-  background-position: 0 3rem;
-  border: 1px solid var(--paper-edge);
-  border-radius: var(--radius-sm);
-  box-shadow: var(--shadow-paper);
-  animation: card-slide-in 420ms cubic-bezier(.2,.7,.2,1) both;
-}
-.library-card-strip {
-  position: absolute; inset: 0 0 auto 0;
-  display: flex; justify-content: space-between; align-items: baseline; gap: 1rem;
-  padding: 0.7rem 1.25rem 0.55rem;
-  font-family: var(--font-ui); font-size: 0.75rem; letter-spacing: 0.2em; text-transform: uppercase;
-  color: var(--accent-strong);
-  border-bottom: 2px solid var(--accent);
-  background: radial-gradient(circle at 50% 0, var(--paper) 0 4px, transparent 5px) 0 -1px / 14px 8px repeat-x;
-}
-.library-card-member { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; letter-spacing: 0.08em; text-transform: none; color: var(--ink-muted); }
-/* Fotoğraf baskısı: köşe yapıştırıcıları kırpılmasın diye dış çerçevede; hover büyütmesi içteki avatarda kalır. */
-.profile-header-card .profile-photo {
-  position: relative; padding: 6px; background: var(--paper);
-  box-shadow: var(--shadow-md); transform: rotate(-2deg);
-}
-.profile-header-card .profile-photo.is-editing { transform: none; }
-.profile-header-card .profile-photo::before, .profile-header-card .profile-photo::after {
-  content: ""; position: absolute; width: 18px; height: 18px; z-index: 1;
-  border: 3px solid var(--ink-soft);
-}
-.profile-header-card .profile-photo::before { top: -3px; left: -3px; border-right: 0; border-bottom: 0; }
-.profile-header-card .profile-photo::after { bottom: -3px; right: -3px; border-left: 0; border-top: 0; }
-.profile-header-card .avatar-wrapper-lg { border: 0; outline: 0; border-radius: var(--radius-sm); }
-.profile-joined-stamp { align-self: flex-start; margin: 0.35rem 0 0.25rem; font-size: 0.72rem; }
-.profile-header-card .profile-stats-row { border-top: 1px dashed var(--ink-faint); border-bottom: 1px dashed var(--ink-faint); }
-.profile-header-card .stat-value { font-family: var(--font-ui); font-variant-numeric: tabular-nums; }
-.profile-header-card .stat-label { font-family: var(--font-ui); text-transform: uppercase; letter-spacing: 0.12em; font-size: 0.68rem; }
-.profile-header-card .stat-divider { background: var(--ink-faint); }
-/* Damga yazısı; renk, hover ve disabled durumları Button varyantından gelir. */
-.profile-header-card .other-actions .btn { text-transform: uppercase; letter-spacing: 0.1em; }
-.tabs-wrapper {
-  display: flex; gap: 0.3rem; flex-wrap: wrap; align-items: flex-end;
-  border-bottom: 2px solid var(--paper-edge);
-  background: transparent;
-}
-.tabs-wrapper .tab-btn {
-  position: relative;
-  padding: 0.55rem 1rem 0.45rem;
-  font-family: var(--font-ui); font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase;
-  color: var(--ink-muted);
-  background: var(--paper-deep);
-  border: 1px solid var(--paper-edge); border-bottom: 0;
-  border-radius: var(--radius-md) var(--radius-md) 0 0;
-  transform: translateY(2px);
-  transition: transform 160ms ease, background 160ms ease, color 160ms ease;
-}
-.tabs-wrapper .tab-btn:hover { transform: translateY(-1px); color: var(--ink); }
-.tabs-wrapper .tab-btn.active {
-  background: var(--paper-raised); color: var(--ink);
-  transform: translateY(2px);
-  box-shadow: inset 0 3px 0 var(--accent);
-}
-@keyframes card-slide-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) {
-  .profile-header-card { animation: none; }
-  .tabs-wrapper .tab-btn { transition: none; }
-}
-@media (max-width: 640px) {
-  .tabs-wrapper { flex-wrap: nowrap; overflow-x: auto; }
-  .tabs-wrapper .tab-btn { flex: 0 0 auto; }
-  .library-card-strip { padding-inline: 1rem; letter-spacing: 0.14em; }
-  .profile-joined-stamp { align-self: center; }
+  .profile-tab { transition: none; }
 }

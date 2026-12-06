@@ -30,6 +30,9 @@ Renk kuralı: bileşen CSS'inde sabit renk yazmayın. Saydamlık için `color-mi
 - **Taşma:** her sayfa 1440/768/390/360'ta `scrollWidth <= innerWidth` olmalı. Sonsuz kaydırmalı listelerde CSS `columns` yerine `grid` (`auto-fill, minmax(min(100%, Nrem), 1fr)`).
 - **Finansman ekranları:** yalnızca sunum katmanı (makbuz/defter dili, damga rozetleri, tabular tutarlar); SANDBOX/TEST şeridi her ekranda tam metinle görünür. Ödeme akışına dokunan her değişiklik `odeme-degisiklik-kontrolu` kontrolünden geçer.
 
+## Profil sayfası
+Solda sabit **okuyucu kartı** (kimlik, üç sayı: kitap / takipçi / takip, eylemler), sağda sekmeli içerik (`Client/src/pages/UserProfilePage`). Kart masaüstünde yapışkandır, 1000px altında içeriğin üstüne yatay oturur. Sekmeler: **Eserler** (yayınlananlar / taslaklar), **Kitaplık** (dijital / basılı / takip edilenler), **Alıntılar**; profil sahibine ayrıca **Aktiflik** ve **Ayarlar**. Etkin sekme `?sekme=` ile adreste durur. E-posta, çıkış ve destek geçmişi yalnızca sahibin kartında görünür. Kartta `profile-header-card` sınıfı korunur: kişisel tilkiler (`FoxDecorations`) bu sınıfa bakar.
+
 ## Fontlar
 Hepsi `@fontsource` ile uygulamayla birlikte sunulur (`font-display: swap`; latin + latin-ext Türkçe karakterleri kapsar): Special Elite (Apache-2.0), Courier Prime, IBM Plex Mono, Literata (OFL-1.1). Cutive Mono, `lang="tr"` altında i/İ ve ş çizimi yüzünden elendi.
 

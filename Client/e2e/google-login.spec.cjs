@@ -78,7 +78,7 @@ test('Google callback keeps the session through profile loading, focus and a ful
   await page.reload();
   await expect(page.getByRole('heading', { name: user.fullName, exact: true })).toBeVisible();
   await expect(page).toHaveURL(/\/profile$/);
-  await page.getByRole('button', { name: 'Dijital Kitaplık' }).click();
+  await page.getByRole('tab', { name: 'Kitaplık' }).click();
   await expect.poll(() => app.calls.includes('GetProfileSavedBooks')).toBe(true);
   expect(app.calls).not.toContain('Logout');
   expect(app.unexpected).toEqual([]);
