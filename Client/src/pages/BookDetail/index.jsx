@@ -59,6 +59,9 @@ const chapterAccessLabel = chapter => {
   return null;
 };
 
+// Açılış ekranındaki özet bu uzunluğu aşarsa "Devamını oku" tam metne götürür.
+const BLURB_LIMIT = 220;
+
 const BookDetailPage = ({ resolvedId } = {}) => {
   const params = useParams();
   const id = resolvedId || params.id;
@@ -317,7 +320,7 @@ const BookDetailPage = ({ resolvedId } = {}) => {
   const likeCount = optimisticLikeCount !== null ? optimisticLikeCount : (book.stats?.likes || 0);
 
   const displayAuthorName = author?.fullName || author?.username || "Bilinmeyen Yazar";
-  const formattedPublishDate = book.publishDate ? new Date(book.publishDate).toLocaleDateString() : 'Bilinmiyor';
+  const formattedPublishDate = book.publishDate ? new Date(book.publishDate).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' }) : null;
 
   return (
     <MainLayout>
@@ -328,7 +331,7 @@ const BookDetailPage = ({ resolvedId } = {}) => {
             <ArrowBack fontSize="small" /> Kitaplığa Dön
           </CatalogBackLink>
 
-          <section className="detail-open-book open-book-shell" aria-label="Kitabın başlık sayfası">
+          <section className="detail-hero" aria-label="Kitabın başlık sayfası">
             <div className={`detail-cover-page${coverIn3D ? ' detail-cover-page--3d' : ''}`} data-testid="detail-cover-page">
               {coverIn3D
                 ? <Book3D src={book.imageUrl ? getOptimizedImage(book.imageUrl, 480, 720) : ''} alt={book.title} size="lg" angle={-18} loading="eager" className="detail-cover-3d" />
@@ -336,7 +339,10 @@ const BookDetailPage = ({ resolvedId } = {}) => {
                   alt={book.title} loading="eager" onError={event => { event.currentTarget.onerror = null; event.currentTarget.src = '/images/book-placeholder.svg'; }} />}
             </div>
             <div className="detail-title-page">
-              <p className="type-label">Betik · Başlık sayfası</p>
+              <div className="detail-eyebrow">
+                <p className="type-label">Betik · Kitap</p>
+                {bookStatusStamp(book.status) && <span className="detail-publication-stamp">{bookStatusStamp(book.status)}</span>}
+              </div>
               <div className="book-header">
                 <Typography variant="h1" weight="bold" className="book-title-lg">{book.title}</Typography>
                 <div className="author-link-wrapper">
@@ -344,18 +350,16 @@ const BookDetailPage = ({ resolvedId } = {}) => {
                   <Link to={profilePath(book.author || { id: book.authorId })} className="author-link">{displayAuthorName}</Link>
                 </div>
               </div>
-              <div className="meta-info-card">
-                <div className="meta-row"><span className="meta-label">Biçim / Tür:</span><ClassificationSummary book={book} compact /></div>
-                <div className="meta-row"><span className="meta-label">Sayfa:</span><span className="meta-value">{book.pageCount}</span></div>
-                <div className="meta-row"><span className="meta-label">Yayın:</span><span className="meta-value">{formattedPublishDate}</span></div>
-                <div className="meta-row"><span className="meta-label">Beğeni:</span><CompactNumber className="meta-value" value={likeCount} label="beğeni" /></div>
-              </div>
-              {bookStatusStamp(book.status) && <span className="detail-publication-stamp">{bookStatusStamp(book.status)}</span>}
-              <BookFollowButton bookId={book.id} />
-            </div>
-          </section>
-          <div className="book-detail-grid detail-body">
-            <main className="right-panel">
+              <ClassificationSummary book={book} compact />
+              <dl className="meta-info-card">
+                <div className="meta-row"><dt className="meta-label">Sayfa</dt><dd className="meta-value">{book.pageCount}</dd></div>
+                {formattedPublishDate && <div className="meta-row"><dt className="meta-label">Yayın</dt><dd className="meta-value">{formattedPublishDate}</dd></div>}
+                <div className="meta-row"><dt className="meta-label">Beğeni</dt><dd className="meta-value"><CompactNumber value={likeCount} label="beğeni" /></dd></div>
+              </dl>
+              {book.description && <div className="detail-blurb">
+                <p className="detail-blurb-text">{book.description}</p>
+                {book.description.length > BLURB_LIMIT && <a className="detail-blurb-more" href="#ozet">Devamını oku</a>}
+              </div>}
               <div className="action-toolbar">
                 <div className="primary-actions">
                   <Link to={readerPath(book)} className="btn btn-primary btn-large">
@@ -365,7 +369,6 @@ const BookDetailPage = ({ resolvedId } = {}) => {
                     <CardGiftcard aria-hidden="true" /> Destek Ol
                   </Link>
                 </div>
-
                 <div className="secondary-actions">
                    <button
                      type="button"
@@ -388,9 +391,18 @@ const BookDetailPage = ({ resolvedId } = {}) => {
                      {isSaved ? <Bookmark aria-hidden="true" /> : <BookmarkBorder aria-hidden="true" />}
                    </button>
                    {book.status !== 'DRAFT' && <BookShareButton book={book} variant="ghost" />}
+                   <BookFollowButton bookId={book.id} />
                 </div>
               </div>
-
+              {isAuthor && (
+                <Link to={`/dashboard/${book.id}`} className="btn btn-outline btn-small detail-write-link">
+                  <Edit fontSize="small" aria-hidden="true" /> Yazmaya Devam Et
+                </Link>
+              )}
+            </div>
+          </section>
+          <div className="book-detail-grid detail-body">
+            <main className="right-panel">
               {isAuthor && !isDraft && <section className="book-publication-actions" aria-label="Yayın yönetimi">
                 <div><strong>{isCompleted ? 'Kitabınızın yazımı tamamlandı' : 'Kitabınız okuyuculara açık'}</strong>
                   <p>{isCompleted ? 'Destek fonu için basım başvurusu oluşturabilir veya başvurunuzu takip edebilirsiniz.' : 'Yazımı tamamlayabilir veya kitabınızı yeniden taslağa çekebilirsiniz.'}</p>
@@ -403,11 +415,6 @@ const BookDetailPage = ({ resolvedId } = {}) => {
               </section>}
               {(isAuthor || isAdmin) && (
                 <div className="admin-actions">
-                   {isAuthor && (
-                     <Link to={`/dashboard/${book.id}`} className="btn btn-outline btn-small">
-                       <Edit fontSize="small" aria-hidden="true" /> Yazmaya Devam Et
-                     </Link>
-                   )}
                    {isAuthor && (book.digitalStatus || (book.status === 'DRAFT' ? 'DRAFT' : 'PUBLISHED')) === 'DRAFT' && (
                      <Button variant="primary" size="small" onClick={handlePublish} isLoading={publishing} disabled={deleting || !hasContent}>
                        Yayınla (Görünür Yap)
@@ -427,12 +434,12 @@ const BookDetailPage = ({ resolvedId } = {}) => {
                 </div>
               )}
 
-              <div className="description-box">
+              {book.description?.length > BLURB_LIMIT && <div className="description-box" id="ozet">
                 <Typography variant="h5" tag="h2" weight="bold" className="detail-section-title">Hikaye Özeti</Typography>
                 <Typography variant="body" className="book-description-text">
                   {book.description}
                 </Typography>
-              </div>
+              </div>}
               <ClassificationSummary book={book} />
               {(isAuthor || isAdmin) && <ClassificationEditor key={book.id} book={book} />}
               <BookFundingPanel bookId={book.id} />

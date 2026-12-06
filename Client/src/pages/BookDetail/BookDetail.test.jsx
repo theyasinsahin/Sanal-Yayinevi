@@ -74,8 +74,9 @@ test('the draft author can publish beside the writing and delete actions', async
   // This layout assertion checks that all author controls share one wrapper.
   // eslint-disable-next-line testing-library/no-node-access
   const actions = button.closest('.admin-actions');
-  expect(actions).toContainElement(screen.getByRole('link', { name: 'Yazmaya Devam Et' }));
   expect(actions).toContainElement(screen.getByRole('button', { name: 'Sil' }));
+  // Yazmaya devam etmek açılış ekranındadır; okuma eylemleriyle aynı bölgede durur.
+  expect(screen.getByRole('region', { name: 'Kitabın başlık sayfası' })).toContainElement(screen.getByRole('link', { name: 'Yazmaya Devam Et' }));
   fireEvent.click(button);
   await waitFor(() => expect(publish).toHaveBeenCalledWith({ variables: { bookId: 'book-1', status: 'WRITING' } }));
   expect(await screen.findByText('Kitabınız yayınlandı ve okuyuculara açıldı.')).toBeInTheDocument();
@@ -193,4 +194,30 @@ test('wide screens put the CSS 3D book into the cover page instead of a second c
   } finally {
     window.matchMedia = original;
   }
+});
+
+test('the first screen carries the read, support and save actions with the blurb', () => {
+  book = { ...baseBook, description: 'Kısa tanıtım.', publishDate: '2026-03-14T00:00:00.000Z' };
+  show();
+  const hero = screen.getByRole('region', { name: 'Kitabın başlık sayfası' });
+  expect(within(hero).getByRole('link', { name: 'Kitabı Oku' })).toBeInTheDocument();
+  expect(within(hero).getByRole('link', { name: 'Destek Ol' })).toBeInTheDocument();
+  expect(within(hero).getByRole('button', { name: 'Beğen' })).toBeInTheDocument();
+  expect(within(hero).getByRole('button', { name: 'Kitaplığıma kaydet' })).toBeInTheDocument();
+  expect(within(hero).getByText('Kısa tanıtım.')).toBeInTheDocument();
+  expect(within(hero).getByText('14 Mart 2026')).toBeInTheDocument();
+  expect(within(hero).queryByRole('link', { name: 'Devamını oku' })).not.toBeInTheDocument();
+});
+
+test('a long blurb is clamped on the first screen and links to the full summary', () => {
+  book = { ...baseBook, description: 'Uzun bir hikâye. '.repeat(30) };
+  show();
+  expect(screen.getByRole('link', { name: 'Devamını oku' })).toHaveAttribute('href', '#ozet');
+  expect(screen.getByRole('heading', { name: 'Hikaye Özeti' })).toBeInTheDocument();
+});
+
+test('an unknown publish date is omitted instead of printing a placeholder', () => {
+  book = { ...baseBook, publishDate: null };
+  show();
+  expect(screen.queryByText('Bilinmiyor')).not.toBeInTheDocument();
 });
