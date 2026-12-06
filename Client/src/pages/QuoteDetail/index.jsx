@@ -13,6 +13,7 @@ export default function QuoteDetail() {
   return <MainLayout><div className="quote-detail-page"><Container maxWidth="3xl">
     <Link className="ui-text-link" to="/quotes">← Alıntılara dön</Link>
     <h1>Kitaptan bir satır</h1>
+    <p className="quote-detail-fleuron" aria-hidden="true">❦</p>
     {loading ? <p role="status">Alıntı yükleniyor…</p> : error ? <p className="ui-notice ui-notice--error" role="alert">Alıntı yüklenemedi. Lütfen yeniden deneyin.</p> : data?.getQuoteById ? <QuoteCard quote={data.getQuoteById} /> : <p className="ui-notice">Bu alıntı artık mevcut değil veya herkese açık değil.</p>}
   </Container></div></MainLayout>;
 }

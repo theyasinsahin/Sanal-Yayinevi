@@ -40,6 +40,9 @@ import UserFollowButton from '../../components/Follow/UserFollowButton';
 import RemoveFollowerButton from '../../components/Follow/RemoveFollowerButton';
 import SocialShareButton from '../../components/Sharing/SocialShareButton';
 
+import Leaderboard from '../../components/Score/Leaderboard';
+import { joinedMonth } from '../../utils/profileCard';
+
 import './UserProfile.css';
 
 const UserProfile = ({ resolvedId } = {}) => {
@@ -84,6 +87,8 @@ const UserProfile = ({ resolvedId } = {}) => {
     return () => stopPolling();
   }, [isMe, profile?.followStatus, startPolling, stopPolling]);
   const canView = isMe || profile?.canViewProfile !== false;
+  // Sunucu createdAt'i gizli profillerde de döndürür; damga yalnızca profil görülebiliyorsa çizilir.
+  const joined = joinedMonth(profile?.createdAt);
   const canViewLibrary = isMe || profile?.canViewLibrary === true;
   const canViewFollowList = isMe || profile?.canViewFollowList !== false;
   const { data: savedBooksData, loading: savedBooksLoading, error: savedBooksError, refetch: refetchSavedBooks } = useQuery(GET_PROFILE_SAVED_BOOKS, {
@@ -237,8 +242,14 @@ const followedBooks = followedBooksData?.getFollowedBooks || [];
         <Container maxWidth="5xl">
           
           <div className="profile-header-card">
-            
+            {/* Kütüphane kartı başlığı: süs; ad ve kullanıcı adı aşağıda zaten okunuyor. */}
+            <div className="library-card-strip" aria-hidden="true">
+              <span>Okuyucu kartı</span>
+              <span className="library-card-member">Üye: @{profile.username}</span>
+            </div>
+
             <div className="header-left">
+              <div className={`profile-photo${isEditing ? ' is-editing' : ''}`}>
               <div className="avatar-wrapper-lg">
                 {isEditing ? (
                   <ImageUpload 
@@ -255,6 +266,7 @@ const followedBooks = followedBooksData?.getFollowedBooks || [];
                 ) : (
                   <div className="avatar-placeholder-wrapper"><Person className="avatar-placeholder" /></div>
                 )}
+              </div>
               </div>
               
               {!isEditing && profile.isVerified && (
@@ -281,6 +293,7 @@ const followedBooks = followedBooksData?.getFollowedBooks || [];
                     <Typography variant="h2" weight="bold">{profile.fullName}</Typography>
                     <Typography variant="body" color="muted" className="username-text">@{profile.username}</Typography>
                   </div>
+                  {canView && joined && <p className="stamp profile-joined-stamp">Kayıt: {joined}</p>}
                   
                   {profile.bio && (
                     <Typography variant="body" className="bio-text">{profile.bio}</Typography>
@@ -431,6 +444,12 @@ const followedBooks = followedBooksData?.getFollowedBooks || [];
             )}
 
             {isMe && (
+              <button className={`tab-btn ${activeTab === 'activity' ? 'active' : ''}`} onClick={() => setActiveTab('activity')}>
+                <TrendingUp fontSize="small" /><span>Aktiflik</span>
+              </button>
+            )}
+
+            {isMe && (
               <button
                 className={`tab-btn ${activeTab === 'settings' ? 'active' : ''}`}
                 onClick={() => setActiveTab('settings')}
@@ -469,6 +488,8 @@ const followedBooks = followedBooksData?.getFollowedBooks || [];
             {isMe && activeTab === 'followed' && (
               <BookCarousel books={followedBooks} loading={false} />
             )}
+
+            {isMe && activeTab === 'activity' && <Leaderboard variant="section" />}
 
             {isMe && activeTab === 'settings' && (
               <UserSettings

@@ -46,8 +46,18 @@ import BookShareButton from '../../components/Books/BookShareButton';
 
 import { Book3D } from '../../components/UI/Book3D';
 import { getOptimizedImage } from '../../utils/ImageUtils';
+import { bookStatusStamp } from '../../utils/bookStatus';
+import { useMediaQuery } from '../../hooks/useMediaQuery';
 import './BookDetail.css';
 import { useRegistration, useRestoredRegistration } from '../../hooks/useRegistration';
+
+// İçindekilerde, okuyucu kenar çubuğundaki etiketlerle aynı dil kullanılır.
+const chapterAccessLabel = chapter => {
+  if (chapter.isHidden || chapter.accessStatus === 'HIDDEN') return 'Okuyuculara kapalı';
+  if (chapter.accessStatus === 'REGISTRATION_REQUIRED') return 'Ücretsiz üyelikle oku';
+  if (chapter.accessStatus === 'UNAVAILABLE') return 'Artık erişilebilir değil';
+  return null;
+};
 
 const BookDetailPage = ({ resolvedId } = {}) => {
   const params = useParams();
@@ -60,6 +70,8 @@ const BookDetailPage = ({ resolvedId } = {}) => {
   const restoredComment = useRestoredRegistration('comment', { bookId: id });
   const restoredSave = useRestoredRegistration('save', { bookId: id });
   const restoredLike = useRestoredRegistration('like', { bookId: id });
+  // Kapak sayfası: geniş ekranda CSS 3D kitap, dar ekranda düz kapak (tek kavram, üst üste binmez).
+  const coverIn3D = useMediaQuery('(min-width: 768px)');
   const [commentText, setCommentText] = useState("");
   const [toast, setToast] = useState({ show: false, message: '', type: 'info' });
 
@@ -316,55 +328,34 @@ const BookDetailPage = ({ resolvedId } = {}) => {
             <ArrowBack fontSize="small" /> Kitaplığa Dön
           </CatalogBackLink>
 
-          <div className="book-detail-grid">
-            
-            <aside className="left-panel">
-              <div className="cover-wrapper">
-                <Book3D
-                  src={book.imageUrl ? getOptimizedImage(book.imageUrl, 480, 720) : ''}
-                  alt={book.title}
-                  size="lg"
-                  angle={-20}
-                  loading="eager"
-                  className="book-cover-3d"
-                />
-              </div>
-
-              <div className="meta-info-card">
-                <div className="meta-row">
-                  <span className="meta-label">Biçim / Tür:</span>
-                  <ClassificationSummary book={book} compact />
-                </div>
-                <div className="meta-row">
-                  <span className="meta-label">Sayfa:</span>
-                  <span className="meta-value">{book.pageCount}</span>
-                </div>
-                <div className="meta-row">
-                  <span className="meta-label">Yayın:</span>
-                  <span className="meta-value">{formattedPublishDate}</span>
-                </div>
-                <div className="meta-row">
-                  <span className="meta-label">Beğeni:</span>
-                  <CompactNumber className="meta-value" value={likeCount} label="beğeni" />
-                </div>
-              </div>
-            </aside>
-
-            <main className="right-panel">
-              
+          <section className="detail-open-book open-book-shell" aria-label="Kitabın başlık sayfası">
+            <div className={`detail-cover-page${coverIn3D ? ' detail-cover-page--3d' : ''}`} data-testid="detail-cover-page">
+              {coverIn3D
+                ? <Book3D src={book.imageUrl ? getOptimizedImage(book.imageUrl, 480, 720) : ''} alt={book.title} size="lg" angle={-18} loading="eager" className="detail-cover-3d" />
+                : <img src={book.imageUrl ? getOptimizedImage(book.imageUrl, 720, 1120) : '/images/book-placeholder.svg'}
+                  alt={book.title} loading="eager" onError={event => { event.currentTarget.onerror = null; event.currentTarget.src = '/images/book-placeholder.svg'; }} />}
+            </div>
+            <div className="detail-title-page">
+              <p className="type-label">Betik · Başlık sayfası</p>
               <div className="book-header">
-                <Typography variant="h1" weight="bold" className="book-title-lg">
-                  {book.title}
-                </Typography>
+                <Typography variant="h1" weight="bold" className="book-title-lg">{book.title}</Typography>
                 <div className="author-link-wrapper">
                   <Typography variant="body" color="muted">Yazar:</Typography>
-                  <Link to={profilePath(book.author || { id: book.authorId })} className="author-link">
-                    {displayAuthorName}
-                  </Link>
+                  <Link to={profilePath(book.author || { id: book.authorId })} className="author-link">{displayAuthorName}</Link>
                 </div>
-                <BookFollowButton bookId={book.id} />
               </div>
-
+              <div className="meta-info-card">
+                <div className="meta-row"><span className="meta-label">Biçim / Tür:</span><ClassificationSummary book={book} compact /></div>
+                <div className="meta-row"><span className="meta-label">Sayfa:</span><span className="meta-value">{book.pageCount}</span></div>
+                <div className="meta-row"><span className="meta-label">Yayın:</span><span className="meta-value">{formattedPublishDate}</span></div>
+                <div className="meta-row"><span className="meta-label">Beğeni:</span><CompactNumber className="meta-value" value={likeCount} label="beğeni" /></div>
+              </div>
+              {bookStatusStamp(book.status) && <span className="detail-publication-stamp">{bookStatusStamp(book.status)}</span>}
+              <BookFollowButton bookId={book.id} />
+            </div>
+          </section>
+          <div className="book-detail-grid detail-body">
+            <main className="right-panel">
               <div className="action-toolbar">
                 <div className="primary-actions">
                   <Link to={readerPath(book)} className="btn btn-primary btn-large">
@@ -445,6 +436,21 @@ const BookDetailPage = ({ resolvedId } = {}) => {
               <ClassificationSummary book={book} />
               {(isAuthor || isAdmin) && <ClassificationEditor key={book.id} book={book} />}
               <BookFundingPanel bookId={book.id} />
+              {book.chapters?.length > 0 && <section className="detail-contents" aria-labelledby="detail-contents-title">
+                <Typography variant="h5" tag="h2" className="detail-section-title" id="detail-contents-title">İçindekiler</Typography>
+                <ol>{book.chapters.map((chapter, index) => {
+                  const access = chapterAccessLabel(chapter);
+                  return <li key={chapter.id} className={access ? 'contents-restricted' : undefined}>
+                    <Link to={`${readerPath(book)}?chapter=${encodeURIComponent(chapter.id)}`}>
+                      <span className="contents-number">{String(index + 1).padStart(2, '0')}</span>
+                      <span className="contents-title">{chapter.title}{access && <span className="contents-access">{access}</span>}</span>
+                      <span className="contents-leader" aria-hidden="true" />
+                      {chapter.pageCount > 0 && <span className="contents-pages">{chapter.pageCount} s.</span>}
+                    </Link>
+                  </li>;
+                })}</ol>
+              </section>}
+
 
               <div className="comments-wrapper" id="comments">
                 <Typography variant="h5" tag="h2" weight="bold" className="detail-section-title">

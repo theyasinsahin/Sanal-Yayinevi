@@ -75,3 +75,11 @@ test('token expiry removes authenticated navigation while the current screen rem
   expect(screen.queryAllByRole('link', { name: 'Kitap Oluştur' })).toHaveLength(0);
   expect(screen.getAllByRole('link', { name: 'Giriş Yap' })).toHaveLength(2);
 });
+
+test('activity ranking stays in both the desktop and mobile navigation', async () => {
+  store(); show(); await flush();
+  expect(screen.getAllByRole('link', { name: 'Keşfet' })).toHaveLength(2);
+  const links = screen.getAllByRole('link', { name: 'Aktiflik Tablosu' });
+  expect(links).toHaveLength(2);
+  links.forEach(link => expect(link).toHaveAttribute('href', '/leaderboard'));
+});

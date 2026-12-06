@@ -19,7 +19,8 @@ async function mockCounts(page) {
   const profile = { ...author, email: '', role: 'USER', bio: '', usersBooks: books,
     followers: Array(21530).fill(follower), following: Array(1000).fill(follower),
     followStatus: 'NONE', canViewProfile: true, canViewLibrary: true, canViewFollowList: true, canMessage: false,
-    isSearchIndexable: true, weeklyWritingWords: 0, privacySettings: null, notificationSettings: null, authorSettings: null };
+    isSearchIndexable: true, weeklyWritingWords: 0, privacySettings: null, notificationSettings: null, authorSettings: null,
+    createdAt: '2026-11-01T12:00:00.000Z' };
   const quote = { __typename: 'Quote', id: 'quote', text: 'Sayaçlar büyüdüğünde de okunabilir olmalı.', note: '', visibility: 'PUBLIC',
     chapterTitle: '', chapterIndex: 0, pageNumber: null, likedBy: Array(21530).fill('reader'), isRepost: false,
     repostComment: '', repostedBy: [], createdAt: '2026-11-01T12:00:00.000Z', isSpoiler: false, user: author, book: books[2],

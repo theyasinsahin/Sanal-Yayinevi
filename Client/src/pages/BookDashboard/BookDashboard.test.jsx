@@ -207,4 +207,26 @@ describe('book editor autosave integration', () => {
     expect(screen.getByText('Print application destination')).toBeInTheDocument();
     expect(status).not.toHaveBeenCalled();
   });
+
+  test('chapter rows carry a status stamp from the book and chapter visibility', async () => {
+    const { unmount } = render(<RouterProvider router={router} />);
+    const draftStamps = screen.getAllByText('Taslak').filter(element => element.classList.contains('chapter-stamp'));
+    expect(draftStamps).toHaveLength(2);
+    unmount(); await settle();
+    book = { ...book, status: 'PUBLISHED', chapters: [book.chapters[0], { ...book.chapters[1], isHidden: true }] };
+    render(<RouterProvider router={router} />);
+    expect(screen.getByText('Yayında')).toHaveClass('chapter-stamp', 'chapter-stamp--live');
+    expect(screen.getByText('Gizli')).toHaveClass('chapter-stamp', 'chapter-stamp--hidden');
+  });
+
+  test('the sidebar ledger lists chapter, read, like and comment counts', () => {
+    book = { ...book, stats: { views: 1200, likes: 7 }, commentCount: 3 };
+    render(<RouterProvider router={router} />);
+    expect(screen.getAllByRole('term').map(term => term.textContent)).toEqual(['Bölüm', 'Okunma', 'Beğeni', 'Yorum']);
+    const values = screen.getAllByRole('definition');
+    expect(values[0]).toHaveTextContent('2');
+    expect(values[1]).toHaveTextContent('1,2');
+    expect(values[2]).toHaveTextContent('7');
+    expect(values[3]).toHaveTextContent('3');
+  });
 });

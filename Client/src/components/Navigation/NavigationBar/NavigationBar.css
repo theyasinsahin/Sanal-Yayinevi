@@ -7,7 +7,7 @@
   width: 100%;
   height: var(--navbar-height);
   z-index: 1000;
-  background-color: rgba(249, 245, 244, 0.86);
+  background-color: var(--paper-glass);
   -webkit-backdrop-filter: saturate(1.4) blur(14px);
   backdrop-filter: saturate(1.4) blur(14px);
   transition:
@@ -29,8 +29,8 @@
 }
 
 .navigation-bar.scrolled {
-  background-color: rgba(255, 251, 251, 0.94);
-  box-shadow: 0 10px 30px -18px rgba(85, 0, 42, 0.35);
+  background-color: var(--paper-glass);
+  box-shadow: var(--shadow-paper);
 }
 
 .h-full { height: 100%; }
@@ -63,28 +63,14 @@
   transform: rotate(-6deg) scale(1.05);
 }
 
-.logo-wordmark {
-  display: flex;
-  flex-direction: column;
-  line-height: 1;
-}
-
 .logo-text {
   font-family: var(--font-display);
-  font-size: 1.65rem;
+  font-size: 1.9rem;
   font-weight: 600;
-  letter-spacing: -0.02em;
+  line-height: 1;
+  padding-top: 0.12em; /* Special Elite satır kutusunda yukarı oturur; simgeyle optik ortalama */
+  letter-spacing: 0;
   color: var(--wine);
-}
-
-.logo-tagline {
-  margin-top: 0.3rem;
-  font-family: var(--font-ui);
-  font-size: 0.625rem;
-  font-weight: 600;
-  letter-spacing: var(--tracking-eyebrow);
-  text-transform: uppercase;
-  color: var(--ink-soft);
 }
 
 /* === MASAÜSTÜ MENÜ === */
@@ -123,7 +109,7 @@
   font-family: var(--font-ui);
   font-size: 0.875rem;
   font-weight: 500;
-  letter-spacing: 0.01em;
+  letter-spacing: 0;
   color: var(--ink);
   text-decoration: none;
   transition: color var(--dur-fast) var(--ease-out);
@@ -169,7 +155,7 @@
   height: 42px;
   flex-shrink: 0;
   border: 1px solid var(--rule);
-  border-radius: 50%;
+  border-radius: var(--radius-sm);
   background-color: var(--paper-light);
   color: var(--wine);
   text-decoration: none;
@@ -221,7 +207,7 @@
   width: 44px;
   height: 44px;
   border: 1px solid var(--rule-strong);
-  border-radius: 50%;
+  border-radius: var(--radius-sm);
   background: var(--paper-light);
   color: var(--wine);
   cursor: pointer;
@@ -242,6 +228,5 @@
 }
 
 @media (max-width: 480px) {
-  .logo-tagline { display: none; }
-  .logo-text { font-size: 1.45rem; }
+  .logo-text { font-size: 1.6rem; }
 }

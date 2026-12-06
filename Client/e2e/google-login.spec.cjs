@@ -4,7 +4,7 @@ const user = { id: '000000000000000000000001', username: 'google-reader', fullNa
 const profile = {
   __typename: 'User', ...user, followStatus: 'NONE', canViewProfile: true, canViewLibrary: true, canViewFollowList: true,
   canMessage: false, isSearchIndexable: true, weeklyWritingWords: 0, privacySettings: null, notificationSettings: null,
-  authorSettings: null, usersBooks: [], savedBooks: [], bio: '', profilePicture: '', followers: [], following: [],
+  authorSettings: null, usersBooks: [], savedBooks: [], bio: '', profilePicture: '', createdAt: '2026-11-01T12:00:00.000Z', followers: [], following: [],
 };
 const token = `fixture.${Buffer.from(JSON.stringify({ exp: Math.floor(Date.now() / 1000) + 3600, userId: user.id })).toString('base64url')}.fixture`;
 

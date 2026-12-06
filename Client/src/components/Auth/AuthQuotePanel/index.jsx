@@ -10,23 +10,29 @@ const LINES = {
 };
 
 /**
- * Giriş/kayıt sayfalarının solundaki bordo sinematik panel.
+ * Giriş/kayıt kitabının sol sayfası; yalnızca dekoratif içerik.
  * Tamamen dekoratiftir; ekran okuyucular formdaki başlığı okur.
  */
 const AuthQuotePanel = ({ variant = 'login' }) => {
   const line = LINES[variant] || LINES.login;
   return (
-    <aside className="auth-quote-panel cinema-band" aria-hidden="true">
-      <p className="auth-quote-eyebrow">Betik · Sanal Yayınevi</p>
+    <aside className="auth-quote-panel" aria-hidden="true">
+      <p className="auth-quote-eyebrow">Betik</p>
       <p className="auth-quote-text">
         {line.lead} <em>{line.accent}</em>
       </p>
+      <div className="auth-manuscript" aria-hidden="true">
+        <p className="auth-manuscript-title">Bir sonraki bölüm</p>
+        <p>Bir cümle yazarsın.<br />Bir okur bulur onu.<br />Sonra hikâye büyür.</p>
+        <span className="auth-manuscript-mark">Devamı sende.</span>
+      </div>
       <ul className="auth-quote-steps">
         <li><span>01</span> Yaz</li>
         <li><span>02</span> Oku</li>
         <li><span>03</span> Destekle</li>
         <li><span>04</span> Bastır</li>
       </ul>
+      <span className="auth-page-number">— 01 —</span>
     </aside>
   );
 };

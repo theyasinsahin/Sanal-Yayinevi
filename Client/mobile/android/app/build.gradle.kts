@@ -11,13 +11,14 @@ plugins {
 // bound to the SHA-1 of the certificate that signs the installed APK, so each
 // signing key (debug, upload, Play App Signing) needs its own fingerprint in
 // the Android OAuth client.
+val allowDebugSigning = System.getenv("BETIK_ALLOW_DEBUG_SIGNING") == "1"
 val keyProperties = Properties().apply {
     val file = rootProject.file("key.properties")
     if (file.exists()) file.inputStream().use { load(it) }
 }
 
 android {
-    namespace = "com.betik.betik"
+    namespace = "tr.betik.app"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
@@ -27,8 +28,8 @@ android {
     }
 
     defaultConfig {
-        // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId = "com.betik.mobile"
+        // Permanent store identity (Google Play cannot change it after the first upload).
+        applicationId = "tr.betik.app"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion
@@ -54,10 +55,26 @@ android {
 
     buildTypes {
         release {
-            // Upload key from key.properties when present; otherwise the debug
-            // key, so `flutter run --release` keeps working locally.
-            signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
+            // Upload key from key.properties. Without it a release build is refused
+            // (see the guard below) instead of silently using the debug key, which
+            // Google Play rejects and which would also break Google sign-in.
+            signingConfig = signingConfigs.findByName("release")
+                ?: if (allowDebugSigning) signingConfigs.getByName("debug") else null
         }
+    }
+}
+
+// `BETIK_ALLOW_DEBUG_SIGNING=1 flutter run --release` keeps local release-mode
+// runs possible; such a build is never distributable.
+gradle.taskGraph.whenReady {
+    val releaseArtifact = allTasks.any { task ->
+        task.name.contains("Release") && listOf("assemble", "bundle", "package").any { task.name.startsWith(it) }
+    }
+    if (releaseArtifact && android.signingConfigs.findByName("release") == null && !allowDebugSigning) {
+        throw GradleException(
+            "Release builds need android/key.properties (storeFile, storePassword, keyAlias, keyPassword). " +
+                "For a local, non-distributable test build set BETIK_ALLOW_DEBUG_SIGNING=1.",
+        )
     }
 }
 

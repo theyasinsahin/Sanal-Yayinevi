@@ -137,3 +137,14 @@
   .printed-detail-cover img,
   .printed-cover-placeholder { transform: none; }
 }
+
+/* ── Katalog künyesi (yalnızca sunum) ── */
+.printed-detail-intro h1 { font-family: var(--font-display); font-weight: var(--font-display-weight); letter-spacing: 0; }
+.printed-detail-author { font-family: var(--font-body); }
+.printed-cover-placeholder { background: var(--ink); color: var(--paper); font-weight: var(--font-display-weight); border-radius: 2px 4px 4px 2px; }
+.printed-detail-cover img { border-radius: 2px 4px 4px 2px; }
+.printed-metadata { border-top: 2px solid var(--ink); }
+.printed-metadata dt { font-family: var(--font-ui); color: var(--ink-muted); }
+.printed-metadata dd { font-family: var(--font-ui); font-variant-numeric: tabular-nums; color: var(--ink); }
+.printed-description { font-family: var(--font-reader); color: var(--ink); }
+.printed-check input { accent-color: var(--accent); }

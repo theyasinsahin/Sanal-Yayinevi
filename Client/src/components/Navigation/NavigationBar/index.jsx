@@ -51,10 +51,7 @@ const NavigationBar = () => {
 
           <Link to="/" className="nav-logo">
             <Logo />
-            <span className="logo-wordmark">
-              <span className="logo-text">Betik</span>
-              <span className="logo-tagline" aria-hidden="true">Sanal Yayınevi</span>
-            </span>
+            <span className="logo-text">Betik</span>
           </Link>
 
           <div className="desktop-menu">

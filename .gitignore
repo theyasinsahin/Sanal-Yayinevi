@@ -34,3 +34,11 @@ Server/.eslintcache
 Client/.eslintcache
 Server/printed-catalog-report-*.json
 Server/printed-editorial-report-*.json
+
+# "Nasıl çalışır" ham ve ara medya
+/media/
+Client/public/story-media-preview/
+__pycache__/
+
+# Local demo images (public-domain art downloaded by docker/fetch-demo-covers.py)
+Client/public/dev-covers/

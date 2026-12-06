@@ -14,11 +14,10 @@ const HeroSection = ({ search, onSearchChange }) => (
       <div className="hero-wrapper">
         <div className="hero-content">
           <p className="hero-masthead">
-            <span>Sanal Yayınevi</span>
-            <span aria-hidden="true">·</span>
             <span>{issueDate}</span>
           </p>
 
+          <p className="hero-brand" aria-hidden="true">Betik<span className="type-caret" /></p>
           <h1 id="home-title" className="hero-title">
             Fikriniz <em className="accent-italic">kitaplaşsın.</em>
           </h1>

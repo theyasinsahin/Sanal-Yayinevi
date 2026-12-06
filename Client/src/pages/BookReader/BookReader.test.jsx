@@ -247,3 +247,47 @@ describe('chapter music', () => {
     expect(screen.queryByLabelText('Bölüm müziğini dinle')).not.toBeInTheDocument();
   });
 });
+
+test('the typeset page shows book and chapter in the running head and the printed page range as folio', async () => {
+  const paged = { ...book, chapters: [{ ...book.chapters[0], pageCount: 12 }, { ...book.chapters[1], pageCount: 30 }] };
+  show('/book-reader/book', { book: paged });
+  expect(await screen.findByRole('article')).toHaveTextContent('İlk bölümün metni.');
+  expect(screen.getByText('Kitap · İlk Bölüm')).toHaveAttribute('aria-hidden', 'true');
+  expect(screen.getByText('s. 1–12')).toHaveAttribute('aria-hidden', 'true');
+  fireEvent.click(screen.getByRole('button', { name: 'Tamamla ve Devam Et' }));
+  expect(await screen.findByText('s. 13–42')).toBeInTheDocument();
+  expect(screen.getByText('Kitap · İkinci Bölüm')).toBeInTheDocument();
+});
+
+test('without page counts the folio falls back to the chapter position', async () => {
+  show('/book-reader/book');
+  expect(await screen.findByRole('article')).toHaveTextContent('İlk bölümün metni.');
+  expect(screen.getByText('Bölüm 1 / 2', { selector: '.reader-folio' })).toBeInTheDocument();
+});
+
+describe('phone fullscreen reading', () => {
+  const phone = isPhone => { window.matchMedia = query => ({ matches: isPhone && query === '(max-width: 640px)', addEventListener: () => {}, removeEventListener: () => {} }); };
+  afterEach(() => { delete window.matchMedia; document.documentElement.className = ''; });
+
+  test('the toolbar offers fullscreen only at phone width and toggles the immersive layout', async () => {
+    phone(true);
+    show('/kitap/roman-deniz/oku');
+    // eslint-disable-next-line testing-library/no-node-access
+    const reader = (await screen.findByText('İlk bölümün metni.')).closest('.book-reader');
+    expect(reader).not.toHaveClass('is-immersive');
+    fireEvent.click(screen.getByRole('button', { name: 'Tam ekran' }));
+    expect(reader).toHaveClass('is-immersive');
+    expect(document.documentElement).toHaveClass('reader-immersive');
+    expect(screen.getByRole('button', { name: 'Tam ekrandan çık' })).toHaveAttribute('aria-pressed', 'true');
+    fireEvent.click(screen.getByRole('button', { name: 'Tam ekrandan çık' }));
+    expect(reader).not.toHaveClass('is-immersive');
+    expect(document.documentElement).not.toHaveClass('reader-immersive');
+  });
+
+  test('larger screens have no fullscreen button', async () => {
+    phone(false);
+    show('/kitap/roman-deniz/oku');
+    await screen.findByText('İlk bölümün metni.');
+    expect(screen.queryByRole('button', { name: /Tam ekran/ })).not.toBeInTheDocument();
+  });
+});

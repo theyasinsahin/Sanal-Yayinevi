@@ -35,14 +35,15 @@ const response = (variables, books) => ({
 beforeEach(() => { window.scrollTo = jest.fn(); });
 
 test.each([
-  ['homepage', LandingPage, 10, 'POPULAR'],
-  ['discovery', FeedPage, 24, 'NEWEST'],
-])('%s searches quote text through the book catalog and displays only books', async (_, Page, limit, sort) => {
+  // Ana sayfada popüler vitrin 6 kitaplık (2 satır), arama sonuçları 10'ar kitaplık sayfalardır.
+  ['homepage', LandingPage, 6, 10, 'POPULAR'],
+  ['discovery', FeedPage, 24, 24, 'NEWEST'],
+])('%s searches quote text through the book catalog and displays only books', async (_, Page, limit, searchLimit, sort) => {
   const variables = { limit, sort, classification: null, search: null };
   render(
     <MockedProvider mocks={[
       response(variables, [quotedBook, otherBook]),
-      response({ ...variables, search: term }, [quotedBook]),
+      response({ ...variables, limit: searchLimit, search: term }, [quotedBook]),
       { request: { query: GET_ALL_GENRES }, result: { data: { getAllGenres: [] } } },
     ]}>
       <MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>

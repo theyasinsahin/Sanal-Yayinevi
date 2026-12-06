@@ -37,3 +37,12 @@ test('ordinary chapter opens do not jump to a bookmark unless restoration is req
   act(() => jest.runOnlyPendingTimers());
   expect(Element.prototype.scrollIntoView).not.toHaveBeenCalled();
 });
+
+test('only the first paragraph gets the drop-cap hook, even after a leading heading', () => {
+  const { container } = render(<ParagraphRenderer {...props} content={'<h3>Ara başlık</h3><p>İlk paragraf</p><p>İkinci paragraf</p>'} />);
+  // Inspect the decorative class hook; it has no accessible equivalent.
+  // eslint-disable-next-line testing-library/no-container, testing-library/no-node-access
+  const first = container.querySelectorAll('.paragraph-block--first');
+  expect(first).toHaveLength(1);
+  expect(first[0]).toHaveTextContent('İlk paragraf');
+});

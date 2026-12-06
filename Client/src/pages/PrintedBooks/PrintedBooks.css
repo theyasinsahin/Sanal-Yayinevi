@@ -114,7 +114,8 @@
 /* === RAF IZGARASI === */
 .printed-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr));
+  /* Sütun sayısı utils/catalogRows.js'ten gelir (--printed-columns); sayfa boyutuyla birlikte hep tam 2 satır. */
+  grid-template-columns: repeat(var(--printed-columns, 6), minmax(0, 1fr));
   gap: 2rem 1.5rem;
 }
 
@@ -243,16 +244,12 @@
   color: var(--ink-soft);
 }
 
-@media (max-width: 400px) {
-  .printed-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem 1rem; }
-}
-
 @media (max-width: 640px) {
   .printed-form-grid { grid-template-columns: minmax(0, 1fr); }
   .printed-isbn-row, .printed-search { flex-direction: column; align-items: stretch; gap: 0; }
   .printed-actions > .btn { white-space: normal; }
   .printed-catalog--paginated { grid-template-columns: 36px minmax(0, 1fr) 36px; gap: 0.375rem; }
-  .printed-catalog--paginated .printed-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem 1rem; }
+  .printed-grid { gap: 1.25rem 1rem; }
   .printed-page-arrow { width: 36px; height: 44px; border-radius: 18px; }
   .printed-page-arrow svg { width: 22px; height: 22px; }
 }
@@ -262,3 +259,13 @@
   .printed-page-arrow:hover:not(:disabled),
   .printed-page-arrow:active:not(:disabled) { transform: none; }
 }
+
+/* ── Katalog çekmecesi: paneller kâğıt fiş (yalnızca sunum) ── */
+.printed-panel { border: 1px solid var(--paper-edge); border-radius: var(--radius-sm); background-color: var(--paper-raised); box-shadow: var(--shadow-paper); }
+.printed-panel h2 { font-family: var(--font-display); font-weight: var(--font-display-weight); }
+.printed-panel summary { font-family: var(--font-ui); letter-spacing: 0.04em; color: var(--ink); }
+.printed-panel summary:hover { color: var(--accent-strong); }
+.printed-panel summary:focus-visible { outline: 2px solid var(--accent-strong); outline-offset: 3px; }
+.printed-submissions li { border-bottom: 1px dashed var(--rule-strong); }
+.printed-empty { border: 2px dashed var(--ink-faint); background: var(--paper-raised); }
+.printed-empty p { font-family: var(--font-body); color: var(--ink-muted); }

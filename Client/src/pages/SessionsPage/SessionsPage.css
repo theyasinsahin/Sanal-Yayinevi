@@ -84,7 +84,7 @@ min-height: calc(100vh - var(--navbar-height));
 
 .session-card:hover {
   border-color: var(--rule-strong);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--ink) 6%, transparent);
 }
 
 .session-card-header {
@@ -231,7 +231,7 @@ min-height: calc(100vh - var(--navbar-height));
   display: flex;
   flex-direction: column;
   box-sizing: border-box;
-  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+  box-shadow: 0 20px 25px -5px color-mix(in srgb, var(--ink) 10%, transparent), 0 10px 10px -5px color-mix(in srgb, var(--ink) 4%, transparent);
   border: 1px solid var(--rule);
   animation: sessions-slide-up 0.25s cubic-bezier(0.16, 1, 0.3, 1);
 }
@@ -348,7 +348,7 @@ min-height: calc(100vh - var(--navbar-height));
   background: var(--paper-light);
   color: var(--ink-strong);
   font-weight: 600;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1), 0 1px 2px rgba(0, 0, 0, 0.06);
+  box-shadow: 0 1px 3px color-mix(in srgb, var(--ink) 10%, transparent), 0 1px 2px color-mix(in srgb, var(--ink) 6%, transparent);
 }
 
 /* Etiket Giriş Satırı */
@@ -396,7 +396,7 @@ min-height: calc(100vh - var(--navbar-height));
 
 .sessions-tag-remove:hover {
   opacity: 1;
-  background: rgba(0, 0, 0, 0.1);
+  background: color-mix(in srgb, var(--ink) 10%, transparent);
 }
 
 /* --- ANIMATIONS --- */
@@ -486,71 +486,39 @@ min-height: calc(100vh - var(--navbar-height));
   }
 }
 
-/* Tasarım katmanı: oturum kartları dergi köşesi gibi */
+/* ── Edebi salon: oturum kartları okuma odası davetiyesi (yalnızca sunum) ──
+   Tür etiketi damga, katılımcı sayısı davetiyenin alt satırında; metin gerçek öğelerde kalır. */
 .sessions-page {
   padding-top: calc(var(--navbar-height) + clamp(1.5rem, 4vw, 3rem));
 }
-
-.sessions-page .page-masthead__aside { max-width: 26rem; }
+.sessions-page .page-masthead__aside { max-width: min(26rem, 100%); }
 
 .session-card {
-  border: 1px solid var(--rule);
-  border-radius: var(--radius-lg);
-  background-color: var(--paper-light);
-  box-shadow: var(--shadow-sm);
+  border: 1px solid var(--paper-edge);
+  border-radius: var(--radius-sm);
+  background-color: var(--paper-raised);
+  background-image: var(--grain);
+  box-shadow: var(--shadow-paper);
   overflow: hidden;
   transition: box-shadow var(--dur-base) var(--ease-out), transform var(--dur-base) var(--ease-cinema), border-color var(--dur-fast);
 }
-
-.session-card:hover {
-  border-color: var(--rule-strong);
-  box-shadow: var(--shadow-lg);
-  transform: translateY(-4px);
-}
-
-.session-card-cover {
-  transition: transform var(--dur-cinema) var(--ease-cinema);
-}
-
+.session-card:hover { border-color: var(--rule-strong); box-shadow: var(--shadow-lg); transform: translateY(-3px); }
+.session-card-cover { border-bottom: 1px solid var(--paper-edge); transition: transform var(--dur-cinema) var(--ease-cinema); }
 .session-card:hover .session-card-cover { transform: scale(1.03); }
 
-.session-card-title {
-  font-family: var(--font-display);
-  font-size: 1.3rem;
-  line-height: 1.2;
-  color: var(--wine);
+/* Tür ve kapalı durumu: dönük damga yerine düz damga (okunur, taşmaz) */
+.session-card-meta .ui-badge {
+  background: transparent; border: 2px solid currentColor; border-radius: var(--radius-sm);
+  font-family: var(--font-display); font-size: 0.72rem; letter-spacing: 0.04em; text-transform: uppercase;
 }
+.session-card-meta .badge-primary { color: var(--accent-strong); }
+.session-card-meta .badge-neutral { color: var(--ink-muted); border-style: dashed; }
 
-.session-card-desc {
-  font-family: var(--font-display);
-  font-style: italic;
-  color: var(--ink);
-}
+.session-card-title { font-family: var(--font-display); font-size: 1.3rem; line-height: 1.2; color: var(--ink); }
+.session-card-desc { font-family: var(--font-body); font-style: italic; color: var(--ink-muted); }
+.session-card-tag { border-bottom: 1px dashed var(--ink-faint); border-radius: 0; background: none; color: var(--accent-strong); font-family: var(--font-ui); font-weight: 600; }
+.session-card-footer { border-top: 1px dashed var(--ink-faint); background: transparent; }
 
-.session-card-tag {
-  border-radius: var(--radius-full);
-  background: var(--wine-soft);
-  color: var(--wine);
-  font-weight: 600;
-}
-
-.sessions-modal {
-  border-top: 4px solid var(--ember);
-  border-radius: var(--radius-lg);
-  background: var(--paper-light);
-  box-shadow: var(--shadow-xl);
-}
-
-.sessions-modal-overlay {
-  background: var(--wine-scrim);
-  -webkit-backdrop-filter: blur(6px);
-  backdrop-filter: blur(6px);
-}
-
-.sessions-empty {
-  border: 1px dashed var(--rule-strong);
-  border-radius: var(--radius-lg);
-  background: var(--paper-light);
-  font-family: var(--font-display);
-  font-style: italic;
-}
+.sessions-modal { border-top: 4px solid var(--accent); border-radius: var(--radius-sm); background: var(--paper-raised); box-shadow: var(--shadow-xl); }
+.sessions-modal-overlay { background: var(--wine-scrim); }
+.sessions-empty { border: 2px dashed var(--ink-faint); border-radius: var(--radius-sm); background: var(--paper-raised); font-family: var(--font-body); font-style: italic; }

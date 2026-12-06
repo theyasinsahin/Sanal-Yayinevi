@@ -134,8 +134,10 @@ const QuotesPage = () => {
             </div>
 
             {/* Sıralama */}
-            <div className="quotes-sort-tabs">
+            <div className="quotes-sort-tabs" role="group" aria-label="Sıralama">
               <button
+                type="button"
+                aria-pressed={sortBy === 'popular'}
                 className={`sort-tab ${sortBy === 'popular' ? 'active' : ''}`}
                 onClick={() => handleSortChange('popular')}
               >
@@ -143,6 +145,8 @@ const QuotesPage = () => {
                 En Popüler
               </button>
               <button
+                type="button"
+                aria-pressed={sortBy === 'newest'}
                 className={`sort-tab ${sortBy === 'newest' ? 'active' : ''}`}
                 onClick={() => handleSortChange('newest')}
               >

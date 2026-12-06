@@ -19,7 +19,7 @@
   background-color: var(--paper-light);
   border: 2px solid var(--ink);
   border-radius: 4px;
-  box-shadow: 4px 4px 0px rgba(0, 0, 0, 0.10);
+  box-shadow: 4px 4px 0px color-mix(in srgb, var(--ink) 10%, transparent);
   overflow: hidden;
   padding: 0.5rem 0;
 }
@@ -64,7 +64,7 @@
 
 .settings-nav-btn:hover {
   color: var(--ink);
-  background-color: rgba(0, 0, 0, 0.04);
+  background-color: color-mix(in srgb, var(--ink) 4%, transparent);
 }
 
 .settings-nav-btn:hover svg {
@@ -74,7 +74,7 @@
 .settings-nav-btn.active {
   color: var(--ink);
   border-left-color: var(--ink);
-  background-color: rgba(0, 0, 0, 0.05);
+  background-color: color-mix(in srgb, var(--ink) 5%, transparent);
   font-weight: 700;
 }
 
@@ -88,13 +88,13 @@
 }
 
 .settings-nav-btn.danger:hover {
-  background-color: rgba(220, 38, 38, 0.06);
+  background-color: color-mix(in srgb, var(--danger) 6%, transparent);
   color: var(--danger);
 }
 
 .settings-nav-btn.danger.active {
   border-left-color: var(--danger);
-  background-color: rgba(220, 38, 38, 0.08);
+  background-color: color-mix(in srgb, var(--danger) 8%, transparent);
 }
 
 .settings-nav-divider {
@@ -108,7 +108,7 @@
   background-color: var(--paper-light);
   border: 2px solid var(--ink);
   border-radius: 4px;
-  box-shadow: 6px 6px 0px rgba(0, 0, 0, 0.10);
+  box-shadow: 6px 6px 0px color-mix(in srgb, var(--ink) 10%, transparent);
   min-height: 480px;
 }
 
@@ -189,7 +189,7 @@
   justify-content: space-between;
   gap: 1.5rem;
   padding: 1rem 0;
-  border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+  border-bottom: 1px solid color-mix(in srgb, var(--ink) 6%, transparent);
 }
 
 .settings-row:last-child {
@@ -357,12 +357,12 @@
 
 .settings-radio-option:hover {
   border-color: var(--ink);
-  background-color: rgba(0, 0, 0, 0.02);
+  background-color: color-mix(in srgb, var(--ink) 2%, transparent);
 }
 
 .settings-radio-option.selected {
   border-color: var(--ink);
-  background-color: rgba(0, 0, 0, 0.04);
+  background-color: color-mix(in srgb, var(--ink) 4%, transparent);
 }
 
 .settings-radio-option input[type="radio"] {
@@ -410,7 +410,7 @@
 
 .settings-select:focus {
   outline: none;
-  box-shadow: 3px 3px 0px rgba(0, 0, 0, 0.12);
+  box-shadow: 3px 3px 0px color-mix(in srgb, var(--ink) 12%, transparent);
 }
 
 /* =========================================
@@ -441,7 +441,7 @@
   border: 2px solid var(--danger);
   border-radius: 4px;
   padding: 1.5rem;
-  background-color: rgba(220, 38, 38, 0.03);
+  background-color: color-mix(in srgb, var(--danger) 3%, transparent);
 }
 
 .settings-danger-zone .settings-group-label {
@@ -449,7 +449,7 @@
 }
 
 .settings-danger-zone .settings-group-label::after {
-  background-color: rgba(220, 38, 38, 0.25);
+  background-color: color-mix(in srgb, var(--danger) 25%, transparent);
 }
 
 .danger-action-row {
@@ -458,7 +458,7 @@
   justify-content: space-between;
   gap: 1.5rem;
   padding: 1rem 0;
-  border-bottom: 1px solid rgba(220, 38, 38, 0.12);
+  border-bottom: 1px solid color-mix(in srgb, var(--danger) 12%, transparent);
 }
 
 .danger-action-row:last-child {
@@ -514,7 +514,7 @@
    ========================================= */
 
 .settings-confirm-box {
-  background-color: rgba(0, 0, 0, 0.04);
+  background-color: color-mix(in srgb, var(--ink) 4%, transparent);
   border: 2px solid var(--ink);
   border-radius: 4px;
   padding: 1.25rem;
@@ -582,7 +582,7 @@
   .settings-nav-btn.active {
     border-left-color: transparent;
     border-bottom-color: var(--ink);
-    background-color: rgba(0, 0, 0, 0.05);
+    background-color: color-mix(in srgb, var(--ink) 5%, transparent);
   }
 
   .settings-nav-btn.danger.active {

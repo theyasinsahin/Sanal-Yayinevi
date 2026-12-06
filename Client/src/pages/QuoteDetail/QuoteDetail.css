@@ -1,2 +1,21 @@
 .quote-detail-page { min-height: 60vh; padding: calc(var(--navbar-height) + 2rem) 0 4rem; }
 .quote-detail-page h1 { font-size: clamp(1.75rem, 4vw, 2.5rem); margin: 1.5rem 0 2rem; }
+
+/* ── Çerçeveli tek sayfa ve kenar notları (yalnızca sunum) ──
+   Detay sayfası kendi chunk'ında yüklenir; QuotesPage.css'e bağımlı kural yok. */
+.quote-detail-page h1 { font-family: var(--font-display); text-align: center; margin: 1.5rem 0 0.5rem; }
+.quote-detail-fleuron { margin: 0 0 2rem; text-align: center; color: var(--accent); font-size: 1.2rem; line-height: 1; }
+.quote-detail-page .quote-card {
+  background: var(--paper-raised);
+  border: 1px solid var(--paper-edge);
+  outline: 1px solid var(--paper-edge); outline-offset: 8px;
+  box-shadow: var(--shadow-xl);
+  padding: clamp(1.5rem, 5vw, 3.5rem);
+}
+.quote-detail-page .quote-card-text { font-family: var(--font-reader); font-size: clamp(1.15rem, 2.4vw, 1.45rem); line-height: 1.75; text-align: center; text-wrap: balance; }
+.quote-detail-page .quote-card-icon.open { color: var(--accent); opacity: 0.9; }
+.quote-detail-page .quote-card-source { border-top: 1px dashed var(--ink-faint); font-family: var(--font-ui); font-size: 0.8rem; letter-spacing: 0.04em; }
+.quote-detail-page .quote-card-book-title::before { content: "— "; color: var(--accent-strong); }
+.quote-detail-page .quote-card-comments { border-left: 2px solid var(--accent-soft); padding-left: 1rem; margin-top: 2rem; }
+.quote-detail-page .quote-card-comment-item { font-family: var(--font-body); font-style: italic; }
+@media (max-width: 640px) { .quote-detail-page .quote-card { outline-offset: 4px; } }

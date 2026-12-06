@@ -1,8 +1,8 @@
 /* src/components/ParagraphComment/ParagraphCommentPanel/ParagraphCommentPanel.css */
 
 .pcpanel {
-  background: var(--ink-strong);
-  border-radius: 12px;
+  background: var(--paper-raised);
+  border-radius: var(--radius-sm);
   overflow: hidden;
   display: flex;
   flex-direction: column;
@@ -21,13 +21,13 @@
   align-items: center;
   justify-content: space-between;
   padding: 12px 16px;
-  border-bottom: 1px solid rgba(255,255,255,0.08);
+  border-bottom: 1px solid var(--rule);
 }
 
 .pcpanel-title {
   font-size: 0.85rem;
   font-weight: 600;
-  color: rgba(255,255,255,0.9);
+  color: var(--ink);
   display: flex;
   align-items: center;
   gap: 8px;
@@ -35,25 +35,25 @@
 
 .pcpanel-count {
   background: var(--ember);
-  color: var(--paper-light);
+  color: var(--accent-contrast);
   font-size: 0.7rem;
   font-weight: 700;
   padding: 2px 7px;
-  border-radius: 999px;
+  border-radius: var(--radius-sm);
 }
 
 .pcpanel-close {
   background: none;
   border: none;
   cursor: pointer;
-  color: rgba(255,255,255,0.5);
+  color: var(--ink-muted);
   padding: 4px;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   display: flex;
   transition: color 0.15s;
 }
 
-.pcpanel-close:hover { color: rgba(255,255,255,0.9); }
+.pcpanel-close:hover { color: var(--ink); }
 
 .pcpanel-comments {
   max-height: 320px;
@@ -66,7 +66,7 @@
 
 .pcpanel-comments::-webkit-scrollbar { width: 4px; }
 .pcpanel-comments::-webkit-scrollbar-track { background: transparent; }
-.pcpanel-comments::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.15); border-radius: 2px; }
+.pcpanel-comments::-webkit-scrollbar-thumb { background: var(--rule); border-radius: 2px; }
 
 .pcpanel-loading,
 .pcpanel-empty {
@@ -75,7 +75,7 @@
   align-items: center;
   gap: 8px;
   padding: 20px 0;
-  color: rgba(255,255,255,0.4);
+  color: var(--ink-muted);
   font-size: 0.82rem;
   text-align: center;
 }
@@ -85,10 +85,9 @@
 
 .pcpanel-skeleton {
   height: 56px;
-  background: rgba(255,255,255,0.05);
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   animation: shimmer 1.5s infinite;
-  background: linear-gradient(90deg, rgba(255,255,255,0.04) 25%, rgba(255,255,255,0.08) 50%, rgba(255,255,255,0.04) 75%);
+  background: linear-gradient(90deg, var(--paper-deep) 25%, var(--paper-raised) 50%, var(--paper-deep) 75%);
   background-size: 200% 100%;
 }
 
@@ -121,12 +120,12 @@
   width: 24px;
   height: 24px;
   border-radius: 50%;
-  background: rgba(255,255,255,0.1);
+  background: var(--rule);
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: 0.75rem;
-  color: rgba(255,255,255,0.5);
+  color: var(--ink-muted);
   flex-shrink: 0;
 }
 
@@ -140,12 +139,12 @@
 .pcpanel-username {
   font-size: 0.78rem;
   font-weight: 600;
-  color: rgba(255,255,255,0.85);
+  color: var(--ink);
 }
 
 .pcpanel-time {
   font-size: 0.7rem;
-  color: rgba(255,255,255,0.35);
+  color: var(--ink-muted);
 }
 
 .pcpanel-delete {
@@ -163,7 +162,7 @@
 
 .pcpanel-comment-content {
   font-size: 0.83rem;
-  color: rgba(255,255,255,0.75);
+  color: var(--ink);
   margin: 0;
   padding-left: 32px;
   line-height: 1.55;
@@ -171,7 +170,7 @@
 
 .pcpanel-input-area {
   padding: 12px 16px;
-  border-top: 1px solid rgba(255,255,255,0.08);
+  border-top: 1px solid var(--rule);
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -179,19 +178,19 @@
 
 .pcpanel-input {
   width: 100%;
-  background: rgba(255,255,255,0.06);
-  border: 1px solid rgba(255,255,255,0.12);
-  border-radius: 8px;
+  background: var(--rule);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-sm);
   padding: 8px 12px;
   font-size: 0.83rem;
-  color: rgba(255,255,255,0.85);
+  color: var(--ink);
   resize: none;
   outline: none;
   font-family: inherit;
   transition: border-color 0.15s;
 }
 
-.pcpanel-input::placeholder { color: rgba(255,255,255,0.3); }
+.pcpanel-input::placeholder { color: var(--ink-muted); }
 .pcpanel-input:focus { border-color: var(--wine); }
 
 .pcpanel-send {
@@ -201,9 +200,9 @@
   gap: 6px;
   padding: 7px 16px;
   background: var(--ember);
-  color: var(--paper-light);
+  color: var(--accent-contrast);
   border: none;
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   cursor: pointer;
   font-size: 0.82rem;
   font-weight: 600;
@@ -215,7 +214,7 @@
 
 .pcpanel-login-notice {
   font-size: 0.82rem;
-  color: rgba(255,255,255,0.4);
+  color: var(--ink-muted);
   text-align: center;
   margin: 0;
   padding: 8px 0;
@@ -224,7 +223,7 @@
 /* === MOBILE === */
 @media (max-width: 768px) {
   .pcpanel {
-    border-radius: 10px;
+    border-radius: var(--radius-sm);
   }
 
   .pcpanel-header {
@@ -273,8 +272,8 @@
 }
 /* Tasarım katmanı: paragraf yorumları bordo kenar notu gibi açılır */
 .pcpanel {
-  background: var(--wine-deep);
-  border: 1px solid var(--on-wine-line);
+  background: var(--paper-raised);
+  border: 1px solid var(--rule);
   border-left: 4px solid var(--ember);
   border-radius: 0 var(--radius-lg) var(--radius-lg) 0;
   box-shadow: var(--shadow-lg);
@@ -284,3 +283,9 @@
 }
 
 .pcpanel-title { font-family: var(--font-display); font-size: 1rem; }
+
+.pcpanel { box-shadow: var(--shadow-paper); background-image: var(--paper-grain); color: var(--ink); }
+.pcpanel-input { background-color: var(--paper-raised); background-image: var(--field-lines); border-color: var(--rule-strong); }
+.pcpanel-input:focus { border-color: var(--accent-strong); box-shadow: 0 0 0 2px var(--accent-ring); }
+.pcpanel-comment-content { font-family: var(--font-body); line-height: 1.8; }
+.pcpanel-send:hover:not(:disabled) { background: var(--accent-hover); }

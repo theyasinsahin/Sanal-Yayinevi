@@ -250,3 +250,79 @@
   border-left: 4px solid var(--danger);
   border-radius: 0 var(--radius-md) var(--radius-md) 0;
 }
+
+/* ── Yazı masası: elyazması kapak sayfası (yalnızca sunum) ──
+   Kart yığılmış elyazması kâğıdı; damga ve ataş gerçek aria-hidden öğeler.
+   Döndürme yalnızca dekoratif katmanlarda; dosya seçici ve etiket düz kalır. */
+.create-book-page {
+  background:
+    radial-gradient(ellipse at 50% 0, color-mix(in srgb, var(--paper-raised) 70%, transparent), transparent 60%),
+    var(--paper-deep);
+}
+.create-book-card {
+  position: relative;
+  overflow: visible;
+  background-color: var(--paper-raised);
+  background-image: var(--grain);
+  border: 1px solid var(--paper-edge);
+  border-top: 3px solid var(--accent);
+  border-radius: var(--radius-sm);
+  box-shadow: 6px 6px 0 -1px var(--paper), 6px 6px 0 0 var(--paper-edge), 12px 12px 0 -1px var(--paper), 12px 12px 0 0 var(--paper-edge), var(--shadow-lg);
+  animation: studio-sheet-in 480ms cubic-bezier(.2,.7,.2,1) both;
+}
+.manuscript-head {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem;
+  margin-bottom: 1.75rem; padding-bottom: 0.9rem;
+  border-bottom: 1px dashed var(--ink-faint);
+}
+.manuscript-head__label { margin: 0; }
+.create-book-stamp { margin: 0; transform: rotate(3deg); }
+.create-book-card .section-title {
+  font-family: var(--font-display);
+  border-bottom: 2px solid var(--ink); padding-bottom: 0.4rem; display: inline-block;
+}
+
+/* Kapak: kâğıt paspartu dönük, yükleme kutusu düz; ataş kırpılmayan dış katmanda */
+.cover-sheet { position: relative; width: 100%; padding: 10px; isolation: isolate; }
+.cover-sheet::before {
+  content: ""; position: absolute; inset: 0; z-index: -1;
+  background: var(--paper); border: 1px solid var(--paper-edge);
+  box-shadow: var(--shadow-md); transform: rotate(-1.5deg);
+}
+.cover-clip {
+  position: absolute; top: -14px; left: 28px; z-index: 2;
+  width: 14px; height: 40px;
+  border: 2px solid var(--ink-muted); border-radius: 7px; border-bottom-color: transparent;
+  pointer-events: none;
+}
+.cover-clip::after {
+  content: ""; position: absolute; top: 6px; left: 2px; width: 6px; height: 24px;
+  border: 2px solid var(--ink-muted); border-top: 0; border-radius: 0 0 4px 4px;
+}
+
+/* Çizgili satırlar: başlık bir satır, açıklama defter sayfası */
+.create-book-card .form-right-col .form-input {
+  border-width: 0 0 1px; border-radius: 0;
+  background-color: transparent;
+  padding-inline: 0.25rem;
+}
+.create-book-card .form-right-col .form-input:focus { border-bottom-color: var(--accent); box-shadow: 0 2px 0 0 var(--accent-ring); }
+.create-book-card .form-right-col .form-textarea {
+  border: 1px solid var(--rule); border-radius: var(--radius-sm);
+  background-color: var(--paper-raised);
+  background-image: var(--field-lines);
+  background-attachment: local;
+  background-position: 0 0.75rem;
+  line-height: 2rem;
+  padding: 0.75rem 0.75rem;
+}
+.create-book-card .form-right-col .form-textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-ring); }
+.create-book-card .form-right-col .has-error .form-input { background-color: var(--danger-soft); }
+.create-book-card .form-actions { border-top: 1px dashed var(--ink-faint); padding-top: 1.25rem; }
+
+@keyframes studio-sheet-in { from { opacity: 0; transform: translateY(16px) rotate(-0.6deg); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .create-book-card { animation: none; } }
+@media (max-width: 640px) {
+  .create-book-card { box-shadow: var(--shadow-md); }
+  .create-book-stamp, .cover-sheet::before { transform: none; }
+}

@@ -35,6 +35,11 @@ case "${1:-help}" in
   down) development down ;;
   logs) shift; development logs --tail=100 -f "$@" ;;
   seed) development run --rm --interactive=false seed ;;
+  demo)
+    shift
+    if [[ "${1:-}" != --remove ]]; then python3 docker/fetch-demo-covers.py || echo 'Some demo images could not be downloaded; those covers will be blank.' >&2; fi
+    development run --rm --interactive=false seed node Server/src/scripts/seedDemoContent.js "$@"
+    ;;
   verify) development exec -T server node Server/src/scripts/verifyDevelopment.js ;;
   db) development exec mongo mongosh betik_dev ;;
   check)
@@ -52,7 +57,7 @@ case "${1:-help}" in
     esac
     ;;
   help|--help|-h)
-    printf '%s\n' './dev init | doctor | up | down | logs [service] | seed | verify | db | check | test [target]'
+    printf '%s\n' './dev init | doctor | up | down | logs [service] | seed | demo [--remove] | verify | db | check | test [target]'
     ;;
   *) echo 'Unknown command. Use ./dev help.' >&2; exit 2 ;;
 esac

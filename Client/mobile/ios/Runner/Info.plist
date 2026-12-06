@@ -32,11 +32,13 @@
 		<key>NSAllowsLocalNetworking</key>
 		<true/>
 	</dict>
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
 	<key>CFBundleURLTypes</key>
 	<array>
 		<dict>
 			<key>CFBundleURLName</key>
-			<string>com.betik.mobile</string>
+			<string>tr.betik.app</string>
 			<key>CFBundleURLSchemes</key>
 			<array>
 				<string>betik</string>

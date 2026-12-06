@@ -1,5 +1,5 @@
 import React from 'react';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { MockedProvider } from '@apollo/client/testing';
 import { MemoryRouter } from 'react-router-dom';
 import LeaderboardPage from './index';
@@ -24,6 +24,21 @@ test('leaderboard profiles use public paths and a reader outside the leaders see
   expect(screen.getByText('#12')).toBeInTheDocument();
   expect(screen.getAllByText('1,5 B').length).toBeGreaterThan(0);
   expect(screen.getAllByTitle('1.500').length).toBeGreaterThan(0);
+});
+test('the page has a single h1 and the period buttons report which one is selected', () => {
+  show();
+  expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
+  expect(screen.getByRole('region', { name: 'Okurların şeref kürsüsü' })).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Genel' })).toHaveAttribute('aria-pressed', 'true');
+  fireEvent.click(screen.getByRole('button', { name: 'Aylık' }));
+  expect(screen.getByRole('button', { name: 'Aylık' })).toHaveAttribute('aria-pressed', 'true');
+  expect(screen.getByRole('button', { name: 'Genel' })).toHaveAttribute('aria-pressed', 'false');
+});
+test('the top three get a podium ordered second, first, third', () => {
+  mockEntries = ['bir', 'iki', 'uc'].map((name, index) => ({ rank: index + 1, points: 300 - index * 100, user: { id: name, username: name, fullName: name, profilePicture: '' } }));
+  show();
+  const podium = within(screen.getByRole('list', { name: 'İlk üç' })).getAllByRole('listitem');
+  expect(podium.map(item => item.textContent.match(/\d\. sıra/)[0])).toEqual(['2. sıra', '1. sıra', '3. sıra']);
 });
 test('period tabs request the selected period for both rankings', () => {
   show(); fireEvent.click(screen.getByRole('button', { name: 'Haftalık' }));

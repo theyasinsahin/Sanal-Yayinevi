@@ -83,7 +83,7 @@ export function ContactPage() {
 }
 export function LegalPage({ kind }) {
   const document = legalDocuments[kind];
-  return <Page document title={document.title} description="Hukuki incelemeye sunulacak başlangıç taslağı · 23 Ekim 2026"><p className="ui-notice ui-notice--warning">Bu metin taslaktır. Veri sorumlusu, başvuru kanalları ve işleyişe ilişkin eksik bilgiler tamamlanıp hukuki inceleme yapılmadan nihai politika olarak değerlendirilmemelidir.</p><nav aria-label="İçindekiler">{document.sections.map(([title], index) => <a className="ui-text-link" key={title} href={`#section-${index}`}>{title}</a>)}</nav>{document.sections.map(([title, body], index) => <section id={`section-${index}`} key={title}><h2>{title}</h2><p>{body}</p></section>)}<Link to="/contact" className="ui-text-link">İletişime geçin</Link></Page>;
+  return <Page document title={document.title} description="Hukuki incelemeye sunulacak başlangıç taslağı · 23 Ekim 2026"><p className="stamp community-draft-stamp" aria-hidden="true">Taslak · Hukuki inceleme bekliyor</p><p className="ui-notice ui-notice--warning">Bu metin taslaktır. Veri sorumlusu, başvuru kanalları ve işleyişe ilişkin eksik bilgiler tamamlanıp hukuki inceleme yapılmadan nihai politika olarak değerlendirilmemelidir.</p><nav aria-label="İçindekiler">{document.sections.map(([title], index) => <a className="ui-text-link" key={title} href={`#section-${index}`}>{title}</a>)}</nav>{document.sections.map(([title, body], index) => <section id={`section-${index}`} key={title}><h2>{title}</h2><p>{body}</p></section>)}<Link to="/contact" className="ui-text-link">İletişime geçin</Link></Page>;
 }
 export function NewsletterPage() {
   const [manageNewsletter] = useMutation(MANAGE_NEWSLETTER);

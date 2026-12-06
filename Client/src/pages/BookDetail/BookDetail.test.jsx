@@ -1,5 +1,5 @@
 import React from 'react';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { MockedProvider } from '@apollo/client/testing';
 import { useQuery, useMutation } from '@apollo/client';
@@ -144,4 +144,53 @@ test('signed-in readers can continue from book detail to Betik messaging with th
   fireEvent.click(await screen.findByRole('button', { name: 'Betik’te mesajla gönder' }));
   expect(screen.getByRole('dialog', { name: 'Betik mesajı' })).toHaveTextContent('book-1 / reader');
   expect(screen.queryByRole('dialog', { name: 'Paylaş' })).not.toBeInTheDocument();
+});
+
+test('a book still being written is stamped as being written, never as published', () => {
+  show();
+  expect(screen.getByText('Yazılıyor')).toBeInTheDocument();
+  expect(screen.queryByText('Yayında')).not.toBeInTheDocument();
+  expect(screen.queryByText('Yayımlandı')).not.toBeInTheDocument();
+});
+
+test('the contents list is omitted when the book has no chapters', () => {
+  show();
+  expect(screen.queryByRole('heading', { name: 'İçindekiler' })).not.toBeInTheDocument();
+});
+
+test('the contents list marks restricted chapters with the reader labels', () => {
+  book = { ...baseBook, chapters: [
+    { id: 'c1', title: 'Açık bölüm', pageCount: 12, isHidden: false, canReadContent: true, accessStatus: 'READABLE' },
+    { id: 'c2', title: 'Üyelik bölümü', pageCount: 0, isHidden: false, canReadContent: false, accessStatus: 'REGISTRATION_REQUIRED' },
+    { id: 'c3', title: 'Gizli bölüm', pageCount: 4, isHidden: true, canReadContent: false, accessStatus: 'HIDDEN' },
+  ] };
+  show();
+  const contents = screen.getByRole('region', { name: 'İçindekiler' });
+  expect(within(contents).getAllByRole('listitem')).toHaveLength(3);
+  expect(within(contents).getByText('12 s.')).toBeInTheDocument();
+  expect(within(contents).queryByText('0 s.')).not.toBeInTheDocument();
+  expect(within(contents).getByText('Ücretsiz üyelikle oku')).toBeInTheDocument();
+  expect(within(contents).getByText('Okuyuculara kapalı')).toBeInTheDocument();
+  expect(within(contents).getByRole('link', { name: /Açık bölüm/ })).toHaveAttribute('href', expect.stringContaining('?chapter=c1'));
+});
+
+test('without a wide-screen media match the cover page shows a flat cover image', () => {
+  show();
+  const coverPage = screen.getByTestId('detail-cover-page');
+  expect(coverPage).not.toHaveClass('detail-cover-page--3d');
+  expect(within(coverPage).getAllByRole('img', { name: baseBook.title })).toHaveLength(1);
+});
+
+test('wide screens put the CSS 3D book into the cover page instead of a second cover', () => {
+  const original = window.matchMedia;
+  window.matchMedia = jest.fn().mockReturnValue({ matches: true, addEventListener: jest.fn(), removeEventListener: jest.fn() });
+  try {
+    show();
+    const coverPage = screen.getByTestId('detail-cover-page');
+    expect(coverPage).toHaveClass('detail-cover-page--3d');
+    expect(within(coverPage).getAllByRole('img', { name: baseBook.title })).toHaveLength(1);
+    expect(window.matchMedia).toHaveBeenCalledWith('(min-width: 768px)');
+  } finally {
+    window.matchMedia = original;
+  }
 });

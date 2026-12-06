@@ -21,7 +21,7 @@
   margin-bottom: 0.6rem;
   font-size: var(--fs-caption);
   font-weight: 600;
-  letter-spacing: var(--tracking-eyebrow);
+  letter-spacing: 0;
   text-transform: uppercase;
   color: var(--ember-deep);
 }
@@ -57,10 +57,10 @@
   width: 160px;
   height: 96px;
   padding: 0.75rem;
-  border: 1px solid var(--rule);
+  border: 0;
   border-radius: var(--radius-lg);
-  background: var(--paper-light);
-  box-shadow: var(--shadow-sm);
+  background: transparent;
+  box-shadow: none;
   transition: transform var(--dur-base) var(--ease-out), box-shadow var(--dur-base) var(--ease-out), border-color var(--dur-fast) var(--ease-out);
 }
 

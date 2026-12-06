@@ -31,6 +31,8 @@ import { useAuth } from '../../context/AuthContext';
 
 import { useReadingTracker } from '../../hooks/useReadingTracker';
 import { useReaderProgress } from '../../hooks/useReaderProgress';
+import { useReaderImmersive } from '../../hooks/useReaderImmersive';
+import { chapterFolio, runningHead } from '../../utils/readerFolio';
 
 const BookReaderContent = ({ resolvedId, resolvedChapterId } = {}) => {
   const params = useParams();
@@ -54,6 +56,7 @@ const BookReaderContent = ({ resolvedId, resolvedChapterId } = {}) => {
   const sidebarRef = useRef(null);
   const menuButtonRef = useRef(null);
   const [quoteHelpOpen, setQuoteHelpOpen] = useState(true);
+  const immersive = useReaderImmersive({ escapeEnabled: !sidebarOpen });
 
   useEffect(() => {
     const resize = () => setIsCompact(window.innerWidth <= 1100);
@@ -256,7 +259,7 @@ const BookReaderContent = ({ resolvedId, resolvedChapterId } = {}) => {
   }
 
   return (
-    <div className="book-reader">
+    <div className={`book-reader${immersive.active ? ' is-immersive' : ''}${immersive.active && immersive.chromeVisible ? ' is-chrome-visible' : ''}`} {...immersive.tapHandlers}>
 
         <div className="reading-progress-container">
           <div 
@@ -353,6 +356,8 @@ const BookReaderContent = ({ resolvedId, resolvedChapterId } = {}) => {
           >
             <ArrowBack />
           </button>
+          {immersive.available && <button type="button" className="reader-immersive-toggle" aria-pressed={immersive.active}
+            onClick={immersive.active ? immersive.exit : immersive.enter}>{immersive.active ? 'Tam ekrandan çık' : 'Tam ekran'}</button>}
           <button type="button" className="reader-quote-help-toggle" aria-expanded={quoteHelpOpen} aria-controls="reader-quote-help" onClick={() => setQuoteHelpOpen(value => !value)}>Alıntı nasıl eklenir?</button>
         </div>
 
@@ -372,6 +377,8 @@ const BookReaderContent = ({ resolvedId, resolvedChapterId } = {}) => {
         {missingSharedChapter && <p className="ui-notice" role="status">Paylaşılan bölüm bulunamadı. Kitabın diğer bölümlerini okuyabilirsiniz.</p>}
         {chapterId && (
           <div className="chapter-reading-mode">
+            {/* Dizgi sayfası süsleri: ekran okuyucular başlığı ve bölüm etiketini zaten duyar. */}
+            <p className="reader-running-head" aria-hidden="true">{runningHead(book?.title, currentChapter.title)}</p>
 
             {/* Bölüm Başlığı */}
             <div className="chapter-header">
@@ -403,6 +410,8 @@ const BookReaderContent = ({ resolvedId, resolvedChapterId } = {}) => {
               onSetBookmark={handleSetBookmark}
               onRemoveBookmark={user ? handleRemoveBookmark : null}
             />}
+
+            <p className="reader-folio" aria-hidden="true">{chapterFolio(chapters, currentChapterIndex)}</p>
 
             {/* Bölüm Navigasyonu */}
             <div className="chapter-navigation">

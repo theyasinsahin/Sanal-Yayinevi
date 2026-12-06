@@ -27,7 +27,9 @@ const books = [
   book('other', 'Diğer Roman', 10, 10),
   book('first', 'İstanbul Hikâyeleri', 2, 20, { __typename: 'User', id: 'author', fullName: 'Işıl Yılmaz', username: 'kitapkurdu', profilePicture: '' }),
 ];
-const variables = { limit: 10, sort: 'POPULAR', classification: null, search: null };
+// Popüler vitrin en çok 3 sütun × 2 satır = 6 kitap çeker; arama sonuçları 10'ar kitaplık sayfalardır.
+const variables = { limit: 6, sort: 'POPULAR', classification: null, search: null };
+const SEARCH_LIMIT = 10;
 const response = (records, overrides = {}, hasNextPage = false, endCursor = null) => ({
   request: { query: GET_BOOK_FEED, variables: { ...variables, ...overrides } },
   result: { data: { getBookFeed: { __typename: 'BookFeedPage', books: records, hasNextPage, endCursor } } },
@@ -43,14 +45,14 @@ test('retains the introduction and requests a bounded page sorted by server popu
   expect(screen.getByText('Kaleminizden çıkan eserlerin gerçek bir kitaba dönüşme yolculuğuna tanık olun')).toBeInTheDocument();
   expect(screen.getByRole('searchbox', { name: 'Bir sonraki kitabını bul' })).toHaveAttribute('aria-controls', 'home-books');
   expect(screen.getByRole('searchbox')).toHaveAttribute('maxlength', '100');
-  expect(screen.getAllByTestId('book-skeleton')).toHaveLength(10);
+  expect(screen.getAllByTestId('book-skeleton')).toHaveLength(6);
   await screen.findByText('En Sevilen Roman');
   expect(screen.getAllByTestId('book-card').map(card => card.textContent)).toEqual(books.map(item => item.title));
   expect(screen.getByRole('link', { name: 'Tüm Kitapları Gör →' })).toHaveAttribute('href', '/feed');
 });
 
 test.each(['  İSTANBUL  ', 'IŞIL', 'KİTAPKURDU'])('sends title or author searches to the catalog and can clear them: %s', async term => {
-  show([response(books), response([books[2]], { search: term.trim() })]);
+  show([response(books), response([books[2]], { limit: SEARCH_LIMIT, search: term.trim() })]);
   await screen.findByText('En Sevilen Roman');
   search(term);
   expect(screen.getByRole('region', { name: 'Arama Sonuçları' })).toHaveAttribute('aria-busy', 'true');
@@ -64,7 +66,7 @@ test.each(['  İSTANBUL  ', 'IŞIL', 'KİTAPKURDU'])('sends title or author sear
 });
 
 test('typing each character, submitting with Enter and clearing keep the search connected to the results', async () => {
-  show([response(books), response([books[2]], { search: 'İstanbul' })]);
+  show([response(books), response([books[2]], { limit: SEARCH_LIMIT, search: 'İstanbul' })]);
   await screen.findByText('En Sevilen Roman');
   const input = screen.getByRole('searchbox');
   await userEvent.type(input, 'İstanbul{enter}');
@@ -78,13 +80,17 @@ test('typing each character, submitting with Enter and clearing keep the search 
   expect(screen.getAllByTestId('book-card')).toHaveLength(3);
 });
 
-test('loads more cursor pages and searches books outside the loaded pages', async () => {
+test('search results load more cursor pages and can search books outside the loaded pages', async () => {
   const records = Array.from({ length: 10 }, (_, index) => book(String(index), `Kitap ${index}`, 10 - index));
+  const found = overrides => ({ limit: SEARCH_LIMIT, ...overrides });
   show([
-    response(records.slice(0, 8), {}, true, 'cursor'),
-    response(records.slice(8), { after: 'cursor' }),
-    response([records[9]], { search: 'Kitap 9' }),
+    response(books),
+    response(records.slice(0, 8), found({ search: 'Kitap' }), true, 'cursor'),
+    response(records.slice(8), found({ search: 'Kitap', after: 'cursor' })),
+    response([records[9]], found({ search: 'Kitap 9' })),
   ]);
+  await screen.findByText('En Sevilen Roman');
+  search('Kitap');
   await screen.findByText('Kitap 0');
   expect(screen.getAllByTestId('book-card')).toHaveLength(8);
   fireEvent.click(screen.getByRole('button', { name: 'Daha Fazla Kitap Göster' }));
@@ -95,8 +101,43 @@ test('loads more cursor pages and searches books outside the loaded pages', asyn
   expect(screen.queryByRole('button', { name: 'Daha Fazla Kitap Göster' })).not.toBeInTheDocument();
 });
 
+describe('popular books stay within two rows', () => {
+  const many = Array.from({ length: 6 }, (_, index) => book(`p${index}`, `Popüler ${index}`, 20 - index));
+  // jsdom matchMedia sunmaz; sütun sayısını sınamak için min-width sorgularına yanıt veren bir ekran taklidi.
+  const viewport = width => {
+    window.matchMedia = query => ({
+      matches: width >= Number(/min-width:\s*(\d+)px/.exec(query)?.[1] ?? Infinity),
+      addEventListener: () => {}, removeEventListener: () => {},
+    });
+  };
+  afterEach(() => { delete window.matchMedia; });
+
+  test.each([
+    ['wide screens (3 columns)', 1440, 6, '3'],
+    ['medium screens (2 columns)', 800, 4, '2'],
+    ['phones (1 column)', 390, 2, '1'],
+  ])('shows exactly two rows on %s and offers no way to load more', async (_name, width, shown, columns) => {
+    viewport(width);
+    // Sunucu daha fazla kitap bildirse bile vitrin iki satırda kalır.
+    show([response(many, {}, true, 'cursor')]);
+    expect(screen.getAllByTestId('book-skeleton')).toHaveLength(shown);
+    await screen.findByText('Popüler 0');
+    expect(screen.getAllByTestId('book-card')).toHaveLength(shown);
+    expect(screen.queryByRole('button', { name: 'Daha Fazla Kitap Göster' })).not.toBeInTheDocument();
+    // eslint-disable-next-line testing-library/no-node-access
+    expect(screen.getAllByTestId('book-card')[0].closest('.featured-books-grid').style.getPropertyValue('--featured-columns')).toBe(columns);
+  });
+
+  test('never renders more than two rows even if the server returns extra books', async () => {
+    show([response([...many, book('extra', 'Fazladan', 1)], {}, true, 'cursor')]);
+    await screen.findByText('Popüler 0');
+    expect(screen.getAllByTestId('book-card')).toHaveLength(6);
+    expect(screen.queryByText('Fazladan')).not.toBeInTheDocument();
+  });
+});
+
 test('an unmatched search can return to popular books without leaving the homepage', async () => {
-  show([response(books), response([], { search: 'bulunmayan kitap' })]);
+  show([response(books), response([], { limit: SEARCH_LIMIT, search: 'bulunmayan kitap' })]);
   await screen.findByText('En Sevilen Roman');
   search('bulunmayan kitap');
   expect(await screen.findByText(/Aramanızla eşleşen kitap bulunamadı/)).toBeInTheDocument();
@@ -120,14 +161,17 @@ test('a failed request can be retried without reloading the page', async () => {
   expect(screen.queryByRole('alert')).not.toBeInTheDocument();
 });
 
-test('a failed next page keeps existing books and allows retrying the cursor', async () => {
+test('a failed next search page keeps existing books and allows retrying the cursor', async () => {
+  const found = overrides => ({ limit: SEARCH_LIMIT, search: 'Roman', ...overrides });
   show([
-    response(books, {}, true, 'cursor'),
-    { request: { query: GET_BOOK_FEED, variables: { ...variables, after: 'cursor' } }, error: new Error('Offline') },
-    response([book('next', 'Sonraki Kitap', 0)], { after: 'cursor' }),
+    response(books),
+    response(books, found(), true, 'cursor'),
+    { request: { query: GET_BOOK_FEED, variables: { ...variables, ...found({ after: 'cursor' }) } }, error: new Error('Offline') },
+    response([book('next', 'Sonraki Kitap', 0)], found({ after: 'cursor' })),
   ]);
   await screen.findByText('En Sevilen Roman');
-  fireEvent.click(screen.getByRole('button', { name: 'Daha Fazla Kitap Göster' }));
+  search('Roman');
+  fireEvent.click(await screen.findByRole('button', { name: 'Daha Fazla Kitap Göster' }));
   expect(await screen.findByRole('alert')).toHaveTextContent('Diğer kitaplar yüklenemedi.');
   expect(screen.getAllByTestId('book-card')).toHaveLength(3);
   fireEvent.click(screen.getByRole('button', { name: 'Daha Fazla Kitap Göster' }));

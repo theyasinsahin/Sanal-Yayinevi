@@ -134,5 +134,5 @@
 .admin-header h1,
 .admin-header .typography {
   font-family: var(--font-display);
-  color: var(--wine);
+  color: var(--ink);
 }

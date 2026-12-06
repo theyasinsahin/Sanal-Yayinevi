@@ -41,19 +41,27 @@
   .publisher-pagination { gap: 12px; font-size: .85rem; }
 }
 
-/* Tasarım katmanı: yayınevi portalı */
+/* ── Yayınevi dosya dolabı: katalog fişleri ve durum damgası (yalnızca sunum) ──
+   Test kampanyası etiketi damga; kampanya verisi ve metinleri değişmez. */
 .publisher-page { padding-top: clamp(1.5rem, 4vw, 3rem); }
 .publisher-header { position: relative; padding-bottom: 1.5rem; }
-.publisher-header::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 4px; border-top: 1px solid var(--wine); border-bottom: 1px solid var(--rule); }
-.publisher-header h1 { font-size: clamp(2.25rem, 5vw, 3.75rem); line-height: 1; letter-spacing: -0.03em; }
-.publisher-header p { font-family: var(--font-display); font-style: italic; color: var(--ink); }
-.publisher-eyebrow { color: var(--ember-deep); letter-spacing: var(--tracking-eyebrow); }
-.publisher-toolbar { border: 1px solid var(--rule); border-radius: var(--radius-lg); background: var(--paper-light); box-shadow: var(--shadow-sm); }
-.publisher-toolbar input, .publisher-toolbar select { border: 1px solid var(--rule-strong); border-radius: var(--radius-md); background: var(--paper-light); }
-.publisher-toolbar input:focus-visible, .publisher-toolbar select:focus-visible, .publisher-page a:focus-visible { outline-color: var(--ember-deep); }
-.publisher-book { border: 1px solid var(--rule); border-radius: var(--radius-lg); background: var(--paper-light); box-shadow: var(--shadow-sm); transition: box-shadow var(--dur-base) var(--ease-out); }
-.publisher-book:hover { box-shadow: var(--shadow-md); }
-.publisher-book h3 { color: var(--wine); }
-.publisher-cover { border-radius: 2px 6px 6px 2px; background: var(--wine); color: var(--on-wine); font-family: var(--font-display); box-shadow: var(--shadow-book); }
-.publisher-campaign progress { accent-color: var(--ember); }
-.publisher-empty, .publisher-error { border: 1px dashed var(--rule-strong); border-radius: var(--radius-lg); background: var(--paper-light); font-family: var(--font-display); font-style: italic; }
+.publisher-header::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 4px; border-top: 1px solid var(--ink); border-bottom: 1px solid var(--paper-edge); }
+.publisher-header h1 { font-family: var(--font-display); font-weight: var(--font-display-weight); font-size: clamp(1.9rem, 5vw, 3.5rem); line-height: 1.05; letter-spacing: 0; overflow-wrap: break-word; }
+.publisher-header p { font-family: var(--font-body); font-style: italic; color: var(--ink-muted); }
+.publisher-eyebrow { color: var(--accent-strong); font-family: var(--font-ui); letter-spacing: var(--tracking-eyebrow); }
+.publisher-toolbar { border: 1px solid var(--paper-edge); border-radius: var(--radius-sm); background: var(--paper-raised); box-shadow: var(--shadow-paper); }
+.publisher-toolbar input, .publisher-toolbar select { border: 0; border-bottom: 1px solid var(--ink-muted); border-radius: 0; background: transparent; }
+.publisher-toolbar input:focus, .publisher-toolbar select:focus { border-bottom-color: var(--accent); }
+.publisher-toolbar input:focus-visible, .publisher-toolbar select:focus-visible, .publisher-page a:focus-visible { outline-color: var(--accent-strong); }
+.publisher-list-heading h2 { font-family: var(--font-display); font-weight: var(--font-display-weight); }
+.publisher-book { border: 1px solid var(--paper-edge); border-radius: var(--radius-sm); background-color: var(--paper-raised); background-image: var(--grain); box-shadow: var(--shadow-paper); transition: box-shadow var(--dur-base) var(--ease-out); }
+.publisher-book:hover { box-shadow: var(--shadow-lg); }
+.publisher-book h3 { font-family: var(--font-display); font-weight: var(--font-display-weight); color: var(--ink); }
+.publisher-cover { border-radius: 2px 4px 4px 2px; background: var(--ink); color: var(--paper); font-family: var(--font-display); box-shadow: var(--shadow-book); }
+.publisher-campaign { border-top: 1px dashed var(--ink-faint); }
+.publisher-campaign-heading { font-family: var(--font-ui); letter-spacing: 0.04em; }
+.publisher-test-label { border: 2px dashed currentColor; border-radius: var(--radius-sm); font-family: var(--font-display); text-transform: uppercase; letter-spacing: 0.04em; }
+.publisher-campaign progress { accent-color: var(--accent); }
+.publisher-campaign p { font-variant-numeric: tabular-nums; }
+.publisher-empty, .publisher-error { border: 2px dashed var(--ink-faint); border-radius: var(--radius-sm); background: var(--paper-raised); font-family: var(--font-body); font-style: italic; }
+.publisher-muted, .publisher-list-heading > p { color: var(--ink-muted); }

@@ -92,11 +92,7 @@ const PreferenceBox = ({ preference, onEdit }) => {
           <span
             key={genre.id}
             className="preference-genre-tag"
-            style={{
-              color:           genre.hexColor ?? '#6B7280',
-              borderColor:     (genre.hexColor ?? '#6B7280') + '50',
-              backgroundColor: (genre.hexColor ?? '#6B7280') + '12',
-            }}
+
           >
             {genreName(genre.name)}
           </span>

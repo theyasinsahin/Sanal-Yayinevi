@@ -6,12 +6,12 @@
   gap: 0.35rem;
   padding: 0.25rem 0.65rem;
   border: 1px solid transparent;
-  border-radius: var(--radius-full);
+  border-radius: var(--radius-sm);
   font-family: var(--font-ui);
   font-size: 0.75rem;
   font-weight: 600;
   line-height: 1.3;
-  letter-spacing: 0.02em;
+  letter-spacing: 0;
   white-space: nowrap;
 }
 
@@ -26,25 +26,25 @@
 .badge-primary {
   background-color: var(--ember-soft);
   color: var(--ember-deep);
-  border-color: rgba(230, 59, 17, 0.25);
+  border-color: var(--accent-ring);
 }
 
 .badge-success {
   background-color: var(--success-soft);
   color: var(--success);
-  border-color: rgba(47, 107, 79, 0.25);
+  border-color: var(--success);
 }
 
 .badge-warning {
   background-color: var(--warning-soft);
   color: var(--warning);
-  border-color: rgba(154, 91, 0, 0.25);
+  border-color: var(--warning);
 }
 
 .badge-danger {
   background-color: var(--danger-soft);
   color: var(--danger);
-  border-color: rgba(163, 18, 42, 0.25);
+  border-color: var(--danger);
 }
 
 @media (max-width: 640px) {

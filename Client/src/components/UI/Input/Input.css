@@ -7,7 +7,7 @@
   align-items: center;
   gap: 0.45rem;
   margin-bottom: 0.45rem;
-  font-family: var(--font-ui);
+  font-family: var(--font-body);
   font-size: 0.875rem;
   font-weight: 600;
   color: var(--ink-strong);
@@ -22,12 +22,14 @@
   padding: 0.75rem 1rem;
   border: 1px solid var(--rule-strong);
   border-radius: var(--radius-md);
-  background-color: var(--paper-light);
+  background-color: var(--paper-raised);
+  background-image: var(--field-lines);
+  background-position: 0 0.25rem;
   color: var(--ink-strong);
-  font-family: var(--font-ui);
+  font-family: var(--font-body);
   font-size: 1rem;
   line-height: 1.5;
-  box-shadow: var(--shadow-inset);
+  box-shadow: none;
   transition:
     border-color var(--dur-fast) var(--ease-out),
     box-shadow var(--dur-base) var(--ease-out),
@@ -46,7 +48,7 @@
 .form-input:focus {
   outline: none;
   border-color: var(--ember-deep);
-  box-shadow: 0 0 0 3px rgba(230, 59, 17, 0.18);
+  box-shadow: 0 0 0 3px var(--accent-ring);
 }
 
 .form-input:disabled {
@@ -63,7 +65,7 @@
 }
 
 .has-error .form-input:focus {
-  box-shadow: 0 0 0 3px rgba(163, 18, 42, 0.16);
+  box-shadow: 0 0 0 3px var(--danger-ring);
 }
 
 .input-error-message {
@@ -117,7 +119,7 @@
 textarea.form-input {
   min-height: 120px;
   resize: vertical;
-  line-height: 1.7;
+  line-height: 2rem;
 }
 
 @media (max-width: 640px) {

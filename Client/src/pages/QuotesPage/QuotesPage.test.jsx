@@ -28,8 +28,11 @@ test('an empty public quote feed provides a readable empty state', async () => {
 test('sorting replaces the feed with the selected order', async () => {
   show([page('popular', [quote('popular')]), page('newest', [quote('newest')])]);
   expect(await screen.findByText('popular')).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'En Popüler' })).toHaveAttribute('aria-pressed', 'true');
   fireEvent.click(screen.getByRole('button', { name: 'En Yeni' }));
   expect(await screen.findByText('newest')).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'En Yeni' })).toHaveAttribute('aria-pressed', 'true');
+  expect(screen.getByRole('button', { name: 'En Popüler' })).toHaveAttribute('aria-pressed', 'false');
   expect(screen.queryByText('popular')).not.toBeInTheDocument();
 });
 test('search debounces requests, displays matches, and clearing returns to the feed', async () => {

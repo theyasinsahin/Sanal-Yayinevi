@@ -19,7 +19,7 @@
 
 /* Masaüstü: 3 yerine 4 kart göster (gap 20px, 3 gap = 60px) */
 .carousel-item {
-  flex: 0 0 calc((100% - 60px) / 4);
+  flex: 0 0 calc((100% - 20px) / 2);
   scroll-snap-align: start;
 }
 
@@ -71,6 +71,6 @@
 /* Tablet: 2 yerine 3 kart göster */
 @media (min-width: 641px) and (max-width: 1024px) {
   .carousel-item {
-    flex: 0 0 calc((100% - 40px) / 3);
+    flex: 0 0 calc((100% - 20px) / 2);
   }
 }

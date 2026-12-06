@@ -32,9 +32,15 @@ import { Typography } from '../../components/UI/Typography';
 import { Input } from '../../components/UI/Input';
 import { Toast } from '../../components/UI/Toast';
 import { Badge } from '../../components/UI/Badge';
+import CompactNumber from '../../components/UI/CompactNumber';
 
 import { useAuth } from '../../context/AuthContext';
 import './BookDashboard.css';
+
+// Bölüm satırı damgası: kitap taslaksa hepsi taslak; yayındaki kitapta gizli bölümler ayrılır.
+const CHAPTER_STAMPS = { draft: 'Taslak', hidden: 'Gizli', live: 'Yayında' };
+const chapterStamp = (chapter, bookIsDraft) => bookIsDraft ? 'draft' : chapter.isHidden ? 'hidden' : 'live';
+const ChapterStamp = ({ state }) => <span className={`stamp chapter-stamp chapter-stamp--${state}`}>{CHAPTER_STAMPS[state]}</span>;
 
 const BookDashboard = () => {
   const { bookId } = useParams();
@@ -282,8 +288,13 @@ const BookDashboard = () => {
           </div>
           <div className="book-details-mini">
              <Typography variant="h6" weight="bold" className="truncate">{book?.title}</Typography>
-             <Typography variant="caption" color="muted">{chapters.length} Bölüm</Typography>
           </div>
+          <dl className="dashboard-ledger">
+            <div><dt>Bölüm</dt><dd>{chapters.length}</dd></div>
+            <div><dt>Okunma</dt><dd><CompactNumber value={book?.stats?.views || 0} /></dd></div>
+            <div><dt>Beğeni</dt><dd><CompactNumber value={book?.stats?.likes || 0} /></dd></div>
+            <div><dt>Yorum</dt><dd><CompactNumber value={book?.commentCount || 0} /></dd></div>
+          </dl>
         </div>
 
         {/* Aksiyon Butonları */}
@@ -332,8 +343,9 @@ const BookDashboard = () => {
               >
                 <div className="chapter-row-content">
                   <FolderOpen fontSize="small" className="folder-icon" />
-                  <span className="chapter-title-text">{chapter.title}{chapter.isHidden && <small> · Gizli</small>}</span>
+                  <span className="chapter-title-text">{chapter.title}</span>
                 </div>
+                <ChapterStamp state={chapterStamp(chapter, isDraft)} />
                 <button 
                   className="delete-btn"
                   disabled={editorLocked}
