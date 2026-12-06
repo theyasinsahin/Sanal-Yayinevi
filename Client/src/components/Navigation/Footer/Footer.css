@@ -138,13 +138,12 @@
   bottom: -2px;
   height: 1px;
   background: var(--ember);
-  transform: scaleX(0);
-  transform-origin: left;
-  transition: transform var(--dur-base) var(--ease-cinema);
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path var(--dur-base) var(--ease-cinema);
 }
 
 .footer .footer-links a:hover { color: var(--accent-strong); }
-.footer .footer-links a:hover::after { transform: scaleX(1); }
+.footer .footer-links a:hover::after { clip-path: inset(0); }
 
 /* === SOSYAL === */
 .social-links {

@@ -123,11 +123,10 @@
   right: 0;
   bottom: 0.15rem;
   height: 2px;
-  border-radius: 2px;
   background: var(--ember);
-  transform: scaleX(0);
-  transform-origin: left;
-  transition: transform var(--dur-base) var(--ease-cinema);
+  /* Ölçeklemek yerine kırpılır: çizgi hep son kalınlığıyla çizilir, yalnızca görünen kısmı uzar */
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path var(--dur-base) var(--ease-cinema);
 }
 
 .nav-item:hover {
@@ -136,7 +135,7 @@
 
 .nav-item:hover::after,
 .nav-item.active::after {
-  transform: scaleX(1);
+  clip-path: inset(0);
 }
 
 .nav-item.active {
