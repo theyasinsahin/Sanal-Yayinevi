@@ -19,6 +19,7 @@ import 'features/notifications/notifications_screen.dart';
 import 'features/printed/printed_books_screen.dart';
 import 'features/profile/profile_screen.dart';
 import 'features/quotes/quotes_screen.dart';
+import 'features/reader/reader_chrome.dart';
 import 'features/reader/reader_screen.dart';
 import 'features/score/leaderboard_screen.dart';
 import 'features/sessions/session_detail_screen.dart';
@@ -59,6 +60,7 @@ GoRouter buildRouter(AppServices services) {
   return GoRouter(
     initialLocation: '/',
     refreshListenable: services.auth,
+    observers: [readerRouteObserver],
     errorBuilder: (_, _) => const NotFoundScreen(),
     redirect: (context, state) {
       final auth = services.auth;

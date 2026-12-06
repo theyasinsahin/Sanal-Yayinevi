@@ -319,3 +319,42 @@ for (const username of ['okur', 'Kolelkaa']) {
     expect(foxRequests).toEqual([]);
   });
 }
+
+test('phone fullscreen reading hides the app chrome until the text is tapped and remembers the choice', async ({ page }, testInfo) => {
+  const app = await mockReader(page);
+  await page.goto('/book-reader/book');
+  const title = page.getByRole('heading', { name: 'Birinci bölüm', exact: true });
+  const toggle = page.getByRole('button', { name: 'Tam ekran', exact: true });
+  const navigation = page.getByRole('navigation', { name: 'Ana gezinme' });
+  const controls = page.locator('.reader-controls');
+  await expect(title).toBeVisible();
+  if (testInfo.project.name === 'desktop') {
+    await expect(toggle).toHaveCount(0);
+    return;
+  }
+  await expect(navigation).toBeVisible();
+  await toggle.click();
+  await expect(page.locator('html')).toHaveClass(/reader-immersive/);
+  await expect(navigation).toBeHidden();
+  await expect(controls).toBeHidden();
+  await expect(title).toBeInViewport();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+
+  await title.tap();
+  await expect(controls).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Tam ekrandan çık' })).toBeVisible();
+  await title.tap();
+  await expect(controls).toBeHidden();
+
+  // The choice survives a reload, and leaving the mode brings the app chrome back.
+  await page.reload();
+  await expect(title).toBeVisible();
+  await expect(page.locator('html')).toHaveClass(/reader-immersive/);
+  await expect(navigation).toBeHidden();
+  await title.tap();
+  await page.getByRole('button', { name: 'Tam ekrandan çık' }).click();
+  await expect(page.locator('html')).not.toHaveClass(/reader-immersive/);
+  await expect(navigation).toBeVisible();
+  await expect(controls).toBeVisible();
+  expect(app.unexpected).toEqual([]);
+});
