@@ -11,10 +11,40 @@ export function allowedOrigins(env = process.env) {
   return origins;
 }
 
+// TRUSTED_PROXY_CIDRS and TRUSTED_PROXY_HOPS are exclusive. A hop count is only
+// safe when every request reaches the server through the same number of proxies
+// that each append to X-Forwarded-For; measure it with getAdminNetworkDiagnostics.
+export function proxyTrust(env = process.env) {
+  const cidrs = (env.TRUSTED_PROXY_CIDRS || '').split(',').map(value => value.trim()).filter(Boolean);
+  const hops = (env.TRUSTED_PROXY_HOPS || '').trim();
+  if (cidrs.length && hops) throw new Error('TRUSTED_PROXY_CIDRS ve TRUSTED_PROXY_HOPS birlikte kullanılamaz.');
+  if (cidrs.length) return { mode: 'CIDRS', value: cidrs, hops: null };
+  if (hops) {
+    if (!/^[1-5]$/.test(hops)) throw new Error('TRUSTED_PROXY_HOPS 1 ile 5 arasında bir tam sayı olmalı.');
+    return { mode: 'HOPS', value: Number(hops), hops: Number(hops) };
+  }
+  return { mode: 'NONE', value: false, hops: null };
+}
+
+// Shows how the current request's client address is derived, plus the address
+// each hop count would yield, so an administrator can match it to their own IP.
+export function networkDiagnostics(req) {
+  const trust = req.app?.get('betik proxy trust') || { mode: 'NONE', hops: null };
+  const header = String(req.headers?.['x-forwarded-for'] || '');
+  const forwardedFor = header.split(',').map(value => value.trim().slice(0, 64)).filter(Boolean).slice(-10);
+  const socketAddress = req.socket?.remoteAddress || 'unknown';
+  const chain = [socketAddress, ...[...forwardedFor].reverse()];
+  const candidates = chain.slice(1, 6).map((ip, index) => ({ hops: index + 1, ip }));
+  return { clientIp: req.ip || socketAddress, socketAddress, forwardedFor, trustMode: trust.mode, trustedHops: trust.hops, candidates };
+}
+
 export function configureHttpSecurity(app, env = process.env) {
   app.disable('x-powered-by');
-  // Do not trust arbitrary X-Forwarded-For. Configure exact proxy CIDRs only.
-  app.set('trust proxy', env.TRUSTED_PROXY_CIDRS ? env.TRUSTED_PROXY_CIDRS.split(',').map(value => value.trim()).filter(Boolean) : false);
+  // Do not trust arbitrary X-Forwarded-For. Configure exact proxy CIDRs, or a
+  // measured hop count for hosts whose proxy addresses are not published.
+  const trust = proxyTrust(env);
+  app.set('trust proxy', trust.value);
+  app.set('betik proxy trust', trust);
   app.set('query parser', 'simple');
   app.use((req, res, next) => {
     res.set({ 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer',
