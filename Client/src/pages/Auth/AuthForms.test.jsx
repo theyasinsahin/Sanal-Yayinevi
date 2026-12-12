@@ -1,5 +1,5 @@
 import React from 'react';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MockedProvider } from '@apollo/client/testing';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import Login from './Login';
@@ -19,7 +19,12 @@ const fields = { fullName: 'Reader Name', username: 'reader', email: 'reader@tes
 const change = (label, value) => fireEvent.change(screen.getByLabelText(label), { target: { value } });
 const fillRegistration = (password = fields.password) => {
   change(/^Tam Adınız/, fields.fullName); change(/^Kullanıcı Adı/, fields.username); change(/^E-Posta/, fields.email); change(/^Şifre/, password);
+  acceptTerms();
+};
+// Ticking the box opens the terms; acceptance happens in the dialog (jsdom has no layout, so the text counts as read).
+const acceptTerms = () => {
   fireEvent.click(screen.getByRole('checkbox'));
+  fireEvent.click(within(screen.getByRole('dialog', { name: 'Kullanım Koşulları' })).getByRole('button', { name: 'Okudum, kabul ediyorum' }));
 };
 const codeMock = (code = 200, message = 'Code sent') => ({ request: { query: SEND_REGISTRATION_CODE, variables: { email: fields.email, username: fields.username } }, result: { data: { sendRegistrationCode: { __typename: 'Status', code, message } } } });
 
@@ -118,4 +123,73 @@ test('blocked browser storage leaves email registration usable and explains why 
   expect(screen.getByRole('status')).toHaveTextContent('E-posta ile devam edebilirsiniz.');
   fillRegistration(); fireEvent.click(screen.getByRole('button', { name: 'Doğrulama Kodu Gönder' }));
   expect(await screen.findByLabelText(/^Doğrulama Kodu/)).toBeInTheDocument();
+});
+
+test('the terms checkbox cannot be ticked without opening the text', () => {
+  show(<Register />);
+  const checkbox = screen.getByRole('checkbox');
+  fireEvent.click(checkbox);
+  expect(screen.getByRole('dialog', { name: 'Kullanım Koşulları' })).toHaveTextContent('Platformun kapsamı');
+  expect(checkbox).not.toBeChecked();
+  fireEvent.click(screen.getByRole('button', { name: 'Vazgeç' }));
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  expect(checkbox).not.toBeChecked();
+  fireEvent.click(screen.getByRole('button', { name: 'Metni oku' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Okudum, kabul ediyorum' }));
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  expect(checkbox).toBeChecked();
+  // Withdrawing acceptance needs no dialog.
+  fireEvent.click(checkbox);
+  expect(checkbox).not.toBeChecked();
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+});
+test('acceptance unlocks only after the terms are scrolled to the end', () => {
+  const sizes = { scrollHeight: 2000, clientHeight: 400 };
+  const restore = Object.keys(sizes).map(key => [key, Object.getOwnPropertyDescriptor(HTMLElement.prototype, key)]);
+  for (const [key, value] of Object.entries(sizes)) Object.defineProperty(HTMLElement.prototype, key, { configurable: true, get: () => value });
+  try {
+    show(<Register />);
+    fireEvent.click(screen.getByRole('checkbox'));
+    const accept = screen.getByRole('button', { name: 'Okudum, kabul ediyorum' });
+    expect(accept).toBeDisabled();
+    expect(screen.getByText('Kabul etmek için metni sonuna kadar kaydır.')).toBeInTheDocument();
+    // The scrollable body is the focusable region described by the scroll hint.
+    const body = screen.getByRole('dialog').querySelector('.terms-dialog__body'); // eslint-disable-line testing-library/no-node-access
+    body.scrollTop = 800; fireEvent.scroll(body);
+    expect(accept).toBeDisabled();
+    body.scrollTop = 1600; fireEvent.scroll(body);
+    expect(accept).toBeEnabled();
+    fireEvent.click(accept);
+    expect(screen.getByRole('checkbox')).toBeChecked();
+  } finally {
+    for (const [key, descriptor] of restore) descriptor ? Object.defineProperty(HTMLElement.prototype, key, descriptor) : delete HTMLElement.prototype[key];
+  }
+});
+test('an incomplete registration lists every problem and focuses the first field', async () => {
+  show(<Register />);
+  change(/^E-Posta/, 'not-an-email');
+  fireEvent.click(screen.getByRole('button', { name: 'Doğrulama Kodu Gönder' }));
+  const summary = screen.getByRole('alert');
+  for (const text of ['Tam adını yaz.', 'En az 3 karakterlik', 'Geçerli bir e-posta', 'Şifreniz gereken koşulları sağlamıyor', 'kullanım koşullarını okuyup kabul et']) expect(summary).toHaveTextContent(text);
+  await waitFor(() => expect(screen.getByLabelText(/^Tam Adınız/)).toHaveFocus());
+  expect(screen.getByLabelText(/^E-Posta/)).toHaveAttribute('aria-invalid', 'true');
+  fireEvent.click(within(summary).getByRole('button', { name: /Geçerli bir e-posta/ }));
+  expect(screen.getByLabelText(/^E-Posta/)).toHaveFocus();
+  expect(screen.getByText(/işaretli alanlar zorunludur/)).toBeInTheDocument();
+});
+test('a server rejection moves focus to the message', async () => {
+  show(<Register />, [codeMock(400, 'Username is taken')]); fillRegistration();
+  fireEvent.click(screen.getByRole('button', { name: 'Doğrulama Kodu Gönder' }));
+  const notice = await screen.findByRole('alert');
+  await waitFor(() => expect(notice).toHaveFocus());
+});
+test.each([['login', () => <Login />, /^Şifre/], ['registration', () => <Register />, /^Şifre/]])('the %s password can be shown and hidden', (_, element, label) => {
+  show(element());
+  const input = screen.getByLabelText(label);
+  expect(input).toHaveAttribute('type', 'password');
+  fireEvent.click(screen.getByRole('button', { name: 'Şifreyi göster' }));
+  expect(input).toHaveAttribute('type', 'text');
+  expect(screen.getByRole('button', { name: 'Şifreyi gizle' })).toHaveAttribute('aria-pressed', 'true');
+  fireEvent.click(screen.getByRole('button', { name: 'Şifreyi gizle' }));
+  expect(input).toHaveAttribute('type', 'password');
 });

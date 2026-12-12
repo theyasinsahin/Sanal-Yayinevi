@@ -1,0 +1,30 @@
+/* Kayıt sırasında kullanım koşulları penceresi */
+.terms-dialog-backdrop {
+  position: fixed; inset: 0; z-index: 1300;
+  display: flex; align-items: center; justify-content: center;
+  padding: 1rem;
+  background: color-mix(in srgb, var(--ink-strong) 55%, transparent);
+}
+.terms-dialog {
+  display: flex; flex-direction: column;
+  width: min(42rem, 100%); max-height: min(44rem, calc(100vh - 2rem));
+  border: 1px solid var(--paper-edge); border-top: 3px solid var(--accent);
+  border-radius: var(--radius-md);
+  background: var(--paper-raised); box-shadow: var(--shadow-lg);
+}
+.terms-dialog__head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1rem 1.25rem 0.75rem; border-bottom: 1px solid var(--rule); }
+.terms-dialog__head h2 { margin: 0; font-family: var(--font-display); font-size: 1.35rem; color: var(--wine); }
+.terms-dialog__close { width: 2.25rem; height: 2.25rem; border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--ink-soft); font-size: 1.5rem; line-height: 1; cursor: pointer; }
+.terms-dialog__close:hover { background: var(--wine-soft); color: var(--wine); }
+.terms-dialog__body { flex: 1; min-height: 0; overflow-y: auto; padding: 1rem 1.25rem; line-height: 1.6; color: var(--ink); }
+.terms-dialog__body:focus-visible, .terms-dialog__close:focus-visible { outline: 2px solid var(--ember-deep); outline-offset: -2px; }
+.terms-dialog__body h3 { margin: 1.25rem 0 0.35rem; font-family: var(--font-display); font-size: 1.05rem; color: var(--ink-strong); }
+.terms-dialog__body p { margin: 0 0 0.5rem; }
+.terms-dialog__foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 0.85rem 1.25rem 1rem; border-top: 1px solid var(--rule); }
+.terms-dialog__hint { margin: 0; font-size: var(--fs-caption); color: var(--ink-soft); }
+.terms-dialog__actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-left: auto; }
+@media (max-width: 480px) {
+  .terms-dialog-backdrop { padding: 0.5rem; }
+  .terms-dialog__actions { width: 100%; }
+  .terms-dialog__actions > * { flex: 1; }
+}
