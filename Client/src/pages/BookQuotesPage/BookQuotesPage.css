@@ -1,0 +1,12 @@
+.book-quotes-page { padding: 1.5rem 0 3rem; }
+.book-quotes-page .back-link { display: inline-flex; align-items: center; gap: 0.3rem; margin-bottom: 1rem; color: var(--wine); font-family: var(--font-ui); font-weight: 600; text-decoration: none; }
+.book-quotes-sort { display: inline-flex; gap: 0.25rem; margin: 0 0 1.25rem; padding: 0.25rem; border: 1px solid var(--rule-strong); border-radius: var(--radius-sm); background: var(--paper-raised); }
+.book-quotes-sort__btn {
+  display: inline-flex; align-items: center; gap: 0.35rem; min-height: 40px; padding: 0.35rem 0.85rem;
+  border: 0; border-radius: var(--radius-sm); background: none; color: var(--ink); font: 600 0.875rem var(--font-ui); cursor: pointer;
+}
+.book-quotes-sort__btn.is-active { background: var(--wine); color: var(--on-wine); }
+.book-quotes-sort__btn:focus-visible { outline: 2px solid var(--ember-deep); outline-offset: 2px; }
+.book-quotes-list { display: grid; gap: 1rem; }
+.book-quotes-empty { color: var(--ink-soft); }
+.book-quotes-more { display: flex; justify-content: center; margin-top: 1.5rem; }

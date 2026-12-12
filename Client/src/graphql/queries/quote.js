@@ -47,6 +47,22 @@ export const GET_QUOTES_BY_BOOK = gql`
   }
 `;
 
+// Book page: the three most liked public quotes without spoilers, plus how many public quotes exist.
+export const GET_BOOK_TOP_QUOTES = gql`
+  ${QUOTE_FIELDS}
+  query GetBookTopQuotes($bookId: ID!) {
+    top: getBookQuotes(bookId: $bookId, limit: 3, excludeSpoilers: true) { total items { ...QuoteFields } }
+    all: getBookQuotes(bookId: $bookId, limit: 1) { total }
+  }
+`;
+
+export const GET_BOOK_QUOTES = gql`
+  ${QUOTE_FIELDS}
+  query GetBookQuotes($bookId: ID!, $limit: Int, $offset: Int, $sortBy: String) {
+    getBookQuotes(bookId: $bookId, limit: $limit, offset: $offset, sortBy: $sortBy) { total items { ...QuoteFields } }
+  }
+`;
+
 export const SEARCH_QUOTES = gql`
   ${QUOTE_FIELDS}
   query SearchQuotes($query: String!, $limit: Int, $offset: Int) {

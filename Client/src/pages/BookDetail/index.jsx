@@ -36,6 +36,7 @@ import { Button } from '../../components/UI/Button';
 import { Toast } from '../../components/UI/Toast';
 import { Textarea } from '../../components/UI/Textarea';
 import BookFollowButton from '../../components/Books/BookFollowButton';
+import BookQuotesSection from '../../components/Books/BookQuotesSection';
 import CatalogBackLink from '../../components/Books/CatalogBackLink';
 
 // --- COMPONENTS ---
@@ -353,6 +354,7 @@ const BookDetailPage = ({ resolvedId } = {}) => {
               <ClassificationSummary book={book} compact />
               <dl className="meta-info-card">
                 <div className="meta-row"><dt className="meta-label">Sayfa</dt><dd className="meta-value">{book.pageCount}</dd></div>
+                {book.chapters?.length > 0 && <div className="meta-row"><dt className="meta-label">Bölüm</dt><dd className="meta-value"><a href="#icindekiler" className="meta-link">{book.chapters.length}</a></dd></div>}
                 {formattedPublishDate && <div className="meta-row"><dt className="meta-label">Yayın</dt><dd className="meta-value">{formattedPublishDate}</dd></div>}
                 <div className="meta-row"><dt className="meta-label">Beğeni</dt><dd className="meta-value"><CompactNumber value={likeCount} label="beğeni" /></dd></div>
               </dl>
@@ -368,6 +370,11 @@ const BookDetailPage = ({ resolvedId } = {}) => {
                   <Link to={`/donate/${book.id}`} className="btn btn-outline btn-large">
                     <CardGiftcard aria-hidden="true" /> Destek Ol
                   </Link>
+                </div>
+                {/* Ş6: takip etmek ikincil ikonların arasında kaybolmasın; okuma eylemlerinin hemen altında. */}
+                <div className="detail-follow-row">
+                  <BookFollowButton bookId={book.id} prominent />
+                  <span className="detail-follow-hint">Yeni bölüm eklenince bildirim al.</span>
                 </div>
                 <div className="secondary-actions">
                    <button
@@ -391,7 +398,6 @@ const BookDetailPage = ({ resolvedId } = {}) => {
                      {isSaved ? <Bookmark aria-hidden="true" /> : <BookmarkBorder aria-hidden="true" />}
                    </button>
                    {book.status !== 'DRAFT' && <BookShareButton book={book} variant="ghost" />}
-                   <BookFollowButton bookId={book.id} />
                 </div>
               </div>
               {isAuthor && (
@@ -443,8 +449,8 @@ const BookDetailPage = ({ resolvedId } = {}) => {
               <ClassificationSummary book={book} />
               {(isAuthor || isAdmin) && <ClassificationEditor key={book.id} book={book} />}
               <BookFundingPanel bookId={book.id} />
-              {book.chapters?.length > 0 && <section className="detail-contents" aria-labelledby="detail-contents-title">
-                <Typography variant="h5" tag="h2" className="detail-section-title" id="detail-contents-title">İçindekiler</Typography>
+              {book.chapters?.length > 0 && <section className="detail-contents" id="icindekiler" aria-labelledby="detail-contents-title">
+                <Typography variant="h5" tag="h2" className="detail-section-title" id="detail-contents-title">İçindekiler <span className="detail-contents-count">· {book.chapters.length} bölüm</span></Typography>
                 <ol>{book.chapters.map((chapter, index) => {
                   const access = chapterAccessLabel(chapter);
                   return <li key={chapter.id} className={access ? 'contents-restricted' : undefined}>
@@ -458,6 +464,8 @@ const BookDetailPage = ({ resolvedId } = {}) => {
                 })}</ol>
               </section>}
 
+
+              {!isDraft && <BookQuotesSection book={book} />}
 
               <div className="comments-wrapper" id="comments">
                 <Typography variant="h5" tag="h2" weight="bold" className="detail-section-title">
