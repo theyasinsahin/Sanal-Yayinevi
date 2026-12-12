@@ -5,6 +5,8 @@ type ClassificationTerm {
   name: String!
   description: String!
   isActive: Boolean!
+  "Readable digital books using this tag. Only set by searchClassificationTags."
+  usageCount: Int
 }
 type ClassificationOptions {
   formats: [ClassificationTerm!]!

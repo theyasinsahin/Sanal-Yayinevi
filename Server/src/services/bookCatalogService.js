@@ -2,7 +2,7 @@ import { hiddenChapterIds } from '../utils/chapterAccess.js';
 import mongoose from 'mongoose';
 import { createHash } from 'node:crypto';
 import Book from '../models/book.js';
-import { classificationFilter } from './classificationService.js';
+import { classificationFilter, PUBLIC_BOOK_STATUSES as PUBLIC_STATUSES } from './classificationService.js';
 import User from '../models/user.js';
 import Quote from '../models/quote.js';
 import { inactiveUserIds } from '../utils/activeUsers.js';
@@ -10,7 +10,6 @@ import { publicQuoteFilter } from '../utils/quoteAccess.js';
 import { campaignCatalogMatch, latestCampaignLookup } from './bookFundingService.js';
 
 const SORTS = { NEWEST: ['publishDate', -1], OLDEST: ['publishDate', 1], UPDATED: ['updatedAt', -1], POPULAR: ['stats.likes', -1], CLOSEST_TO_TARGET: ['_fundingRemaining', 1] };
-const PUBLIC_STATUSES = ['WRITING', 'COMPLETED', 'FUNDING', 'FUNDED', 'PUBLISHED'];
 const escape = value => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const fields = 'urlSlug title description authorId formatId genreIds tagIds narrativeFeatureIds targetAudienceId contentWarningIds classificationStatus imageUrl pageCount publishDate stats createdAt updatedAt status digitalStatus writingStatus backerCount fundingTarget currentFunding kind printedAuthor publisher publicationYear isbn isDeleted';
 const canonical = value => Array.isArray(value) ? value.map(canonical) : value && typeof value === 'object' ? Object.fromEntries(Object.keys(value).sort().map(key => [key, canonical(value[key])])) : value;

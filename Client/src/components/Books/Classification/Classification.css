@@ -6,7 +6,27 @@
 .classification-options { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; }
 .classification-options label { display: flex; align-items: center; gap: 0.4rem; font-size: 0.875rem; color: var(--ink); cursor: pointer; }
 .classification-options input[type=checkbox] { width: 1rem; height: 1rem; accent-color: var(--ember); }
-.classification-options--scroll { max-height: 10rem; overflow-y: auto; padding: 0.25rem; }
+/* Kaydırılabilir tür grupları: çerçeve + kaydırma gölgesi, devamı olduğu görünür olsun (testte fark edilmiyordu). */
+.classification-options--scroll {
+  max-height: 10rem; overflow-y: auto; padding: 0.6rem 0.75rem;
+  border: 1px solid var(--rule-strong); border-radius: var(--radius-sm);
+  scrollbar-gutter: stable;
+  background:
+    linear-gradient(var(--paper-light) 30%, transparent) center top,
+    linear-gradient(transparent, var(--paper-light) 70%) center bottom,
+    radial-gradient(farthest-side at 50% 0, color-mix(in srgb, var(--ink) 22%, transparent), transparent) center top,
+    radial-gradient(farthest-side at 50% 100%, color-mix(in srgb, var(--ink) 22%, transparent), transparent) center bottom;
+  background-color: var(--paper-light);
+  background-repeat: no-repeat;
+  background-size: 100% 2.5rem, 100% 2.5rem, 100% 0.9rem, 100% 0.9rem;
+  background-attachment: local, local, scroll, scroll;
+}
+.classification-limit { margin: 0 0 0.75rem; padding: 0.45rem 0.7rem; border-left: 3px solid var(--ember); background: var(--wine-soft); font-size: 0.875rem; color: var(--ink-strong); }
+.classification-limit strong { color: var(--wine); }
+.classification-notice { margin: 0.5rem 0 0; padding: 0.5rem 0.7rem; border: 1px solid var(--danger); border-radius: var(--radius-sm); background: var(--danger-soft); color: var(--danger); font-size: 0.85rem; font-weight: 600; }
+.classification-count { font-weight: 400; text-transform: none; letter-spacing: 0; }
+.classification-empty { margin: 0; font-size: 0.85rem; color: var(--ink-soft); }
+.classification-usage { font-weight: 400; opacity: 0.8; }
 .classification-select, .classification-tag-input label { display: grid; gap: 0.4rem; min-width: 0; font-size: 0.875rem; font-weight: 600; color: var(--ink-strong); }
 .classification-fields select, .classification-fields input:not([type=checkbox]) { width: 100%; min-width: 0; min-height: 42px; box-sizing: border-box; padding: 0.6rem 0.75rem; border: 1px solid var(--rule-strong); border-radius: var(--radius-md); background: var(--paper-light); color: var(--ink-strong); font: inherit; font-weight: 400; }
 .classification-fields select:hover, .classification-fields input:not([type=checkbox]):hover { border-color: var(--wine); }
@@ -18,6 +38,7 @@
 .classification-tag-input { display: flex; align-items: flex-end; gap: 0.5rem; }
 .classification-tag-input label { flex: 1; }
 .classification-hint { margin: 0.5rem 0; font-size: 0.82rem; line-height: 1.5; color: var(--ink-soft); }
+.classification-hint--lead { margin: 0 0 0.75rem; }
 .classification-detail, .classification-editor { margin: 1rem 0; padding: 1.1rem; border: 1px solid var(--rule); border-radius: var(--radius-lg); background: var(--paper-light); }
 .classification-detail dl { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 0.5rem 1rem; font-size: 0.9rem; }
 .classification-detail dt { font-weight: 600; color: var(--wine); }

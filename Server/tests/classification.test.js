@@ -14,7 +14,7 @@ import Term from '../src/models/classificationTerm.js';
 import User from '../src/models/user.js';
 import Chapter from '../src/models/chapter.js';
 import Preference from '../src/models/userPreference.js';
-import { validateClassification, seedClassification, normalizeTag } from '../src/services/classificationService.js';
+import { validateClassification, seedClassification, normalizeTag, searchTags } from '../src/services/classificationService.js';
 import { migrateClassification, rollbackClassification } from '../src/services/classificationMigration.js';
 import { getBookFeed } from '../src/services/bookCatalogService.js';
 
@@ -69,6 +69,23 @@ test('Turkish tags preserve display names, normalize case and spaces, and cannot
   expect(normalizeTag('Öykü')).toMatchObject({ normalizedName: 'öykü' });
   await Term.updateOne({ _id: first.tagIds[0] }, { isActive: false });
   await expect(validateClassification({ ...input, tags: ['ihanet ve ışık'] }, author._id)).rejects.toThrow('kapatılmış');
+});
+test('tag search reports how many readable digital books use each tag, most used first', async () => {
+  const popular = await validateClassification({ ...input, tags: ['Büyücü'] }, author._id);
+  const rare = await validateClassification({ ...input, tags: ['Büyü'] }, author._id);
+  await Book.create({ title: 'Published', authorId: author._id, status: 'WRITING', digitalStatus: 'PUBLISHED', ...popular });
+  await Book.create({ title: 'Legacy public', authorId: author._id, status: 'COMPLETED', ...popular });
+  // Drafts, deleted books and printed catalogue records do not count.
+  await Book.create({ title: 'Draft', authorId: author._id, status: 'DRAFT', digitalStatus: 'DRAFT', ...popular, tagIds: [...popular.tagIds, ...rare.tagIds] });
+  await Book.create({ title: 'Deleted', authorId: author._id, status: 'WRITING', digitalStatus: 'PUBLISHED', isDeleted: true, ...rare });
+  await Book.create({ title: 'Printed', authorId: author._id, kind: 'PRINTED', status: 'PUBLISHED', ...rare });
+  const result = await execute('query($s:String){ searchClassificationTags(search:$s) { id name usageCount } }', { s: 'bü' });
+  expect(result.errors).toBeUndefined();
+  expect(result.data.searchClassificationTags).toEqual([
+    { id: String(popular.tagIds[0]), name: 'Büyücü', usageCount: 2 },
+    { id: String(rare.tagIds[0]), name: 'Büyü', usageCount: 0 },
+  ]);
+  expect(await searchTags('zzz')).toEqual([]);
 });
 test('multiple catalog filters use AND across dimensions and OR inside a dimension', async () => {
   const feature = await Term.findOne({ kind: 'FEATURE', slug: 'seri-kurgu' });

@@ -1,5 +1,6 @@
 import mongoose from 'mongoose';
 import { createHash } from 'node:crypto';
+import Book from '../models/book.js';
 import Genre from '../models/genre.js';
 import Term from '../models/classificationTerm.js';
 import { classificationSeed } from '../data/classification.js';
@@ -75,11 +76,28 @@ export async function getClassificationOptions() {
   const of = kind => terms.filter(term => term.kind === kind);
   return { formats: of('FORMAT'), genres, narrativeFeatures: of('FEATURE'), targetAudiences: of('AUDIENCE'), contentWarnings: of('WARNING') };
 }
+/** Legacy `status` values that make a digital book readable when `digitalStatus` is not set yet. */
+export const PUBLIC_BOOK_STATUSES = ['WRITING', 'COMPLETED', 'FUNDING', 'FUNDED', 'PUBLISHED'];
 export async function searchTags(search = '') {
   if (typeof search !== 'string' || search.length > 50) throw new Error('Etiket araması en fazla 50 karakter olabilir.');
   const normalized = search.normalize('NFC').replace(/\s+/gu, ' ').trim().toLocaleLowerCase('tr-TR');
   const escaped = normalized.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  return Term.find({ kind: 'TAG', isActive: true, normalizedName: new RegExp(`^${escaped}`) }).sort({ normalizedName: 1 }).limit(20);
+  const tags = await Term.find({ kind: 'TAG', isActive: true, normalizedName: new RegExp(`^${escaped}`) }).sort({ normalizedName: 1 }).limit(20).lean();
+  if (!tags.length) return [];
+  const ids = tags.map(tag => tag._id);
+  // Only readable digital works count, so drafts and printed catalogue records do not inflate suggestions.
+  const counts = await Book.aggregate([
+    { $match: { tagIds: { $in: ids }, isDeleted: false, kind: { $ne: 'PRINTED' }, $or: [
+      { digitalStatus: 'PUBLISHED' }, { digitalStatus: null, status: { $in: PUBLIC_BOOK_STATUSES } },
+    ] } },
+    { $unwind: '$tagIds' },
+    { $match: { tagIds: { $in: ids } } },
+    { $group: { _id: '$tagIds', count: { $sum: 1 } } },
+  ]);
+  const usage = new Map(counts.map(item => [String(item._id), item.count]));
+  return tags
+    .map(tag => ({ ...tag, id: String(tag._id), description: tag.description || '', usageCount: usage.get(String(tag._id)) || 0 }))
+    .sort((a, b) => b.usageCount - a.usageCount || a.normalizedName.localeCompare(b.normalizedName, 'tr'));
 }
 export async function classificationFilter(input = {}) {
   input ??= {};

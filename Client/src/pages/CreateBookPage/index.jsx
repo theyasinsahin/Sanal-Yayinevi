@@ -22,6 +22,9 @@ import ImageUpload from '../../components/ImageUpload';
 import { DOCKER_DEV, IMAGE_UPLOAD_ENABLED } from '../../config/integrations';
 import './CreateBook.css';
 
+// Visual order of the form; errors are listed and focused in the same order.
+const FIELD_ORDER = ['title', 'imageUrl', 'classification', 'description'];
+
 const CreateBookPage = () => {
   const navigate = useNavigate();
   const formRef = useRef(null);
@@ -76,7 +79,7 @@ const CreateBookPage = () => {
     if (invalid) newErrors.classification = invalid;
     if (Object.keys(newErrors).length > 0) {
       setErrors(newErrors);
-      requestAnimationFrame(() => focusField(['imageUrl', 'title', 'classification', 'description'].find(name => newErrors[name])));
+      requestAnimationFrame(() => focusField(FIELD_ORDER.find(name => newErrors[name])));
       return;
     }
 
@@ -116,15 +119,32 @@ const CreateBookPage = () => {
               {Object.keys(errors).some(name => name !== 'submit' && errors[name]) && (
                 <div className="create-book-errors" role="alert">
                   <strong>Taslağı kaydetmek için eksik alanları tamamlayın.</strong>
-                  <ul>{['imageUrl', 'title', 'classification', 'description'].filter(name => errors[name]).map(name => (
+                  <ul>{FIELD_ORDER.filter(name => errors[name]).map(name => (
                     <li key={name}><button type="button" onClick={() => focusField(name)}>{errors[name]}</button></li>
                   ))}</ul>
                 </div>
               )}
-              
+
+              {/* Başlık en üstte ve tam genişlikte: testte kapak sütununun yanında gözden kaçıyordu. */}
+              <div data-field="title" className={`create-book-title-field ${errors.title ? 'create-field-invalid' : ''}`}>
+                <Input
+                  label="Kitap Başlığı"
+                  name="title"
+                  placeholder="Kitabının adını yaz, ör. Sefiller"
+                  value={bookData.title}
+                  onChange={handleInputChange}
+                  icon={<Title fontSize="small" />}
+                  error={errors.title}
+                  aria-invalid={Boolean(errors.title)}
+                  disabled={creating}
+                  required
+                />
+              </div>
+              <p className="create-book-required-note"><span aria-hidden="true">*</span> işaretli alanlar zorunludur.</p>
+
               {/* --- SOL KOLON: GÖRSEL --- */}
               <div className={`form-left-col ${errors.imageUrl ? 'create-field-invalid' : ''}`} data-field="imageUrl" tabIndex={-1} aria-describedby={errors.imageUrl ? 'cover-error' : undefined}>
-                <Typography variant="h6" className="section-title">Kapak Görseli</Typography>
+                <Typography variant="h6" className="section-title">Kapak Görseli <span className="required-mark" aria-hidden="true">*</span></Typography>
                 
                 <div className="cover-sheet">
                   <span className="cover-clip" aria-hidden="true" />
@@ -154,21 +174,6 @@ const CreateBookPage = () => {
 
               {/* --- SAĞ KOLON: BİLGİLER --- */}
               <div className="form-right-col">
-                
-                <div data-field="title" className={errors.title ? 'create-field-invalid' : ''}>
-                <Input
-                  label="Kitap Başlığı"
-                  name="title"
-                  placeholder="Örn: Sefiller"
-                  value={bookData.title}
-                  onChange={handleInputChange}
-                  icon={<Title fontSize="small" />}
-                  error={errors.title}
-                  aria-invalid={Boolean(errors.title)}
-                  disabled={creating}
-                  required
-                />
-                </div>
 
                 <div data-field="classification" tabIndex={-1} className={errors.classification ? 'create-field-invalid' : ''} aria-describedby={errors.classification ? 'classification-error' : undefined}>
                 <ClassificationFields onReadyChange={setClassificationReady} value={classification} onChange={value => {
@@ -190,6 +195,7 @@ const CreateBookPage = () => {
                     error={errors.description}
                     aria-invalid={Boolean(errors.description)}
                     disabled={creating}
+                    required
                 />
                 </div>
 

@@ -13,6 +13,7 @@ export const classificationFromBook = book => ({
 });
 export const classificationInput = value => ({ ...value, targetAudienceId: value.targetAudienceId || null });
 export const classificationError = value => !value.formatId ? 'Bir eser biçimi seçin.' : value.genreIds.length < 1 || value.genreIds.length > 3 ? 'En az 1, en fazla 3 tür/konu seçin.' : value.tags.length > 8 ? 'En fazla 8 etiket ekleyin.' : '';
+const MAX_GENRES = 3;
 const normalized = name => name.normalize('NFC').trim().replace(/\s+/gu, ' ').toLocaleLowerCase('tr-TR');
 
 export default function ClassificationFields({ value, onChange, disabled = false, existing = {}, onReadyChange }) {
@@ -30,8 +31,19 @@ export default function ClassificationFields({ value, onChange, disabled = false
   const [tagError, setTagError] = useState('');
   useEffect(() => { const timer = setTimeout(() => setTagSearch(tag.trim()), 250); return () => clearTimeout(timer); }, [tag]);
   const { data: tagData } = useQuery(SEARCH_CLASSIFICATION_TAGS, { variables: { search: tagSearch }, skip: tagSearch.length < 2 });
+  const [genreNotice, setGenreNotice] = useState('');
   const set = (key, next) => onChange({ ...value, [key]: next });
   const toggle = (key, selected) => set(key, value[key].includes(selected) ? value[key].filter(item => item !== selected) : [...value[key], selected]);
+  // A fourth genre is refused with a visible message instead of silently locking the remaining checkboxes.
+  const toggleGenre = selected => {
+    if (!value.genreIds.includes(selected) && value.genreIds.length >= MAX_GENRES) {
+      setGenreNotice(`En fazla ${MAX_GENRES} tür/konu seçebilirsin. Yenisini eklemek için seçtiklerinden birini kaldır.`);
+      return;
+    }
+    setGenreNotice('');
+    toggle('genreIds', selected);
+  };
+  const genreMatches = group => options.genres.filter(item => item.group === group && normalized(item.name).includes(normalized(search)));
   function addTag(name = tag) {
     const clean = name.normalize('NFC').replace(/\s+/gu, ' ').trim();
     if (clean.length < 2 || clean.length > 50 || !/^[\p{L}\p{N}\p{M} '#+.-]+$/u.test(clean)) { setTagError('Etiket 2–50 karakter olmalı; harf, rakam ve basit noktalama içermelidir.'); return; }
@@ -41,7 +53,8 @@ export default function ClassificationFields({ value, onChange, disabled = false
   }
   const lookup = (items, selected, old = []) => items?.find(item => item.id === selected)?.name || old.find(item => item.id === selected)?.name || 'Önceki seçim (yeniden seçin)';
   const withInactive = (items, old = []) => [...items, ...old.filter(item => !items.some(active => active.id === item.id)).map(item => ({ ...item, name: `${item.name} (pasif; kaldırın)` }))];
-  const checks = (items, key, label, max) => <fieldset className="classification-group"><legend>{label}{max ? ` (${value[key].length}/${max})` : ' (isteğe bağlı)'}</legend>
+  const checks = (items, key, label, max, hint) => <fieldset className="classification-group" aria-describedby={hint ? `${id}-${key}-hint` : undefined}><legend>{label}{max ? ` (${value[key].length}/${max})` : ' (isteğe bağlı)'}</legend>
+    {hint && <p id={`${id}-${key}-hint`} className="classification-hint classification-hint--lead">{hint}</p>}
     <div className="classification-options">{items.map(item => <label key={item.id}><input type="checkbox" checked={value[key].includes(item.id)} disabled={disabled || !ready || (max && value[key].length >= max && !value[key].includes(item.id))} onChange={() => toggle(key, item.id)} />{item.name}</label>)}</div>
   </fieldset>;
   return <div className="classification-fields">
@@ -56,20 +69,40 @@ export default function ClassificationFields({ value, onChange, disabled = false
         {options?.formats.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
       </select>
     </label>
-    <fieldset className="classification-group"><legend>Tür ve konular * ({value.genreIds.length}/3)</legend>
-      <label htmlFor={`${id}-genre-search`}>Tür/konu ara</label><input id={`${id}-genre-search`} type="search" value={search} onChange={event => setSearch(event.target.value)} disabled={disabled || !ready} />
-      <div className="classification-chips">{value.genreIds.map(selected => <button key={selected} type="button" disabled={disabled || !ready} onClick={() => toggle('genreIds', selected)} aria-label={`${lookup(options?.genres, selected, existing.genres)} türünü kaldır`}>{lookup(options?.genres, selected, existing.genres)} ×</button>)}</div>
-      {options && [['FICTION', 'Kurgu ve Hikâyeler'], ['KNOWLEDGE', 'Bilgi ve Düşünce']].map(([group, title]) => <div key={group}><h4>{title}</h4><div className="classification-options classification-options--scroll">
-        {options.genres.filter(item => item.group === group && normalized(item.name).includes(normalized(search))).map(item => <label key={item.id}><input type="checkbox" checked={value.genreIds.includes(item.id)} disabled={disabled || !ready || (value.genreIds.length >= 3 && !value.genreIds.includes(item.id))} onChange={() => toggle('genreIds', item.id)} />{item.name}</label>)}
-      </div></div>)}
+    <fieldset className="classification-group" aria-describedby={`${id}-genre-limit`}><legend>Tür ve konular *</legend>
+      <p id={`${id}-genre-limit`} className="classification-limit"><strong>En fazla {MAX_GENRES} seçim</strong> · {value.genreIds.length}/{MAX_GENRES} seçildi</p>
+      <label htmlFor={`${id}-genre-search`}>Listede ara</label>
+      <input id={`${id}-genre-search`} type="search" value={search} placeholder="ör. Polisiye" aria-describedby={`${id}-genre-search-hint`}
+        onChange={event => setSearch(event.target.value)} disabled={disabled || !ready}
+        onKeyDown={event => {
+          if (event.key !== 'Enter') return;
+          // Enter inside the form would submit it; pick the first match instead, which is what testers expected.
+          event.preventDefault();
+          const first = options && [...genreMatches('FICTION'), ...genreMatches('KNOWLEDGE')].find(item => !value.genreIds.includes(item.id));
+          if (search.trim() && first) { toggleGenre(first.id); setSearch(''); }
+        }} />
+      <p id={`${id}-genre-search-hint`} className="classification-hint">Arama yalnızca aşağıdaki listeyi süzer. Seçmek için kutucuğu işaretle.</p>
+      <div className="classification-chips">{value.genreIds.map(selected => <button key={selected} type="button" disabled={disabled || !ready} onClick={() => { setGenreNotice(''); toggle('genreIds', selected); }} aria-label={`${lookup(options?.genres, selected, existing.genres)} türünü kaldır`}>{lookup(options?.genres, selected, existing.genres)} ×</button>)}</div>
+      {genreNotice && <p role="alert" className="classification-notice">{genreNotice}</p>}
+      {options && [['FICTION', 'Kurgu ve Hikâyeler'], ['KNOWLEDGE', 'Bilgi ve Düşünce']].map(([group, title]) => {
+        const matches = genreMatches(group);
+        return <div key={group}><h4 id={`${id}-${group}`}>{title} <span className="classification-count">({matches.length} seçenek{matches.length > 6 ? ', kaydırarak hepsini gör' : ''})</span></h4>
+          <div className="classification-options classification-options--scroll" role="group" aria-labelledby={`${id}-${group}`}>
+            {matches.length ? matches.map(item => <label key={item.id}><input type="checkbox" checked={value.genreIds.includes(item.id)} disabled={disabled || !ready} aria-describedby={`${id}-genre-limit`} onChange={() => toggleGenre(item.id)} />{item.name}</label>)
+              : <p className="classification-empty">{search.trim() ? `Bu grupta “${search.trim()}” ile eşleşen tür yok.` : 'Bu grupta seçenek yok.'}</p>}
+          </div></div>;
+      })}
     </fieldset>
-    <fieldset className="classification-group"><legend>Etiketler ({value.tags.length}/8, isteğe bağlı)</legend>
+    <fieldset className="classification-group" aria-describedby={`${id}-tags-hint`}><legend>Etiketler ({value.tags.length}/8, isteğe bağlı)</legend>
+      <p id={`${id}-tags-hint`} className="classification-hint classification-hint--lead">Kitabını anlatan serbest anahtar kelimeler. Listede yoksa kendin yazıp ekleyebilirsin. Ör. “zaman yolculuğu”, “İstanbul”, “ilk aşk”.</p>
       <div className="classification-tag-input"><label htmlFor={`${id}-tag`}>Etiket ara veya yeni etiket yaz<input id={`${id}-tag`} value={tag} maxLength={50} disabled={disabled || !ready} onChange={event => setTag(event.target.value)} onKeyDown={event => { if (event.key === 'Enter') { event.preventDefault(); addTag(); } }} /></label><Button type="button" variant="outline" disabled={disabled || !ready || !tag.trim() || value.tags.length >= 8} onClick={() => addTag()}>Ekle</Button></div>
-      {tag && <div className="classification-chips">{tagData?.searchClassificationTags.filter(item => !value.tags.some(name => normalized(name) === normalized(item.name))).map(item => <button key={item.id} type="button" disabled={disabled || !ready} onClick={() => addTag(item.name)}>{item.name} +</button>)}</div>}
+      {tag && <div className="classification-chips">{tagData?.searchClassificationTags.filter(item => !value.tags.some(name => normalized(name) === normalized(item.name))).map(item => <button key={item.id} type="button" disabled={disabled || !ready} onClick={() => addTag(item.name)}
+        aria-label={`${item.name} etiketini ekle${item.usageCount ? `, ${item.usageCount} kitapta kullanılıyor` : ''}`}>{item.name}{item.usageCount ? <span className="classification-usage" aria-hidden="true"> · {item.usageCount} kitap</span> : null} +</button>)}</div>}
       <div className="classification-chips">{value.tags.map(name => <button key={name} type="button" disabled={disabled || !ready} onClick={() => set('tags', value.tags.filter(item => item !== name))} aria-label={`${name} etiketini kaldır`}>{name} ×</button>)}</div>
       {tagError && <p role="alert">{tagError}</p>}
     </fieldset>
-    {options && checks(withInactive(options.narrativeFeatures, existing.narrativeFeatures), 'narrativeFeatureIds', 'Anlatım özellikleri')}
+    {options && checks(withInactive(options.narrativeFeatures, existing.narrativeFeatures), 'narrativeFeatureIds', 'Anlatım özellikleri', undefined,
+      'Hikâyenin nasıl anlatıldığını hazır listeden işaretle; buraya yeni etiket yazılmaz. Ör. “Mektuplarla Anlatım”, “Çoklu Bakış Açısı”.')}
     <label className="classification-select" htmlFor={`${id}-audience`}>Hedef okur kitlesi (isteğe bağlı)<select id={`${id}-audience`} disabled={disabled || !ready} value={value.targetAudienceId} onChange={event => set('targetAudienceId', event.target.value)}><option value="">Belirtilmedi</option>{options && withInactive(options.targetAudiences, existing.targetAudience ? [existing.targetAudience] : []).map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
     {options && checks(withInactive(options.contentWarnings, existing.contentWarnings), 'contentWarningIds', 'İçerik uyarıları')}
     <p className="classification-hint">İçerik uyarısı belirtilmemesi, eserin her yaşa uygun olduğu anlamına gelmez. Anlatım özellikleri basım uygunluğu veya telif izni yerine geçmez.</p>

@@ -37,4 +37,15 @@ describe('create book manuscript sheet', () => {
     expect(sheet).toHaveClass('cover-sheet');
     expect(clip).toHaveAttribute('aria-hidden', 'true');
   });
+
+  test('the title is the first, full-width field and required fields are starred', () => {
+    renderPage();
+    const title = screen.getByLabelText(/Kitap Başlığı/);
+    expect(title.compareDocumentPosition(screen.getByLabelText('Kapak Yükle'))).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    // eslint-disable-next-line testing-library/no-node-access
+    expect(title.closest('[data-field="title"]')).toHaveClass('create-book-title-field');
+    expect(screen.getByText(/işaretli alanlar zorunludur/)).toBeInTheDocument();
+    for (const label of ['Kitap Başlığı', 'Açıklama']) expect(screen.getByText(label, { exact: false }).textContent).toContain('*');
+    expect(screen.getByRole('heading', { name: /Kapak Görseli/ })).toHaveTextContent('*');
+  });
 });
