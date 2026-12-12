@@ -427,3 +427,7 @@
   .detail-title-page .book-header .typography.book-title-lg { font-size: 1.3rem; }
   .detail-eyebrow .type-label { display: none; }
 }
+
+/* Kaydet: ikon + görünür etiket (yorum ikonuyla karışmasın) */
+.book-icon-action.book-icon-action--labelled,
+.detail-title-page .book-icon-action.book-icon-action--labelled { width: auto; gap: 0.4rem; padding: 0 0.85rem 0 0.7rem; font: 600 var(--fs-small) var(--font-ui); }
