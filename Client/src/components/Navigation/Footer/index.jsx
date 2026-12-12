@@ -2,6 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import Newsletter from './Newsletter';
 import SocialLinks from './SocialLinks';
+import StoreLinks from './StoreLinks';
 import { Container } from '../../UI/Container';
 import Logo from '../../Logo';
 
@@ -22,6 +23,7 @@ const COLUMNS = [
     links: [
       { to: '/about', label: 'Hakkımızda' },
       { to: '/contact', label: 'İletişim' },
+      { to: '/contact#oner', label: 'Betik’e öner' },
       { to: '/terms', label: 'Kullanım Koşulları' },
       { to: '/privacy', label: 'Gizlilik Politikası' },
     ],
@@ -53,6 +55,7 @@ const Footer = () => (
             Hayalinizdeki kitabı gerçeğe dönüştüren, yazarları ve okurları buluşturan yeni nesil dijital yayıncılık platformu.
           </p>
           <SocialLinks />
+          <StoreLinks />
         </div>
 
         {COLUMNS.map(column => (

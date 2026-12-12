@@ -1,3 +1,4 @@
+import StarRating from '../../UI/StarRating';
 import React, { useEffect, useRef, useState } from 'react';
 import { useRegistration, useRestoredRegistration } from '../../../hooks/useRegistration';
 import { useMutation, useQuery } from '@apollo/client';
@@ -35,7 +36,7 @@ export default function PrintedReadingEditor({ bookId }) {
     event.preventDefault();
     if (processing.current || !ensureSession()) return;
     setFailure(''); setNotice('');
-    if (!rating) { setFailure('Lütfen 1–5 arasında bir puan seçin.'); return; }
+    if (!rating) { setFailure('Lütfen 0,5 ile 5 arasında bir puan seçin.'); return; }
     processing.current = true;
     try {
       await save({ variables: { bookId, rating: Number(rating), review: review.trim() } });
@@ -55,11 +56,10 @@ export default function PrintedReadingEditor({ bookId }) {
     {!user ? <p><Button variant="outline" onClick={() => requestRegistration({ action: 'printed-reading', bookId })}>Okuduklarıma ekle ve puan ver</Button></p> : <>
       <p>Okuduğunuz basılı kitabı puanlayın. Değerlendirmeniz profilinizdeki ayrı kitaplıkta, kitaplık gizlilik ayarınıza göre görünür.</p>
       {loading && !data ? <p role="status">Değerlendirmeniz yükleniyor…</p> : error ? <p role="alert">{error.message} <Button variant="outline" onClick={() => refetch().catch(() => {})}>Tekrar dene</Button></p> : <form onSubmit={submit} aria-label="Basılı kitap değerlendirmesi">
-        <label className="printed-rating-label" htmlFor={`reading-rating-${bookId}`}>Puanınız (5 üzerinden)
-          <select ref={ratingRef} id={`reading-rating-${bookId}`} value={rating} onChange={event => setRating(event.target.value)} required disabled={busy}>
-            <option value="">Puan seçin</option>{[1, 2, 3, 4, 5].map(value => <option key={value} value={value}>{value} / 5</option>)}
-          </select>
-        </label>
+        <div className="printed-rating-label">
+          <span id={`reading-rating-label-${bookId}`}>Puanınız (5 üzerinden, yarım yıldız verebilirsiniz)</span>
+          <StarRating inputRef={ratingRef} label="Puanınız" value={Number(rating) || 0} onChange={value => setRating(String(value))} disabled={busy} />
+        </div>
         <Textarea label="Kitap hakkındaki yorumunuz (isteğe bağlı)" name={`reading-review-${bookId}`} value={review} onChange={event => setReview(event.target.value)} maxLength={3000} disabled={busy} />
         <div className="printed-actions"><Button type="submit" disabled={busy} isLoading={saving}>{record ? 'Değerlendirmeyi güncelle' : 'Okudum, kitaplığıma ekle'}</Button>
           {record && <Button variant="ghost" onClick={discard} disabled={busy}>Okuduklarımdan kaldır</Button>}

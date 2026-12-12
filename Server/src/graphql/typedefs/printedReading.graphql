@@ -2,7 +2,7 @@ type PrintedBookReading {
   id: ID!
   userId: ID!
   book: Book!
-  rating: Int!
+  rating: Float!
   review: String!
   readAt: DateTime!
   updatedAt: DateTime!
@@ -21,6 +21,6 @@ extend type Query {
   getPrintedReadings(userId: ID!, page: Int = 1): PrintedReadingPage!
 }
 extend type Mutation {
-  savePrintedBookReading(bookId: ID!, rating: Int!, review: String = ""): PrintedBookReading!
+  savePrintedBookReading(bookId: ID!, rating: Float!, review: String = ""): PrintedBookReading!
   removePrintedBookReading(bookId: ID!): Boolean!
 }

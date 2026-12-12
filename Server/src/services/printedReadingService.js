@@ -28,7 +28,7 @@ export async function myPrintedReading(context, bookId) {
 
 export async function savePrintedReading(context, { bookId, rating, review = '' }) {
   const user = await member(context);
-  if (!Number.isInteger(rating) || rating < 1 || rating > 5) throw fail('Puan 1–5 arasında tam sayı olmalı.');
+  if (!Number.isFinite(rating) || !Number.isInteger(rating * 2) || rating < 0.5 || rating > 5) throw fail('Puan 0,5 ile 5 arasında, yarım puan adımlarıyla olmalı.');
   if (typeof review !== 'string' || review.trim().length > 3000) throw fail('Yorum en fazla 3000 karakter olmalı.');
   const book = await Book.findOne({ _id: objectId(bookId), ...publicBook }).select('_id').exec();
   if (!book) throw fail('Yalnızca onaylanmış basılı kitapları okuduklarınıza ekleyebilirsiniz.');
