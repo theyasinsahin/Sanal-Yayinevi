@@ -22,6 +22,8 @@ import { validatePassword } from '../../../utils/PasswordValidation';
 import { Typography } from '../../../components/UI/Typography';
 import { Button } from '../../../components/UI/Button';
 import { Input } from '../../../components/UI/Input';
+import UsernameField from '../../../components/Auth/UsernameField';
+import { normalizeUsername } from '../../../utils/username';
 import { Container } from '../../../components/UI/Container';
 import { GoogleLogin } from '@react-oauth/google';
 import { GOOGLE_LOGIN_ENABLED } from '../../../config/integrations';
@@ -51,6 +53,7 @@ const RegisterPage = () => {
   });
 
   const [termsAccepted, setTermsAccepted] = useState(false);
+  const [usernameState, setUsernameState] = useState('idle');
   
   // Backend'den dönen özel { code, message } yanıtlarını tutmak için
   const [customError, setCustomError] = useState('');
@@ -77,6 +80,11 @@ const RegisterPage = () => {
 
     if (!termsAccepted) return alert("Lütfen kullanım koşullarını kabul edin.");
 
+    if (usernameState === 'unavailable') {
+      setCustomError('Lütfen kullanılabilir bir kullanıcı adı seç.');
+      return;
+    }
+
     // Şifre validasyonu
     const { isValid } = validatePassword(formData.password);
     if (!isValid) {
@@ -86,7 +94,7 @@ const RegisterPage = () => {
 
     try {
       const res = await sendCode({ 
-        variables: { email: formData.email, username: formData.username } 
+        variables: { email: formData.email, username: normalizeUsername(formData.username) } 
       });
       
       const result = res.data.sendRegistrationCode;
@@ -112,7 +120,7 @@ const RegisterPage = () => {
 
     try {
       const res = await register({ 
-        variables: { ...formData, code: verificationCode } 
+        variables: { ...formData, username: normalizeUsername(formData.username), code: verificationCode } 
       });
       
       const result = res.data.registerAndLogin;
@@ -136,7 +144,7 @@ const RegisterPage = () => {
   const resendCode = async () => {
     setCustomError('');
     try {
-      const { data } = await sendCode({ variables: { email: formData.email, username: formData.username } });
+      const { data } = await sendCode({ variables: { email: formData.email, username: normalizeUsername(formData.username) } });
       if (data?.sendRegistrationCode?.code !== 200) throw new Error(data?.sendRegistrationCode?.message || 'Kod gönderilemedi.');
       setVerificationCode('');
       setResendCooldown(60);
@@ -223,14 +231,14 @@ const RegisterPage = () => {
                     required 
                     disabled={codeLoading} 
                   />
-                  <Input 
-                    label="Kullanıcı Adı" 
-                    name="username" 
-                    value={formData.username} 
-                    onChange={handleChange} 
-                    icon={<AlternateEmail fontSize="small" />} 
-                    required 
-                    disabled={codeLoading} 
+                  <UsernameField
+                    label="Kullanıcı Adı"
+                    value={formData.username}
+                    onChange={username => setFormData(current => ({ ...current, username }))}
+                    fullName={formData.fullName}
+                    icon={<AlternateEmail fontSize="small" />}
+                    disabled={codeLoading}
+                    onStatusChange={setUsernameState}
                   />
                 </div>
                 <Input 

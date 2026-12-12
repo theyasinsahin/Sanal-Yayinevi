@@ -4,6 +4,7 @@ import { Person, Edit, Save, Cancel, Logout, Verified, Star, Chat, Receipt } fro
 import CompactNumber from '../../components/UI/CompactNumber';
 import { Button } from '../../components/UI/Button';
 import { Input } from '../../components/UI/Input';
+import UsernameField from '../../components/Auth/UsernameField';
 import { Textarea } from '../../components/UI/Textarea';
 import ImageUpload from '../../components/ImageUpload';
 import UserFollowButton from '../../components/Follow/UserFollowButton';
@@ -37,7 +38,7 @@ function LedgerCell({ value, label, hidden, onClick }) {
 export default function ProfileCard({
   profile, targetId, isMe, canView, joined, score, badges,
   bookCount, followerCount, followingCount, canViewFollowList,
-  editing, form, onFormChange, onSave, onCancel, saving, onEdit, onLogout,
+  editing, form, onFormChange, onSave, onCancel, saving, onEdit, onLogout, onUsernameStatus,
   onOpenFollow, onFollowUpdate, showToast, onMessage, messaging,
 }) {
   const goal = Number(profile.authorSettings?.weeklyWordGoal) || 0;
@@ -64,7 +65,8 @@ export default function ProfileCard({
 
       {editing ? <div className="profile-edit">
         <Input label="Ad Soyad" value={form.fullName} onChange={event => onFormChange({ ...form, fullName: event.target.value })} />
-        <Input label="Kullanıcı Adı" value={form.username} onChange={event => onFormChange({ ...form, username: event.target.value })} required />
+        <UsernameField label="Kullanıcı Adı" name="profile-username" value={form.username} onChange={username => onFormChange({ ...form, username })}
+          fullName={form.fullName} currentUsername={profile.username} changeAvailableAt={profile.usernameChangeAvailableAt} onStatusChange={onUsernameStatus} />
         <Textarea label="Hakkımda" value={form.bio} onChange={event => onFormChange({ ...form, bio: event.target.value })} rows={4} />
         <div className="profile-edit-actions">
           <Button variant="primary" onClick={onSave} isLoading={saving} icon={<Save fontSize="small" />}>Kaydet</Button>

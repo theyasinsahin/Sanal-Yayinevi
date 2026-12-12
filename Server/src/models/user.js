@@ -1,5 +1,6 @@
 // src/models/user.js
 import mongoose from 'mongoose';
+import { usernameKey } from '../utils/usernamePolicy.js';
 
 const PrivacySettingsSchema = new mongoose.Schema({
   isProfilePublic:     { type: Boolean, default: true },
@@ -44,6 +45,10 @@ const SessionCreationAccessSchema = new mongoose.Schema({
 
 const User = new mongoose.Schema({
   username:       { type: String, required: true, unique: true },
+  // Case- and Turkish-letter-insensitive uniqueness key (usernamePolicy.usernameKey). Set when a name is
+  // created or changed; legacy accounts get it from the backfill script, which reports collisions.
+  usernameKey:    { type: String },
+  usernameChangedAt: { type: Date, default: null },
   fullName:       { type: String, required: true },
   email:          { type: String, required: true, unique: true },
   password:       { type: String, required: true },
@@ -81,6 +86,14 @@ const User = new mongoose.Schema({
 }, { timestamps: true });
 
 User.index({ isDeleted: 1 });
+User.index({ usernameKey: 1 }, { unique: true, partialFilterExpression: { usernameKey: { $type: 'string' } } });
+
+// Only new or changed names get a key here, so saving an unrelated field of a legacy account whose
+// key would collide with another legacy account never fails.
+User.pre('validate', function setUsernameKey(next) {
+  if (this.isNew || this.isModified('username')) this.usernameKey = usernameKey(this.username);
+  next();
+});
 User.index({ 'sessionCreationAccess.status': 1, 'sessionCreationAccess.requestedAt': -1, _id: -1 });
 
 export default mongoose.model('User', User);

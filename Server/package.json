@@ -24,7 +24,8 @@
     "migrate:points": "node src/scripts/migratePoints.js",
     "migrate:classification": "node src/scripts/migrateClassification.js",
     "catalog:printed": "node src/scripts/importPrintedCatalog.js",
-    "catalog:curate": "node src/scripts/curatePrintedCatalog.js"
+    "catalog:curate": "node src/scripts/curatePrintedCatalog.js",
+    "users:username-keys": "node src/scripts/backfillUsernameKeys.js"
   },
   "devDependencies": {
     "eslint": "10.14.0",

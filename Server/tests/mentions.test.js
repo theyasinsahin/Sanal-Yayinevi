@@ -79,7 +79,9 @@ test('a valid username ending in punctuation resolves before the sentence punctu
 });
 
 test('case-sensitive usernames resolve to the selected account instead of another account with similar spelling', async () => {
-  const recipient = await User.create({ username: 'Public.User', fullName: 'Other reader', email: 'case@test.example', password: 'hash' });
+  // Only legacy data can hold two names differing in case; new names are unique case-insensitively.
+  const { insertedId } = await User.collection.insertOne({ username: 'Public.User', fullName: 'Other reader', email: 'case@test.example', password: 'hash', isDeleted: false, isActive: true, privacySettings: { isProfilePublic: true }, notificationSettings: {} });
+  const recipient = { id: String(insertedId) };
   await createComment({ userId: actor.id, bookId: book.id, content: '@Public.User @public.user' });
   expect((await notices()).map(item => String(item.userId)).sort()).toEqual([recipient.id, publicUser.id].sort());
 });

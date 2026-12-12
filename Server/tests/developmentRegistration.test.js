@@ -51,7 +51,9 @@ test('fresh local registration delivers to a private archive and still requires 
   expect(registered.user.isVerified).toBe(true);
   expect(registered.token).toBeTruthy();
   expect((await loginUser(email, input.password)).token).toBeTruthy();
-  await expect(registerUser(input)).rejects.toThrow('doğrulama kodu');
+  // The name is now taken, and the code was single-use even for another name.
+  await expect(registerUser(input)).rejects.toThrow('Bu kullanıcı adı alınmış.');
+  await expect(registerUser({ ...input, username: 'another.reader' })).rejects.toThrow('doğrulama kodu');
   expect(await Verification.countDocuments()).toBe(0);
   expect(contactRecipient({ ...local, DEV_MAIL_DIRECTORY: directory })).toBe('contact@betik-dev.invalid');
 });
