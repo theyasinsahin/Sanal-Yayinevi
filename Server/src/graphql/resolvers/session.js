@@ -158,6 +158,15 @@ export default {
       return User.findById(id).exec();
     },
 
+    // Lets the room list warn before opening a followers-only room. Follow relations are written
+    // to both users in one transaction, so the viewer's own following list is authoritative.
+    viewerCanEnter: (parent, _, { user }) => {
+      if (parent.type !== 'FOLLOWERS_ONLY') return true;
+      if (!user) return false;
+      const creatorId = String(parent.createdBy?.id ?? parent.createdBy?._id ?? parent.createdBy);
+      return creatorId === String(user._id) || (user.following || []).some(id => String(id) === creatorId);
+    },
+
     createdAt: (parent) =>
       parent.createdAt
         ? new Date(parent.createdAt).toISOString()

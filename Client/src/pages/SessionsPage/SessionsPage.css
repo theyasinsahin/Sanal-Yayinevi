@@ -522,3 +522,12 @@ min-height: calc(100vh - var(--navbar-height));
 .sessions-modal { border-top: 4px solid var(--accent); border-radius: var(--radius-sm); background: var(--paper-raised); box-shadow: var(--shadow-xl); }
 .sessions-modal-overlay { background: var(--wine-scrim); }
 .sessions-empty { border: 2px dashed var(--ink-faint); border-radius: var(--radius-sm); background: var(--paper-raised); font-family: var(--font-body); font-style: italic; }
+
+/* Odalar: ilk ziyaret açıklaması ve takipçiye özel oda uyarısı */
+.rooms-intro {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem 1rem;
+  margin: 0 0 1.25rem; padding: 0.85rem 1rem;
+  border: 1px dashed var(--rule-strong); border-radius: var(--radius-sm); background: var(--paper-raised);
+}
+.rooms-intro p { flex: 1 1 22rem; margin: 0; line-height: 1.55; color: var(--ink); }
+.session-card-lock { padding: 0 1rem 1rem; }

@@ -26,6 +26,7 @@ import './SessionDetail.css';
 import SocialShareButton from '../../components/Sharing/SocialShareButton';
 import SessionCover from '../../components/Sessions/SessionCover';
 import SessionCoverEditor from '../../components/Sessions/SessionCoverEditor';
+import FollowersOnlyNotice from '../../components/Sessions/FollowersOnlyNotice';
 
 import { useLazyQuery, useQuery } from '@apollo/client';
 import { VERIFY_SESSION_ACCESS_CODE, GET_SESSION_ENTRY } from '../../graphql/queries/session';
@@ -74,9 +75,9 @@ const AccessCodeGate = ({ sessionId, onSuccess }) => {
     <div className="session-access-gate">
       <div className="session-access-gate-inner">
         <div className="session-access-icon">🔒</div>
-        <Typography variant="h5" weight="bold">Özel Oturum</Typography>
+        <Typography variant="h5" weight="bold">Özel Oda</Typography>
         <Typography variant="body" color="muted">
-          Bu oturuma katılmak için erişim kodu gereklidir.
+          Bu odaya katılmak için erişim kodu gereklidir.
         </Typography>
         <input
           className="session-access-input"
@@ -335,26 +336,39 @@ const { session, loading: sessionLoading, error: sessionError } = useGetSession(
   };
 
   const handleCloseSession = async () => {
-    if (window.confirm('Oturumu kapatmak istediğinize emin misiniz?')) {
+    if (window.confirm('Odayı kapatmak istediğinize emin misiniz?')) {
       try {
         await closeSession(sessionId);
-        navigate('/sessions');
+        navigate('/odalar');
       } catch (err) {
-        showToast(err.message || 'Oturum kapatılamadı.', 'error');
+        showToast(err.message || 'Oda kapatılamadı.', 'error');
       }
     }
   };
 
   // Erişim hatası
+  const followersOnly = sessionError?.graphQLErrors?.find(error => error.extensions?.code === 'SESSION_FOLLOWERS_ONLY');
+  if (followersOnly) {
+    return (
+      <MainLayout>
+        <Container maxWidth="3xl">
+          <div className="session-detail-followers-only">
+            <FollowersOnlyNotice creator={followersOnly.extensions.creator} requiresLogin={Boolean(followersOnly.extensions.requiresLogin)} />
+            <Button variant="outline" onClick={() => navigate('/odalar')}>Odalara dön</Button>
+          </div>
+        </Container>
+      </MainLayout>
+    );
+  }
   if (sessionError) {
     return (
       <MainLayout>
         <Container maxWidth="3xl">
           <div className="session-detail-not-found">
             <Typography variant="h5" color="muted">
-              Bu oturuma erişim yetkiniz yok.
+              Bu odaya erişim yetkiniz yok.
             </Typography>
-            <Button variant="outline" onClick={() => navigate('/sessions')}>
+            <Button variant="outline" onClick={() => navigate('/odalar')}>
               Geri Dön
             </Button>
           </div>
@@ -386,8 +400,8 @@ const { session, loading: sessionLoading, error: sessionError } = useGetSession(
       <MainLayout>
         <Container maxWidth="3xl">
           <div className="session-detail-not-found">
-            <Typography variant="h5" color="muted">Oturum bulunamadı.</Typography>
-            <Button variant="outline" onClick={() => navigate('/sessions')}>
+            <Typography variant="h5" color="muted">Oda bulunamadı.</Typography>
+            <Button variant="outline" onClick={() => navigate('/odalar')}>
               Geri Dön
             </Button>
           </div>
@@ -422,9 +436,9 @@ const { session, loading: sessionLoading, error: sessionError } = useGetSession(
           {/* GERİ */}
           <button
             className="session-detail-back"
-            onClick={() => navigate('/sessions')}
+            onClick={() => navigate('/odalar')}
           >
-            ← Oturumlara Dön
+            ← Odalara Dön
           </button>
 
           {/* BAŞLIK BLOĞU */}
@@ -448,14 +462,14 @@ const { session, loading: sessionLoading, error: sessionError } = useGetSession(
 
             <div className="session-detail-hero-title-row">
               <h1 className="session-detail-title">{session.title}</h1>
-              {session.type === 'OPEN' && session.isActive && <SocialShareButton type="SESSION" id={session.id} label="Oturumu paylaş" />}
+              {session.type === 'OPEN' && session.isActive && <SocialShareButton type="SESSION" id={session.id} label="Odayı paylaş" />}
               {isCreator && session.isActive && (
                 <Button
                   variant="danger"
                   size="small"
                   onClick={handleCloseSession}
                 >
-                  Oturumu Kapat
+                  Odayı Kapat
                 </Button>
               )}
             </div>
@@ -541,7 +555,7 @@ const { session, loading: sessionLoading, error: sessionError } = useGetSession(
           {!session.isActive && (
             <div className="session-closed-banner">
               <Typography variant="caption" color="muted">
-                Bu oturum kapatılmıştır. Yeni yazı eklenemez.
+                Bu oda kapatılmıştır. Yeni yazı eklenemez.
               </Typography>
             </div>
           )}

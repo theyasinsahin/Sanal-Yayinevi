@@ -48,7 +48,7 @@ const AdminLayout = ({ children, title, className = '' }) => {
             <Receipt fontSize="small" /> Finans
           </NavLink>
           <NavLink to="/admin/session-access" className={({ isActive }) => `admin-link ${isActive ? 'active' : ''}`}>
-            <People fontSize="small" /> Oturum İzinleri
+            <People fontSize="small" /> Oda İzinleri
           </NavLink>
           <NavLink to="/admin/printed-books" className={({ isActive }) => `admin-link ${isActive ? 'active' : ''}`}>
             <LibraryBooks fontSize="small" /> Basılı Kitaplar ve Hak Talepleri

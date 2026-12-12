@@ -6,7 +6,7 @@ import { GET_SESSIONS, GET_SESSION, GET_SESSION_ENTRIES, ADD_SESSION_ENTRY, DELE
 import { useGetSessions, useGetSession, useGetSessionEntries, useNewSessionEntrySubscription, useAddSessionEntry, useDeleteSessionEntry, useCreateSession, useToggleSessionEntryLike, useCloseSession } from './useSessions';
 jest.mock('@mui/icons-material', () => require('../../test-support/icons.cjs'));
 
-const session = id => ({ __typename: 'Session', id, publicPath: `/oturum/${id}`, title: id, description: '', coverImageUrl: '', type: 'OPEN', isActive: true, tags: [], participantCount: 0, createdAt: '2026-01-01', updatedAt: '2026-01-01', createdBy: null });
+const session = id => ({ __typename: 'Session', id, publicPath: `/oturum/${id}`, title: id, description: '', coverImageUrl: '', type: 'OPEN', isActive: true, tags: [], participantCount: 0, viewerCanEnter: true, createdAt: '2026-01-01', updatedAt: '2026-01-01', createdBy: null });
 const entry = id => ({ __typename: 'SessionEntry', id, sessionId: 'room', content: id, likedBy: [], likeCount: 0, createdAt: '2026-01-01', user: null });
 const variables = { sessionId: 'room', limit: 30, offset: 0 };
 const wrapper = (mocks, cache = new InMemoryCache()) => ({ children }) => <MockedProvider mocks={mocks} cache={cache}>{children}</MockedProvider>;
@@ -93,7 +93,7 @@ test('session creation returns the new session and rejects an empty mutation res
   ];
   const { result } = renderHook(useCreateSession, { wrapper: wrapper(mocks) });
   await act(async () => { expect(await result.current.createSession(input)).toMatchObject({ id: 'created' }); });
-  await act(async () => { await expect(result.current.createSession(input)).rejects.toThrow('Oturum oluşturulamadı'); });
+  await act(async () => { await expect(result.current.createSession(input)).rejects.toThrow('Oda açılamadı'); });
 });
 test('like and close operations target the selected entry and session', async () => {
   const mocks = [

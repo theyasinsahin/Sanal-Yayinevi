@@ -179,6 +179,27 @@ test('anonymous callers cannot send, cancel, answer or list follow requests', as
   ]) expect((await run(source, {})).errors[0].message).toContain('Giriş');
 });
 
+test('followers-only rooms explain the follow requirement and the room list says who may enter', async () => {
+  const owner = await user('owner', { sessionCreationAccess: { status: 'APPROVED' } });
+  const outsider = await user('outsider');
+  const session = await sessions.createSession(owner._id, { title: 'Takipçilere özel', type: 'FOLLOWERS_ONLY' });
+  const detail = 'query($id: ID!) { getSession(sessionId: $id) { id } }';
+  for (const [viewer, requiresLogin] of [[outsider, false], [undefined, true]]) {
+    const denied = await run(detail, { id: String(session._id) }, viewer);
+    expect(denied.errors[0].message).toContain('takipçileri');
+    expect(denied.errors[0].extensions).toMatchObject({ code: 'SESSION_FOLLOWERS_ONLY', requiresLogin, creator: { id: String(owner._id), username: 'owner', fullName: 'owner' } });
+  }
+  const list = '{ getSessions { id viewerCanEnter } }';
+  expect((await run(list, {}, outsider)).data.getSessions).toEqual([{ id: String(session._id), viewerCanEnter: false }]);
+  expect((await run(list, {}, undefined)).data.getSessions[0].viewerCanEnter).toBe(false);
+  expect((await run(list, {}, owner)).data.getSessions[0].viewerCanEnter).toBe(true);
+  const { request } = await follows.requestFollow(outsider._id, owner._id);
+  await follows.respondToFollowRequest(owner._id, request._id, true);
+  const follower = await User.findById(outsider._id);
+  expect((await run(list, {}, follower)).data.getSessions[0].viewerCanEnter).toBe(true);
+  expect((await run(detail, { id: String(session._id) }, follower)).errors).toBeUndefined();
+});
+
 test('a profile owner can remove a follower and revoke private-profile, messaging and session access', async () => {
   const follower = await user('follower');
   const owner = await user('owner', { sessionCreationAccess: { status: 'APPROVED' }, privacySettings: { isProfilePublic: false, allowMessages: 'followers' } });

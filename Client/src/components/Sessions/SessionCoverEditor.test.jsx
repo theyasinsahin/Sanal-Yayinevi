@@ -6,7 +6,7 @@ import SessionCoverEditor from './SessionCoverEditor';
 import SessionCover, { DEFAULT_SESSION_COVER } from './SessionCover';
 import { GET_SESSION, UPDATE_SESSION_COVER } from '../../graphql/queries/session';
 jest.mock('../ImageUpload', () => ({ __esModule: true, default: ({ onUploadSuccess }) => <button onClick={() => onUploadSuccess('https://res.cloudinary.com/c/image/upload/new.jpg')}>Fotoğraf seç</button> }));
-const session = { __typename: 'Session', id: 'session', publicPath: '/oturum/etkinlik', title: 'Etkinlik', description: '', coverImageUrl: DEFAULT_SESSION_COVER, type: 'OPEN', isActive: true, tags: [], participantCount: 0, createdAt: '2026-01-01T00:00:00Z', updatedAt: '2026-01-01T00:00:00Z', createdBy: { __typename: 'User', id: 'owner', username: 'owner', fullName: 'Organizatör', profilePicture: '' } };
+const session = { __typename: 'Session', id: 'session', publicPath: '/oturum/etkinlik', title: 'Etkinlik', description: '', coverImageUrl: DEFAULT_SESSION_COVER, type: 'OPEN', isActive: true, tags: [], participantCount: 0, viewerCanEnter: true, createdAt: '2026-01-01T00:00:00Z', updatedAt: '2026-01-01T00:00:00Z', createdBy: { __typename: 'User', id: 'owner', username: 'owner', fullName: 'Organizatör', profilePicture: '' } };
 function View({ close }) {
   const { data } = useQuery(GET_SESSION, { variables: { sessionId: 'session' } });
   return data ? <><SessionCover src={data.getSession.coverImageUrl} title={data.getSession.title} /><SessionCoverEditor session={data.getSession} onClose={close} /></> : null;

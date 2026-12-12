@@ -214,7 +214,8 @@ const router = createBrowserRouter([
         element: <ProtectedRoute><MessagesPage /></ProtectedRoute>
       },
 
-      { path: "/sessions", element: <SessionsPage /> },
+      { path: "/odalar", element: <SessionsPage /> },
+      { path: "/sessions", element: <Navigate to="/odalar" replace /> },
       { path: "/sessions/:sessionId", element: <PublicContentRoute type="SESSION" legacy><SessionDetail /></PublicContentRoute> },
 
       { path: "/admin",

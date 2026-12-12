@@ -15,7 +15,7 @@ export default function SessionCoverEditor({ session, onClose }) {
     try { await update({ variables: { sessionId: session.id, coverImageUrl: cover } }); onClose(); }
     catch (failure) { setError(failure.message || 'Kapak kaydedilemedi.'); }
   };
-  return <section className="session-cover-editor" aria-label="Oturum kapağını düzenle">
+  return <section className="session-cover-editor" aria-label="Oda kapağını düzenle">
     <SessionCoverField value={cover} onChange={setCover} onLoadingChange={setUploading} disabled={loading || uploading} />
     {error && <p className="ui-notice" role="alert">{error}</p>}
     <div className="session-cover-editor-actions">

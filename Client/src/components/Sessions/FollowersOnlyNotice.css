@@ -1,0 +1,9 @@
+.followers-only-notice {
+  display: grid; gap: 0.35rem; padding: 0.85rem 1rem;
+  border: 1px solid var(--rule-strong); border-left: 4px solid var(--accent); border-radius: var(--radius-sm);
+  background: var(--paper-raised); color: var(--ink);
+}
+.followers-only-notice strong { color: var(--ink-strong); }
+.followers-only-notice p { margin: 0; font-size: 0.9rem; line-height: 1.5; }
+.followers-only-notice__actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.35rem; }
+.followers-only-notice__actions .btn { text-decoration: none; }

@@ -9,7 +9,7 @@ export function safeReturnTo(value) {
   if (typeof value !== 'string' || value.length > 2048 || !value.startsWith('/') || /[\\\s]/.test(value) || [...value].some(char => char.charCodeAt(0) < 32) || value.startsWith('//')) return null;
   const pathname = value.split(/[?#]/)[0];
   if (/^\/(?:login|register|auth|reset-password|sifremi-unuttum|forgot-password)(?:\/|$)/.test(pathname)) return null;
-  if (!/^\/(?:$|(?:feed|kitap|book-reader|book-detail|quotes|profile|yazar|user|sessions|oturum|printed-books|messages|settings|create-book|dashboard|donate|print|funding-history|publisher|leaderboard|authors)(?:\/|$))/.test(pathname)) return null;
+  if (!/^\/(?:$|(?:feed|kitap|book-reader|book-detail|quotes|profile|yazar|user|odalar|sessions|oturum|printed-books|messages|settings|create-book|dashboard|donate|print|funding-history|publisher|leaderboard|authors)(?:\/|$))/.test(pathname)) return null;
   return value;
 }
 
