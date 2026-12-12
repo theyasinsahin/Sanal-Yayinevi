@@ -1,8 +1,7 @@
 import UserProfileLink from '../../UI/UserProfileLink';
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect, useLayoutEffect } from 'react';
 import { useAuth } from '../../../context/AuthContext';
 import { Typography } from '../../UI/Typography';
-import { Input } from '../../UI/Input';
 import MessageBubble from '../MessageBubble';
 import {
   useGetMessages,
@@ -22,6 +21,9 @@ const getInitials = (user) => {
   const name = user.fullName || user.username || '';
   return name.split(' ').map((n) => n[0]).join('').toUpperCase().slice(0, 2);
 };
+
+// The message box grows with the text up to about six lines, then scrolls.
+const MAX_INPUT_HEIGHT = 160;
 
 const ChatWindow = ({ conversationId, onBack }) => {
   const { user: currentUser } = useAuth();
@@ -43,6 +45,15 @@ const ChatWindow = ({ conversationId, onBack }) => {
   const { conversations } = useGetConversations();
 
   useNewMessageSubscription(conversationId);
+
+  useLayoutEffect(() => {
+    const input = inputRef.current;
+    if (!input) return;
+    input.style.height = 'auto';
+    const height = Math.min(input.scrollHeight, MAX_INPUT_HEIGHT);
+    if (height) input.style.height = `${height}px`;
+    input.style.overflowY = input.scrollHeight > MAX_INPUT_HEIGHT ? 'auto' : 'hidden';
+  }, [inputValue]);
 
   const conversation = conversations.find((c) => c.id === conversationId);
   const otherUser    = getOtherParticipant(conversation, currentUserId);
@@ -165,7 +176,7 @@ const ChatWindow = ({ conversationId, onBack }) => {
         {messages.length === 0 && !loading && (
           <div className="chat-no-messages">
             <Typography variant="caption" color="muted">
-              Henüz mesaj yok. Bir şeyler yaz!
+              {otherUser ? `${otherUser.fullName || otherUser.username} ile konuşmanız burada başlıyor. İlk mesajı sen yaz.` : 'Henüz mesaj yok. İlk mesajı sen yaz.'}
             </Typography>
           </div>
         )}
@@ -183,9 +194,10 @@ const ChatWindow = ({ conversationId, onBack }) => {
       {sendError && <p role="alert">{sendError}</p>}
       {/* INPUT */}
       <div className="chat-input-area">
-        <Input
+        <textarea
           ref={inputRef}
           className="chat-input"
+          aria-label="Mesaj"
           placeholder="Mesaj yaz..."
           value={inputValue}
           onChange={(e) => setInputValue(e.target.value)}

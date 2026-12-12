@@ -189,7 +189,6 @@
   font-size: 0.9rem;
   color: var(--ink-muted);
 }
-.profile-points svg { font-size: 1.05rem; color: var(--accent-strong); }
 .profile-points .compact-number { color: var(--ink); font-weight: 700; }
 
 .profile-goal { display: flex; flex-direction: column; gap: 0.45rem; }

@@ -33,8 +33,8 @@ export default function PrintedReadingLibrary({ userId }) {
     {failure && <p role="alert">{failure}</p>}
     {shelf && !shelf.canView && <p>Bu kullanıcının kitaplığı gizli.</p>}
     {shelf?.canView && <>
-      <p>{shelf.total} basılı kitap okundu.</p>
-      {shelf.total === 0 && <p>{own ? 'Henüz okuduğunuz bir basılı kitap eklemediniz. Kitap detayından puan vererek kitaplığınıza ekleyebilirsiniz.' : 'Henüz okunan bir basılı kitap eklenmemiş.'} {own && <Link to="/printed-books" className="ui-text-link">Basılı kitapları keşfet</Link>}</p>}
+      {shelf.total > 0 && <p>{shelf.total} basılı kitap okundu.</p>}
+      {shelf.total === 0 && <p>{own ? 'Henüz okuduğun bir basılı kitabı okundu olarak işaretlemedin. Bir basılı kitabın sayfasında puan vererek buraya ekleyebilirsin.' : 'Okundu olarak işaretlenmiş bir basılı kitap yok.'} {own && <Link to="/printed-books" className="ui-text-link">Basılı kitapları keşfet</Link>}</p>}
       <div className="printed-reading-grid">{shelf.items.map(item => <article className="printed-reading-card" key={item.id}>
         <div className="printed-reading-book">
           {item.book.imageUrl && <img src={item.book.imageUrl} alt={`${item.book.title} kapağı`} loading="lazy" />}

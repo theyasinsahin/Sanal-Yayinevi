@@ -1,5 +1,5 @@
 import React from 'react';
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { useQuery, useMutation } from '@apollo/client';
 import { useAuth } from '../../context/AuthContext';
@@ -90,12 +90,31 @@ describe('identity card', () => {
     expect(screen.queryByText('okur@example.test')).not.toBeInTheDocument();
   });
 
-  test('the book count appears only when there is something to count', () => {
+  test('the book count sits beside the views under the works, not beside the follow counts', () => {
     show();
-    expect(screen.queryByText('Kitap')).not.toBeInTheDocument();
+    expect(screen.queryByText(/\bkitap$/)).not.toBeInTheDocument();
+    cleanup();
     authored();
     show();
-    expect(screen.getAllByText('Kitap').length).toBeGreaterThan(0);
+    expect(screen.getByLabelText('Özet')).not.toHaveTextContent(/Kitap/);
+    const summary = text => (_, element) => element?.tagName === 'SPAN' && element.textContent === text;
+    expect(screen.getByText(summary('2 kitap'))).toBeInTheDocument();
+    expect(screen.getByText(summary('10 görüntülenme'))).toBeInTheDocument();
+  });
+
+  test('empty lists say what is missing for the owner and for a visitor', () => {
+    authored();
+    show('/?sekme=quotes');
+    expect(screen.getByText(/Henüz alıntı paylaşmadın/)).toBeInTheDocument();
+    cleanup();
+    visitor();
+    show('/?sekme=quotes');
+    expect(screen.getByText('Kitap Okuru henüz alıntı paylaşmadı.')).toBeInTheDocument();
+  });
+
+  test('points are called activity points and carry no star that reads like a book rating', () => {
+    show();
+    expect(screen.getByText('aktiflik puanı')).toBeInTheDocument();
   });
 
   test('profile totals abbreviate followers, following and book interactions consistently', () => {
@@ -336,7 +355,7 @@ describe('follow lists', () => {
   test('the following list is separate and an empty list says so', () => {
     show();
     fireEvent.click(screen.getByRole('button', { name: /Takip$/ }));
-    expect(screen.getByRole('dialog', { name: 'Takip Edilenler' })).toHaveTextContent('Burada henüz kimse yok.');
+    expect(screen.getByRole('dialog', { name: 'Takip Edilenler' })).toHaveTextContent('Henüz kimseyi takip etmiyorsun.');
     fireEvent.click(screen.getByRole('button', { name: 'Kapat' }));
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });

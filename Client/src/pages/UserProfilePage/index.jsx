@@ -203,6 +203,8 @@ const UserProfile = ({ resolvedId } = {}) => {
     <div className="profile-panel-head">
       {visibleBookCount > 0
         ? <p className="profile-summary">
+          <span><CompactNumber value={visibleBookCount} /> kitap</span>
+          <span aria-hidden="true">·</span>
           <span><CompactNumber value={totalViews} /> görüntülenme</span>
           <span aria-hidden="true">·</span>
           <span><CompactNumber value={totalLikes} /> beğeni</span>
@@ -213,7 +215,10 @@ const UserProfile = ({ resolvedId } = {}) => {
         { id: 'drafts', label: 'Taslaklar', count: draftBooks.length },
       ]} />}
     </div>
-    <BookCarousel books={activeWorks === 'drafts' && isMe ? draftBooks : publishedBooks} loading={loading} />
+    <BookCarousel books={activeWorks === 'drafts' && isMe ? draftBooks : publishedBooks} loading={loading} emptyText={
+      activeWorks === 'drafts' && isMe ? 'Taslakta bekleyen bir kitabın yok.'
+        : isMe ? (books.length ? 'Henüz yayınladığın bir kitap yok; taslaklarından birini yayınlayabilirsin.' : 'Henüz yayınladığın bir kitap yok.')
+          : `${displayName} henüz bir kitap yayınlamadı.`} />
     {isMe && books.length === 0 && <p className="profile-empty-cta">İlk hikâyeni yazmaya hazırsan <Link to="/create-book">yeni bir kitap oluştur</Link>.</p>}
   </>;
 
@@ -228,15 +233,20 @@ const UserProfile = ({ resolvedId } = {}) => {
     </div>
     {activeLibrary === 'digital' && (savedBooksError
       ? <div className="ui-notice ui-notice--error" role="alert">Dijital kitaplık yüklenemedi. <Button variant="link" onClick={() => refetchSavedBooks()}>Tekrar Dene</Button></div>
-      : <BookCarousel books={savedBooks.filter(book => book.kind !== 'PRINTED')} loading={savedBooksLoading} />)}
+      : <BookCarousel books={savedBooks.filter(book => book.kind !== 'PRINTED')} loading={savedBooksLoading} emptyText={isMe
+        ? 'Kitaplığına henüz kitap kaydetmedin. Beğendiğin kitapları, kitap sayfasındaki Kaydet düğmesiyle buraya ekleyebilirsin.'
+        : `${displayName} kitaplığına henüz kitap kaydetmedi.`} />)}
     {activeLibrary === 'printed' && <PrintedReadingLibrary key={`${targetId}:${authUser?.id || 'guest'}`} userId={targetId} />}
-    {activeLibrary === 'followed' && isMe && <BookCarousel books={followedBooks} loading={false} />}
+    {activeLibrary === 'followed' && isMe && <BookCarousel books={followedBooks} loading={false}
+      emptyText="Henüz takip ettiğin bir kitap yok. Kitap sayfasında Takip et'e basarsan yeni bölüm eklenince haber verilir." />}
   </>;
 
   const quotesPanel = quotesLoading
     ? <p role="status">Alıntılar yükleniyor…</p>
     : quotesError ? <p role="alert">Alıntılar yüklenemedi.</p>
-      : quoteCount === 0 ? <p className="profile-empty">Henüz alıntı yok.</p> : <ProfileQuoteGroups quotes={userQuotes} />;
+      : quoteCount === 0 ? <p className="profile-empty">{isMe
+        ? 'Henüz alıntı paylaşmadın. Okurken bir cümleyi seçip alıntı olarak ekleyebilirsin.'
+        : `${displayName} henüz alıntı paylaşmadı.`}</p> : <ProfileQuoteGroups quotes={userQuotes} />;
 
   return <MainLayout>
     <div className="profile-page">
@@ -245,7 +255,7 @@ const UserProfile = ({ resolvedId } = {}) => {
           <ProfileCard
             profile={profile} targetId={targetId} isMe={isMe} canView={canView} joined={joined}
             score={scoreData?.getUserScore} badges={badgeData?.getUserBadges || []}
-            bookCount={visibleBookCount} followerCount={profile.followers?.length || 0} followingCount={profile.following?.length || 0}
+            followerCount={profile.followers?.length || 0} followingCount={profile.following?.length || 0}
             canViewFollowList={canViewFollowList}
             editing={isEditing} form={editForm} onFormChange={setEditForm} onSave={handleSave} onCancel={() => setIsEditing(false)}
             saving={updating} onEdit={() => setIsEditing(true)} onLogout={handleLogout}
