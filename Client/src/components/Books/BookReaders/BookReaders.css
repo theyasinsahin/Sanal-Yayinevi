@@ -1,0 +1,15 @@
+.book-readers { margin: 0.75rem 0; font-family: var(--font-ui); font-size: 0.85rem; }
+.book-readers__toggle {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 0.1rem; width: 100%; min-height: 44px; padding: 0.5rem 0.75rem;
+  border: 1px solid var(--rule-strong); border-radius: var(--radius-sm); background: var(--paper-raised); color: var(--ink-strong); cursor: pointer; text-align: left;
+}
+.book-readers__toggle > span:first-child { font-weight: 600; }
+.book-readers__toggle:hover { border-color: var(--wine); }
+.book-readers__toggle:focus-visible { outline: 2px solid var(--wine); outline-offset: 2px; }
+.book-readers__count { color: var(--ink-muted); font-size: 0.8rem; }
+.book-readers__panel { margin-top: 0.5rem; max-height: 18rem; overflow-y: auto; }
+.book-readers__list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.book-readers__item { display: flex; flex-direction: column; gap: 0.1rem; padding: 0.5rem 0; border-top: 1px solid var(--rule); }
+.book-readers__hidden { color: var(--ink-muted); font-style: italic; }
+.book-readers__state, .book-readers__empty { color: var(--ink-muted); font-size: 0.8rem; }
+.book-readers__pager { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; padding-top: 0.5rem; }

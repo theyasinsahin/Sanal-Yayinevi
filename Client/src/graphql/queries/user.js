@@ -8,7 +8,7 @@ export const GET_BOOK_VIEWER = gql`
   }
 `;
 
-const PROFILE_BOOK_FIELDS = gql`
+export const PROFILE_BOOK_FIELDS = gql`
   ${WORK_CLASSIFICATION_FIELDS}
   ${BOOK_FUNDING_FIELDS}
   fragment ProfileBookFields on Book {
@@ -38,7 +38,7 @@ export const GET_USER_BY_ID = gql`
           canMessage
           isSearchIndexable
           weeklyWritingWords
-          privacySettings { isProfilePublic isLibraryPublic isFollowListPublic allowMessages showInSearchEngines }
+          privacySettings { isProfilePublic isLibraryPublic isFollowListPublic allowMessages showInSearchEngines authorCanSeeReading }
           notificationSettings { newFollower mentionInSession mentionInComment bookComment bookLike quoteLike sessionReply }
           authorSettings { copyrightNote weeklyWordGoal preferredGenres }
           id,

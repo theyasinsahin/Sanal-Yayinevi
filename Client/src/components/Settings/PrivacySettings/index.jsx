@@ -20,6 +20,7 @@ const PrivacySettings = ({ profile, onUpdate, showToast }) => {
     isFollowListPublic:   settings.isFollowListPublic   ?? true,
     allowMessages:        settings.allowMessages        ?? 'everyone',
     showInSearchEngines:  settings.showInSearchEngines  ?? true,
+    authorCanSeeReading:  settings.authorCanSeeReading  ?? true,
   });
   const [dirty, setDirty] = useState(false);
 
@@ -105,6 +106,21 @@ const PrivacySettings = ({ profile, onUpdate, showToast }) => {
           <div className="settings-row-control">
             <label className="settings-toggle">
               <input type="checkbox" aria-label="Takip Listesini Göster" checked={form.isFollowListPublic} onChange={e => set('isFollowListPublic', e.target.checked)} />
+              <span className="toggle-track" />
+            </label>
+          </div>
+        </div>
+
+        <div className="settings-row">
+          <div className="settings-row-info">
+            <span className="settings-row-label">Yazar Beni Görebilsin</span>
+            <span className="settings-row-sublabel">
+              Bir kitabı okuduğunuzda yazarı adınızı görebilir. Kapalıysa okuyucu sayısına yine dahilsiniz, ama yazara "Gizli okur" olarak görünürsünüz.
+            </span>
+          </div>
+          <div className="settings-row-control">
+            <label className="settings-toggle">
+              <input type="checkbox" aria-label="Yazar Beni Görebilsin" checked={form.authorCanSeeReading} onChange={e => set('authorCanSeeReading', e.target.checked)} />
               <span className="toggle-track" />
             </label>
           </div>

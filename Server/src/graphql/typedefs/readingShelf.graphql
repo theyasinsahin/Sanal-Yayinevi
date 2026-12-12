@@ -1,0 +1,54 @@
+enum ReadingShelf {
+  STARTED
+  FINISHED
+}
+
+enum ReadingShelfSource {
+  DIGITAL
+  PRINTED
+}
+
+type ReadingShelfItem {
+  book: Book!
+  at: DateTime!
+  source: ReadingShelfSource!
+}
+
+type ReadingShelfPage {
+  items: [ReadingShelfItem!]!
+  total: Int!
+  page: Int!
+  totalPages: Int!
+  canView: Boolean!
+}
+
+"Only what an author needs to recognise a reader."
+type ReaderProfile {
+  id: ID!
+  username: String!
+  fullName: String
+  profilePicture: String
+}
+
+"A reader of one book. `reader` is null when the reader keeps their identity from the author."
+type BookReader {
+  id: ID!
+  hidden: Boolean!
+  reader: ReaderProfile
+  isCompleted: Boolean!
+  completedChapterCount: Int!
+  lastReadAt: DateTime!
+}
+
+type BookReaderPage {
+  items: [BookReader!]!
+  total: Int!
+  finished: Int!
+  page: Int!
+  totalPages: Int!
+}
+
+extend type Query {
+  getReadingShelf(userId: ID!, shelf: ReadingShelf!, page: Int = 1): ReadingShelfPage!
+  getBookReaders(bookId: ID!, page: Int = 1): BookReaderPage!
+}

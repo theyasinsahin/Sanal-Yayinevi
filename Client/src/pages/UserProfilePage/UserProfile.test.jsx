@@ -13,6 +13,7 @@ jest.mock('../../hooks/useLiveScoreQuery', () => ({ useLiveScoreQuery: () => ({ 
 jest.mock('../../hooks/useMessages', () => ({ useGetOrCreateConversation: () => ({ getOrCreateConversation: jest.fn() }) }));
 jest.mock('../../components/Layout/MainLayout', () => ({ MainLayout: ({ children }) => <main>{children}</main> }));
 jest.mock('../../components/Books/BookCarousel', () => ({ __esModule: true, default: ({ books = [] }) => <div>{books.map(book => <span key={book.id}>{book.title}</span>)}</div> }));
+jest.mock('../../components/Books/ReadingShelf', () => ({ __esModule: true, default: ({ userId, shelf }) => <div>Raf {shelf}: {userId}</div> }));
 jest.mock('../../components/Books/PrintedReadingLibrary', () => ({ __esModule: true, default: ({ userId }) => <div>Basılı kitaplık: {userId}</div> }));
 jest.mock('../../components/ImageUpload', () => () => null);
 jest.mock('../../components/Quote/QuoteCard', () => ({ quote }) => <blockquote>{quote.text}</blockquote>);

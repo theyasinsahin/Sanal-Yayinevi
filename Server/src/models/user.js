@@ -7,6 +7,8 @@ const PrivacySettingsSchema = new mongoose.Schema({
   isFollowListPublic:  { type: Boolean, default: true },
   allowMessages:       { type: String, enum: ['everyone', 'followers', 'none'], default: 'everyone' },
   showInSearchEngines: { type: Boolean, default: true },
+  // Lets the author of a book see who reads it; off keeps the reader counted but anonymous.
+  authorCanSeeReading: { type: Boolean, default: true },
 }, { _id: false });
 
 const NotificationSettingsSchema = new mongoose.Schema({

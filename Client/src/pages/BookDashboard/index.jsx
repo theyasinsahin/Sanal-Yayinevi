@@ -1,6 +1,7 @@
 import ChapterMusicEditor from '../../components/ChapterMusic/ChapterMusicEditor';
 import { hasChapterContent } from '../../utils/chapterContent';
 import ClassificationEditor from '../../components/Books/Classification/ClassificationEditor';
+import BookReaders from '../../components/Books/BookReaders';
 import { bookPath, readerPath } from '../../utils/publicPaths';
 import React, { useState, useEffect, useLayoutEffect, useRef, useMemo, useCallback } from 'react';
 import { useParams, Link, useNavigate, useBlocker } from 'react-router-dom';
@@ -295,6 +296,7 @@ const BookDashboard = () => {
             <div><dt>Beğeni</dt><dd><CompactNumber value={book?.stats?.likes || 0} /></dd></div>
             <div><dt>Yorum</dt><dd><CompactNumber value={book?.commentCount || 0} /></dd></div>
           </dl>
+          {book.kind !== 'PRINTED' && <BookReaders bookId={book.id} />}
         </div>
 
         {/* Aksiyon Butonları */}

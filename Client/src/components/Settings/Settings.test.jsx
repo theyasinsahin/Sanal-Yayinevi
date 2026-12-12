@@ -15,7 +15,7 @@ const showToast = jest.fn();
 const profile = {
   id: 'user-1', email: 'reader@example.test', weeklyWritingWords: 40,
   privacySettings: { __typename: 'PrivacySettings', isProfilePublic: true, isLibraryPublic: false,
-    isFollowListPublic: false, allowMessages: 'followers', showInSearchEngines: false },
+    isFollowListPublic: false, allowMessages: 'followers', showInSearchEngines: false, authorCanSeeReading: true },
   notificationSettings: { __typename: 'NotificationSettings', newFollower: true, mentionInSession: true, mentionInComment: true,
     bookComment: true, bookLike: false, quoteLike: true, sessionReply: true },
   authorSettings: { __typename: 'AuthorSettings', copyrightNote: 'Telif notum', weeklyWordGoal: 100, preferredGenres: ['Roman'] },
@@ -26,6 +26,18 @@ const show = (mocks = [], onUpdate = jest.fn()) => render(
   </ReadingPreferencesProvider></MemoryRouter></MockedProvider>,
 );
 beforeEach(() => { localStorage.clear(); showToast.mockClear(); });
+
+test('a reader can stop the author from seeing who they are', async () => {
+  const privacySettings = { ...profile.privacySettings, authorCanSeeReading: false };
+  delete privacySettings.__typename;
+  show([{ request: { query: UPDATE_PRIVACY_SETTINGS_MUTATION, variables: { privacySettings } },
+    result: { data: { updatePrivacySettings: { id: profile.id, privacySettings } } } }]);
+  fireEvent.click(screen.getByRole('button', { name: 'Gizlilik' }));
+  expect(screen.getByLabelText('Yazar Beni Görebilsin')).toBeChecked();
+  fireEvent.click(screen.getByLabelText('Yazar Beni Görebilsin'));
+  fireEvent.click(screen.getByRole('button', { name: 'Kaydet' }));
+  await waitFor(() => expect(showToast).toHaveBeenCalledWith('Gizlilik ayarları kaydedildi.', 'success'));
+});
 
 test('saved privacy values reload and save without Apollo metadata in the input', async () => {
   const privacySettings = { ...profile.privacySettings, isLibraryPublic: true };

@@ -22,6 +22,7 @@ import { Toast } from '../../components/UI/Toast';
 import CompactNumber from '../../components/UI/CompactNumber';
 import BookCarousel from '../../components/Books/BookCarousel';
 import PrintedReadingLibrary from '../../components/Books/PrintedReadingLibrary';
+import ReadingShelf from '../../components/Books/ReadingShelf';
 import ProfileQuoteGroups from '../../components/Quote/ProfileQuoteGroups';
 import UserSettings from '../../components/Settings/UserSettings';
 import Leaderboard from '../../components/Score/Leaderboard';
@@ -223,6 +224,8 @@ const UserProfile = ({ resolvedId } = {}) => {
       <ProfileSegments label="Kitaplık türü" value={activeLibrary} onChange={setLibraryView} options={[
         { id: 'digital', label: 'Dijital Kitaplık' },
         { id: 'printed', label: 'Okuduğum Basılı Kitaplar' },
+        { id: 'started', label: 'Okumaya başladıklarım' },
+        { id: 'finished', label: 'Okumayı bitirdiklerim' },
         ...(isMe ? [{ id: 'followed', label: 'Takip Ettiğim Kitaplar', count: followedBooks.length }] : []),
       ]} />
     </div>
@@ -230,6 +233,7 @@ const UserProfile = ({ resolvedId } = {}) => {
       ? <div className="ui-notice ui-notice--error" role="alert">Dijital kitaplık yüklenemedi. <Button variant="link" onClick={() => refetchSavedBooks()}>Tekrar Dene</Button></div>
       : <BookCarousel books={savedBooks.filter(book => book.kind !== 'PRINTED')} loading={savedBooksLoading} />)}
     {activeLibrary === 'printed' && <PrintedReadingLibrary key={`${targetId}:${authUser?.id || 'guest'}`} userId={targetId} />}
+    {(activeLibrary === 'started' || activeLibrary === 'finished') && <ReadingShelf key={`${targetId}:${activeLibrary}`} userId={targetId} shelf={activeLibrary.toUpperCase()} />}
     {activeLibrary === 'followed' && isMe && <BookCarousel books={followedBooks} loading={false} />}
   </>;
 
