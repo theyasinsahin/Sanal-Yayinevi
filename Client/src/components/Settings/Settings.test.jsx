@@ -63,13 +63,17 @@ test('reading size persists across remounts; theme and language controls are abs
   fireEvent.click(screen.getByRole('button', { name: 'Görünüm' }));
   expect(screen.queryByText('Tema')).not.toBeInTheDocument();
   expect(screen.queryByText('Uygulama Dili')).not.toBeInTheDocument();
-  fireEvent.click(screen.getByLabelText('Büyük'));
+  const slider = screen.getByRole('slider', { name: 'Yazı boyutu' });
+  expect(slider).toHaveValue('18');
+  fireEvent.change(slider, { target: { value: '26' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Yazıyı büyüt' }));
+  expect(screen.getByLabelText('Okuma önizlemesi')).toHaveStyle({ fontSize: '27px' });
   fireEvent.click(screen.getByRole('button', { name: 'Kaydet' }));
-  expect(localStorage.getItem('app_font_size')).toBe('lg');
-  await waitFor(() => expect(document.documentElement.style.getPropertyValue('--reading-font-size')).toBe('20px'));
+  expect(localStorage.getItem('app_font_size')).toBe('27');
+  await waitFor(() => expect(document.documentElement.style.getPropertyValue('--reading-font-size')).toBe('27px'));
   view.unmount(); show();
   fireEvent.click(screen.getByRole('button', { name: 'Görünüm' }));
-  expect(screen.getByLabelText('Büyük')).toBeChecked();
+  expect(screen.getByRole('slider', { name: 'Yazı boyutu' })).toHaveValue('27');
 });
 
 test('the reading font can switch from the book serif to the typewriter', async () => {

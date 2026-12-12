@@ -1063,3 +1063,51 @@ html.reader-immersive .navigation-bar { display: none; }
   .book-reader .reader-quote-help { left: 0.75rem; right: 0.75rem; width: auto; margin: 0; }
   .book-reader .reader-quote-help::before { display: none; }
 }
+
+/* ── Okuma ayarları, ayraç ve yorum işaretleri (kenar paneli) ── */
+.reader-bookmark-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.5rem;
+  margin-top: 0.9rem;
+  font-family: var(--font-ui);
+  font-size: 0.8rem;
+  color: var(--ink-muted);
+}
+.reader-bookmark-summary svg { color: var(--ember-deep); }
+.reader-bookmark-summary .ui-text-link { font-weight: 700; }
+.reader-size-control { margin-top: 1rem; }
+
+.chapter-comment-mark,
+.chapter-bookmark-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  margin: 0.35rem 0.6rem 0 0;
+  font-family: var(--font-ui);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+.chapter-comment-mark { color: var(--wine); }
+.chapter-bookmark-mark { color: var(--ember-deep); }
+
+.reader-bookmark-jump {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 36px;
+  margin-top: 0.75rem;
+  padding: 0.35rem 0.8rem;
+  border: 1px solid var(--ember);
+  border-radius: 999px;
+  background: var(--paper-raised);
+  color: var(--ember-deep);
+  font-family: var(--font-ui);
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.reader-bookmark-jump:hover { background: var(--ember-soft); }
+.reader-bookmark-jump:focus-visible { outline: 2px solid var(--ember); outline-offset: 2px; }
+@media (max-width: 768px) { .reader-bookmark-jump { min-height: 44px; } }

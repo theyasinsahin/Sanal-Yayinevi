@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Button } from '../../UI/Button';
-import { READING_FONTS, READING_SIZES, useReadingPreferences } from '../../../context/ReadingPreferencesContext';
+import { READING_FONTS, useReadingPreferences } from '../../../context/ReadingPreferencesContext';
+import ReadingSizeSlider from '../../UI/ReadingSizeSlider';
 
 const PREVIEW_FONTS = { book: 'var(--font-book)', typewriter: 'var(--font-body)' };
 
@@ -27,15 +28,8 @@ export default function AppearanceSettings({ showToast }) {
     </div>
     <fieldset className="settings-group">
       <legend className="settings-group-label">Okuma Yazı Boyutu</legend>
-      <div className="settings-radio-group horizontal">
-        {Object.entries({ sm: 'Küçük', md: 'Orta', lg: 'Büyük' }).map(([value, label]) =>
-          <label key={value} className={`settings-radio-option${selected === value ? ' selected' : ''}`}>
-            <input type="radio" name="fontSize" value={value} checked={selected === value}
-              onChange={() => setSelected(value)} />
-            <span>{label}</span>
-          </label>)}
-      </div>
-      <p className="settings-field-hint">Kitap okuma ekranında ve profil açıklamalarında uygulanır.</p>
+      <ReadingSizeSlider value={selected} onChange={setSelected} label="Yazı boyutu" />
+      <p className="settings-field-hint">Kitap okuma ekranında uygulanır; okurken bölüm panelinden de değiştirebilirsin.</p>
     </fieldset>
     <fieldset className="settings-group">
       <legend className="settings-group-label">Okuma Fontu</legend>
@@ -49,7 +43,7 @@ export default function AppearanceSettings({ showToast }) {
       </div>
       <p className="settings-field-hint">Bölüm metninde uygulanır. Uzun okumalar için kitap serifi önerilir.</p>
     </fieldset>
-    <p style={{ fontSize: READING_SIZES[selected], fontFamily: PREVIEW_FONTS[selectedFont] }} aria-label="Okuma önizlemesi">
+    <p style={{ fontSize: selected, fontFamily: PREVIEW_FONTS[selectedFont] }} aria-label="Okuma önizlemesi">
       Her hikâye bir okurla büyür: Iğdır'dan İstanbul'a şiir ve çağ.
     </p>
     {error && <p role="alert">{error}</p>}

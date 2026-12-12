@@ -15,6 +15,8 @@ const ParagraphRenderer = ({
   requestedParagraphIndex,
   restoreParagraphIndex,
   bookmark,        // { paragraphIndex } — mevcut ayraç
+  jumpTo,          // { paragraphIndex, at } — "Ayraca git" isteği
+  onCommentAdded,  // () => void — okuyucunun yorum yaptığı bölümleri yenilemek için
   onSetBookmark,   // (paragraphIndex) => void
   onRemoveBookmark // () => void
 }) => {
@@ -87,6 +89,18 @@ const ParagraphRenderer = ({
     return () => cancelAnimationFrame(frame);
   }, [chapterId, restoreParagraphIndex, segments]);
 
+  // "Ayraca git": bring the bookmarked paragraph to the middle of the screen and move focus to it.
+  useEffect(() => {
+    if (!jumpTo || !Number.isInteger(jumpTo.paragraphIndex) || !segments.length) return undefined;
+    const frame = requestAnimationFrame(() => {
+      const element = blockRefs.current[jumpTo.paragraphIndex];
+      if (!element) return;
+      element.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      element.focus({ preventScroll: true });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [jumpTo, segments]);
+
   return (
     <div className="paragraph-renderer" data-quote-source="">
       {segments.map((segment, i) => {
@@ -107,12 +121,13 @@ const ParagraphRenderer = ({
             ref={(el) => { blockRefs.current[segment.index] = el; }}
             tabIndex={0}
             onKeyDown={(e) => handleKeyDown(e, segment.index)}
+            aria-label={isBookmarked ? `Ayraç: ${segment.index + 1}. paragraf, kaldığın yer` : undefined}
           >
-            {/* Ayraç göstergesi */}
+            {/* Ayraç göstergesi: işaretli paragrafın hemen üstünde, paragrafın kendisi de vurgulanır. */}
             {isBookmarked && (
               <div className="paragraph-bookmark-indicator">
-                <Bookmark fontSize="inherit" />
-                <span>Kaldığın yer</span>
+                <Bookmark fontSize="inherit" aria-hidden="true" />
+                <span>Ayraç · Burada kaldın</span>
               </div>
             )}
 
@@ -130,14 +145,17 @@ const ParagraphRenderer = ({
               {/* Ayraç butonu */}
               {onSetBookmark && (
                 <button
+                  type="button"
                   className={`paragraph-bookmark-btn ${isBookmarked ? 'active' : ''}`}
-                  onClick={() => isBookmarked ? onRemoveBookmark() : onSetBookmark(segment.index)}
-                  title={isBookmarked ? 'Ayracı kaldır' : 'Ayraç koy'}
+                  onClick={() => isBookmarked ? onRemoveBookmark?.() : onSetBookmark(segment.index)}
+                  aria-label={isBookmarked ? 'Bu paragraftaki ayracı kaldır' : 'Ayracı bu paragrafa koy'}
+                  title={isBookmarked ? 'Bu paragraftaki ayracı kaldır' : 'Ayracı bu paragrafa koy (yukarıdaki paragraf)'}
                 >
                   {isBookmarked 
-                    ? <Bookmark fontSize="inherit" /> 
-                    : <BookmarkBorder fontSize="inherit" />
+                    ? <Bookmark fontSize="inherit" aria-hidden="true" /> 
+                    : <BookmarkBorder fontSize="inherit" aria-hidden="true" />
                   }
+                  <span className="paragraph-bookmark-label">{isBookmarked ? 'Ayracı kaldır' : 'Ayraç koy'}</span>
                 </button>
               )}
 
@@ -160,7 +178,7 @@ const ParagraphRenderer = ({
                 chapterId={chapterId}
                 paragraphIndex={segment.index}
                 onClose={() => setOpenPanelIndex(null)}
-                onCommentAdded={refetchCounts}
+                onCommentAdded={() => { refetchCounts(); onCommentAdded?.(); }}
               />
             )}
           </div>
