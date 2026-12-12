@@ -12,6 +12,7 @@ import { GET_USER_BY_ID, GET_PROFILE_SAVED_BOOKS } from '../../graphql/queries/u
 import { UPDATE_USER_MUTATION } from '../../graphql/mutations/user';
 import { GET_USER_SCORE, GET_USER_BADGES } from '../../graphql/queries/score';
 import { GET_FOLLOWED_BOOKS } from '../../graphql/queries/bookFollow';
+import { TOGGLE_BOOK_FOLLOW } from '../../graphql/mutations/bookFollow';
 import { GET_QUOTES_BY_USER } from '../../graphql/queries/quote';
 
 import { MainLayout } from '../../components/Layout/MainLayout';
@@ -107,10 +108,17 @@ const UserProfile = ({ resolvedId } = {}) => {
 
   const { data: scoreData } = useLiveScoreQuery(GET_USER_SCORE, { variables: { userId: targetId }, skip: !targetId });
   const { data: badgeData } = useLiveScoreQuery(GET_USER_BADGES, { variables: { userId: targetId }, skip: !targetId });
-  const { data: followedBooksData } = useQuery(GET_FOLLOWED_BOOKS, { skip: !isMe });
+  const { data: followedBooksData, refetch: refetchFollowedBooks } = useQuery(GET_FOLLOWED_BOOKS, { skip: !isMe });
+  const [toggleBookFollow] = useMutation(TOGGLE_BOOK_FOLLOW);
   const followedBooks = followedBooksData?.getFollowedBooks || [];
 
   const showToast = (message, type = 'info') => setToast({ show: true, message, type });
+
+  // Also covers the author's own books, which can be followed like any other.
+  const stopFollowingBook = async book => {
+    try { await toggleBookFollow({ variables: { bookId: book.id } }); await refetchFollowedBooks(); showToast(`"${book.title}" artık takip edilmiyor.`, 'success'); }
+    catch (failure) { showToast(failure.message || 'Takip bırakılamadı.', 'error'); }
+  };
 
   const [updateUser, { loading: updating }] = useMutation(UPDATE_USER_MUTATION, {
     onCompleted: updated => {
@@ -230,7 +238,9 @@ const UserProfile = ({ resolvedId } = {}) => {
       ? <div className="ui-notice ui-notice--error" role="alert">Dijital kitaplık yüklenemedi. <Button variant="link" onClick={() => refetchSavedBooks()}>Tekrar Dene</Button></div>
       : <BookCarousel books={savedBooks.filter(book => book.kind !== 'PRINTED')} loading={savedBooksLoading} />)}
     {activeLibrary === 'printed' && <PrintedReadingLibrary key={`${targetId}:${authUser?.id || 'guest'}`} userId={targetId} />}
-    {activeLibrary === 'followed' && isMe && <BookCarousel books={followedBooks} loading={false} />}
+    {activeLibrary === 'followed' && isMe && <BookCarousel books={followedBooks} loading={false}
+      renderAction={book => <button type="button" className="followed-book-unfollow" onClick={() => stopFollowingBook(book)}
+        aria-label={`${book.title} kitabını takip etmeyi bırak`}>{book.author?.id === authUser?.id ? 'Kendi kitabımı takipten çıkar' : 'Takibi bırak'}</button>} />}
   </>;
 
   const quotesPanel = quotesLoading

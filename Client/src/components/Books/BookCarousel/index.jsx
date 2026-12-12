@@ -3,7 +3,7 @@ import { ChevronLeft, ChevronRight } from '@mui/icons-material';
 import BookCard from '../BookCard';
 import './BookCarousel.css';
 
-const BookCarousel = ({ books, loading, skeletonCount = 3 }) => {
+const BookCarousel = ({ books, loading, skeletonCount = 3, renderAction }) => {
   const trackRef = useRef(null);
 
   // En son güncellenen kitaplar önce
@@ -63,6 +63,7 @@ const BookCarousel = ({ books, loading, skeletonCount = 3 }) => {
         {sorted.map(book => (
           <div key={book.id || book._id} className="carousel-item">
             <BookCard book={book} />
+            {renderAction?.(book)}
           </div>
         ))}
       </div>

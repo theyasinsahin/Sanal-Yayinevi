@@ -1,9 +1,12 @@
+import User from '../../models/user.js';
 import * as ChapterService from '../../services/chapterService.js';
 import { getLoaders } from '../loaders.js';
 import { chapterAccessStatus, registrationGateEnabled } from '../../utils/chapterAccess.js';
 import { chapterWordCount } from '../../utils/chapterLength.js';
 import * as BookService from '../../services/bookService.js';
 import * as BookFollowService from '../../services/bookFollowService.js';
+import { notifyAuthorSubscribers } from '../../services/authorSubscriptionService.js';
+import { digitalState } from '../../services/print/applicationService.js';
 import { assertContentAccess } from '../../utils/printedBooks.js';
 import { cleanRichText } from '../../security/richText.js';
 import { canReadBook } from '../../utils/bookAccess.js';
@@ -59,6 +62,15 @@ export default {
   // Takipçilere bildirim gönder — await etmiyoruz, kullanıcıyı bekletmesin
   BookFollowService.notifyBookFollowers(bookId, title, book.title, chapter.id)
     .catch(err => console.error('Bildirim gönderilemedi:', err));
+
+  // Readers who rang the bell hear about visible chapters of published books; those who already follow
+  // the book get the existing notice above, so they are skipped here.
+  if (isHidden !== true && digitalState(book) === 'PUBLISHED') {
+    User.find({ followedBooks: bookId }).select('_id').lean()
+      .then(followers => notifyAuthorSubscribers(book.authorId, 'newChapter', { subjectId: chapter.id, bookId, skipUserIds: followers.map(follower => follower._id),
+        title: `${book.title} — yeni bölüm`, message: `"${title}" bölümü eklendi.`, meta: { chapterId: String(chapter.id), chapterTitle: title, bookTitle: book.title } }))
+      .catch(err => console.error('Yazar zili bildirimi gönderilemedi:', err.message));
+  }
 
   return chapter;
 },
