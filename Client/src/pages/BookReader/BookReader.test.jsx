@@ -82,13 +82,29 @@ test('the reader uses chapter navigation without a book-view control', async () 
   expect(await screen.findByRole('article')).toHaveTextContent('İkinci bölümün metni.');
 });
 
-test('quote instructions explain touch selection and can be reopened after dismissal', async () => {
-  show('/book-reader/book');
-  expect(await screen.findByRole('complementary', { name: 'Alıntı ekleme ipucu' })).toHaveTextContent('basılı tutup');
+test('quote instructions open under their button, explain touch selection and can be reopened after dismissal', async () => {
+  const view = show('/book-reader/book');
+  const tip = await screen.findByRole('complementary', { name: 'Alıntı ekleme ipucu' });
+  expect(tip).toHaveTextContent('basılı tutup');
+  // The tip belongs to its button in the toolbar (popover), not a block above the text.
+  const toggle = screen.getByRole('button', { name: 'Alıntı nasıl eklenir?' });
+  expect(toggle).toHaveAttribute('aria-controls', tip.id);
+  expect(toggle).toHaveAttribute('aria-expanded', 'true');
   fireEvent.click(screen.getByRole('button', { name: 'Alıntı ipucunu kapat' }));
   expect(screen.queryByRole('complementary', { name: 'Alıntı ekleme ipucu' })).not.toBeInTheDocument();
-  fireEvent.click(screen.getByRole('button', { name: 'Alıntı nasıl eklenir?' }));
+  fireEvent.click(toggle);
   expect(screen.getByRole('complementary', { name: 'Alıntı ekleme ipucu' })).toBeInTheDocument();
+  fireEvent.keyDown(document, { key: 'Escape' });
+  expect(screen.queryByRole('complementary', { name: 'Alıntı ekleme ipucu' })).not.toBeInTheDocument();
+  // Once dismissed it no longer opens by itself.
+  view.unmount(); show('/book-reader/book');
+  expect(await screen.findByRole('button', { name: 'Alıntı nasıl eklenir?' })).toHaveAttribute('aria-expanded', 'false');
+});
+
+test('the toolbar has no separate back arrow; the chapter list leads back to the book', async () => {
+  show('/book-reader/book');
+  await screen.findByRole('button', { name: 'Alıntı nasıl eklenir?' });
+  expect(screen.queryByTitle('Kitaba dön')).not.toBeInTheDocument();
 });
 
 test('a shared chapter takes precedence over saved reading progress and remains navigable', async () => {

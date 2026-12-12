@@ -562,3 +562,14 @@
 }
 
 .quote-card-footer { border-top-color: var(--rule); }
+
+/* Sürprizbozan perdesi artık bir düğme; açıldıktan sonra tekrar gizlenebilir */
+button.spoiler-overlay { width: 100%; padding: 0; font: inherit; color: inherit; }
+button.spoiler-overlay:focus-visible { outline: 2px solid var(--ember-deep); outline-offset: 2px; }
+.spoiler-rehide {
+  display: inline-flex; align-items: center; min-height: 32px; margin: 0.4rem 0 0; padding: 0.2rem 0.6rem;
+  border: 1px dashed var(--ember); border-radius: var(--radius-sm); background: none;
+  color: var(--ember-deep); font: 600 0.78rem var(--font-ui); cursor: pointer;
+}
+.spoiler-rehide:hover { background: var(--ember-soft); }
+.spoiler-rehide:focus-visible { outline: 2px solid var(--ember-deep); outline-offset: 2px; }
