@@ -15,6 +15,7 @@ extend type Mutation {
     title: String
     classification: ClassificationInput
     description: String
+    imageUrl: String
   ): Book!
 
   incrementBookViews(id: ID!): Book!

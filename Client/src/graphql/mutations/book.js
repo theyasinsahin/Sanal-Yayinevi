@@ -83,3 +83,9 @@ export const UPDATE_BOOK_STATUS_MUTATION = gql`
     }
   }
 `;
+
+export const UPDATE_BOOK_COVER = gql`
+  mutation UpdateBookCover($bookId: ID!, $imageUrl: String!) {
+    updateBook(bookId: $bookId, imageUrl: $imageUrl) { id imageUrl }
+  }
+`;

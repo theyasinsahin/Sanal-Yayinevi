@@ -11,7 +11,7 @@ jest.mock('@apollo/client', () => ({ ...jest.requireActual('@apollo/client'), us
 jest.mock('../../context/AuthContext', () => ({ useAuth: () => ({ user: { id: 'owner' } }) }));
 jest.mock('@mui/icons-material', () => {
   const icon = () => null;
-  return Object.fromEntries(['Add', 'Save', 'FolderOpen', 'MenuOpen', 'Close', 'Visibility', 'Delete', 'ArrowBack', 'CheckCircle', 'Error', 'Info', 'Warning'].map(name => [name, icon]));
+  return Object.fromEntries(['AddPhotoAlternate', 'Add', 'Save', 'FolderOpen', 'MenuOpen', 'Close', 'Visibility', 'Delete', 'ArrowBack', 'CheckCircle', 'Error', 'Info', 'Warning'].map(name => [name, icon]));
 });
 jest.mock('react-quill', () => function Editor({ value, onChange, readOnly }) {
   return <textarea aria-label="Editor" value={value} readOnly={readOnly} onChange={event => onChange(event.target.value, {}, 'user')} />;

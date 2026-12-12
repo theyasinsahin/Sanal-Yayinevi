@@ -462,3 +462,8 @@
 .dashboard-publish-bar .btn { border-width: 2px; border-radius: var(--radius-sm); font-family: var(--font-ui); letter-spacing: 0.04em; }
 .dashboard-save-button { text-transform: uppercase; letter-spacing: 0.14em; }
 @media (prefers-reduced-motion: reduce) { .chapter-row { transition: none; } .chapter-row:hover { transform: none; } }
+
+.dashboard-cover-edit { padding: 0.5rem 0.75rem; border: 1px solid var(--rule); border-radius: var(--radius-sm); font-size: 0.85rem; }
+.dashboard-cover-edit summary { cursor: pointer; font-weight: 600; min-height: 32px; display: flex; align-items: center; }
+.dashboard-cover-edit summary:focus-visible { outline: 2px solid var(--wine); outline-offset: 2px; }
+.dashboard-cover-edit[open] summary { margin-bottom: 0.75rem; }

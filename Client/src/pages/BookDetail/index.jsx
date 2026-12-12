@@ -34,6 +34,7 @@ import { Container } from '../../components/UI/Container';
 import { Typography } from '../../components/UI/Typography';
 import { Button } from '../../components/UI/Button';
 import { Toast } from '../../components/UI/Toast';
+import BookCoverChanger from '../../components/Books/BookCoverChanger';
 import { Textarea } from '../../components/UI/Textarea';
 import BookFollowButton from '../../components/Books/BookFollowButton';
 import CatalogBackLink from '../../components/Books/CatalogBackLink';
@@ -403,6 +404,10 @@ const BookDetailPage = ({ resolvedId } = {}) => {
           </section>
           <div className="book-detail-grid detail-body">
             <main className="right-panel">
+              {isAuthor && <details className="detail-cover-edit">
+                <summary>Kapağı değiştir</summary>
+                <BookCoverChanger book={book} showToast={showToast} />
+              </details>}
               {isAuthor && !isDraft && <section className="book-publication-actions" aria-label="Yayın yönetimi">
                 <div><strong>{isCompleted ? 'Kitabınızın yazımı tamamlandı' : 'Kitabınız okuyuculara açık'}</strong>
                   <p>{isCompleted ? 'Destek fonu için basım başvurusu oluşturabilir veya başvurunuzu takip edebilirsiniz.' : 'Yazımı tamamlayabilir veya kitabınızı yeniden taslağa çekebilirsiniz.'}</p>
