@@ -7,6 +7,7 @@ import { Input } from '../../components/UI/Input';
 import { Textarea } from '../../components/UI/Textarea';
 import ImageUpload from '../../components/ImageUpload';
 import UserFollowButton from '../../components/Follow/UserFollowButton';
+import BlockButton from '../../components/Block/BlockButton';
 import SocialShareButton from '../../components/Sharing/SocialShareButton';
 
 function Avatar({ src, name, editing, editImage, onUpload }) {
@@ -112,6 +113,7 @@ export default function ProfileCard({
           <Button variant="outline" disabled={!profile.canMessage} isLoading={messaging} onClick={onMessage} icon={<Chat fontSize="small" />}
             title={!profile.canMessage ? 'Bu kullanıcı mesaj almayı sınırlandırmış.' : undefined}>Mesaj Gönder</Button>
           <div className="profile-actions-row"><SocialShareButton type="PROFILE" id={targetId} label="Profili paylaş" /></div>
+          <BlockButton key={targetId} userId={targetId} name={profile.fullName || profile.username} blocked={Boolean(profile.blockedByMe)} onChange={onFollowUpdate} showToast={showToast} />
         </>}
       </div>
     </>}
