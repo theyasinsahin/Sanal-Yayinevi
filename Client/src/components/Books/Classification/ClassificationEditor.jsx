@@ -19,8 +19,12 @@ export default function ClassificationEditor({ book }) {
   };
   if (!open) return <Button type="button" variant="outline" onClick={() => { setValue(classificationFromBook(book)); setError(''); setOpen(true); }}>Sınıflandırmayı düzenle</Button>;
   return <section className="classification-editor" aria-label="Sınıflandırmayı düzenle">
+    <header className="classification-editor__head">
+      <strong>Sınıflandırmayı düzenle</strong>
+      <Button type="button" variant="outline" size="small" disabled={loading} onClick={() => setOpen(false)}>Kapat</Button>
+    </header>
     <ClassificationFields onReadyChange={setReady} value={value} onChange={setValue} existing={book} disabled={loading} />
     {error && <p role="alert">{error}</p>}
-    <div className="classification-actions"><Button type="button" onClick={submit} disabled={!ready} isLoading={loading}>Sınıflandırmayı kaydet</Button><Button type="button" variant="ghost" disabled={loading} onClick={() => setOpen(false)}>İptal</Button></div>
+    <div className="classification-actions"><Button type="button" onClick={submit} disabled={!ready} isLoading={loading}>Sınıflandırmayı kaydet</Button><Button type="button" variant="outline" disabled={loading} onClick={() => setOpen(false)}>İptal</Button></div>
   </section>;
 }

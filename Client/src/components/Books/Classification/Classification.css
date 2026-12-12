@@ -23,3 +23,5 @@
 .classification-detail dt { font-weight: 600; color: var(--wine); }
 .classification-detail dd { margin: 0; color: var(--ink); overflow-wrap: anywhere; }
 @media (max-width: 640px) { .classification-group { padding: 0.75rem; } .classification-options { gap: 0.65rem; } .classification-detail dl { grid-template-columns: 1fr; } .classification-detail dd { margin-bottom: 0.5rem; } }
+.classification-editor__head { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; margin: -1.1rem -1.1rem 1rem; padding: 0.75rem 1.1rem; border-bottom: 1px solid var(--rule); border-radius: var(--radius-lg) var(--radius-lg) 0 0; background: var(--paper-light); }
+.classification-editor__head strong { font-family: var(--font-display); color: var(--wine); }

@@ -36,6 +36,8 @@ import { Button } from '../../components/UI/Button';
 import { Toast } from '../../components/UI/Toast';
 import { Textarea } from '../../components/UI/Textarea';
 import BookFollowButton from '../../components/Books/BookFollowButton';
+import ConfirmDialog from '../../components/UI/ConfirmDialog';
+import { publicationConfirmations } from '../../utils/publicationConfirmations';
 import CatalogBackLink from '../../components/Books/CatalogBackLink';
 
 // --- COMPONENTS ---
@@ -77,6 +79,7 @@ const BookDetailPage = ({ resolvedId } = {}) => {
   const coverIn3D = useMediaQuery('(min-width: 768px)');
   const [commentText, setCommentText] = useState("");
   const [toast, setToast] = useState({ show: false, message: '', type: 'info' });
+  const [pendingStatus, setPendingStatus] = useState(null);
 
   const [optimisticLiked, setOptimisticLiked] = useState(null);
   const [optimisticSaved, setOptimisticSaved] = useState(null);
@@ -159,23 +162,18 @@ const BookDetailPage = ({ resolvedId } = {}) => {
     }
   };
 
-  const handlePublish = async () => {
+  const handlePublish = () => {
     if (!hasContent) { showToast('Yayınlamak için en az bir bölüme metin ekleyin.', 'error'); return; }
-    if (!window.confirm('Kitap herkese görünür olacak. Onaylıyor musunuz?')) return;
-    try {
-      await publishBook({ variables: { bookId: book.id, status: 'WRITING' } });
-      showToast('Kitabınız yayınlandı ve okuyuculara açıldı.', 'success');
-    } catch (error) {
-      showToast(error.message || 'Kitap yayınlanamadı. Lütfen tekrar deneyin.', 'error');
-    }
+    setPendingStatus('WRITING');
   };
-
-  const handlePublicationStatus = async status => {
-    const drafting = status === 'DRAFT';
-    if (!window.confirm(drafting ? 'Kitap yayından kaldırılıp taslağa çekilecek. Onaylıyor musunuz?' : 'Kitabın yazım aşamasını bitirdiniz mi?')) return;
+  const handlePublicationStatus = status => setPendingStatus(status);
+  const publicationSuccess = { WRITING: 'Kitabınız yayınlandı ve okuyuculara açıldı.', DRAFT: 'Kitabınız taslağa çekildi.', COMPLETED: 'Kitabınızın yazımı tamamlandı.' };
+  const confirmPublicationStatus = async () => {
+    const status = pendingStatus;
+    setPendingStatus(null);
     try {
       await publishBook({ variables: { bookId: book.id, status } });
-      showToast(drafting ? 'Kitabınız taslağa çekildi.' : 'Kitabınızın yazımı tamamlandı.', 'success');
+      showToast(publicationSuccess[status], 'success');
     } catch (error) { showToast(error.message || 'Yayın durumu değiştirilemedi. Lütfen tekrar deneyin.', 'error'); }
   };
 
@@ -403,6 +401,16 @@ const BookDetailPage = ({ resolvedId } = {}) => {
           </section>
           <div className="book-detail-grid detail-body">
             <main className="right-panel">
+              {/* Taslak kitapta da aynı yayın kutusu: testte "Yayınla" butonu Sil'in yanında gözden kaçıyordu. */}
+              {isAuthor && isDraft && <section className="book-publication-actions book-publication-actions--draft" aria-label="Yayın yönetimi">
+                <div><strong>Kitabınız taslak; yalnızca siz görüyorsunuz</strong>
+                  <p>{hasContent ? 'Hazır olduğunuzda yayınlayarak okuyuculara açabilirsiniz.' : 'Yayınlamak için önce en az bir bölüme metin ekleyin.'}</p>
+                </div>
+                <div className="book-publication-buttons">
+                  {hasContent ? <Button variant="primary" size="small" onClick={handlePublish} isLoading={publishing} disabled={deleting}>Yayınla (Görünür Yap)</Button>
+                    : <Link to={`/dashboard/${book.id}`} className="btn btn-primary btn-small">Bölüm yaz</Link>}
+                </div>
+              </section>}
               {isAuthor && !isDraft && <section className="book-publication-actions" aria-label="Yayın yönetimi">
                 <div><strong>{isCompleted ? 'Kitabınızın yazımı tamamlandı' : 'Kitabınız okuyuculara açık'}</strong>
                   <p>{isCompleted ? 'Destek fonu için basım başvurusu oluşturabilir veya başvurunuzu takip edebilirsiniz.' : 'Yazımı tamamlayabilir veya kitabınızı yeniden taslağa çekebilirsiniz.'}</p>
@@ -415,12 +423,6 @@ const BookDetailPage = ({ resolvedId } = {}) => {
               </section>}
               {(isAuthor || isAdmin) && (
                 <div className="admin-actions">
-                   {isAuthor && (book.digitalStatus || (book.status === 'DRAFT' ? 'DRAFT' : 'PUBLISHED')) === 'DRAFT' && (
-                     <Button variant="primary" size="small" onClick={handlePublish} isLoading={publishing} disabled={deleting || !hasContent}>
-                       Yayınla (Görünür Yap)
-                     </Button>
-                   )}
-                   {isAuthor && book.status === 'DRAFT' && !hasContent && <p role="status">Yayınlamak için en az bir bölüme metin ekleyin.</p>}
                    <Button 
                      variant="danger" 
                      size="small" 
@@ -500,6 +502,8 @@ const BookDetailPage = ({ resolvedId } = {}) => {
         </Container>
       </div>
 
+      {pendingStatus && <ConfirmDialog {...publicationConfirmations[pendingStatus]}
+        onConfirm={confirmPublicationStatus} onCancel={() => setPendingStatus(null)} />}
       <Toast 
         isVisible={toast.show}
         message={toast.message}
