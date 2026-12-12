@@ -15,17 +15,40 @@
 
 .paragraph-block.has-bookmark {
   border-left-color: var(--ember);
+  border-left-width: 3px;
+}
+
+/* The bookmarked paragraph is tinted, so it is clear which paragraph the bookmark marks. */
+.paragraph-block.has-bookmark .paragraph-content {
+  background: var(--ember-soft);
+  border-radius: var(--radius-sm);
+  box-shadow: 0 0 0 6px var(--ember-soft);
+}
+
+/* Hovering or focusing a bookmark button previews which paragraph it applies to (the one above). */
+.paragraph-block:has(.paragraph-bookmark-btn:not(.active):hover) .paragraph-content,
+.paragraph-block:has(.paragraph-bookmark-btn:not(.active):focus-visible) .paragraph-content {
+  background: color-mix(in srgb, var(--ember-soft) 55%, transparent);
+  border-radius: var(--radius-sm);
+  box-shadow: 0 0 0 6px color-mix(in srgb, var(--ember-soft) 55%, transparent);
+}
+
+.paragraph-block:focus-visible { outline: 2px solid var(--ember); outline-offset: 4px; }
+
+/* The label shows on the active bookmark and while hovering or focusing one, not under every paragraph. */
+.paragraph-bookmark-label { margin-left: 0.3rem; font-size: 0.75rem; font-weight: 600; }
+.paragraph-bookmark-btn:not(.active):not(:hover):not(:focus-visible) .paragraph-bookmark-label {
+  position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
 }
 
 .paragraph-bookmark-indicator {
   display: flex;
   align-items: center;
   gap: 5px;
-  font-size: 0.72rem;
+  font-size: 0.78rem;
   color: var(--ember-deep);
-  font-weight: 600;
-  margin-bottom: 4px;
-  opacity: 0.85;
+  font-weight: 700;
+  margin-bottom: 8px;
 }
 
 .paragraph-action-row {
@@ -65,6 +88,14 @@
 
 .paragraph-content p {
   line-height: 1.8;
+}
+
+/* Reader text is justified like a printed page; Turkish hyphenation keeps the gaps small. */
+.book-reader .paragraph-content p {
+  text-align: justify;
+  text-justify: inter-word;
+  hyphens: auto;
+  -webkit-hyphens: auto;
 }
 
 .paragraph-comment-trigger {

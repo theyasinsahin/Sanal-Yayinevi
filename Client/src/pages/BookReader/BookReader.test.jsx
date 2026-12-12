@@ -7,14 +7,15 @@ import { GET_BOOK_READER_DATA, GET_READING_CHAPTER } from '../../graphql/queries
 import { INCREMENT_BOOK_VIEW_MUTATION } from '../../graphql/mutations/book';
 import { useAuth } from '../../context/AuthContext';
 import { GET_BOOKMARK } from '../../graphql/queries/bookmark';
+import { GET_MY_COMMENTED_CHAPTERS } from '../../graphql/queries/paragraphComment';
 import { GET_READING_PROGRESS, SAVE_READING_PROGRESS } from '../../graphql/readingProgress';
 import { progressStorageKey } from '../../utils/readerProgress';
 import RegistrationPrompt from '../../components/Registration/RegistrationPrompt';
 
-jest.mock('@mui/icons-material', () => Object.fromEntries(['ArrowBack', 'Check', 'AutoStories', 'ChevronLeft', 'ChevronRight', 'MenuBook'].map(name => [name, () => null])));
+jest.mock('@mui/icons-material', () => Object.fromEntries(['ArrowBack', 'Check', 'AutoStories', 'ChevronLeft', 'ChevronRight', 'MenuBook', 'Bookmark', 'ChatBubbleOutline'].map(name => [name, () => null])));
 jest.mock('../../context/AuthContext', () => ({ useAuth: jest.fn() }));
 jest.mock('../../hooks/useReadingTracker', () => ({ useReadingTracker: () => {} }));
-jest.mock('../../components/ParagraphComment/ParagraphRenderer', () => ({ __esModule: true, default: ({ content, restoreParagraphIndex }) => <article data-restore-paragraph={restoreParagraphIndex}>{content}</article> }));
+jest.mock('../../components/ParagraphComment/ParagraphRenderer', () => ({ __esModule: true, default: ({ content, restoreParagraphIndex, jumpTo }) => <article data-restore-paragraph={restoreParagraphIndex} data-jump-paragraph={jumpTo?.paragraphIndex}>{content}</article> }));
 jest.mock('../../components/Quote/QuotePopup', () => ({ __esModule: true, default: () => null }));
 jest.mock('../../components/Sharing/SocialShareButton', () => ({ __esModule: true, default: ({ id }) => <button data-chapter={id}>Bölümü paylaş</button> }));
 jest.mock('../../utils/htmlPageSplitter', () => ({ parseContentToPages: content => [{ content }] }));
@@ -31,6 +32,7 @@ const show = (path, options = {}) => render(<MockedProvider mocks={[
   })),
   { request: { query: INCREMENT_BOOK_VIEW_MUTATION, variables: { id: 'book' } }, result: { data: { incrementBookViews: { id: 'book', stats: { views: 1 } } } } },
   { request: { query: GET_BOOKMARK, variables: { bookId: 'book' } }, delay: options.delay || 0, result: { data: { getBookmark: options.bookmark || null } } },
+  { request: { query: GET_MY_COMMENTED_CHAPTERS, variables: { bookId: 'book' } }, maxUsageCount: 5, result: { data: { myCommentedChapters: options.commented || [] } } },
   { request: { query: GET_READING_PROGRESS, variables: { bookId: 'book' } }, delay: options.delay || 0, result: { data: { getReadingProgress: options.progress || null } } },
   { request: { query: SAVE_READING_PROGRESS }, variableMatcher: () => true, maxUsageCount: 20,
     result: variables => ({ data: { saveReadingProgress: { id: 'progress', lastChapterId: variables.chapterId, completedChapters: variables.completedChapterIds, isCompleted: false, lastReadAt: new Date().toISOString() } } }) },
@@ -290,4 +292,24 @@ describe('phone fullscreen reading', () => {
     await screen.findByText('İlk bölümün metni.');
     expect(screen.queryByRole('button', { name: /Tam ekran/ })).not.toBeInTheDocument();
   });
+});
+
+test('the side panel shows where the bookmark is, jumps to it, marks commented chapters and sets the text size', async () => {
+  useAuth.mockReturnValue({ user: { id: 'reader' } });
+  localStorage.setItem(progressStorageKey('book', 'reader'), JSON.stringify({ lastChapterId: 'first', completedChapterIds: [], updatedAt: '2099-01-01T00:00:00Z' }));
+  show('/book-reader/book?chapter=first', {
+    bookmark: { id: 'bookmark', chapterId: 'second', chapterIndex: 1, paragraphIndex: 3, chapterTitle: 'İkinci Bölüm', updatedAt: '2026-01-02T00:00:00Z' },
+    commented: [{ chapterId: 'first', count: 2 }],
+  });
+  await screen.findByRole('heading', { name: 'İlk Bölüm' });
+  expect(await screen.findByText('2 yorumun var')).toBeInTheDocument();
+  expect(screen.getByText('Ayracın bu bölümde')).toBeInTheDocument();
+  expect(screen.getByText('Ayracın: Bölüm 2, 4. paragraf')).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'Ayraca git · Bölüm 2' }));
+  expect(await screen.findByRole('heading', { name: 'İkinci Bölüm' })).toBeInTheDocument();
+  expect(await screen.findByRole('article')).toHaveAttribute('data-jump-paragraph', '3');
+
+  const slider = screen.getByRole('slider', { name: 'Yazı boyutu' });
+  expect(slider).toHaveAttribute('min', '14');
+  expect(slider).toHaveAttribute('max', '32');
 });

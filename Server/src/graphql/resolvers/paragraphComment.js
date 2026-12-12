@@ -7,6 +7,8 @@ export default {
       ParagraphCommentService.getParagraphComments(chapterId, paragraphIndex, user),
     getParagraphCommentCounts: (_, { chapterId }, { user }) =>
       ParagraphCommentService.getParagraphCommentCounts(chapterId, user),
+    myCommentedChapters: (_, { bookId }, { user }) =>
+      ParagraphCommentService.getMyCommentedChapters(bookId, user),
   },
 
   Mutation: {

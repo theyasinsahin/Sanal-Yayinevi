@@ -3,6 +3,7 @@ import { notifyMentions } from './mentionService.js';
 import User from '../models/user.js';
 // src/services/paragraphCommentService.js
 import { inactiveUserIds } from '../utils/activeUsers.js';
+import mongoose from 'mongoose';
 import ParagraphComment from '../models/paragraphComment.js';
 
 const populate = (query) =>
@@ -23,6 +24,16 @@ export const getParagraphCommentCounts = async (chapterId, viewer) => {
     { $project: { paragraphIndex: '$_id', count: 1, _id: 0 } },
   ]);
   return results;
+};
+
+// Only the reader's own comments are counted, so this reveals nothing about other people.
+export const getMyCommentedChapters = async (bookId, viewer) => {
+  if (!viewer?._id || !mongoose.isValidObjectId(bookId)) return [];
+  const results = await ParagraphComment.aggregate([
+    { $match: { userId: viewer._id, bookId: new mongoose.Types.ObjectId(String(bookId)), isDeleted: { $ne: true } } },
+    { $group: { _id: '$chapterId', count: { $sum: 1 } } },
+  ]);
+  return results.map(({ _id, count }) => ({ chapterId: String(_id), count }));
 };
 
 export const addParagraphComment = async (userId, { bookId, chapterId, paragraphIndex, content }) => {

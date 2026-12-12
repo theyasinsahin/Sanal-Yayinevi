@@ -16,8 +16,15 @@ type ParagraphCommentCount {
   count: Int!
 }
 
+type ChapterCommentCount {
+  chapterId: ID!
+  count: Int!
+}
+
 type Query {
   getParagraphComments(chapterId: ID!, paragraphIndex: Int!): [ParagraphComment]
+  "Chapters of a book where the signed-in reader left paragraph comments; empty for guests."
+  myCommentedChapters(bookId: ID!): [ChapterCommentCount!]!
   getParagraphCommentCounts(chapterId: ID!): [ParagraphCommentCount]
 }
 
