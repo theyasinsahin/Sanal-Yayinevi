@@ -41,6 +41,7 @@ const UserProfile = ({ resolvedId } = {}) => {
 
   const [isEditing, setIsEditing] = useState(false);
   const [editForm, setEditForm] = useState(EMPTY_FORM);
+  const [usernameState, setUsernameState] = useState('idle');
   const [toast, setToast] = useState({ show: false, message: '', type: 'info' });
   const [worksView, setWorksView] = useState(null);
   const [libraryView, setLibraryView] = useState(null);
@@ -170,6 +171,7 @@ const UserProfile = ({ resolvedId } = {}) => {
   };
   const handleSave = async () => {
     if (!editForm.username.trim()) { showToast('Kullanıcı adı zorunludur.', 'error'); return; }
+    if (usernameState === 'unavailable') { showToast('Lütfen kullanılabilir bir kullanıcı adı seç.', 'error'); return; }
     await updateUser({ variables: { ...editForm } });
   };
   const handleLogout = () => { logout(); navigate('/login'); };
@@ -247,7 +249,7 @@ const UserProfile = ({ resolvedId } = {}) => {
             score={scoreData?.getUserScore} badges={badgeData?.getUserBadges || []}
             bookCount={visibleBookCount} followerCount={profile.followers?.length || 0} followingCount={profile.following?.length || 0}
             canViewFollowList={canViewFollowList}
-            editing={isEditing} form={editForm} onFormChange={setEditForm} onSave={handleSave} onCancel={() => setIsEditing(false)}
+            editing={isEditing} form={editForm} onFormChange={setEditForm} onSave={handleSave} onCancel={() => setIsEditing(false)} onUsernameStatus={setUsernameState}
             saving={updating} onEdit={() => setIsEditing(true)} onLogout={handleLogout}
             onOpenFollow={type => canViewFollowList && setFollowModal(type)}
             onFollowUpdate={refetch} showToast={showToast} onMessage={handleMessageClick} messaging={convLoading}

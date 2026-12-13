@@ -1,4 +1,5 @@
 import mongoose from 'mongoose';
+import { normalizeUsername, usernameError } from '../utils/usernamePolicy.js';
 import { createHash } from 'node:crypto';
 import { GraphQLError } from 'graphql';
 import { resources, fieldsFor, sensitive } from './adminResources.js';
@@ -206,7 +207,12 @@ export async function saveAdminRecord(context, { resource: name, id, revision, c
         if (String(actor._id) === String(record._id) && ((updates.role && updates.role !== 'ADMIN') || updates.isActive === false || updates.isDeleted === true)) throw fail('Kendi yönetici yetkinizi veya aktif oturumunuzu kaldıramazsınız.');
         if (updates.isDeleted === true) updates.isActive = false;
         if ('isActive' in updates) record.loginBlocked = updates.isActive === false;
-        if ('username' in updates && !/^[\p{L}\p{N}_-]{3,30}$/u.test(updates.username)) throw fail('Kullanıcı adı 3–30 harf, rakam, alt çizgi veya kısa çizgiden oluşmalı.');
+        if ('username' in updates && updates.username !== record.username) {
+          updates.username = normalizeUsername(updates.username);
+          const usernameProblem = usernameError(updates.username);
+          if (usernameProblem) throw fail(usernameProblem);
+          if (await User.exists({ _id: { $ne: record._id }, usernameKey: updates.username }).session(session)) throw fail('Bu e-posta veya kullanıcı adı zaten kullanılıyor.');
+        }
         for (const key of ['username', 'email']) if (updates[key]) {
           if (key === 'email') {
             updates.email = updates.email.toLowerCase();

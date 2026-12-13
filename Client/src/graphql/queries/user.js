@@ -38,6 +38,7 @@ export const GET_USER_BY_ID = gql`
           canMessage
           isSearchIndexable
           weeklyWritingWords
+          usernameChangeAvailableAt
           privacySettings { isProfilePublic isLibraryPublic isFollowListPublic allowMessages showInSearchEngines }
           notificationSettings { newFollower mentionInSession mentionInComment bookComment bookLike quoteLike sessionReply }
           authorSettings { copyrightNote weeklyWordGoal preferredGenres }
@@ -103,3 +104,12 @@ export const GET_ALL_USERS = gql`
   }
 `;
 
+
+// Live username check for registration and profile forms (rate limited on the server).
+export const CHECK_USERNAME_AVAILABILITY = gql`
+  query CheckUsernameAvailability($username: String!, $fullName: String) {
+    checkUsernameAvailability(username: $username, fullName: $fullName) {
+      username available reason suggestions
+    }
+  }
+`;

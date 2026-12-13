@@ -3,6 +3,7 @@ import * as BookService from '../../services/bookService.js';
 import * as TransactionService from '../../services/transactionService.js';
 import { canViewProfile, canViewLibrary, canViewFollowList, sameUser, canReceiveMessage } from '../../utils/profileAccess.js';
 import { weeklyWords } from '../../services/writingService.js';
+import { checkUsernameAvailability, usernameChangeAvailableAt } from '../../services/usernameService.js';
 import { getAdminRecord, saveAdminRecord } from '../../services/adminService.js';
 
 const accountMessages = new Set([
@@ -28,6 +29,7 @@ export default {
     getUserById: async (_, { id }) => UserService.findUserById(id),
     
     getUserByUsername: async (_, { username }) => UserService.findUserByUsername(username),
+    checkUsernameAvailability: (_, { username, fullName }, { user }) => checkUsernameAvailability(username, { fullName, viewer: user }),
     
     getUserByEmail: async (_, { email }, { user }) => user && (user.email === email || user.role === 'ADMIN') ? UserService.findUserByEmail(email) : null,
     
@@ -127,10 +129,7 @@ export default {
     updateProfile: async (_, args, { user }) => {
         if(!user) throw new Error("Giriş yapmalısınız");
 
-        // Basit güncelleme olduğu için direkt model kullanabilir veya
-        // Service'e updateProfile metodu ekleyebilirsin.
-        Object.assign(user, args); // Gelen alanları user objesine aktar
-        return await user.save();
+        return UserService.updateProfile(user, args);
     },
     
     deleteUserById: async (_, { id }, context) => {
@@ -191,6 +190,7 @@ export default {
     return Boolean(full && full.privacySettings?.isProfilePublic !== false && full.privacySettings?.showInSearchEngines !== false);
   },
   weeklyWritingWords: (profile, _, { user }) => sameUser(profile, user) ? weeklyWords(profile._id) : null,
+  usernameChangeAvailableAt: (profile, _, { user }) => sameUser(profile, user) ? usernameChangeAvailableAt(profile)?.toISOString() ?? null : null,
   email: (profile, _, { user }) => sameUser(profile, user) || user?.role === 'ADMIN' ? profile.email : '',
   bio: async (profile, _, context) => {
     const full = await profileFor(profile, context);

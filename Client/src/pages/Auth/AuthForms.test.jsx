@@ -120,7 +120,7 @@ test('blocked browser storage leaves email registration usable and explains why 
   jest.spyOn(Storage.prototype, 'getItem').mockImplementation(() => { throw new Error('Storage blocked'); });
   jest.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw new Error('Storage blocked'); });
   show(<Register />, [codeMock()], '/auth?returnTo=%2Fbook-reader%2Fbook');
-  expect(screen.getByRole('status')).toHaveTextContent('E-posta ile devam edebilirsiniz.');
+  expect(screen.getByText(/Tarayıcı oturum depolaması kapalı/)).toHaveAttribute('role', 'status');
   fillRegistration(); fireEvent.click(screen.getByRole('button', { name: 'Doğrulama Kodu Gönder' }));
   expect(await screen.findByLabelText(/^Doğrulama Kodu/)).toBeInTheDocument();
 });
