@@ -20,7 +20,7 @@ const definitions = {
   ParagraphComment: ['Paragraf yorumları', 'Kitap paragraflarına yapılan yorumlar.', ['content', 'isDeleted']],
   Session: ['Oturumlar', 'Etkinlik başlığı, açıklaması, kapağı ve açık/kapalı durumu. Katılım türü ve erişim kodu birlikte yönetilir.', ['title', 'description', 'coverImageUrl', 'tags', 'isActive']],
   SessionEntry: ['Oturum yazıları', 'Oturumlara gönderilen yazılar ve moderasyon durumu.', ['content', 'isDeleted']],
-  Badge: ['Rozetler', 'Rozet tanımı ve kazanma eşiği. Önceden kazanılmış rozetler geri alınmaz.', ['key', 'name', 'description', 'icon', 'condition.stat', 'condition.threshold'], true],
+  Badge: ['Rozetler', 'Rozet tanımı ve kazanma eşiği. Önceden kazanılmış rozetler geri alınmaz. Aynı istatistiği sayan rozetlerden kullanıcıya yalnız en yüksek eşikli olan gösterilir.', ['key', 'name', 'description', 'icon', 'condition.stat', 'condition.threshold'], true],
   Notification: ['Bildirimler', 'Gönderilmiş bildirimler ve okunma durumu.', ['title', 'message', 'isRead']],
   Transaction: ['Finansal işlemler', 'Ödeme sağlayıcısına bağlı mali kayıtlar. Durum/tutar sağlayıcı doğrulamasıyla güncellenir.', []],
   UserScore: ['Kullanıcı puanları', 'Puan toplamları ve istatistikler; puan olaylarından hesaplanır.', []],

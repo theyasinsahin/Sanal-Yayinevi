@@ -5,6 +5,7 @@ import Badge from '../models/badge.js';
 import UserBadge from '../models/userBadge.js';
 import Notification from '../models/notification.js';
 import { publishScoreUpdate } from './scoreUpdates.js';
+import { topBadges } from './badgeTiers.js';
 
 export const initializeScores = () => Promise.all([UserScore.init(), PointEvent.init(), Badge.init(), UserBadge.init(), Notification.init()]);
 
@@ -16,11 +17,13 @@ export async function awardPoints(userId, points, action, options = {}) {
     const increments = { totalPoints: points, ...(stat ? { [`stats.${stat}`]: amount } : {}) };
     const score = await UserScore.findOneAndUpdate({ userId }, { $inc: increments }, { upsert: true, new: true, session }).exec();
     await Notification.create([{ userId, type: 'POINTS_EARNED', title: `+${points} Puan!`, message, icon: '⭐', meta: { ...meta, points } }], { session });
-    const badges = await Badge.find().session(session).exec();
-    for (const badge of badges) {
-      if ((score.stats[badge.condition.stat] || 0) < badge.condition.threshold) continue;
+    const eligible = (await Badge.find().session(session).exec()).filter(badge => (score.stats[badge.condition.stat] || 0) >= badge.condition.threshold);
+    // Crossing several thresholds of one ladder at once (e.g. 90 -> 510 minutes) records the lower badges
+    // quietly and announces only the highest, which is the one that replaces them.
+    const announced = new Set(topBadges(eligible).map(badge => String(badge._id)));
+    for (const badge of eligible) {
       const earned = await UserBadge.updateOne({ userId, badgeId: badge._id }, { $setOnInsert: { earnedAt: new Date() } }, { upsert: true, session }).exec();
-      if (earned.upsertedCount) await Notification.create([{
+      if (earned.upsertedCount && announced.has(String(badge._id))) await Notification.create([{
         userId, type: 'BADGE_EARNED', title: 'Yeni Rozet Kazandın! 🏅',
         message: `${badge.icon} ${badge.name} rozeti kazandın: ${badge.description}`, icon: badge.icon, meta: { badgeKey: badge.key },
       }], { session });
