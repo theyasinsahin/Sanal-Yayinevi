@@ -15,6 +15,10 @@ import Comment from '../models/comment.js';
 import ParagraphComment from '../models/paragraphComment.js';
 import QuoteComment from '../models/quoteComment.js';
 import Message from '../models/message.js';
+import ReadingProgress from '../models/readingProgress.js';
+import SharedHighlight from '../models/sharedHighlight.js';
+import HighlightMute from '../models/highlightMute.js';
+import UserBlock from '../models/userBlock.js';
 
 import Verification from '../models/verification.js'; // Yeni bir model gerekecek
 import transporter from '../config/smtp.js';
@@ -218,6 +222,22 @@ export const deactivateAccount = async (userId) => {
 // çağrısı hiçbir işe yaramıyordu çünkü Session şemasında hiç `book` alanı
 // yok — Session'lar bir kitaba değil `createdBy` ile doğrudan kullanıcıya
 // bağlı. Bu sürümde doğru alan adları ve doğru ilişki kullanılıyor.
+/**
+ * Okuma ilerlemesi, paylaştığı çizgiler, sessize alma ve engelleme kayıtları. Başkalarının aldığı
+ * sessize alma/engelleme kayıtları da silinir: silinen hesap geri dönmez ve kayıt yalnız onun kimliğini taşır.
+ * Başkasının paylaştığı çizgilerden yalnız bu kişi alıcı olarak çıkarılır; kimseye gösterilecek alıcısı kalmayan çizgi silinir.
+ */
+export async function eraseLinkedRecords(objectId) {
+  await Promise.all([
+    ReadingProgress.deleteMany({ userId: objectId }),
+    SharedHighlight.deleteMany({ ownerId: objectId }),
+    HighlightMute.deleteMany({ $or: [{ userId: objectId }, { mutedUserId: objectId }] }),
+    UserBlock.deleteMany({ $or: [{ blockerId: objectId }, { blockedId: objectId }] }),
+    SharedHighlight.updateMany({ $or: [{ recipients: objectId }, { hiddenBy: objectId }] }, { $pull: { recipients: objectId, hiddenBy: objectId } }),
+  ]);
+  await SharedHighlight.deleteMany({ recipients: { $size: 0 } });
+}
+
 export const deleteAccountCompletely = async (userId) => {
   const objectId = new mongoose.Types.ObjectId(userId);
   const now = new Date();
@@ -251,7 +271,11 @@ export const deleteAccountCompletely = async (userId) => {
     { $pull: { followers: objectId, following: objectId } },
   );
 
-  // 5) Kullanıcıyı SOFT-DELETE et
+  // 5) Yalnız bu kişiye bağlı kayıtları gerçekten sil (mantıksal silme yeterli değil: çizgilerde kitaptan alınmış metin var).
+  //    Hepsi tekrar çalıştırılabilir; yarıda kalırsa hesap henüz silinmiş sayılmaz ve istek tekrarlanabilir.
+  await eraseLinkedRecords(objectId);
+
+  // 6) Kullanıcıyı SOFT-DELETE et
   await User.findByIdAndUpdate(objectId, {
     isDeleted: true,
     deletedAt: now,
