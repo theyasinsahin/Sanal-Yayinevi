@@ -8,6 +8,7 @@ import followRequestResolvers from './followRequest.js';
 import socialShareResolvers from './socialShare.js';
 import printedBookResolvers from './printedBook.js';
 import printedReadingResolvers from './printedReading.js';
+import readingShelfResolvers from './readingShelf.js';
 import printFundingResolvers from './printFunding.js';
 import communityResolvers from './community.js';
 import mobileAppResolvers from './mobileApp.js';
@@ -46,6 +47,7 @@ export default [
     socialShareResolvers,
     printedBookResolvers,
     printedReadingResolvers,
+    readingShelfResolvers,
     followRequestResolvers,
     communityResolvers,
     mobileAppResolvers,
