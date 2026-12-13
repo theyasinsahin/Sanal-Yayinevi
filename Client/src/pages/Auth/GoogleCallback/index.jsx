@@ -29,8 +29,14 @@ const GoogleCallback = () => {
     // links cannot sign a victim into an attacker's account.
     const validNonce = consumeGoogleLoginNonce(searchParams.get('nonce'));
     window.history.replaceState(null, '', window.location.pathname);
-    if (!token || !userParam || !validNonce) {
+    if (!token || !userParam) {
       navigate('/login?error=google_auth_failed', { replace: true });
+      return;
+    }
+    // A valid sign-in whose starting tab is gone (opened in another tab or app, storage cleared, or too slow)
+    // gets its own message instead of the generic failure.
+    if (!validNonce) {
+      navigate('/login?error=google_session_lost', { replace: true });
       return;
     }
 

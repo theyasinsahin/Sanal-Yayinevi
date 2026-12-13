@@ -308,6 +308,9 @@ const client = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
 // REST /auth/google/callback route'u (redirect akışı için) bu
 // fonksiyonu kullanır. Böylece iki farklı giriş noktasında Google
 // doğrulama/kullanıcı oluşturma mantığı birbirinden sapmaz.
+// The callback route turns these into specific login-page messages instead of one generic failure.
+const googleFailure = (message, googleCode) => Object.assign(new Error(message), { googleCode });
+
 export const authenticateWithGoogleCredential = async (idToken, { requireNonce = false } = {}) => {
   if (process.env.BETIK_DOCKER_DEV === 'true'
     && (process.env.DEV_EXTERNAL_INTEGRATIONS !== 'true' || !process.env.GOOGLE_CLIENT_ID)) {
@@ -334,7 +337,7 @@ export const authenticateWithGoogleCredential = async (idToken, { requireNonce =
   let user = await User.findOne({ googleSubject: payload.sub, isDeleted: false });
   if (!user) {
     user = await User.findOne({ email: emailPattern(email), isDeleted: false });
-    if (user && (user.googleSubject && user.googleSubject !== payload.sub || !email.endsWith('@gmail.com') && !payload.hd)) throw new Error('Bu hesaba mevcut parolanızla giriş yapın; Google bağlantısı ayrıca doğrulanmalıdır.');
+    if (user && (user.googleSubject && user.googleSubject !== payload.sub || !email.endsWith('@gmail.com') && !payload.hd)) throw googleFailure('Bu hesaba mevcut parolanızla giriş yapın; Google bağlantısı ayrıca doğrulanmalıdır.', 'google_use_password');
   }
 
   let isNewAccount = false;
@@ -342,7 +345,7 @@ export const authenticateWithGoogleCredential = async (idToken, { requireNonce =
     // Silinmiş bir hesapla aynı e-posta varsa net bir hata ver
     const deletedUser = await User.findOne({ email, isDeleted: true });
     if (deletedUser) {
-      throw new Error('Bu e-posta adresine ait hesap silinmiş.');
+      throw googleFailure('Bu e-posta adresine ait hesap silinmiş.', 'account_deleted');
     }
 
     // 4. Kullanıcı yoksa YENİ KAYIT oluştur. Ad soyaddan müsait bir kullanıcı adı seçilir; aynı anda

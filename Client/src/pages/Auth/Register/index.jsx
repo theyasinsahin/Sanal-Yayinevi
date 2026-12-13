@@ -25,13 +25,12 @@ import { Input } from '../../../components/UI/Input';
 import UsernameField from '../../../components/Auth/UsernameField';
 import { normalizeUsername } from '../../../utils/username';
 import { Container } from '../../../components/UI/Container';
-import { GoogleLogin } from '@react-oauth/google';
 import { GOOGLE_LOGIN_ENABLED } from '../../../config/integrations';
 
 import '../AuthPages.css';
 import { MainLayout } from '../../../components/Layout/MainLayout';
 
-import { GOOGLE_LOGIN_URI } from '../../../config/api';
+import GoogleSignInButton from '../../../components/Auth/GoogleSignInButton';
 import { googleLoginNonce } from '../../../utils/googleLoginNonce';
 import AuthQuotePanel from '../../../components/Auth/AuthQuotePanel';
 import TermsDialog from '../../../components/Auth/TermsDialog';
@@ -252,18 +251,8 @@ const RegisterPage = () => {
                     Artık form-row SADECE gerçekten yan yana olması gereken
                     iki input'u sarmalıyor; Google butonu ve ayırıcı kendi
                     tam genişlikte satırlarında. */}
-                {GOOGLE_LOGIN_ENABLED && <div className="google-auth-wrapper mb-4">
-                  {/* ux_mode="redirect": popup + postMessage yerine gerçek sayfa
-                      yönlendirmesi kullanır (COOP sorununu tamamen ortadan
-                      kaldırır). useOneTap kaldırıldı — o da iframe/postMessage
-                      tabanlı olduğu için aynı türde sorunlara açıktı. */}
-                  {googleNonce ? <GoogleLogin locale="tr"
-                      nonce={googleNonce}
-                      ux_mode="redirect"
-                      login_uri={GOOGLE_LOGIN_URI}
-                      onError={() => setCustomError("Google penceresi açılamadı veya iptal edildi.")}
-                  /> : <p role="status">Tarayıcı oturum depolaması kapalı. E-posta ile devam edebilirsiniz.</p>}
-                </div>}
+                {GOOGLE_LOGIN_ENABLED && <GoogleSignInButton nonce={googleNonce} text="signup_with"
+                  onError={() => setCustomError("Google penceresi açılamadı veya iptal edildi.")} />}
 
                 {GOOGLE_LOGIN_ENABLED && <div className="auth-divider">
                     <span className="divider-text">VEYA E-POSTA İLE</span>

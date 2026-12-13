@@ -17,6 +17,13 @@ import { consumeRate } from '../security/rateLimit.js';
 
 const router = express.Router();
 
+// Only these codes may reach the login page; anything else stays the generic failure.
+const REPORTED_FAILURES = new Set(['account_deleted', 'google_use_password']);
+const failureCode = error => {
+  if (error?.extensions?.code === 'RATE_LIMITED') return 'google_rate_limited';
+  return REPORTED_FAILURES.has(error?.googleCode) ? error.googleCode : 'google_auth_failed';
+};
+
 router.post('/callback', async (req, res) => {
   res.set({ 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer' });
   const clientUrl = process.env.CLIENT_URL || 'http://localhost:3000';
@@ -59,7 +66,7 @@ router.post('/callback', async (req, res) => {
     return res.redirect(`${clientUrl}/auth/callback#token=${encodeURIComponent(token)}&user=${encodedUser}&nonce=${encodeURIComponent(loginNonce)}&newAccount=${isNewAccount === true}`);
   } catch (err) {
     console.error('GOOGLE_CALLBACK_FAILED');
-    return res.redirect(`${clientUrl}/login?error=google_auth_failed`);
+    return res.redirect(`${clientUrl}/login?error=${failureCode(err)}`);
   }
 });
 

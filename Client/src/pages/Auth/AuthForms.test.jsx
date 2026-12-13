@@ -55,6 +55,25 @@ test('stale Google CSRF cookies are explained and can be retried from login', ()
   show(<Login />, [], '/auth?error=google_csrf_failed');
   expect(screen.getByRole('alert')).toHaveTextContent('oturum doğrulaması yenilendi');
 });
+test.each([
+  ['google_session_lost', 'başladığın sekmeye geri dönemedi'],
+  ['google_use_password', 'şifreyle kayıt olunmuş'],
+  ['google_rate_limited', 'Çok fazla deneme'],
+  ['account_deleted', 'hesap silinmiş'],
+  ['google_no_credential', 'giriş bilgisi alınamadı'],
+])('the Google failure %s is explained on the login page', (code, text) => {
+  show(<Login />, [], `/auth?error=${code}`);
+  expect(screen.getByRole('alert')).toHaveTextContent(text);
+});
+test('a stale intent from an abandoned attempt does not steer a plain login, but a Google retry keeps it', async () => {
+  const { saveRegistrationIntent, readRegistrationIntent } = require('../../utils/registrationIntent');
+  saveRegistrationIntent({ action: 'comment', returnTo: '/book-reader/book', bookId: 'book', draft: 'draft' });
+  const view = show(<Login />, [], '/auth?error=google_csrf_failed');
+  expect(readRegistrationIntent()?.returnTo).toBe('/book-reader/book');
+  view.unmount();
+  show(<Login />, [], '/auth');
+  await waitFor(() => expect(readRegistrationIntent()).toBeNull());
+});
 test('registration validates password rules before sending an email code', () => {
   show(<Register />); fillRegistration('weak');
   fireEvent.click(screen.getByRole('button', { name: 'Doğrulama Kodu Gönder' }));

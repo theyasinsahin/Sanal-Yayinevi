@@ -65,6 +65,18 @@ test.each(['Google rejected', 'ACCOUNT_DELETED'])('Google authentication failure
   expect(result.status).toBe(302);
   expect(result.headers.get('location')).toBe('https://client.example.test/login?error=google_auth_failed');
 });
+test.each([
+  [Object.assign(new Error('deleted'), { googleCode: 'account_deleted' }), 'account_deleted'],
+  [Object.assign(new Error('link'), { googleCode: 'google_use_password' }), 'google_use_password'],
+  [Object.assign(new Error('rate'), { extensions: { code: 'RATE_LIMITED' } }), 'google_rate_limited'],
+  [Object.assign(new Error('unknown'), { googleCode: 'something_internal' }), 'google_auth_failed'],
+])('Google failure %# reaches the login page as a specific, whitelisted code', async (failure, code) => {
+  jest.spyOn(console, 'error').mockImplementation(() => {});
+  authenticate.mockRejectedValue(failure);
+  const result = await post('/auth/google/callback', { credential: 'valid-credential' });
+  expect(result.status).toBe(302);
+  expect(result.headers.get('location')).toBe(`https://client.example.test/login?error=${code}`);
+});
 test('legacy payment callbacks explicitly return gone and never process a posted payment', async () => {
   const result = await post('/payment/callback', { token: 'legacy-provider-token', status: 'SUCCESS' });
   expect(result.status).toBe(410);

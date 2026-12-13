@@ -2,7 +2,6 @@ import React, { useState, useEffect } from 'react';
 import { useMutation } from '@apollo/client';
 import { useNavigate, Link, useSearchParams } from 'react-router-dom';
 import { Email, Lock, Login as LoginIcon } from '@mui/icons-material';
-import { GoogleLogin } from '@react-oauth/google';
 import { GOOGLE_LOGIN_ENABLED } from '../../../config/integrations';
 
 // --- IMPORTS ---
@@ -20,7 +19,7 @@ import { Container } from '../../../components/UI/Container';
 import '../AuthPages.css';
 import { MainLayout } from '../../../components/Layout/MainLayout';
 
-import { GOOGLE_LOGIN_URI } from '../../../config/api';
+import GoogleSignInButton from '../../../components/Auth/GoogleSignInButton';
 import { googleLoginNonce } from '../../../utils/googleLoginNonce';
 import { authReturnTo, finishRegistrationIntent, registrationUrl, rememberAuthReturnTo } from '../../../utils/registrationIntent';
 import AuthQuotePanel from '../../../components/Auth/AuthQuotePanel';
@@ -58,6 +57,12 @@ const LoginPage = () => {
       setCustomError('Bu e-posta adresine ait hesap silinmiş.');
     } else if (err === 'google_no_credential') {
       setCustomError('Google\'dan giriş bilgisi alınamadı. Lütfen tekrar deneyin.');
+    } else if (err === 'google_session_lost') {
+      setCustomError('Google girişi başladığın sekmeye geri dönemedi ya da çok uzun sürdü. Lütfen aynı sekmeden Google ile tekrar dene.');
+    } else if (err === 'google_use_password') {
+      setCustomError('Bu e-posta adresiyle şifreyle kayıt olunmuş. Lütfen e-posta ve şifrenle giriş yap.');
+    } else if (err === 'google_rate_limited') {
+      setCustomError('Çok fazla deneme yapıldı. Lütfen biraz bekleyip tekrar dene.');
     }
   }, [searchParams]);
 
@@ -116,14 +121,8 @@ const LoginPage = () => {
               form-POST eder, backend doğrulayıp bizi /auth/callback'e
               token ile geri yönlendirir. Bu akışta onSuccess ÇAĞRILMAZ —
               sonuç URL üzerinden GoogleCallback sayfasında işlenir. */}
-          {GOOGLE_LOGIN_ENABLED && <div className="google-auth-wrapper">
-            {googleNonce ? <GoogleLogin locale="tr"
-              nonce={googleNonce}
-              ux_mode="redirect"
-              login_uri={GOOGLE_LOGIN_URI}
-              onError={() => setCustomError("Google penceresi açılamadı veya iptal edildi.")}
-            /> : <p role="status">Tarayıcı oturum depolaması kapalı. E-posta ile devam edebilirsiniz.</p>}
-          </div>}
+          {GOOGLE_LOGIN_ENABLED && <GoogleSignInButton nonce={googleNonce} text="signin_with"
+            onError={() => setCustomError("Google penceresi açılamadı veya iptal edildi.")} />}
 
           {/* AYIRICI ÇİZGİ */}
           {GOOGLE_LOGIN_ENABLED && <div className="auth-divider">

@@ -114,6 +114,7 @@
 .auth-card .input-error-message, .auth-card .username-field-hint, .auth-card .username-field-status {
   display: flex; align-items: center; min-height: var(--grid); margin: 0; font-size: 0.8125rem; line-height: var(--grid);
 }
+.auth-card .username-field-status:empty { display: none; }
 .auth-card .username-field-suggestions { margin: 0; min-height: var(--grid); gap: 0 0.4rem; line-height: var(--grid); }
 .auth-card .username-field-chip { min-height: var(--grid); padding: 0 0.65rem; border: 0; border-radius: 0; line-height: var(--grid); }
 .auth-card .password-strength-wrapper { margin: 0; padding: 0; }
@@ -166,4 +167,22 @@
 @media print {
   .auth-stage.open-book-shell { box-shadow: none; }
   .auth-stage > .auth-card.ruled-paper { aspect-ratio: auto; }
+}
+
+/* ==== Telefon: aynı defter ızgarası, dar kolona göre ==== */
+@media (max-width: 767px) {
+  .auth-stage > .auth-card.ruled-paper { aspect-ratio: auto; padding: calc(var(--grid) * 2) 1.1rem calc(var(--grid) * 2) 2.5rem; }
+  /* Şartlar: onay kutusu ve metin ilk satırda, "Metni oku" kendi satırında metnin hizasında. */
+  .terms-wrapper { flex-wrap: wrap; align-items: flex-start; }
+  .terms-label { flex: 1 1 0; min-width: 0; }
+  .terms-open { flex: 0 0 100%; padding-left: calc(18px + 0.65rem); text-align: left; line-height: var(--grid); }
+  .terms-wrapper .input-error-message { flex-basis: 100%; }
+  .auth-error-summary ul { padding-left: 1rem; }
+  .auth-header .typography.h3 { font-size: var(--fs-h4); }
+  .auth-card .input-label { font-size: 0.8125rem; }
+  .auth-footer .typography { font-size: 0.8125rem; }
+}
+@media (max-width: 380px) {
+  .auth-page-wrapper { padding-inline: 0.5rem; }
+  .auth-stage > .auth-card.ruled-paper { padding-right: 0.85rem; padding-left: 2.25rem; }
 }
