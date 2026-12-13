@@ -11,6 +11,7 @@ import printedReadingResolvers from './printedReading.js';
 import printFundingResolvers from './printFunding.js';
 import communityResolvers from './community.js';
 import mobileAppResolvers from './mobileApp.js';
+import chapterMusicResolvers from './chapterMusic.js';
 import userResolvers from "./user.js";
 import bookResolvers from "./book.js";
 import chapterResolvers from "./chapter.js";
@@ -33,6 +34,7 @@ import bookFollowResolvers from "./bookFollow.js";
 // schema.js içindeki mergeResolvers bunları otomatik birleştirecek.
 export default [
     mentionResolvers,
+    chapterMusicResolvers,
     publisherResolvers,
     classificationResolvers,
     printFundingResolvers,

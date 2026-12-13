@@ -1,6 +1,8 @@
 import { jest } from '@jest/globals';
 import { createHash } from 'node:crypto';
-import { MAX_MUSIC_BYTES, musicConfiguration, musicTitle, signedMusicForm, verifiedMusic, uploadMusic, cleanupMusic } from '../src/services/chapterMusic.js';
+import { graphql } from 'graphql';
+import schema from '../src/graphql/schema.js';
+import { MAX_MUSIC_BYTES, musicConfiguration, musicTitle, signedMusicForm, verifiedMusic, uploadMusic, cleanupMusic, musicAvailable } from '../src/services/chapterMusic.js';
 
 const config = { cloud: 'test-cloud', key: 'test-key', secret: 'test-secret' };
 const publicId = 'chapter_music/00000000-0000-4000-8000-000000000000';
@@ -36,9 +38,17 @@ test('verified MP3 permits exact limits and returns only association fields', ()
 });
 
 test.each([
+  { video: { codec: 'mjpeg', pix_format: 'yuvj444p' }, width: 500, height: 500 },
+  { video: { codec: 'PNG' }, width: 1200, height: 1200 },
+  { width: 300, height: 300 },
+])('accepts an MP3 with embedded cover art %j', patch => {
+  expect(verifiedMusic({ ...asset, ...patch }, publicId, 3, 'Title')).toEqual({ publicId, url: asset.secure_url, title: 'Title', duration: 600 });
+});
+
+test.each([
   { format: 'mp4' }, { bytes: MAX_MUSIC_BYTES + 1 }, { bytes: 2 }, { bytes: 0 },
   { duration: 600.01 }, { duration: 0 }, { duration: NaN }, { audio: null },
-  { audio: { codec: 'aac' } }, { video: {} }, { width: 0 }, { height: 100 },
+  { audio: { codec: 'aac' } }, { video: {} }, { video: { codec: 'h264' } }, { video: 'mjpeg' },
   { public_id: 'other' }, { resource_type: 'image' },
   { secure_url: 'https://attacker.example/audio.mp3' }, { secure_url: 'http://res.cloudinary.com/audio.mp3' },
 ])('rejects invalid provider metadata %j', patch => {
@@ -85,4 +95,23 @@ test.each(['http', 'timeout', 'invalid-json'])('provider %s failure returns a sa
   });
   expect(fetcher).toHaveBeenCalledTimes(2);
   expect(fetcher.mock.calls[1][0]).toContain('/video/destroy');
+});
+
+test('availability reflects the switch and provider keys without throwing or leaking values', () => {
+  const keys = { CLOUDINARY_CLOUD_NAME: 'demo', CLOUDINARY_API_KEY: 'k', CLOUDINARY_API_SECRET: 's' };
+  expect(musicAvailable({ CHAPTER_MUSIC_ENABLED: 'true', ...keys })).toBe(true);
+  expect(musicAvailable({ ...keys })).toBe(false);
+  expect(musicAvailable({ CHAPTER_MUSIC_ENABLED: 'true', CLOUDINARY_CLOUD_NAME: 'demo' })).toBe(false);
+  expect(musicAvailable({ CHAPTER_MUSIC_ENABLED: 'true', BETIK_DOCKER_DEV: 'true', ...keys })).toBe(false);
+});
+
+test('the public GraphQL query tells the client whether music can be used', async () => {
+  const saved = { ...process.env };
+  const ask = async () => (await graphql({ schema, source: '{ chapterMusicAvailable }' })).data.chapterMusicAvailable;
+  try {
+    delete process.env.CHAPTER_MUSIC_ENABLED; delete process.env.BETIK_DOCKER_DEV;
+    expect(await ask()).toBe(false);
+    Object.assign(process.env, { CHAPTER_MUSIC_ENABLED: 'true', CLOUDINARY_CLOUD_NAME: 'demo', CLOUDINARY_API_KEY: 'k', CLOUDINARY_API_SECRET: 's' });
+    expect(await ask()).toBe(true);
+  } finally { process.env = saved; }
 });

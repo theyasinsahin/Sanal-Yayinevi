@@ -1,4 +1,4 @@
-import ChapterMusicEditor from '../../components/ChapterMusic/ChapterMusicEditor';
+import ChapterMusicSection from '../../components/ChapterMusic/ChapterMusicSection';
 import { hasChapterContent } from '../../utils/chapterContent';
 import ClassificationEditor from '../../components/Books/Classification/ClassificationEditor';
 import { bookPath, readerPath } from '../../utils/publicPaths';
@@ -443,7 +443,7 @@ const BookDashboard = () => {
               </div>
             </header>
 
-            <ChapterMusicEditor key={`${bookId}:${selectedChapter}`} chapterId={selectedChapter}
+            <ChapterMusicSection key={`${bookId}:${selectedChapter}`} chapterId={selectedChapter}
               music={Object.prototype.hasOwnProperty.call(chapterMusic, selectedChapter) ? chapterMusic[selectedChapter] : fetchedBook?.chapters?.find(chapter => chapter.id === selectedChapter)?.music}
               disabled={editorLocked}
               onChange={(id, music) => setChapterMusic(previous => ({ ...previous, [id]: music }))} />
