@@ -45,3 +45,14 @@ test('only the owner can render a private quote and no social actions are offere
   expect(screen.queryByText(quote.text)).not.toBeInTheDocument();
   expect(screen.queryByText(/Saklı not/)).not.toBeInTheDocument();
 });
+
+test('a revealed spoiler can be hidden again', () => {
+  useAuth.mockReturnValue({ user: null });
+  useQuery.mockReturnValue({ data: null });
+  render(<MemoryRouter><QuoteCard quote={{ ...quote, visibility: 'PUBLIC', isSpoiler: true }} /></MemoryRouter>);
+  fireEvent.click(screen.getByRole('button', { name: 'Sürprizbozan içeriyor, alıntıyı göster' }));
+  expect(screen.queryByRole('button', { name: /alıntıyı göster/ })).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'Sürprizbozanı gizle' }));
+  expect(screen.getByRole('button', { name: 'Sürprizbozan içeriyor, alıntıyı göster' })).toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: 'Sürprizbozanı gizle' })).not.toBeInTheDocument();
+});

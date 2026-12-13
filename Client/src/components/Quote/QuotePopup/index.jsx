@@ -4,7 +4,7 @@ import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import UserProfileLink from '../../UI/UserProfileLink';
 import { useLazyQuery, useMutation } from '@apollo/client';
-import { Check, Close, Repeat } from '@mui/icons-material';
+import { Check, Close, DragIndicator, Repeat } from '@mui/icons-material';
 import { CREATE_QUOTE_MUTATION, REPOST_QUOTE_MUTATION } from '../../../graphql/mutations/quote';
 import { CHECK_QUOTE_EXISTS } from '../../../graphql/queries/quote';
 import { useAuth } from '../../../context/AuthContext';
@@ -12,6 +12,8 @@ import { invalidateQuoteLists } from '../../../utils/quoteCache';
 import QuoteVisibility from '../QuoteVisibility';
 import { useRegistration, useRestoredRegistration } from '../../../hooks/useRegistration';
 import './QuotePopup.css';
+
+export const MAX_QUOTE_LENGTH = 1000;
 
 export default function QuotePopup({ bookId, chapterId, chapterTitle, chapterIndex }) {
   const { user } = useAuth();
@@ -29,6 +31,11 @@ export default function QuotePopup({ bookId, chapterId, chapterTitle, chapterInd
   const [saved, setSaved] = useState(false);
   const popupRef = useRef(null), generation = useRef(0), closeTimer = useRef(null);
   const lastSelection = useRef(null);
+  // Window position the reader dragged to, relative to where it opens; reset for each new selection.
+  const dragOffset = useRef({ x: 0, y: 0 });
+  const reposition = useRef(() => {});
+  const [tooLong, setTooLong] = useState(0);
+  const tooLongTimer = useRef(null);
   const [checkQuote] = useLazyQuery(CHECK_QUOTE_EXISTS, { fetchPolicy: 'network-only' });
   const [createQuote, { loading: creating }] = useMutation(CREATE_QUOTE_MUTATION, { update: invalidateQuoteLists });
   const [repostQuote, { loading: reposting }] = useMutation(REPOST_QUOTE_MUTATION, { update: invalidateQuoteLists });
@@ -70,14 +77,19 @@ export default function QuotePopup({ bookId, chapterId, chapterTitle, chapterInd
       if (previous?.text === text && previous.start === range.startContainer && previous.end === range.endContainer && previous.startOffset === range.startOffset && previous.endOffset === range.endOffset) return;
       lastSelection.current = { text, start: range.startContainer, end: range.endContainer, startOffset: range.startOffset, endOffset: range.endOffset };
       const rect = range.getBoundingClientRect();
-      clearTimeout(closeTimer.current); setSaved(false); setNote(''); setSpoiler(false);
+      clearTimeout(closeTimer.current);
+      // Over the limit: warn and keep the window closed instead of opening a form that cannot be saved.
+      if (text.length > MAX_QUOTE_LENGTH) {
+        generation.current++; setPopup({ visible: false }); setTooLong(text.length);
+        clearTimeout(tooLongTimer.current); tooLongTimer.current = setTimeout(() => setTooLong(0), 8000);
+        return;
+      }
+      setTooLong(0); dragOffset.current = { x: 0, y: 0 };
+      setSaved(false); setNote(''); setSpoiler(false);
       setPopup({ visible: true, text, x: rect.left + rect.width / 2, y: rect.top, bottom: rect.bottom ?? rect.top + 20,
         source: source.dataset.chapterId ? { chapterId: source.dataset.chapterId, chapterTitle: source.dataset.chapterTitle, chapterIndex: Number(source.dataset.chapterIndex) } : { chapterId, chapterTitle, chapterIndex },
         location: { startOffset: range.startOffset, endOffset: range.endOffset } });
-      if (text.length > 1000) {
-        generation.current++; setChecking(false); setExisting(null); setCheckFailed(true);
-        setError('En fazla 1000 karakter seçebilirsiniz. Seçimi kısaltın.');
-      } else check(text, visibility);
+      check(text, visibility);
     };
     const scheduleSelection = event => {
       if (popupRef.current?.contains(event.target) || popupRef.current?.contains(document.activeElement)) return;
@@ -99,7 +111,7 @@ export default function QuotePopup({ bookId, chapterId, chapterTitle, chapterInd
     // Selection checks are scoped by the current book and visibility.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [bookId, chapterId, chapterTitle, chapterIndex, visibility, checkQuote]);
-  useEffect(() => () => { generation.current++; clearTimeout(closeTimer.current); }, []);
+  useEffect(() => () => { generation.current++; clearTimeout(closeTimer.current); clearTimeout(tooLongTimer.current); }, []);
   useLayoutEffect(() => {
     const element = popupRef.current;
     if (!element || !popup.visible) return;
@@ -113,11 +125,19 @@ export default function QuotePopup({ bookId, chapterId, chapterTitle, chapterInd
       const { width, height } = element.getBoundingClientRect();
       const viewportLeft = window.visualViewport?.offsetLeft || 0;
       const viewportWidth = window.visualViewport?.width || window.innerWidth;
-      const left = Math.max(viewportLeft + 8, Math.min(popup.x - width / 2, viewportLeft + viewportWidth - width - 8));
+      const clampLeft = value => Math.max(viewportLeft + 8, Math.min(value, viewportLeft + viewportWidth - width - 8));
+      const clampTop = value => Math.max(topBoundary, Math.min(value, viewportBottom - height - 8));
+      const baseLeft = clampLeft(popup.x - width / 2);
       const above = popup.y - height - 10;
-      const top = window.innerWidth <= 768 ? Math.max(topBoundary, viewportBottom - height - 8) : above >= topBoundary ? above : Math.max(topBoundary, Math.min(popup.bottom + 10, viewportBottom - height - 8));
+      const baseTop = window.innerWidth <= 768 ? Math.max(topBoundary, viewportBottom - height - 8) : above >= topBoundary ? above : Math.max(topBoundary, Math.min(popup.bottom + 10, viewportBottom - height - 8));
+      const left = clampLeft(baseLeft + dragOffset.current.x), top = clampTop(baseTop + dragOffset.current.y);
+      // Keep the stored offset inside the viewport so dragging back responds at once.
+      dragOffset.current = { x: left - baseLeft, y: top - baseTop };
       element.style.left = `${left}px`; element.style.top = `${top}px`;
+      // The pointer at the selection is wrong once the window was moved away.
+      element.classList.toggle('is-moved', dragOffset.current.x !== 0 || dragOffset.current.y !== 0);
     };
+    reposition.current = position;
     position();
     window.addEventListener('resize', position);
     window.visualViewport?.addEventListener('resize', position);
@@ -132,8 +152,28 @@ export default function QuotePopup({ bookId, chapterId, chapterTitle, chapterInd
     };
   });
 
+  function startDrag(event) {
+    if (event.button > 0 || event.target.closest('button:not(.quote-popup-drag)')) return;
+    event.preventDefault();
+    const start = { x: event.clientX, y: event.clientY, offset: { ...dragOffset.current } };
+    const move = moveEvent => {
+      dragOffset.current = { x: start.offset.x + moveEvent.clientX - start.x, y: start.offset.y + moveEvent.clientY - start.y };
+      reposition.current();
+    };
+    const end = () => { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', end); window.removeEventListener('pointercancel', end); };
+    window.addEventListener('pointermove', move); window.addEventListener('pointerup', end); window.addEventListener('pointercancel', end);
+  }
+  function moveWithKeys(event) {
+    const step = event.shiftKey ? 64 : 24;
+    const delta = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] }[event.key];
+    if (!delta) return;
+    event.preventDefault();
+    dragOffset.current = { x: dragOffset.current.x + delta[0], y: dragOffset.current.y + delta[1] };
+    reposition.current();
+  }
+
   function close() {
-    generation.current++; lastSelection.current = null; clearTimeout(closeTimer.current); setPopup({ visible: false }); window.getSelection()?.removeAllRanges();
+    generation.current++; lastSelection.current = null; dragOffset.current = { x: 0, y: 0 }; clearTimeout(closeTimer.current); setPopup({ visible: false }); window.getSelection()?.removeAllRanges();
   }
   async function save() {
     if (!user) {
@@ -151,18 +191,24 @@ export default function QuotePopup({ bookId, chapterId, chapterTitle, chapterInd
     } catch (failure) { setError(failure.message.includes('QUOTE_EXISTS:') ? 'Bu alıntı seçtiğiniz görünürlükle zaten kaydedilmiş.' : failure.message); }
   }
 
-  if (!popup.visible) return null;
+  const warning = tooLong > 0 && !popup.visible && <div className="quote-length-warning" role="alert">
+    <p><strong>Seçim çok uzun.</strong> {tooLong.toLocaleString('tr-TR')} karakter seçtin; bir alıntı en fazla {MAX_QUOTE_LENGTH.toLocaleString('tr-TR')} karakter olabilir. Seçimi kısaltıp tekrar dene.</p>
+    <button type="button" className="quote-popup-btn ghost" onClick={() => setTooLong(0)} aria-label="Uyarıyı kapat"><Close fontSize="small" /></button>
+  </div>;
+  if (!popup.visible) return warning || null;
   const duplicateOwned = existing && (visibility === 'PRIVATE' || existing.user?.id === user?.id);
   const reposted = existing?.repostedBy?.includes(user?.id);
   const busy = creating || reposting;
   return <div ref={popupRef} className="quote-popup" style={{ left: `${popup.x}px`, top: `${popup.y}px` }} role="dialog" aria-label="Alıntı kaydet" aria-describedby="reader-quote-selection">
-    <div className="quote-popup-actions"><strong>Alıntı kaydet</strong><button type="button" className="quote-popup-btn ghost" onClick={close} aria-label="Alıntı penceresini kapat"><Close fontSize="small" /></button></div>
+    <div className="quote-popup-actions quote-popup-handle" onPointerDown={startDrag}>
+      <button type="button" className="quote-popup-drag" aria-label="Alıntı penceresini taşı" title="Sürükleyerek veya ok tuşlarıyla taşı" onKeyDown={moveWithKeys}><DragIndicator fontSize="small" /></button>
+      <strong>Alıntı kaydet</strong><button type="button" className="quote-popup-btn ghost" onClick={close} aria-label="Alıntı penceresini kapat"><Close fontSize="small" /></button></div>
     {saved ? <div className="quote-popup-saved" role="status"><Check fontSize="small" />{visibility === 'PRIVATE' ? 'Özel alıntı kaydedildi!' : 'Alıntı kaydedildi!'}</div> : <>
       <blockquote id="reader-quote-selection" className="quote-selection-preview">{popup.text}</blockquote>
-      <QuoteVisibility value={visibility} disabled={busy || popup.text.length > 1000} id="reader-quote-visibility" onChange={value => { setVisibility(value); check(popup.text, value); }} />
+      <QuoteVisibility value={visibility} disabled={busy} id="reader-quote-visibility" onChange={value => { setVisibility(value); check(popup.text, value); }} />
       {checking && <p role="status">Alıntı kontrol ediliyor…</p>}
       {error && <p role="alert">{error}</p>}
-      {checkFailed && popup.text.length <= 1000 && <button type="button" className="quote-popup-btn" onClick={() => check(popup.text, visibility)}>Yeniden kontrol et</button>}
+      {checkFailed && <button type="button" className="quote-popup-btn" onClick={() => check(popup.text, visibility)}>Yeniden kontrol et</button>}
       {duplicateOwned || reposted ? <p>Bu alıntı zaten kayıtlı. <Link to="/profile">Profilimdeki alıntılar</Link></p> : <>
         {existing && <p className="quote-popup-existing-info"><Repeat fontSize="small" /> Bu alıntı <UserProfileLink user={existing.user}>@{existing.user?.username}</UserProfileLink> tarafından paylaşılmış. Yeniden paylaşabilir veya “Sadece ben” seçerek özel kaydedebilirsin.</p>}
         <MentionInput className="quote-note-input" aria-label={existing ? 'Yeniden paylaşım notu' : 'Alıntı notu'} placeholder="Not ekle... (isteğe bağlı)" value={note} onChange={event => setNote(event.target.value)} rows={2} disabled={busy} />

@@ -381,12 +381,14 @@ const BookDetailPage = ({ resolvedId } = {}) => {
                    <button
                      type="button"
                      id="book-save" onClick={handleSave}
-                     className={`book-icon-action${isSaved ? ' is-active' : ''}`}
-                     aria-label={isSaved ? 'Kayıtlılardan çıkar' : 'Kitaplığıma kaydet'}
+                     className={`book-icon-action book-icon-action--labelled${isSaved ? ' is-active' : ''}`}
+                     aria-label={isSaved ? 'Kaydedildi, kayıtlılardan çıkar' : 'Kitaplığıma kaydet'}
                      aria-pressed={isSaved}
                      title={isSaved ? 'Kayıtlılardan çıkar' : 'Kitaplığıma kaydet'}
                    >
+                     {/* Testte yalnız ikon yorum düğmesi sanıldı; görünür etiket bunu önler. */}
                      {isSaved ? <Bookmark aria-hidden="true" /> : <BookmarkBorder aria-hidden="true" />}
+                     <span aria-hidden="true">{isSaved ? 'Kaydedildi' : 'Kaydet'}</span>
                    </button>
                    {book.status !== 'DRAFT' && <BookShareButton book={book} variant="ghost" />}
                    <BookFollowButton bookId={book.id} />

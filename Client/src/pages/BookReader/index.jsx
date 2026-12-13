@@ -4,7 +4,7 @@ import { isChapterLocked, chapterLengthLabel } from '../../utils/chapterVisibili
 import { bookPath, readerPath } from '../../utils/publicPaths';
 import { useRegistration, useRestoredRegistration } from '../../hooks/useRegistration';
 import { RegistrationCard } from '../../components/Registration/RegistrationPrompt';
-import React, { useState, useEffect, useRef, useMemo } from 'react';
+import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import { useQuery, useMutation } from '@apollo/client';
 import { 
@@ -34,6 +34,9 @@ import { useReaderProgress } from '../../hooks/useReaderProgress';
 import { useReaderImmersive } from '../../hooks/useReaderImmersive';
 import { chapterFolio, runningHead } from '../../utils/readerFolio';
 
+// Remembered once the reader closes the quote tip, so it opens by itself only on the first visit.
+const QUOTE_HELP_KEY = 'betik:quote-help-seen';
+
 const BookReaderContent = ({ resolvedId, resolvedChapterId } = {}) => {
   const params = useParams();
   const bookId = resolvedId || params.bookId;
@@ -55,7 +58,21 @@ const BookReaderContent = ({ resolvedId, resolvedChapterId } = {}) => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const sidebarRef = useRef(null);
   const menuButtonRef = useRef(null);
-  const [quoteHelpOpen, setQuoteHelpOpen] = useState(true);
+  // The quote tip opens under its button by itself only on the first reading visit.
+  const [quoteHelpOpen, setQuoteHelpOpen] = useState(() => { try { return localStorage.getItem(QUOTE_HELP_KEY) !== '1'; } catch { return false; } });
+  const quoteHelpRef = useRef(null);
+  const closeQuoteHelp = useCallback(() => {
+    setQuoteHelpOpen(false);
+    try { localStorage.setItem(QUOTE_HELP_KEY, '1'); } catch { /* storage blocked */ }
+  }, []);
+  useEffect(() => {
+    if (!quoteHelpOpen) return undefined;
+    const outside = event => { if (!quoteHelpRef.current?.contains(event.target)) closeQuoteHelp(); };
+    const escape = event => { if (event.key === 'Escape') closeQuoteHelp(); };
+    document.addEventListener('pointerdown', outside);
+    document.addEventListener('keydown', escape);
+    return () => { document.removeEventListener('pointerdown', outside); document.removeEventListener('keydown', escape); };
+  }, [quoteHelpOpen, closeQuoteHelp]);
   const immersive = useReaderImmersive({ escapeEnabled: !sidebarOpen });
 
   useEffect(() => {
@@ -349,25 +366,20 @@ const BookReaderContent = ({ resolvedId, resolvedChapterId } = {}) => {
         <div className="reader-controls">
           {isCompact && <button ref={menuButtonRef} type="button" className="reader-chapters-toggle" aria-controls="reader-chapters"
             aria-expanded={sidebarOpen} onClick={() => setSidebarOpen(true)}>Bölümler ({chapters.length})</button>}
-          <button
-            className="control-btn"
-            onClick={() => navigate(bookPath(book || { id: bookId }))}
-            title="Kitaba dön"
-          >
-            <ArrowBack />
-          </button>
           {immersive.available && <button type="button" className="reader-immersive-toggle" aria-pressed={immersive.active}
             onClick={immersive.active ? immersive.exit : immersive.enter}>{immersive.active ? 'Tam ekrandan çık' : 'Tam ekran'}</button>}
-          <button type="button" className="reader-quote-help-toggle" aria-expanded={quoteHelpOpen} aria-controls="reader-quote-help" onClick={() => setQuoteHelpOpen(value => !value)}>Alıntı nasıl eklenir?</button>
-        </div>
-
-        {quoteHelpOpen && <aside id="reader-quote-help" className="reader-quote-help" aria-label="Alıntı ekleme ipucu">
-          <div><strong>Beğendiğiniz satırları saklayın</strong>
-            <p>Bilgisayarda metni fareyle seçin. Telefonda bir kelimeye basılı tutup seçim tutamaçlarını sürükleyin. 10–1000 karakter seçtiğinizde alıntı penceresi açılır; not ve görünürlük seçerek kaydedebilirsiniz.</p>
-            {!user && <p>Alıntı kaydetmek için giriş yapmalısınız.</p>}
+          <div className="reader-quote-help-anchor" ref={quoteHelpRef}>
+            <button type="button" className="reader-quote-help-toggle" aria-expanded={quoteHelpOpen} aria-controls="reader-quote-help"
+              onClick={() => (quoteHelpOpen ? closeQuoteHelp() : setQuoteHelpOpen(true))}>Alıntı nasıl eklenir?</button>
+            {quoteHelpOpen && <aside id="reader-quote-help" className="reader-quote-help" aria-label="Alıntı ekleme ipucu">
+              <div><strong>Beğendiğiniz satırları saklayın</strong>
+                <p>Bilgisayarda metni fareyle seçin. Telefonda bir kelimeye basılı tutup seçim tutamaçlarını sürükleyin. 10–1000 karakter seçtiğinizde alıntı penceresi açılır; not ve görünürlük seçerek kaydedebilirsiniz.</p>
+                {!user && <p>Alıntı kaydetmek için giriş yapmalısınız.</p>}
+              </div>
+              <button type="button" aria-label="Alıntı ipucunu kapat" onClick={closeQuoteHelp}>×</button>
+            </aside>}
           </div>
-          <button type="button" aria-label="Alıntı ipucunu kapat" onClick={() => setQuoteHelpOpen(false)}>×</button>
-        </aside>}
+        </div>
         {!currentChapter.isHidden && !locked && chapterReady && (
           <QuotePopup key={chapterId} bookId={bookId} chapterId={currentChapter.id}
             chapterTitle={currentChapter.title} chapterIndex={currentChapterIndex} />

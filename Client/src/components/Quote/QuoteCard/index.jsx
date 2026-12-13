@@ -217,13 +217,17 @@ const QuoteCard = ({ quote, showBookSource = true }) => {
     <blockquote className="quote-card-text">{displayQuote.text}</blockquote>
     
     {showSpoiler && (
-      <div className="spoiler-overlay" onClick={() => setSpoilerRevealed(true)}>
-        <span className="spoiler-icon">⚠️</span>
+      <button type="button" className="spoiler-overlay" onClick={() => setSpoilerRevealed(true)} aria-label="Sürprizbozan içeriyor, alıntıyı göster">
+        <span className="spoiler-icon" aria-hidden="true">⚠️</span>
         <span className="spoiler-label">Sürprizbozan içeriyor</span>
         <span className="spoiler-hint">Görmek için tıkla</span>
-      </div>
+      </button>
     )}
   </div>
+  {/* Açılan sürprizbozan tekrar gizlenebilir. */}
+  {quote.isSpoiler && spoilerRevealed && (
+    <button type="button" className="spoiler-rehide" onClick={() => setSpoilerRevealed(false)}>Sürprizbozanı gizle</button>
+  )}
 
   <FormatQuote className="quote-card-icon close" />
 </div>

@@ -1044,3 +1044,22 @@ html.reader-immersive .navigation-bar { display: none; }
 /* Alıntı ipucu normal görünümün parçasıdır; tam ekranda metnin önünü kapatmasın (çıkınca geri gelir). */
 .book-reader.is-immersive .reader-quote-help,
 .book-reader.is-immersive .reader-quote-help-toggle { display: none; }
+
+/* Alıntı ipucu: butonun hemen altında açılan küçük pencere (sayfanın üstünde değil) */
+.reader-quote-help-anchor { position: relative; }
+.book-reader .reader-quote-help {
+  position: absolute; top: calc(100% + 8px); right: 0; z-index: 120;
+  width: min(24rem, calc(100vw - 1.5rem)); max-width: none; margin: 0;
+}
+.book-reader .reader-quote-help::before {
+  content: ""; position: absolute; top: -7px; right: 1.5rem; width: 12px; height: 12px;
+  background: var(--paper-raised); border-left: 1px solid var(--rule-strong); border-top: 1px solid var(--rule-strong);
+  transform: rotate(45deg);
+}
+@media (max-width: 640px) {
+  .reader-quote-help-anchor { flex: 1 1 auto; position: static; }
+  .reader-quote-help-anchor .reader-quote-help-toggle { width: 100%; }
+  .book-reader .reader-controls { position: sticky; }
+  .book-reader .reader-quote-help { left: 0.75rem; right: 0.75rem; width: auto; margin: 0; }
+  .book-reader .reader-quote-help::before { display: none; }
+}

@@ -216,7 +216,8 @@ test('the first screen carries the read, support and save actions with the blurb
   expect(within(hero).getByRole('link', { name: 'Kitabı Oku' })).toBeInTheDocument();
   expect(within(hero).getByRole('link', { name: 'Destek Ol' })).toBeInTheDocument();
   expect(within(hero).getByRole('button', { name: 'Beğen' })).toBeInTheDocument();
-  expect(within(hero).getByRole('button', { name: 'Kitaplığıma kaydet' })).toBeInTheDocument();
+  // O4: the save button carries a visible word so it is not mistaken for comments.
+  expect(within(hero).getByRole('button', { name: 'Kitaplığıma kaydet' })).toHaveTextContent('Kaydet');
   expect(within(hero).getByText('Kısa tanıtım.')).toBeInTheDocument();
   expect(within(hero).getByText('14 Mart 2026')).toBeInTheDocument();
   expect(within(hero).queryByRole('link', { name: 'Devamını oku' })).not.toBeInTheDocument();
