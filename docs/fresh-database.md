@@ -7,7 +7,7 @@ production ayarları ve önceki bölüm müziği çalışması korunur.
 
 - Başlangıç betiği sınıflandırma verilerini çağırmıyordu. Eser biçimi ve tür
   zorunlu olduğu için yeni kitap oluşturulamıyor, tür tercihleri de seçilemiyordu.
-  Yerel seed artık 27 biçim, 45 tür, 46 anlatım özelliği, 4 hedef kitle ve 7
+  Yerel seed artık 27 biçim, 46 tür, 46 anlatım özelliği, 6 hedef kitle ve 7
   içerik uyarısını kanonik tanımlardan hazırlar.
 - Rozet tanımları yalnız ayrı bir CLI betiğinde bulunuyordu. Puan verilse de
   rozet kazanılamıyordu. Ortak başlangıç servisi 10 rozeti ekler.
