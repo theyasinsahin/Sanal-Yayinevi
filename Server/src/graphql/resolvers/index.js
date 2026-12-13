@@ -5,6 +5,7 @@ import adminResolvers from './admin.js';
 import classificationResolvers from './classification.js';
 import catalogResolvers from './catalog.js';
 import followRequestResolvers from './followRequest.js';
+import userBlockResolvers from './userBlock.js';
 import socialShareResolvers from './socialShare.js';
 import printedBookResolvers from './printedBook.js';
 import printedReadingResolvers from './printedReading.js';
@@ -49,6 +50,7 @@ export default [
     printedReadingResolvers,
     readingShelfResolvers,
     followRequestResolvers,
+    userBlockResolvers,
     communityResolvers,
     mobileAppResolvers,
     userResolvers,

@@ -4,6 +4,7 @@ import { useMutation } from '@apollo/client';
 import { Save } from '@mui/icons-material';
 import { Button } from '../../UI/Button';
 import { UPDATE_PRIVACY_SETTINGS_MUTATION } from '../../../graphql/mutations/user';
+import BlockedUsersList from '../../Block/BlockedUsersList';
 
 const MESSAGE_OPTIONS = [
   { value: 'everyone',   label: 'Herkes',          sub: 'Tüm kullanıcılar size mesaj gönderebilir.' },
@@ -155,6 +156,8 @@ const PrivacySettings = ({ profile, onUpdate, showToast }) => {
           ))}
         </div>
       </div>
+
+      <BlockedUsersList showToast={showToast} />
 
       {dirty && (
         <div className="settings-actions">
