@@ -23,6 +23,7 @@
     "seed:books": "node src/scripts/seedBook.js",
     "migrate:points": "node src/scripts/migratePoints.js",
     "migrate:classification": "node src/scripts/migrateClassification.js",
+    "classification:reference": "node src/scripts/syncClassificationReference.js",
     "catalog:printed": "node src/scripts/importPrintedCatalog.js",
     "catalog:curate": "node src/scripts/curatePrintedCatalog.js",
     "users:username-keys": "node src/scripts/backfillUsernameKeys.js"

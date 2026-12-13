@@ -46,3 +46,25 @@
 @media (max-width: 640px) { .classification-group { padding: 0.75rem; } .classification-options { gap: 0.65rem; } .classification-detail dl { grid-template-columns: 1fr; } .classification-detail dd { margin-bottom: 0.5rem; } }
 .classification-editor__head { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; margin: -1.1rem -1.1rem 1rem; padding: 0.75rem 1.1rem; border-bottom: 1px solid var(--rule); border-radius: var(--radius-lg) var(--radius-lg) 0 0; background: var(--paper-light); }
 .classification-editor__head strong { font-family: var(--font-display); color: var(--wine); }
+
+.genre-picker { position: relative; display: flex; flex-direction: column; gap: 0.6rem; }
+.genre-picker__toggle {
+  display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; width: 100%; min-height: 44px; padding: 0.55rem 0.85rem;
+  border: 1px solid var(--rule-strong); border-radius: var(--radius-md); background: var(--paper-light); color: var(--ink); font: inherit; cursor: pointer; text-align: left;
+}
+.genre-picker__toggle::after { content: '▾'; flex: none; color: var(--ink-muted); }
+.genre-picker__toggle[aria-expanded='true']::after { content: '▴'; }
+.genre-picker__toggle:hover:not(:disabled) { border-color: var(--wine); }
+.genre-picker__toggle:focus-visible, .genre-picker__chip:focus-visible { outline: 2px solid var(--wine); outline-offset: 2px; }
+.genre-picker__summary { margin-left: auto; color: var(--ink-muted); font-size: 0.85rem; }
+.genre-picker__chips { list-style: none; display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0; padding: 0; }
+.genre-picker__chip {
+  display: inline-flex; align-items: center; gap: 0.35rem; min-height: 32px; padding: 0.2rem 0.65rem; border: 1px solid var(--wine);
+  border-radius: var(--radius-full); background: var(--wine-soft); color: var(--wine); font: inherit; font-size: 0.85rem; cursor: pointer;
+}
+.genre-picker__panel {
+  display: flex; flex-direction: column; gap: 0.75rem; padding: 0.9rem; border: 1px solid var(--rule-strong); border-radius: var(--radius-md);
+  background: var(--paper-raised); box-shadow: var(--shadow-lg); max-height: min(28rem, 70vh); overflow-y: auto;
+}
+.genre-picker__empty { margin: 0; color: var(--ink-muted); font-size: 0.85rem; }
+@media (max-width: 768px) { .genre-picker__chip { min-height: 40px; } }

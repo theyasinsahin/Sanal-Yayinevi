@@ -110,7 +110,9 @@ test('author settings use real genres and send only supported fields', async () 
   fireEvent.click(screen.getByRole('button', { name: 'Yazar' }));
   expect(screen.queryByText('Yayınevlerine Görün')).not.toBeInTheDocument();
   expect(screen.queryByText('Varsayılan Kitap Dili')).not.toBeInTheDocument();
-  expect(await screen.findByLabelText('Roman')).toBeChecked();
+  expect(await screen.findByRole('button', { name: 'Roman türünü kaldır' })).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: /Tür ve konu seç/ }));
+  expect(screen.getByLabelText('Roman')).toBeChecked();
   expect(screen.getByRole('progressbar', { name: 'Haftalık yazma hedefi' })).toHaveAttribute('value', '40');
   fireEvent.change(screen.getByLabelText('Haftalık Kelime Hedefi'), { target: { value: '200' } });
   fireEvent.click(screen.getByRole('button', { name: 'Kaydet' }));

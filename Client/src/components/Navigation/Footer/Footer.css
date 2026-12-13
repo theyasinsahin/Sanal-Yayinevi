@@ -282,3 +282,12 @@
   .footer-grid { grid-template-columns: 1fr 1fr; gap: 2rem 1.5rem; }
   .footer-bottom { flex-direction: column; align-items: flex-start; }
 }
+
+.store-links { list-style: none; display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 1rem 0 0; padding: 0; }
+.store-link {
+  display: inline-flex; align-items: center; min-height: 40px; padding: 0.4rem 0.9rem; border: 1px solid var(--rule-strong);
+  border-radius: var(--radius-sm); color: inherit; font-family: var(--font-ui); font-size: 0.85rem; text-decoration: none;
+}
+.store-link:hover { border-color: var(--wine); color: var(--wine); }
+.store-link:focus-visible { outline: 2px solid var(--wine); outline-offset: 2px; }
+@media (max-width: 768px) { .store-link { min-height: 44px; } }

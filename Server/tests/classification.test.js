@@ -14,7 +14,7 @@ import Term from '../src/models/classificationTerm.js';
 import User from '../src/models/user.js';
 import Chapter from '../src/models/chapter.js';
 import Preference from '../src/models/userPreference.js';
-import { validateClassification, seedClassification, normalizeTag, searchTags } from '../src/services/classificationService.js';
+import { validateClassification, seedClassification, normalizeTag, searchTags, previewClassificationReference } from '../src/services/classificationService.js';
 import { migrateClassification, rollbackClassification } from '../src/services/classificationMigration.js';
 import { getBookFeed } from '../src/services/bookCatalogService.js';
 
@@ -32,7 +32,7 @@ test('all initial options exist and genres are grouped independently from format
   const result = await execute('{ getClassificationOptions { formats { slug } genres { slug group } narrativeFeatures { slug } targetAudiences { slug } contentWarnings { slug } } }');
   expect(result.errors).toBeUndefined();
   const options = result.data.getClassificationOptions;
-  expect(options.formats).toHaveLength(27); expect(options.genres).toHaveLength(45); expect(options.narrativeFeatures).toHaveLength(46);
+  expect(options.formats).toHaveLength(27); expect(options.genres).toHaveLength(46); expect(options.narrativeFeatures).toHaveLength(46);
   expect(options.formats.map(item => item.slug)).toEqual(expect.arrayContaining(['resimli-kitap', 'etkinlik-kitabi', 'rehber', 'atlas', 'fotograf-kitabi']));
   expect(options.narrativeFeatures.map(item => item.slug)).toEqual(expect.arrayContaining(['cerceve-anlati', 'bilinc-akisi', 'gorsel-anlatim']));
   expect(options.genres.some(genre => genre.slug === 'roman')).toBe(false);
@@ -162,3 +162,33 @@ test('the default migration CLI creates only a report, with no database writes o
     await rmdir(directory);
   }
 }, 40000);
+
+describe('reference data for audiences and the Tarif genre', () => {
+  const audiences = async () => (await Term.find({ kind: 'AUDIENCE' }).sort({ sortOrder: 1 }).lean()).map(term => [term.slug, term.name]);
+  test('audiences come in the agreed order and Tarif is a knowledge genre', async () => {
+    expect(await audiences()).toEqual([['cocuk', 'Çocuk'], ['cocuk-genc', 'Çocuk–Genç'], ['genc', 'Genç'], ['genc-yetiskin', 'Genç Yetişkin'], ['yetiskin', 'Yetişkin'], ['genel-okur', 'Herkes']]);
+    expect(await Genre.findOne({ slug: 'tarif' }).lean()).toMatchObject({ name: 'Tarif', group: 'KNOWLEDGE', isActive: true });
+  });
+
+  test('an older database is brought up to date, books keep their audience, and running again changes nothing', async () => {
+    const old = await Term.findOne({ kind: 'AUDIENCE', slug: 'genel-okur' });
+    await Term.deleteMany({ kind: 'AUDIENCE', slug: { $in: ['cocuk-genc', 'genc-yetiskin'] } });
+    await Genre.deleteOne({ slug: 'tarif' });
+    await Term.updateOne({ _id: old._id }, { name: 'Genel Okur', sortOrder: 3 });
+    const book = await Book.create({ title: 'Eski', authorId: author._id, status: 'WRITING', description: 'x', targetAudienceId: old._id });
+    const plan = await previewClassificationReference();
+    expect(plan.map(change => `${change.action}:${change.slug}`)).toEqual(expect.arrayContaining(['create:cocuk-genc', 'create:genc-yetiskin', 'rename:genel-okur', 'reorder:genel-okur', 'create:tarif']));
+    expect(await Term.countDocuments({ kind: 'AUDIENCE' })).toBe(4);
+    await seedClassification();
+    expect((await audiences()).map(([slug]) => slug)).toEqual(['cocuk', 'cocuk-genc', 'genc', 'genc-yetiskin', 'yetiskin', 'genel-okur']);
+    expect((await Term.findById(old._id)).name).toBe('Herkes');
+    expect(String((await Book.findById(book._id)).targetAudienceId)).toBe(String(old._id));
+    expect(await previewClassificationReference()).toEqual([]);
+  });
+
+  test('a name an administrator chose for an audience is not overwritten', async () => {
+    await Term.updateOne({ kind: 'AUDIENCE', slug: 'genel-okur' }, { name: 'Tüm Okurlar' });
+    await seedClassification();
+    expect((await Term.findOne({ kind: 'AUDIENCE', slug: 'genel-okur' })).name).toBe('Tüm Okurlar');
+  });
+});

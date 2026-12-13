@@ -33,7 +33,7 @@ const policies = {
   sendRegistrationCode: [5, 15 * 60000, 3], register: [15, 15 * 60000, 5],
   forgotPassword: [5, 15 * 60000, 3], resetPassword: [10, 15 * 60000],
   changePassword: [10, 15 * 60000], changeEmail: [10, 15 * 60000],
-  verifySessionAccessCode: [10, 15 * 60000],
+  verifySessionAccessCode: [10, 15 * 60000], sendSuggestion: [5, 15 * 60000],
   checkUsernameAvailability: [60, 10 * 60000],
   startPrintCheckout: [15, 60000], runPrintMaintenance: [2, 60000],
 };

@@ -37,6 +37,20 @@ input ContactMessageInput {
   website: String
 }
 
+enum SuggestionCategory {
+  FEATURE
+  BOOK
+  PROBLEM
+  OTHER
+}
+
+input SuggestionInput {
+  category: SuggestionCategory!
+  message: String!
+  email: String
+  website: String
+}
+
 input NewsletterSubscriptionInput {
   email: String!
   consent: Boolean!
@@ -55,6 +69,7 @@ extend type Query {
 
 extend type Mutation {
   sendContactMessage(input: ContactMessageInput!): Status!
+  sendSuggestion(input: SuggestionInput!): Status!
   subscribeNewsletter(input: NewsletterSubscriptionInput!): Status!
   manageNewsletter(token: String!, action: NewsletterAction!): Status!
 }

@@ -93,3 +93,9 @@ a.community-card:hover, a.community-card:focus-visible { transform: translateY(-
   .community-document section { padding: 1.25rem 1rem; }
 }
 @media (prefers-reduced-motion: reduce) { a.community-card:hover, a.community-card:focus-visible { transform: rotate(var(--tilt)); } }
+
+.community-suggest { margin-top: 3rem; padding-top: 2rem; border-top: 1px solid var(--rule); scroll-margin-top: 5rem; }
+.community-suggest h2 { margin: 0 0 0.5rem; }
+.community-suggest > p { margin: 0 0 1.25rem; color: var(--ink-muted); }
+.community-suggest select { width: 100%; padding: 0.8rem; border: 1px solid var(--rule-strong); border-radius: var(--radius-md); background: var(--paper-light); color: var(--ink); font: inherit; }
+.community-suggest textarea { min-height: 140px; }

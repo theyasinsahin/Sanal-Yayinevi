@@ -6,7 +6,7 @@ export const MY_PRINTED_READING = gql`
   }
 `;
 export const SAVE_PRINTED_READING = gql`
-  mutation SavePrintedReading($bookId: ID!, $rating: Int!, $review: String) {
+  mutation SavePrintedReading($bookId: ID!, $rating: Float!, $review: String) {
     savePrintedBookReading(bookId: $bookId, rating: $rating, review: $review) { id userId rating review readAt updatedAt }
   }
 `;

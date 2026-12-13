@@ -12,6 +12,26 @@ export function normalizeTag(value) {
   if (name.length < 2 || name.length > 50 || !/^[\p{L}\p{N}\p{M} '#+.-]+$/u.test(name)) throw new Error('Etiketler 2–50 karakter olmalı; harf, rakam ve basit noktalama içermelidir.');
   return { name, normalizedName: name.toLocaleLowerCase('tr-TR') };
 }
+// "Genel Okur" became "Herkes"; only the untouched old name is renamed so an administrator's own wording stays.
+const renamedAudiences = { 'genel-okur': 'Genel Okur' };
+
+/** What `seedClassification` would change for audiences and the "Tarif" genre, without writing anything. */
+export async function previewClassificationReference() {
+  const changes = [];
+  for (const [sortOrder, [slug, name]] of classificationSeed.AUDIENCE.entries()) {
+    const term = await Term.findOne({ kind: 'AUDIENCE', slug }).lean();
+    if (!term) changes.push({ action: 'create', kind: 'AUDIENCE', slug, name, sortOrder });
+    else {
+      if (term.sortOrder !== sortOrder) changes.push({ action: 'reorder', kind: 'AUDIENCE', slug, from: term.sortOrder, to: sortOrder });
+      if (renamedAudiences[slug] && term.name === renamedAudiences[slug]) changes.push({ action: 'rename', kind: 'AUDIENCE', slug, from: term.name, to: name });
+    }
+  }
+  const [slug, name] = classificationSeed.KNOWLEDGE.find(([code]) => code === 'tarif');
+  const genre = await Genre.findOne({ $or: [{ slug }, { name }] }).lean();
+  if (!genre) changes.push({ action: 'create', kind: 'GENRE', slug, name });
+  else if (genre.slug !== slug) changes.push({ action: 'conflict', kind: 'GENRE', slug, name, existingSlug: genre.slug });
+  return changes;
+}
 export async function seedClassification() {
   const now = new Date();
   for (const [kind, entries] of Object.entries(classificationSeed)) {
@@ -22,6 +42,10 @@ export async function seedClassification() {
         if (existing && existing.slug !== slug) throw new Error(`Sınıflandırma kodu çakışması: ${name}. Mevcut kod değiştirilmedi; yönetici incelemesi gerekli.`);
         if (existing?.classificationVersion === 1) continue;
         await Genre.updateOne(existing ? { _id: existing._id } : { slug }, { $set: { slug, classificationVersion: 1, group: kind }, $setOnInsert: { name, isActive: true, sortOrder, hexColor: '#6b7280', createdAt: now, updatedAt: now } }, { upsert: true, timestamps: false });
+      } else if (kind === 'AUDIENCE') {
+        // Audience order matters in the menus, so it is kept in step with the list above on every run.
+        await Term.updateOne({ kind, slug }, { $set: { sortOrder }, $setOnInsert: { kind, slug, name, isActive: true, createdAt: now, updatedAt: now } }, { upsert: true, timestamps: false });
+        if (renamedAudiences[slug]) await Term.updateOne({ kind, slug, name: renamedAudiences[slug] }, { $set: { name } }, { timestamps: false });
       } else await Term.updateOne({ kind, slug }, { $setOnInsert: { kind, slug, name, isActive: true, sortOrder, createdAt: now, updatedAt: now } }, { upsert: true, timestamps: false });
     }
   }

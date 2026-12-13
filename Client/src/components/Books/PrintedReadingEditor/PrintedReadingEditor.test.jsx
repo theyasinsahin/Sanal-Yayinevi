@@ -16,7 +16,7 @@ test('marking a printed book read saves the selected rating and comment and beco
   const result = jest.fn(() => ({ data: { savePrintedBookReading: record } }));
   show([mine(null), { request: { query: SAVE_PRINTED_READING, variables: { bookId: 'book', rating: 4, review: record.review } }, result }]);
   const submit = await screen.findByRole('button', { name: 'Okudum, kitaplığıma ekle' });
-  fireEvent.change(screen.getByRole('combobox', { name: 'Puanınız (5 üzerinden)' }), { target: { value: '4' } });
+  fireEvent.click(screen.getByRole('radio', { name: '4 yıldız' }));
   fireEvent.change(screen.getByLabelText('Kitap hakkındaki yorumunuz (isteğe bağlı)'), { target: { value: record.review } });
   fireEvent.click(submit); fireEvent.click(submit);
   expect(await screen.findByRole('button', { name: 'Değerlendirmeyi güncelle' })).toBeInTheDocument();
@@ -27,13 +27,23 @@ test('marking a printed book read saves the selected rating and comment and beco
 test('a prior rating and review can be edited without adding a second book', async () => {
   show([mine(record), { request: { query: SAVE_PRINTED_READING, variables: { bookId: 'book', rating: 5, review: '' } }, result: { data: { savePrintedBookReading: { ...record, rating: 5, review: '' } } } }]);
   await screen.findByRole('button', { name: 'Değerlendirmeyi güncelle' });
-  await waitFor(() => expect(screen.getByRole('combobox')).toHaveValue('4'));
+  await waitFor(() => expect(screen.getByRole('radio', { name: '4 yıldız' })).toBeChecked());
   expect(screen.getByLabelText('Kitap hakkındaki yorumunuz (isteğe bağlı)')).toHaveValue(record.review);
-  fireEvent.change(screen.getByRole('combobox'), { target: { value: '5' } });
+  fireEvent.click(screen.getByRole('radio', { name: '5 yıldız' }));
   fireEvent.change(screen.getByLabelText('Kitap hakkındaki yorumunuz (isteğe bağlı)'), { target: { value: '' } });
   fireEvent.click(screen.getByRole('button', { name: 'Değerlendirmeyi güncelle' }));
   expect(await screen.findByText(/Değerlendirmeniz kaydedildi/)).toBeInTheDocument();
-  expect(screen.getByRole('combobox')).toHaveValue('5');
+  expect(screen.getByRole('radio', { name: '5 yıldız' })).toBeChecked();
+});
+
+test('half stars can be given and are saved as such', async () => {
+  const half = { ...record, rating: 3.5 };
+  show([mine(null), { request: { query: SAVE_PRINTED_READING, variables: { bookId: 'book', rating: 3.5, review: '' } }, result: { data: { savePrintedBookReading: half } } }]);
+  await screen.findByRole('button', { name: 'Okudum, kitaplığıma ekle' });
+  fireEvent.click(screen.getByRole('radio', { name: '3,5 yıldız' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Okudum, kitaplığıma ekle' }));
+  expect(await screen.findByText(/Değerlendirmeniz kaydedildi/)).toBeInTheDocument();
+  expect(screen.getByRole('radio', { name: '3,5 yıldız' })).toBeChecked();
 });
 
 test('removing a read record resets the form and permits adding it again', async () => {
@@ -41,7 +51,7 @@ test('removing a read record resets the form and permits adding it again', async
   fireEvent.click(await screen.findByRole('button', { name: 'Okuduklarımdan kaldır' }));
   expect(await screen.findByText('Kitap okuduklarınızdan kaldırıldı.')).toBeInTheDocument();
   expect(screen.getByRole('button', { name: 'Okudum, kitaplığıma ekle' })).toBeInTheDocument();
-  expect(screen.getByRole('combobox')).toHaveValue('');
+  expect(screen.getAllByRole('radio').every(radio => radio.getAttribute('aria-checked') === 'false')).toBe(true);
 });
 
 test('guests see a registration invitation without private queries or editing controls', () => {
@@ -52,7 +62,7 @@ test('guests see a registration invitation without private queries or editing co
 
 test('an API failure keeps the draft and lets the user retry', async () => {
   show([mine(record), { request: { query: SAVE_PRINTED_READING, variables: { bookId: 'book', rating: 4, review: record.review } }, error: new Error('Kaydedilemedi.') }]);
-  await waitFor(() => expect(screen.getByRole('combobox')).toHaveValue('4'));
+  await waitFor(() => expect(screen.getByRole('radio', { name: '4 yıldız' })).toBeChecked());
   fireEvent.click(await screen.findByRole('button', { name: 'Değerlendirmeyi güncelle' }));
   expect(await screen.findByRole('alert')).toHaveTextContent('Kaydedilemedi.');
   expect(screen.getByLabelText('Kitap hakkındaki yorumunuz (isteğe bağlı)')).toHaveValue(record.review);
