@@ -8,7 +8,7 @@ import BookDetail from './index';
 import { GET_BOOK_DETAIL } from '../../graphql/queries/book';
 import { GET_COMMENTS_BY_BOOK_ID } from '../../graphql/queries/comment';
 import { GET_BOOK_VIEWER } from '../../graphql/queries/user';
-import { GET_QUOTES_BY_BOOK } from '../../graphql/queries/quote';
+import { GET_QUOTES_BY_BOOK, GET_BOOK_TOP_QUOTES } from '../../graphql/queries/quote';
 import { GET_SOCIAL_SHARE } from '../../graphql/socialShare';
 import { UPDATE_BOOK_STATUS_MUTATION } from '../../graphql/mutations/book';
 
@@ -18,13 +18,14 @@ jest.mock('../../components/Layout/MainLayout', () => ({ MainLayout: ({ children
 jest.mock('../../components/Books/BookFollowButton', () => () => null);
 jest.mock('../../components/Books/BackersSection', () => () => null);
 jest.mock('../../components/Comments/CommentList', () => () => null);
-jest.mock('../../components/Quote/QuoteCard', () => () => null);
+jest.mock('../../components/Quote/QuoteCard', () => ({ quote }) => <p data-testid="quote-card">{quote.text}</p>);
 jest.mock('../../components/Messaging/ShareModal', () => ({ __esModule: true, default: ({ attachedBookId, currentUserId }) => <div role="dialog" aria-label="Betik mesajı">{attachedBookId} / {currentUserId}</div> }));
 jest.mock('@mui/icons-material', () => Object.fromEntries(['ArrowBack', 'FavoriteBorder', 'Favorite', 'BookmarkBorder', 'Bookmark', 'MenuBook', 'Edit', 'Delete', 'CardGiftcard', 'Comment', 'CheckCircle', 'Error', 'Info', 'Close', 'Warning'].map(name => [name, () => null])));
 
 const baseBook = { id: 'book-1', kind: 'DIGITAL', title: 'Paylaşılacak kitap', description: 'Kitabın tanıtım metni.', status: 'WRITING', authorId: 'author', author: { id: 'author', username: 'author', fullName: 'Yazar' }, chapters: [], likedBy: [], stats: { likes: 0 }, pageCount: 200, imageUrl: '', tags: [], commentCount: 0 };
-let book;
+let book, topQuotes;
 beforeEach(() => {
+  topQuotes = { top: { total: 0, items: [] }, all: { total: 0 } };
   book = baseBook;
   localStorage.clear();
   window.scrollTo = jest.fn();
@@ -33,6 +34,7 @@ beforeEach(() => {
     if (document === GET_BOOK_DETAIL) return { data: { getBookById: book }, loading: false, refetch: jest.fn() };
     if (document === GET_COMMENTS_BY_BOOK_ID) return { data: { getCommentsByBookId: [] }, refetch: jest.fn() };
     if (document === GET_QUOTES_BY_BOOK) return { data: { getQuotesByBook: [] }, refetch: jest.fn() };
+    if (document === GET_BOOK_TOP_QUOTES) return { data: topQuotes, loading: false };
     if (document === GET_BOOK_VIEWER) return { data: { getUserById: { id: 'reader', role: 'USER', savedBooks: [] } } };
     return jest.requireActual('@apollo/client').useQuery(document, options);
   });
@@ -179,7 +181,7 @@ test('the contents list marks restricted chapters with the reader labels', () =>
     { id: 'c3', title: 'Gizli bölüm', pageCount: 4, isHidden: true, canReadContent: false, accessStatus: 'HIDDEN' },
   ] };
   show();
-  const contents = screen.getByRole('region', { name: 'İçindekiler' });
+  const contents = screen.getByRole('region', { name: 'İçindekiler · 3 bölüm' });
   expect(within(contents).getAllByRole('listitem')).toHaveLength(3);
   expect(within(contents).getByText('12 s.')).toBeInTheDocument();
   expect(within(contents).queryByText('0 s.')).not.toBeInTheDocument();
@@ -234,4 +236,32 @@ test('an unknown publish date is omitted instead of printing a placeholder', () 
   book = { ...baseBook, publishDate: null };
   show();
   expect(screen.queryByText('Bilinmiyor')).not.toBeInTheDocument();
+});
+
+test('the book page shows its three most liked quotes and links to all of them', () => {
+  topQuotes = { top: { total: 4, items: ['Bir', 'İki', 'Üç'].map((text, index) => ({ id: `q${index}`, text })) }, all: { total: 5 } };
+  show();
+  const section = screen.getByRole('region', { name: 'Alıntılar' });
+  expect(within(section).getAllByTestId('quote-card').map(card => card.textContent)).toEqual(['Bir', 'İki', 'Üç']);
+  expect(within(section).getByRole('link', { name: 'Tümünü gör (5)' })).toHaveAttribute('href', '/quotes/book/book-1');
+  expect(useQuery).toHaveBeenCalledWith(GET_BOOK_TOP_QUOTES, expect.objectContaining({ variables: { bookId: 'book-1' } }));
+});
+
+test('a book without quotes invites the reader to add the first one', () => {
+  show();
+  const section = screen.getByRole('region', { name: 'Alıntılar' });
+  expect(section).toHaveTextContent('Henüz alıntı yok.');
+  expect(within(section).queryByRole('link', { name: /Tümünü gör/ })).not.toBeInTheDocument();
+});
+
+test('the chapter count appears beside the page count and in the contents heading', () => {
+  book = { ...baseBook, chapters: [{ id: 'c1', title: 'Bir', wordCount: 5 }, { id: 'c2', title: 'İki', wordCount: 5 }] };
+  show();
+  expect(screen.getByRole('link', { name: '2' })).toHaveAttribute('href', '#icindekiler');
+  expect(screen.getByRole('heading', { name: 'İçindekiler · 2 bölüm' })).toBeInTheDocument();
+});
+
+test('following the book has its own row under the reading actions', () => {
+  show();
+  expect(within(screen.getByRole('region', { name: 'Kitabın başlık sayfası' })).getByText('Yeni bölüm eklenince bildirim al.')).toBeInTheDocument();
 });

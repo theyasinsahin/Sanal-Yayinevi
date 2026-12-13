@@ -8,7 +8,7 @@ import { useAuth } from '../../../context/AuthContext';
 import './BookFollowButton.css';
 import { useRegistration, useRestoredRegistration } from '../../../hooks/useRegistration';
 
-const BookFollowButton = ({ bookId }) => {
+const BookFollowButton = ({ bookId, prominent = false }) => {
   const { user } = useAuth();
   const requestRegistration = useRegistration();
   const restored = useRestoredRegistration('follow', { bookId });
@@ -42,9 +42,11 @@ const BookFollowButton = ({ bookId }) => {
   return (
     <button
       ref={buttonRef}
-      className={`book-follow-btn ${isFollowing ? 'following' : ''}`}
+      type="button"
+      className={`book-follow-btn${prominent ? ' book-follow-btn--prominent' : ''}${isFollowing ? ' following' : ''}`}
       onClick={handleToggle}
       disabled={loading}
+      aria-pressed={isFollowing}
       title={isFollowing ? 'Kitabı takip etmeyi bırak' : 'Kitabı takip et — yeni bölümlerde bildirim al'}
     >
       {isFollowing 

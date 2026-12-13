@@ -431,3 +431,10 @@
 /* Kaydet: ikon + görünür etiket (yorum ikonuyla karışmasın) */
 .book-icon-action.book-icon-action--labelled,
 .detail-title-page .book-icon-action.book-icon-action--labelled { width: auto; gap: 0.4rem; padding: 0 0.85rem 0 0.7rem; font: 600 var(--fs-small) var(--font-ui); }
+/* Kitabı takip et: okuma eylemlerinin altında kendi satırı */
+.detail-follow-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.75rem; width: 100%; }
+.detail-follow-hint { font-family: var(--font-ui); font-size: var(--fs-small); color: var(--ink-soft); }
+.meta-link { color: inherit; text-decoration: underline; text-decoration-color: var(--rule-strong); text-underline-offset: 3px; }
+.meta-link:hover { color: var(--wine); }
+.detail-contents-count { font-family: var(--font-ui); font-size: 0.7em; font-weight: 500; color: var(--ink-soft); }
+#icindekiler { scroll-margin-top: calc(var(--navbar-height) + 1rem); }
