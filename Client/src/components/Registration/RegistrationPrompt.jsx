@@ -7,6 +7,7 @@ const messages = {
   read: ['Hikâyeye devam et', 'Sonraki bölümleri okumak için ücretsiz hesap oluştur.'],
   save: ['Bu kitabı kitaplığında sakla', 'Kitaplarını bir arada tutmak için ücretsiz hesap oluştur.'],
   follow: ['Yeni bölümlerden haberdar ol', 'Kitabı takip etmek için ücretsiz hesap oluştur.'],
+  bell: ['Yazarın haberlerini kaçırma', 'Zili açıp yeni kitap ve bölümlerden haberdar olmak için ücretsiz hesap oluştur.'],
   like: ['Beğenini paylaş', 'Beğenmek için ücretsiz hesap oluştur.'],
   comment: ['Sohbete katıl', 'Yorumunu paylaşmak için ücretsiz hesap oluştur.'],
   quote: ['Beğendiğin satırları sakla', 'Alıntılarını kaydetmek için ücretsiz hesap oluştur.'],

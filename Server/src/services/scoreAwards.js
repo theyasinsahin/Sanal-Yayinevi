@@ -8,14 +8,30 @@ import { publishScoreUpdate } from './scoreUpdates.js';
 
 export const initializeScores = () => Promise.all([UserScore.init(), PointEvent.init(), Badge.init(), UserBadge.init(), Notification.init()]);
 
+async function notifyPoints({ userId, points, message, meta, group, session }) {
+  if (group) {
+    const increments = Object.fromEntries(Object.entries({ ...meta, points }).filter(([, value]) => typeof value === 'number').map(([key, value]) => [`meta.${key}`, value]));
+    const merged = await Notification.findOneAndUpdate({ userId, type: 'POINTS_EARNED', isRead: false, 'meta.group': group.key },
+      { $inc: increments }, { new: true, session }).exec();
+    if (merged) {
+      await Notification.updateOne({ _id: merged._id }, { $set: { title: `+${merged.meta.points} Puan!`, message: group.message(merged.meta) } }, { session }).exec();
+      return;
+    }
+  }
+  await Notification.create([{ userId, type: 'POINTS_EARNED', title: `+${points} Puan!`, message, icon: '⭐',
+    meta: { ...meta, points, ...(group ? { group: group.key } : {}) } }], { session });
+}
+
 export async function awardPoints(userId, points, action, options = {}) {
-  const { stat, amount = 1, sourceId, message, meta = {}, session: existingSession } = options;
+  // `group` merges repeated awards of one kind (reading minutes) into the reader's unread notification of
+  // that kind, so a reading session shows "+7 Puan!" once instead of seven separate "+1 Puan!" entries.
+  const { stat, amount = 1, sourceId, message, meta = {}, session: existingSession, group } = options;
   const operation = async session => {
     if (sourceId && await PointEvent.exists({ userId, action, sourceId }).session(session)) return UserScore.findOne({ userId }).session(session).exec();
     await PointEvent.create([{ userId, points, action, ...(sourceId ? { sourceId: String(sourceId) } : {}) }], { session });
     const increments = { totalPoints: points, ...(stat ? { [`stats.${stat}`]: amount } : {}) };
     const score = await UserScore.findOneAndUpdate({ userId }, { $inc: increments }, { upsert: true, new: true, session }).exec();
-    await Notification.create([{ userId, type: 'POINTS_EARNED', title: `+${points} Puan!`, message, icon: '⭐', meta: { ...meta, points } }], { session });
+    await notifyPoints({ userId, points, message, meta, group, session });
     const badges = await Badge.find().session(session).exec();
     for (const badge of badges) {
       if ((score.stats[badge.condition.stat] || 0) < badge.condition.threshold) continue;

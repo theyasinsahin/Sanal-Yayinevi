@@ -2,6 +2,7 @@
 import bcrypt from 'bcryptjs';
 import { notifyUser } from './notificationService.js';
 import { notifyMentions } from './mentionService.js';
+import { notifyAuthorSubscribers } from './authorSubscriptionService.js';
 import { inactiveUserIds } from '../utils/activeUsers.js';
 import Session from '../models/session.js';
 import SessionEntry from '../models/sessionEntry.js';
@@ -115,6 +116,14 @@ export const createSession = async (userId, input) => {
   await session.save();
 
   await mentionSession(userId, session, session.description);
+
+  // Only open rooms are announced; followers-only and private rooms are not public.
+  if (type === 'OPEN') {
+    User.findById(userId).select('username fullName').lean()
+      .then(author => notifyAuthorSubscribers(userId, 'publicRoom', { subjectId: session.id, title: `${author?.fullName || author?.username || 'Bir yazar'} yeni bir oda açtı`,
+        message: `"${session.title}" odası herkese açık.`, meta: { sessionId: String(session.id) } }))
+      .catch(error => console.error('Yazar zili bildirimi gönderilemedi:', error.message));
+  }
 
   return Session.findById(session._id).populate('createdBy', 'username fullName profilePicture');
 };

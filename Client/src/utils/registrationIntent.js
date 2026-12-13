@@ -3,7 +3,7 @@ import { progressStorageKey } from './readerProgress';
 const KEY = 'betik:registration-intent';
 export const REGISTRATION_PROMPT = 'betik:registration-prompt';
 const TTL = 30 * 60 * 1000;
-const actions = new Set(['read', 'save', 'follow', 'like', 'comment-like', 'comment', 'reply', 'paragraph-comment', 'quote', 'quote-comment', 'repost', 'bookmark', 'recommendations', 'printed-reading']);
+const actions = new Set(['read', 'save', 'follow', 'like', 'comment-like', 'comment', 'reply', 'paragraph-comment', 'quote', 'quote-comment', 'repost', 'bookmark', 'recommendations', 'printed-reading', 'bell']);
 
 export function safeReturnTo(value) {
   if (typeof value !== 'string' || value.length > 2048 || !value.startsWith('/') || /[\\\s]/.test(value) || [...value].some(char => char.charCodeAt(0) < 32) || value.startsWith('//')) return null;

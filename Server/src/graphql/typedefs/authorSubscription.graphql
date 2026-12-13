@@ -1,0 +1,44 @@
+enum ChapterBellMode {
+  ALL
+  SELECTED
+  NONE
+}
+
+"The reader's bell for one author: which events send a notification."
+type AuthorSubscription {
+  id: ID!
+  authorId: ID!
+  author: User
+  newBook: Boolean!
+  newChapter: ChapterBellMode!
+  campaign: Boolean!
+  publicRoom: Boolean!
+  "Books whose new chapters are announced when newChapter is SELECTED."
+  chapterBookIds: [ID!]!
+  "Published books of the author, for choosing which books' chapters to follow."
+  books: [BellBook!]!
+}
+
+type BellBook {
+  id: ID!
+  title: String!
+}
+
+input AuthorSubscriptionInput {
+  newBook: Boolean
+  newChapter: ChapterBellMode
+  campaign: Boolean
+  publicRoom: Boolean
+  chapterBookIds: [ID!]
+}
+
+type Query {
+  myAuthorSubscription(authorId: ID!): AuthorSubscription
+  myAuthorSubscriptions: [AuthorSubscription!]!
+}
+
+type Mutation {
+  subscribeToAuthor(authorId: ID!): AuthorSubscription!
+  updateAuthorSubscription(authorId: ID!, input: AuthorSubscriptionInput!): AuthorSubscription!
+  unsubscribeFromAuthor(authorId: ID!): Boolean!
+}

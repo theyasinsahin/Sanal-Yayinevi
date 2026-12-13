@@ -374,3 +374,39 @@
 @media (prefers-reduced-motion: reduce) {
   .profile-tab { transition: none; }
 }
+
+.followed-book-unfollow {
+  display: block;
+  width: 100%;
+  margin-top: 0.6rem;
+  min-height: 36px;
+  padding: 0.35rem 0.6rem;
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius-sm);
+  background: var(--paper-raised);
+  color: var(--ink-muted);
+  font-family: var(--font-ui);
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+.followed-book-unfollow:hover { border-color: var(--danger); color: var(--danger); }
+.followed-book-unfollow:focus-visible { outline: 2px solid var(--wine); outline-offset: 2px; }
+@media (max-width: 768px) { .followed-book-unfollow { min-height: 44px; } }
+
+.followed-book-unfollow {
+  display: block;
+  width: 100%;
+  margin-top: 0.6rem;
+  min-height: 36px;
+  padding: 0.35rem 0.6rem;
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius-sm);
+  background: var(--paper-raised);
+  color: var(--ink-muted);
+  font-family: var(--font-ui);
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+.followed-book-unfollow:hover { border-color: var(--danger); color: var(--danger); }
+.followed-book-unfollow:focus-visible { outline: 2px solid var(--wine); outline-offset: 2px; }
+@media (max-width: 768px) { .followed-book-unfollow { min-height: 44px; } }

@@ -74,6 +74,19 @@ test('digital publication and completion remain separate and never create a camp
   expect(published.writingStatus).toBe('COMPLETED'); expect(await models.FundingCampaign.countDocuments()).toBe(0);
   await expect(bookResolvers.Mutation.updateBookStatus(null, { bookId: book.id, status: 'FUNDING', fundingTarget: 1 }, context(user))).rejects.toThrow('onaylı');
 });
+test('opening a campaign tells readers who rang the bell for the author', async () => {
+  const AuthorSubscription = (await import('../src/models/authorSubscription.js')).default;
+  await AuthorSubscription.create({ subscriberId: reader._id, authorId: user._id });
+  await AuthorSubscription.create({ subscriberId: other._id, authorId: user._id, events: { campaign: false } });
+  const opened = await campaign();
+  let notices = [];
+  for (let attempt = 0; attempt < 20 && !notices.length; attempt++) { notices = await Notification.find({ type: 'AUTHOR_CAMPAIGN' }).lean(); if (!notices.length) await new Promise(resolve => setTimeout(resolve, 50)); }
+  expect(notices).toHaveLength(1);
+  expect(String(notices[0].userId)).toBe(reader.id);
+  expect(notices[0]).toMatchObject({ title: 'author bir basım kampanyası başlattı', message: '"Basım Romanı" için destek kampanyası açıldı.' });
+  expect(notices[0].meta).toMatchObject({ campaignId: opened.id, bookId: book.id });
+});
+
 test('only the author can apply; approval needs a current admin and complete declarations/files', async () => {
   await expect(applications.saveApplication(context(other), applicationInput())).rejects.toThrow('yazar');
   await expect(applications.saveApplication(context(user), { ...applicationInput(), declarations: { copyright: true } })).rejects.toThrow('koşulları');

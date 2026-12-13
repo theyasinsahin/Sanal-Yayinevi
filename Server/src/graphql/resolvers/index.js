@@ -28,11 +28,13 @@ import commonResolvers from "./common.js";
 import paragraphCommentResolvers from "./paragraphComment.js";
 import bookmarkResolvers from "./bookmark.js";
 import bookFollowResolvers from "./bookFollow.js";
+import authorSubscriptionResolvers from './authorSubscription.js';
 
 
 // Tüm resolver modüllerini bir dizi içine koyup gönderiyoruz.
 // schema.js içindeki mergeResolvers bunları otomatik birleştirecek.
 export default [
+    authorSubscriptionResolvers,
     mentionResolvers,
     chapterMusicResolvers,
     publisherResolvers,
