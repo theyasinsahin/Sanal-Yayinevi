@@ -3,8 +3,9 @@ import CompactNumber from '../../UI/CompactNumber';
 import { bookPath } from '../../../utils/publicPaths';
 import React, { lazy, Suspense, useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { useQuery } from '@apollo/client';
+import { useMutation, useQuery } from '@apollo/client';
 import { 
+  Favorite,
   FavoriteBorder, 
   Pages, 
   Visibility as EyeIcon, 
@@ -14,6 +15,8 @@ import {
 } from '@mui/icons-material';
 
 import { GET_BOOK_CARD } from '../../../graphql/queries/book';
+import { LIKE_BOOK_MUTATION } from '../../../graphql/mutations/book';
+import { useRegistration } from '../../../hooks/useRegistration';
 import { getOptimizedImage } from '../../../utils/ImageUtils';
 import { useAuth } from '../../../context/AuthContext';
 
@@ -38,6 +41,9 @@ const BookCard = ({ book: bookProp, bookId, skeleton, reason }) => {
   const { user } = useAuth();
   const [shareOpen, setShareOpen] = useState(false);
   const [messageOpen, setMessageOpen] = useState(false);
+  const [likeError, setLikeError] = useState(false);
+  const requestRegistration = useRegistration();
+  const [likeBook, { loading: liking }] = useMutation(LIKE_BOOK_MUTATION);
 
   const { data: bookData, loading: bookLoading, error: bookError } = useQuery(GET_BOOK_CARD, {
     variables: { id: bookId },
@@ -83,6 +89,21 @@ const BookCard = ({ book: bookProp, bookId, skeleton, reason }) => {
   const handleBookClick = () => navigate(bookPath(book), {
     state: { catalogReturn: ['/feed', '/printed-books'].includes(location.pathname) ? location.pathname + location.search : undefined },
   });
+
+  // The heart likes the book without opening it. Guests are sent to sign up and come back to the book.
+  const handleLikeClick = async event => {
+    event.stopPropagation();
+    if (!user) { requestRegistration({ action: 'like', bookId: id, returnTo: bookPath(book) }); return; }
+    const liked = book.likedByViewer === true;
+    const likes = stats?.likes || 0;
+    setLikeError(false);
+    try {
+      await likeBook({
+        variables: { bookId: id },
+        optimisticResponse: { likeBook: { __typename: 'Book', id, publicPath: book.publicPath || null, likedBy: null, likedByViewer: !liked, stats: { __typename: 'BookStats', likes: Math.max(0, likes + (liked ? -1 : 1)), views: stats?.views || 0 } } },
+      });
+    } catch { setLikeError(true); }
+  };
 
   const handleShareClick = (e) => {
     e.stopPropagation(); // kartın navigate'ini tetikleme
@@ -153,10 +174,17 @@ const BookCard = ({ book: bookProp, bookId, skeleton, reason }) => {
               <CommentIcon className="stat-icon" />
               <CompactNumber value={commentCount} label="yorum" />
             </div>
-            <div className="stat-item" title="Beğeniler">
+            {status !== 'DRAFT' ? <button type="button" className={`stat-item book-card-like-btn${book.likedByViewer ? ' is-liked' : ''}`}
+              aria-pressed={book.likedByViewer === true} disabled={liking}
+              aria-label={`${title} kitabını ${book.likedByViewer ? 'beğenmekten vazgeç' : 'beğen'}`}
+              title={likeError ? 'Beğeni kaydedilemedi, tekrar deneyin' : book.likedByViewer ? 'Beğendin' : 'Beğen'}
+              onClick={handleLikeClick}>
+              {book.likedByViewer ? <Favorite className="stat-icon" /> : <FavoriteBorder className="stat-icon" />}
+              <CompactNumber value={stats?.likes} label="beğeni" />
+            </button> : <div className="stat-item" title="Beğeniler">
               <FavoriteBorder className="stat-icon" />
               <CompactNumber value={stats?.likes} label="beğeni" />
-            </div>
+            </div>}
 
             {/* Sosyal paylaşım ve mevcut Betik mesajlaşması */}
             {(status !== 'DRAFT' || user) && (

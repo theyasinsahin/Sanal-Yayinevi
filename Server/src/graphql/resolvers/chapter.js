@@ -10,6 +10,7 @@ import { digitalState } from '../../services/print/applicationService.js';
 import { assertContentAccess } from '../../utils/printedBooks.js';
 import { cleanRichText } from '../../security/richText.js';
 import { canReadBook } from '../../utils/bookAccess.js';
+import { assertBookEditable } from '../../services/bookEditLock.js';
 
 async function visibleChapters(chapters, context = {}) {
   const books = await getLoaders(context).books.loadMany(chapters.map(chapter => chapter.bookId));
@@ -49,6 +50,7 @@ export default {
   if (String(book.authorId) !== user._id.toString() && user.role !== 'ADMIN') {
     throw new Error("Yetkiniz yok.");
   }
+  await assertBookEditable(book._id);
 
   const chapter = await ChapterService.createChapter({
     bookId,
@@ -87,6 +89,7 @@ export default {
             if (book.authorId.toString() !== user._id.toString() && user.role !== 'ADMIN') {
                 throw new Error("Yetkiniz yok.");
             }
+            await assertBookEditable(book._id);
 
             return ChapterService.updateChapter(chapterId, {
                 ...(title && { title }),
@@ -107,6 +110,7 @@ export default {
             if (chapter.authorId.toString() !== user._id.toString() && user.role !== 'ADMIN') {
                 throw new Error("Yetkiniz yok.");
             }
+            await assertBookEditable(chapter.bookId);
 
             return ChapterService.deleteChapter(id);
         }

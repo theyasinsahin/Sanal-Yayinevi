@@ -59,9 +59,35 @@ export async function awardPoints(userId, points, action, options = {}) {
   }
 }
 
+/**
+ * Takes back the points an action earned when its source is removed (a deleted chapter), so creating and deleting
+ * the same thing cannot farm points. Recorded as its own negative event: period leaderboards, which add up events,
+ * drop with it. Badges already earned are kept. Runs once per source; nothing happens if no points were awarded.
+ */
+export async function revokePoints(userId, action, sourceId, { stat } = {}) {
+  if (!userId || !sourceId) return null;
+  const reversal = `${action}Revoked`;
+  await initializeScores();
+  const operation = async session => {
+    const original = await PointEvent.findOne({ userId, action, sourceId: String(sourceId) }).session(session).lean();
+    if (!original || await PointEvent.exists({ userId, action: reversal, sourceId: String(sourceId) }).session(session)) return null;
+    await PointEvent.create([{ userId, points: -original.points, action: reversal, sourceId: String(sourceId) }], { session });
+    return UserScore.findOneAndUpdate({ userId }, { $inc: { totalPoints: -original.points, ...(stat ? { [`stats.${stat}`]: -1 } : {}) } }, { new: true, session }).exec();
+  };
+  try {
+    const score = await mongoose.connection.transaction(operation);
+    if (score) await publishScoreUpdate(userId);
+    return score;
+  } catch (error) {
+    if (error.code === 11000) return null;
+    throw error;
+  }
+}
+
 export const onQuoteCreated = (userId, sourceId) => awardPoints(userId, 10, 'quote', { stat: 'quotesCreated', sourceId: sourceId && String(sourceId), message: 'Alıntı yaptığın için puan kazandın.' });
 export const onCommentCreated = (userId, sourceId) => awardPoints(userId, 5, 'comment', { stat: 'commentsCreated', sourceId: sourceId && String(sourceId), message: 'Yorum yaptığın için puan kazandın.' });
 export const onRepostCreated = (userId, sourceId) => awardPoints(userId, 3, 'repost', { stat: 'repostsCreated', sourceId: sourceId && String(sourceId), message: 'Alıntıyı yeniden paylaştığın için puan kazandın.' });
 export const onBookPublished = (userId, sourceId) => awardPoints(userId, 50, 'publish', { stat: 'booksPublished', sourceId: sourceId && String(sourceId), message: 'Kitap yayınladığın için puan kazandın.' });
 export const onChapterAdded = (userId, sourceId) => awardPoints(userId, 15, 'chapter', { stat: 'chaptersAdded', sourceId: sourceId && String(sourceId), message: 'Bölüm eklediğin için puan kazandın.' });
+export const onChapterDeleted = (userId, sourceId) => revokePoints(userId, 'chapter', sourceId, { stat: 'chaptersAdded' });
 export const onSessionEntryAdded = (userId, sourceId) => awardPoints(userId, 5, 'sessionEntry', { stat: 'sessionEntriesCreated', sourceId: sourceId && String(sourceId), message: 'Oturuma katkı sağladığın için puan kazandın.' });

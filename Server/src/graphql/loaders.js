@@ -32,6 +32,17 @@ export function createLoaders() {
     }, { cacheKeyFn: recordId, maxBatchSize: 100 }),
     bookCampaigns: new DataLoader(latestBookCampaigns, { cacheKeyFn: recordId, maxBatchSize: 100 }),
     users: byId(User), books: byId(Book), chapters: byId(Chapter), quotes: byId(Quote), genres: byId(Genre), classificationTerms: byId(ClassificationTerm), inactiveIds,
+    // Keys are `${viewerId}:${bookId}`: which of these books the signed-in reader has liked (book cards' heart).
+    viewerLikes: new DataLoader(async keys => {
+      const byViewer = new Map();
+      for (const key of keys) { const [viewer, book] = key.split(':'); if (!byViewer.has(viewer)) byViewer.set(viewer, []); byViewer.get(viewer).push(book); }
+      const liked = new Set();
+      for (const [viewer, books] of byViewer) {
+        const records = await Book.find({ _id: { $in: books }, likedBy: viewer }).select('_id').lean();
+        for (const record of records) liked.add(`${viewer}:${record._id}`);
+      }
+      return keys.map(key => liked.has(key));
+    }, { maxBatchSize: 100 }),
     commentCounts: new DataLoader(async ids => {
       const counts = await Comment.aggregate([
         { $match: { bookId: { $in: ids.map(id => new Comment.base.Types.ObjectId(String(id))) }, isDeleted: false, userId: { $nin: await inactiveIds() } } },

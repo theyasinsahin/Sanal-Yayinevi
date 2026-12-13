@@ -69,7 +69,8 @@ const Leaderboard = ({ variant = 'page' }) => {
   const entries = data?.getLeaderboard || [];
   const userRank = rankData?.getUserRank;
   const headingId = `leaderboard-title-${variant}`;
-  const showPodium = !loading && entries.length >= 3;
+  // The top three stand on the podium (also when fewer than three have points); the list starts at fourth place.
+  const showPodium = !loading && entries.length > 0;
   const listEntries = showPodium ? entries.slice(3) : entries;
 
   return (
@@ -100,7 +101,7 @@ const Leaderboard = ({ variant = 'page' }) => {
 
       {showPodium && (
         <ol className="leaderboard-podium" aria-label="İlk üç">
-          {PODIUM_ORDER.map(rank => {
+          {PODIUM_ORDER.filter(rank => entries[rank - 1]).map(rank => {
             const entry = entries[rank - 1];
             return (
               <li key={entry.user?.id} className={`podium-item podium-item--${rank}`}>

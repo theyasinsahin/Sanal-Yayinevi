@@ -19,20 +19,7 @@
   border-left-width: 3px;
 }
 
-/* The bookmarked paragraph is tinted, so it is clear which paragraph the bookmark marks. */
-.paragraph-block.has-bookmark .paragraph-content {
-  background: var(--ember-soft);
-  border-radius: var(--radius-sm);
-  box-shadow: 0 0 0 6px var(--ember-soft);
-}
-
-/* Hovering or focusing a bookmark button previews which paragraph it applies to (the one above). */
-.paragraph-block:has(.paragraph-bookmark-btn:not(.active):hover) .paragraph-content,
-.paragraph-block:has(.paragraph-bookmark-btn:not(.active):focus-visible) .paragraph-content {
-  background: color-mix(in srgb, var(--ember-soft) 55%, transparent);
-  border-radius: var(--radius-sm);
-  box-shadow: 0 0 0 6px color-mix(in srgb, var(--ember-soft) 55%, transparent);
-}
+/* The bookmark is marked by the left rule and the "Burada kaldın" line only; the paragraph keeps its own background. */
 
 .paragraph-block:focus-visible { outline: 2px solid var(--ember); outline-offset: 4px; }
 
@@ -49,7 +36,17 @@
   font-size: 0.78rem;
   color: var(--ember-deep);
   font-weight: 700;
-  margin-bottom: 8px;
+  margin-right: auto;
+}
+
+/* Bookmark sits at the start of the paragraph: indicator on the left, button on the right. */
+.paragraph-bookmark-row {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 4px;
+  min-height: 28px;
+  margin-bottom: 2px;
 }
 
 .paragraph-action-row {

@@ -2,7 +2,7 @@ import 'dotenv/config';
 import mongoose from 'mongoose';
 import { previewClassificationReference, seedClassification } from '../services/classificationService.js';
 
-// Brings the audience values and the "Tarif" genre of a live database in line with src/data/classification.js.
+// Brings the audience values, the "Tarif" genre and the starter tags of a live database in line with src/data/classification.js.
 // Safe to run again: it only adds what is missing, fixes audience order and renames the untouched "Genel Okur".
 // Dry run by default; pass --apply to write.
 const args = process.argv.slice(2);

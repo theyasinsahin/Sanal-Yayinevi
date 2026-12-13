@@ -169,13 +169,31 @@ const ParagraphRenderer = ({
             onKeyDown={(e) => handleKeyDown(e, segment.index)}
             aria-label={isBookmarked ? `Ayraç: ${segment.index + 1}. paragraf, kaldığın yer` : undefined}
           >
-            {/* Ayraç göstergesi: işaretli paragrafın hemen üstünde, paragrafın kendisi de vurgulanır. */}
-            {isBookmarked && (
-              <div className="paragraph-bookmark-indicator">
-                <Bookmark fontSize="inherit" aria-hidden="true" />
-                <span>Ayraç · Burada kaldın</span>
-              </div>
-            )}
+            {/* Ayraç paragrafın başında: okumadığın paragrafta kalırsın. Yorum ise sonda: okuduğun paragrafa yorum yaparsın. */}
+            {(onSetBookmark || isBookmarked) && <div className="paragraph-bookmark-row" onTouchEnd={(e) => e.stopPropagation()}>
+              {isBookmarked && (
+                <div className="paragraph-bookmark-indicator">
+                  <Bookmark fontSize="inherit" aria-hidden="true" />
+                  <span>Ayraç · Burada kaldın</span>
+                </div>
+              )}
+              {/* Ayraç butonu */}
+              {onSetBookmark && (
+                <button
+                  type="button"
+                  className={`paragraph-bookmark-btn ${isBookmarked ? 'active' : ''}`}
+                  onClick={() => isBookmarked ? onRemoveBookmark?.() : onSetBookmark(segment.index)}
+                  aria-label={isBookmarked ? 'Bu paragraftaki ayracı kaldır' : 'Ayracı bu paragrafa koy'}
+                  title={isBookmarked ? 'Bu paragraftaki ayracı kaldır' : 'Ayracı bu paragrafa koy'}
+                >
+                  {isBookmarked 
+                    ? <Bookmark fontSize="inherit" aria-hidden="true" /> 
+                    : <BookmarkBorder fontSize="inherit" aria-hidden="true" />
+                  }
+                  <span className="paragraph-bookmark-label">{isBookmarked ? 'Ayracı kaldır' : 'Ayraç koy'}</span>
+                </button>
+              )}
+            </div>}
 
             {/* Paragraf içeriği */}
             <div
@@ -199,23 +217,6 @@ const ParagraphRenderer = ({
               className="paragraph-action-row"
               onTouchEnd={(e) => e.stopPropagation()}
             >
-              {/* Ayraç butonu */}
-              {onSetBookmark && (
-                <button
-                  type="button"
-                  className={`paragraph-bookmark-btn ${isBookmarked ? 'active' : ''}`}
-                  onClick={() => isBookmarked ? onRemoveBookmark?.() : onSetBookmark(segment.index)}
-                  aria-label={isBookmarked ? 'Bu paragraftaki ayracı kaldır' : 'Ayracı bu paragrafa koy'}
-                  title={isBookmarked ? 'Bu paragraftaki ayracı kaldır' : 'Ayracı bu paragrafa koy (yukarıdaki paragraf)'}
-                >
-                  {isBookmarked 
-                    ? <Bookmark fontSize="inherit" aria-hidden="true" /> 
-                    : <BookmarkBorder fontSize="inherit" aria-hidden="true" />
-                  }
-                  <span className="paragraph-bookmark-label">{isBookmarked ? 'Ayracı kaldır' : 'Ayraç koy'}</span>
-                </button>
-              )}
-
               {/* Yorum butonu */}
               <button
                 className={`paragraph-comment-trigger ${isOpen ? 'active' : ''} ${count > 0 ? 'has-comments' : ''}`}

@@ -16,9 +16,8 @@ export default function ScrollToTop() {
   }, []);
 
   useLayoutEffect(() => {
-    const preservePosition = navigationType === 'REPLACE'
-      && catalogPaths.has(location.pathname)
-      && previousPath.current === location.pathname;
+    // Replacing the URL on the same page (catalog filters, profile tabs) only changes the query: keep the reader where they are.
+    const preservePosition = navigationType === 'REPLACE' && previousPath.current === location.pathname;
     previousPath.current = location.pathname;
     const saved = positions.current.get(location.key);
     const target = navigationType === 'POP' && catalogPaths.has(location.pathname) ? saved : null;

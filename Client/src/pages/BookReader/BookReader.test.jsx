@@ -84,12 +84,16 @@ test('the reader uses chapter navigation without a book-view control', async () 
   expect(await screen.findByRole('article')).toHaveTextContent('İkinci bölümün metni.');
 });
 
-test('quote instructions open under their button, explain touch selection and can be reopened after dismissal', async () => {
-  const view = show('/book-reader/book');
-  const tip = await screen.findByRole('complementary', { name: 'Alıntı ekleme ipucu' });
+test('quote instructions start closed, open under their button, explain touch selection and close again', async () => {
+  show('/book-reader/book');
+  const toggle = await screen.findByRole('button', { name: 'Alıntı nasıl eklenir?' });
+  // Closed by default: the tip only opens when the reader asks for it.
+  expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  expect(screen.queryByRole('complementary', { name: 'Alıntı ekleme ipucu' })).not.toBeInTheDocument();
+  fireEvent.click(toggle);
+  const tip = screen.getByRole('complementary', { name: 'Alıntı ekleme ipucu' });
   expect(tip).toHaveTextContent('basılı tutup');
   // The tip belongs to its button in the toolbar (popover), not a block above the text.
-  const toggle = screen.getByRole('button', { name: 'Alıntı nasıl eklenir?' });
   expect(toggle).toHaveAttribute('aria-controls', tip.id);
   expect(toggle).toHaveAttribute('aria-expanded', 'true');
   fireEvent.click(screen.getByRole('button', { name: 'Alıntı ipucunu kapat' }));
@@ -98,9 +102,6 @@ test('quote instructions open under their button, explain touch selection and ca
   expect(screen.getByRole('complementary', { name: 'Alıntı ekleme ipucu' })).toBeInTheDocument();
   fireEvent.keyDown(document, { key: 'Escape' });
   expect(screen.queryByRole('complementary', { name: 'Alıntı ekleme ipucu' })).not.toBeInTheDocument();
-  // Once dismissed it no longer opens by itself.
-  view.unmount(); show('/book-reader/book');
-  expect(await screen.findByRole('button', { name: 'Alıntı nasıl eklenir?' })).toHaveAttribute('aria-expanded', 'false');
 });
 
 test('the toolbar has no separate back arrow; the chapter list leads back to the book', async () => {

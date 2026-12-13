@@ -28,6 +28,7 @@ const CommentItem = ({ comment, currentUserId, bookId, isReply = false }) => {
   const targetRef = useContentTarget(`comment-${comment.id}`);
   const [showReplyInput, setShowReplyInput] = useState(false);
   const [replyText, setReplyText] = useState("");
+  const [spoilerShown, setSpoilerShown] = useState(false);
   useEffect(() => { if (restored) { setShowReplyInput(true); setReplyText(restored.draft || ''); } }, [restored]);
 
   // Optimistic UI state
@@ -138,9 +139,13 @@ const CommentItem = ({ comment, currentUserId, bookId, isReply = false }) => {
       </div>
 
       {/* Content */}
-      <Typography variant="body" className="comment-content">
-        <MentionText>{comment.content}</MentionText>
-      </Typography>
+      {/* Sürprizbozan yorum: okur isteyerek açar; yazan kişi kendi yorumunu doğrudan görür. */}
+      {comment.isSpoiler && !isMyComment && !spoilerShown
+        ? <button type="button" className="comment-spoiler-gate" onClick={() => setSpoilerShown(true)}>Sürprizbozan içerik. Göstermek için tıkla.</button>
+        : <Typography variant="body" className="comment-content">
+          <MentionText>{comment.content}</MentionText>
+          {comment.isSpoiler && <span className="comment-spoiler-tag">Sürprizbozan</span>}
+        </Typography>}
 
       {/* Actions */}
       <div className="comment-actions">

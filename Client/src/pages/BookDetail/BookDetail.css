@@ -5,6 +5,8 @@
   min-height: calc(100vh - var(--navbar-height));
   padding: calc(var(--navbar-height) + 1.5rem) 0 4rem;
   isolation: isolate;
+  /* Sayfa, ardından gelen footer'ın üstünde katmanlanır: yorumdaki etiket listesi footer'ın arkasında kalmaz. */
+  z-index: 1;
 }
 
 /* Kapak arkasında sıcak sahne ışığı */
@@ -305,8 +307,13 @@
 
 .comment-submit-row {
   display: flex;
+  flex-wrap: wrap;
+  align-items: center;
   justify-content: flex-end;
+  gap: 0.5rem 1rem;
 }
+.comment-spoiler-check { display: inline-flex; align-items: center; gap: 0.4rem; min-height: 40px; margin-right: auto; font: 0.85rem var(--font-ui); color: var(--ink-soft); cursor: pointer; }
+.comment-spoiler-check input { width: 1rem; height: 1rem; accent-color: var(--ember); }
 
 .comments-loading {
   padding: 1.5rem;
@@ -442,3 +449,4 @@
 .detail-cover-edit summary { cursor: pointer; font-weight: 600; min-height: 32px; display: flex; align-items: center; }
 .detail-cover-edit summary:focus-visible { outline: 2px solid var(--wine); outline-offset: 2px; }
 .detail-cover-edit[open] summary { margin-bottom: 0.75rem; }
+.detail-readers { margin: 1rem 0; padding: 0.75rem 1rem; border: 1px solid var(--rule); border-radius: var(--radius-md); background: var(--paper-raised); }

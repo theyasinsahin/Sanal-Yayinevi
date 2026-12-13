@@ -114,7 +114,7 @@ test('an author with no chapter content is sent to write instead of publishing',
   expect(within(box).getByRole('link', { name: 'Bölüm yaz' })).toHaveAttribute('href', '/dashboard/book-1');
 });
 
-test.each([['Taslağa Çek', 'DRAFT'], ['Yazımı Tamamla', 'COMPLETED']])('published book detail exposes %s and sends the intended status', async (label, status) => {
+test.each([['Taslağa Çek', 'DRAFT'], ['Destek Fonu İçin Başvur', 'COMPLETED']])('published book detail exposes %s and sends the intended status', async (label, status) => {
   useAuth.mockReturnValue({ user: { id: 'author' } });
   book = { ...baseBook, chapters: [{ id: 'chapter', title: 'Bölüm', wordCount: 5 }] };
   const updateStatus = jest.fn().mockResolvedValue({ data: {} });
@@ -122,7 +122,7 @@ test.each([['Taslağa Çek', 'DRAFT'], ['Yazımı Tamamla', 'COMPLETED']])('publ
   show();
   expect(screen.getByRole('region', { name: 'Yayın yönetimi' })).toContainElement(screen.getByRole('button', { name: label }));
   fireEvent.click(screen.getByRole('button', { name: label }));
-  fireEvent.click(within(screen.getByRole('alertdialog')).getByRole('button', { name: /^Evet/ }));
+  fireEvent.click(within(screen.getByRole('alertdialog')).getByRole('button', { name: status === 'COMPLETED' ? 'Devam et' : /^Evet/ }));
   await waitFor(() => expect(updateStatus).toHaveBeenCalledWith({ variables: { bookId: book.id, status } }));
 });
 

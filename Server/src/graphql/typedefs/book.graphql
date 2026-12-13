@@ -79,6 +79,10 @@ type Book {
   chapters: [Chapter!]
   tags: [String]
   likedBy: [ID!]
+  "Whether the signed-in reader has liked this book; false for guests."
+  likedByViewer: Boolean!
   commentCount: Int!
+  "True while a support campaign is running, refunding or in production: chapters and book details cannot change."
+  editLocked: Boolean!
   printConfig: PrintConfig
 }

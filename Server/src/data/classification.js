@@ -64,3 +64,10 @@ export const classificationSeed = {
     ['ayrimcilik', 'Ayrımcılık'], ['agir-dil', 'Ağır Dil'],
   ],
 };
+
+// Starter tags so the tag field has suggestions on a new database. Authors' own tags join them as they are used;
+// these are motifs, not genres (genres are chosen separately).
+export const starterTags = [
+  'İlk Aşk', 'Zaman Yolculuğu', 'İstanbul', 'Aile', 'Dostluk', 'Yalnızlık', 'Göç', 'Savaş',
+  'Ejderhalar', 'Sırlar', 'Yol Hikâyesi', 'Okul', 'Köy Hayatı', 'İntikam', 'Yapay Zekâ', 'Anılar',
+];

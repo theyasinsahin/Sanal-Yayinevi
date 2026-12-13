@@ -159,3 +159,14 @@
   transition: opacity 0.2s;
 }
 .delete-icon-btn:hover { opacity: 1; }
+/* Sürprizbozan kitap yorumu: metin, okur kapıya dokununca açılır. */
+.comment-spoiler-gate {
+  min-height: 36px; margin: 0.25rem 0 0.5rem; padding: 0.35rem 0.8rem; border: 1px dashed var(--ember); border-radius: var(--radius-md);
+  background: var(--ember-soft); color: var(--ember-deep); font: 600 0.85rem var(--font-ui); cursor: pointer;
+}
+.comment-spoiler-gate:focus-visible { outline: 2px solid var(--ember); outline-offset: 2px; }
+.comment-spoiler-tag {
+  display: inline-block; margin-left: 0.5rem; padding: 0.05rem 0.5rem; border: 1px solid var(--ember); border-radius: var(--radius-full);
+  background: var(--ember-soft); color: var(--ember-deep); font: 600 0.72rem var(--font-ui); vertical-align: middle;
+}
+@media (max-width: 768px) { .comment-spoiler-gate { min-height: 44px; } }

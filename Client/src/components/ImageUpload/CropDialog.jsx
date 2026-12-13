@@ -71,7 +71,7 @@ export default function CropDialog({ file, aspectRatio, title = 'Kapakta görün
     <div ref={dialog} className="crop-dialog" role="dialog" aria-modal="true" aria-labelledby={titleId} onKeyDown={keydown}>
       <h2 id={titleId} className="crop-dialog__title">{title}</h2>
       <p id={hintId} className="crop-dialog__hint">Resmi sürükleyerek ya da ok tuşlarıyla kaydır, kaydırıcıyla yakınlaştır.</p>
-      <div ref={frame} className="crop-frame" style={{ aspectRatio: String(aspectRatio) }} tabIndex={0} role="group"
+      <div ref={frame} className="crop-frame" style={{ aspectRatio: String(aspectRatio), '--crop-aspect': aspectRatio }} tabIndex={0} role="group"
         aria-label="Kırpma alanı" aria-describedby={hintId}
         onKeyDown={frameKeydown} onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={pointerUp} onPointerCancel={pointerUp}>
         {url && <img src={url} alt="" data-testid="crop-image" draggable={false} className="crop-frame__image" onLoad={event => setSize({ width: event.currentTarget.naturalWidth, height: event.currentTarget.naturalHeight })}

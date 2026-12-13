@@ -87,6 +87,20 @@ test('tag search reports how many readable digital books use each tag, most used
   ]);
   expect(await searchTags('zzz')).toEqual([]);
 });
+test('an empty tag search suggests starter tags first, then the most used ones', async () => {
+  const empty = await searchTags('');
+  expect(empty).toHaveLength(12);
+  expect(empty.map(tag => tag.name)).toContain('İlk Aşk');
+  const valid = await validateClassification({ ...input, tags: ['Büyücü'] }, author._id);
+  await Book.create({ title: 'Published', authorId: author._id, status: 'WRITING', digitalStatus: 'PUBLISHED', ...valid });
+  const after = await searchTags('');
+  expect(after[0]).toMatchObject({ name: 'Büyücü', usageCount: 1 });
+  expect(after).toHaveLength(12);
+  expect(after.filter(tag => tag.name === 'Büyücü')).toHaveLength(1);
+  const result = await execute('query($s:String){ searchClassificationTags(search:$s) { name } }', { s: '' });
+  expect(result.errors).toBeUndefined();
+  expect(result.data.searchClassificationTags).toHaveLength(12);
+});
 test('multiple catalog filters use AND across dimensions and OR inside a dimension', async () => {
   const feature = await Term.findOne({ kind: 'FEATURE', slug: 'seri-kurgu' });
   const valid = await validateClassification({ ...input, narrativeFeatureIds: [String(feature._id)], tags: ['Büyü'] }, author._id);

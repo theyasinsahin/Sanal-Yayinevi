@@ -33,6 +33,14 @@ const MentionInput = forwardRef(function MentionInput({ as: Field = 'textarea', 
   });
   const users = currentToken && search === query ? data?.searchMentionUsers || [] : [];
   const open = Boolean(currentToken);
+  // Near the bottom of the window the list opens upwards, so it is not cut off or hidden under the footer.
+  const [openUp, setOpenUp] = useState(false);
+  useEffect(() => {
+    if (!open || !root.current) return;
+    const box = root.current.getBoundingClientRect();
+    const below = window.innerHeight - box.bottom;
+    setOpenUp(below < 240 && box.top > below);
+  }, [open]);
   const updateToken = event => {
     if (!dismissed.current) setToken(activeMention(event.target.value, event.target.selectionStart ?? event.target.value.length));
   };
@@ -69,7 +77,7 @@ const MentionInput = forwardRef(function MentionInput({ as: Field = 'textarea', 
         onKeyDown?.(event);
       }} />
     <small className="mention-hint" id={`${listId}-hint`}>Birini etiketlemek için @ yaz.</small>
-    {open && <div className="mention-options" id={listId} role="listbox" aria-label="Etiketlenecek kullanıcı">
+    {open && <div className={`mention-options${openUp ? ' mention-options--up' : ''}`} id={listId} role="listbox" aria-label="Etiketlenecek kullanıcı">
       <small>Herkese açık hesaplar ve takipçilerin</small>
       {users.map((user, index) => <button key={user.id} id={`${listId}-${index}`} type="button" role="option" aria-selected={index === selected}
         onMouseDown={event => event.preventDefault()} onClick={() => choose(user)}>

@@ -269,6 +269,9 @@
   filter: brightness(0.9) contrast(1.03);
 }
 
+/* Mühür kâğıda "multiply" ile basılır; koyu zeminde multiply açık mürekkebi karartır ve mühür kaybolur. */
+:root[data-theme="dark"] .stamp { mix-blend-mode: normal; }
+
 
 /* === TEMEL === */
 *,

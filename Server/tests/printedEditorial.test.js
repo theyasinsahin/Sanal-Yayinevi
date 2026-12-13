@@ -12,11 +12,14 @@ import { applyPrintedEditorial } from '../src/services/printedEditorialService.j
 import { editorialDigest, editorialFingerprint, validateEditorialManifest } from '../src/utils/printedEditorial.js';
 import { getPrintedBooks } from '../src/services/printedBookService.js';
 
-let admin, member;
+let admin, member, starterTags;
+// The classification seed also plants starter tags; the batch must only add or roll back its own.
+const batchTags = async filter => (await Term.countDocuments({ kind: 'TAG', ...filter })) - (filter ? 0 : starterTags);
 beforeAll(async () => { await connect(); await Promise.all([Book.init(), User.init(), Term.init(), Genre.init(), Record.init(), AdminAudit.init()]); });
 afterAll(closeDatabase);
 beforeEach(async () => {
   await seedClassification();
+  starterTags = await Term.countDocuments({ kind: 'TAG' });
   [admin, member] = await User.create([
     { username:'editor_admin',fullName:'Editor',email:'editor@example.test',password:'test',role:'ADMIN' },
     { username:'editor_member',fullName:'Reader',email:'reader@example.test',password:'test' },
@@ -72,7 +75,7 @@ test('a stale review or a newly published unreviewed book prevents the entire ba
   await Book.updateOne({_id:book._id},{description:'Yönetici tarafından değiştirildi'});
   expect(await apply(manifest)).toMatchObject({updated:0,conflicts:[{reason:'STALE_REVIEW'}]});
   expect(await Record.countDocuments()).toBe(0);
-  expect(await Term.countDocuments({kind:'TAG'})).toBe(0);
+  expect(await batchTags()).toBe(0);
   const other=await Book.create({kind:'PRINTED',publicationStatus:'APPROVED',status:'PUBLISHED',title:'Yeni eser'});
   expect((await applyPrintedEditorial(manifest)).conflicts).toEqual(expect.arrayContaining([expect.objectContaining({bookId:other.id,reason:'UNREVIEWED_PUBLISHED_BOOK'})]));
 });
@@ -82,7 +85,7 @@ test('a failed audit write rolls back books, newly created tags, and provenance'
   await expect(apply(manifest)).rejects.toThrow('audit unavailable');
   expect(await Book.findById(book._id).lean()).toEqual(raw);
   expect(await Record.countDocuments()).toBe(0);
-  expect(await Term.countDocuments({kind:'TAG'})).toBe(0);
+  expect(await batchTags()).toBe(0);
 });
 test('reapplying the same batch is idempotent and preserves later human edits', async () => {
   const {book,manifest}=await fixture();
@@ -91,7 +94,7 @@ test('reapplying the same batch is idempotent and preserves later human edits', 
   expect(await apply(manifest)).toMatchObject({updated:0,existing:1,conflicts:[]});
   expect(await Book.findById(book._id).lean()).toEqual(after);
   expect(await Record.countDocuments()).toBe(1);
-  expect(await Term.countDocuments({kind:'TAG'})).toBe(2);
+  expect(await batchTags()).toBe(2);
   await Book.updateOne({_id:book._id},{description:'Daha sonraki insan düzenlemesi'});
   expect((await apply(manifest)).conflicts).toEqual([expect.objectContaining({reason:'APPLIED_RECORD_CHANGED'})]);
   expect((await Book.findById(book._id)).description).toBe('Daha sonraki insan düzenlemesi');

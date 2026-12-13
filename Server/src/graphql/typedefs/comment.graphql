@@ -8,7 +8,7 @@ extend type Query {
 }
 
 extend type Mutation {
-  createComment(bookId: ID!, content: String!): Comment!
+  createComment(bookId: ID!, content: String!, isSpoiler: Boolean = false): Comment!
   deleteComment(id: ID!): Status!
   toggleCommentLike(commentId: ID!): Comment
   replyToComment(bookId: ID!, content: String!, parentCommentId: ID!): Comment
@@ -23,4 +23,6 @@ type Comment {
   replies: [Comment]
   likedBy: [ID]
   parentId: ID
+  "The writer marked the comment as giving away the plot; readers open it on purpose."
+  isSpoiler: Boolean!
 }

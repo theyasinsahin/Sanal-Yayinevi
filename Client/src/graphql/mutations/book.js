@@ -7,8 +7,10 @@ export const LIKE_BOOK_MUTATION = gql`
       id
       stats {
         likes
+        views
       }
       likedBy
+      likedByViewer
     }
   }
 `;

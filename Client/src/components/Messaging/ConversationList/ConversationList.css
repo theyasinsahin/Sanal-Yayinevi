@@ -121,7 +121,7 @@
 
 .conv-item-time {
   font-size: 11px;
-  color: var(--ink-faint);
+  color: var(--ink-muted);
   flex-shrink: 0;
 }
 
@@ -140,6 +140,8 @@
   text-overflow: ellipsis;
   flex: 1;
 }
+
+.conv-item-preview-empty { color: var(--ink-muted); font-style: italic; }
 
 .conv-item-preview--unread {
   color: var(--ink-strong);

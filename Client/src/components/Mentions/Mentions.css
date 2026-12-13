@@ -10,3 +10,4 @@
 .mention-link { color: var(--ember); font-weight: 600; overflow-wrap: anywhere; }
 [id^="entry-"], [id^="comment-"], [id^="quote-comment-"], [id^="paragraph-comment-"] { scroll-margin-top: 110px; }
 [id^="entry-"]:target, [id^="comment-"]:target, [id^="quote-comment-"]:target, [id^="paragraph-comment-"]:target { outline: 2px solid var(--ember); outline-offset: 5px; border-radius: 8px; }
+.mention-options--up { top: auto; bottom: 100%; margin-bottom: 4px; }

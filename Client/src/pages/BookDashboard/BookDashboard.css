@@ -20,7 +20,6 @@
   overflow-y: auto;
 }
 .dashboard-sidebar-mobile-header,
-.dashboard-mobile-toolbar,
 .dashboard-sidebar-backdrop,
 .dashboard-empty-action { display: none; }
 .book-summary {
@@ -257,17 +256,6 @@
     border-radius: 6px;
     cursor: pointer;
   }
-  .dashboard-mobile-toolbar {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    min-height: 48px;
-    padding: .25rem .75rem;
-    background: var(--paper-light);
-    border-bottom: 1px solid var(--rule);
-    flex-shrink: 0;
-  }
-  .dashboard-mobile-chapters-button,
   .dashboard-empty-action {
     display: inline-flex;
     align-items: center;
@@ -282,14 +270,6 @@
     font-weight: 600;
     cursor: pointer;
     flex-shrink: 0;
-  }
-  .dashboard-mobile-book-name {
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    font-size: 0.9rem;
-    color: var(--ink-soft);
   }
   .editor-topbar {
     min-height: 56px;
@@ -493,7 +473,7 @@
 }
 .editor-chapter-title:hover:not(:disabled) { border-bottom-color: var(--wine); }
 .editor-chapter-title:focus { outline: none; border-bottom: 2px solid var(--accent); box-shadow: 0 2px 0 0 var(--accent-ring); }
-.editor-chapter-title::placeholder { color: var(--ink-faint); font-weight: 400; }
+.editor-chapter-title::placeholder { color: var(--ink-muted); font-weight: 400; }
 .topbar-left { flex: 1 1 auto; }
 .topbar-left > .editor-title-field { overflow: visible; white-space: normal; }
 
@@ -562,3 +542,91 @@
 }
 .dashboard-main .ql-snow a { color: var(--ember-deep); }
 .dashboard-main .ql-editor.ql-blank::before { color: var(--ink-muted); }
+
+/* ── İkinci test turu (Ara 2026) ── */
+
+/* Kenar çubuğu tek parça kayar: bölüm listesi kendi küçük kutusunda sıkışmaz, panel daralınca da bölümlere inilir.
+   Altta boşluk: son bölümün altında rahatça durulabilsin. */
+.dashboard-sidebar > * { flex-shrink: 0; }
+.dashboard-sidebar .chapters-section { flex: 0 0 auto; min-height: 0; overflow: visible; }
+.dashboard-sidebar .chapter-list-scroll { flex: none; overflow: visible; padding-bottom: 6rem; }
+.dashboard-sidebar { scrollbar-gutter: stable; }
+
+/* Daraltılmış panelde sınıflandırma düzenleyicisi taşmasın. */
+.dashboard-sidebar .classification-editor { margin: 0; padding: 0.75rem; }
+.dashboard-sidebar .classification-editor__head { margin: -0.75rem -0.75rem 0.75rem; padding: 0.6rem 0.75rem; }
+.dashboard-sidebar .classification-group { padding: 0.6rem; }
+.dashboard-sidebar .classification-tag-input { flex-wrap: wrap; }
+.dashboard-sidebar .classification-tag-input label { flex: 1 1 100%; }
+.dashboard-sidebar .classification-actions .btn { flex: 1 1 auto; }
+
+.dashboard-lock-note { display: flex; gap: 0.4rem; align-items: flex-start; margin: 0; padding: 0.6rem 0.75rem; border: 1px dashed var(--rule-strong); border-radius: var(--radius-sm); font-size: 0.8rem; color: var(--ink-soft); }
+
+/* Üst çubuk araçları: paneli ve yayın çubuğunu gizle/göster */
+.dashboard-topnav__tools { display: flex; align-items: center; gap: 0.4rem; margin-left: auto; }
+.dashboard-topnav__book + .dashboard-topnav__tools { margin-left: 0.75rem; }
+.dashboard-topnav__toggle {
+  display: inline-flex; align-items: center; gap: 0.3rem; min-height: 36px; padding: 0 0.6rem;
+  border: 1px solid var(--rule-strong); border-radius: var(--radius-sm); background: var(--paper-raised);
+  color: var(--ink-strong); font: 600 0.8rem var(--font-ui); cursor: pointer;
+}
+.dashboard-topnav__toggle:hover { color: var(--wine); border-color: var(--wine); }
+.dashboard-topnav__toggle:focus-visible { outline: 2px solid var(--ember-deep); outline-offset: 2px; }
+.dashboard-topnav__toggle .is-flipped { transform: scaleX(-1); }
+.dashboard-topnav__toggle--narrow { display: none; }
+.dashboard-topnav__status { padding: 0.15rem 0.5rem; border: 1px solid var(--rule-strong); border-radius: var(--radius-full); font: 600 0.72rem var(--font-ui); color: var(--ink-soft); white-space: nowrap; }
+
+@media (min-width: 769px) {
+  .dashboard-container.sidebar-collapsed .dashboard-sidebar,
+  .dashboard-container.sidebar-collapsed .dashboard-resize-handle { display: none; }
+}
+
+/* Boş bölümde yer tutucu, imlecin başladığı yerde dursun (Quill onu kenardan 15px'e koyar). */
+.dashboard-main .quill-wrapper .ql-editor { position: relative; }
+.dashboard-main .quill-wrapper .ql-editor.ql-blank::before {
+  left: clamp(1rem, 3vw, 2.5rem); right: clamp(1rem, 3vw, 2.5rem);
+  font-family: inherit; font-style: italic;
+}
+
+/* Telefon: tek satır üst çubuk, yalın yayın şeridi, kenarlara yaslanan kâğıt */
+@media (max-width: 768px) {
+  .dashboard-topnav { flex-wrap: nowrap; gap: 0.15rem; padding: 0.2rem 0.4rem; }
+  .dashboard-topnav__label { display: none; }
+  .dashboard-topnav__link { padding: 0 0.45rem; min-width: 40px; justify-content: center; }
+  .dashboard-topnav__toggle--wide { display: none; }
+  .dashboard-topnav__toggle--narrow { display: inline-flex; }
+  .dashboard-topnav__toggle { min-height: 40px; }
+  .dashboard-topnav__status { display: none; }
+  .dashboard-publish-bar { flex-wrap: nowrap; padding: 0.35rem 0.6rem; border-top-width: 1px; }
+  .dashboard-publish-actions { flex-wrap: nowrap; }
+  .editor-topbar { min-height: 0; padding: 0.35rem 0.6rem; }
+  .editor-title-label { display: none; }
+  .editor-chapter-title { min-height: 36px; }
+  .dashboard-main .editor-topbar { border-bottom-width: 1px; }
+  .quill-wrapper, .dashboard-main .quill-wrapper { padding: 0; }
+  .dashboard-main .quill { border: 0; border-radius: 0; box-shadow: none; }
+  .dashboard-main .ql-toolbar { border-radius: 0; padding: 4px 6px !important; }
+  .dashboard-main .quill-wrapper .ql-editor.ql-blank::before { left: clamp(1rem, 3vw, 2.5rem); }
+}
+
+/* Dar panelde bölüm adı kendi satırını alır; damga ve düğmeler alt satıra iner (ad "B…" diye kesilmesin). */
+.dashboard-sidebar { container-type: inline-size; container-name: desk-panel; }
+@container desk-panel (max-width: 320px) {
+  .chapter-row { flex-wrap: wrap; row-gap: 0.35rem; }
+  .chapter-row-content { flex: 1 1 100%; }
+  .chapter-row .chapter-title-text { white-space: normal; overflow-wrap: anywhere; }
+  .chapter-row .chapter-stamp { margin-left: auto; }
+}
+
+/* Telefon: başlık + işlemler tek satır, kayıt durumu altında küçük satır (başlık alanı dikeyde şişmesin). */
+@media (max-width: 768px) {
+  .dashboard-main .editor-topbar {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "title actions" "status status";
+    align-items: center; gap: 0.2rem 0.5rem;
+  }
+  .editor-topbar .topbar-left { display: contents; }
+  .editor-topbar .editor-title-field { grid-area: title; flex: none; }
+  .editor-topbar .editor-save-status { grid-area: status; justify-self: start; }
+  .editor-topbar .editor-topbar-actions { grid-area: actions; gap: 0.35rem; }
+  .editor-topbar .dashboard-save-button { min-width: 0; padding: 0.4rem 0.6rem; letter-spacing: 0.06em; }
+}

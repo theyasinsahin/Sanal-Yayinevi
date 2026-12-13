@@ -10,7 +10,8 @@
 .crop-dialog__title { margin: 0; font-family: var(--font-display); font-size: 1.15rem; }
 .crop-dialog__hint { margin: 0; color: var(--ink-muted); font-size: 0.85rem; }
 .crop-frame {
-  position: relative; width: min(100%, 20rem); max-height: 50vh; margin: 0 auto; overflow: hidden; touch-action: none; cursor: grab;
+  /* Genişlik yükseklikten türetilir: max-height oranı bozmasın, çerçeve her ekranda kesilecek alanın birebir oranında kalsın. */
+  position: relative; width: min(100%, 20rem, calc(50vh * var(--crop-aspect, 0.6667))); margin: 0 auto; overflow: hidden; touch-action: none; cursor: grab;
   border: 2px solid var(--wine); border-radius: var(--radius-sm); background: var(--paper-deep);
 }
 .crop-frame:active { cursor: grabbing; }

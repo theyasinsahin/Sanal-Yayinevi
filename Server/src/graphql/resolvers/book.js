@@ -9,6 +9,7 @@ import { getLoaders, selectedFields } from '../loaders.js';
 import { updateDigitalStatus } from '../../services/print/applicationService.js';
 import { onBookPublished } from '../../services/scoreAwards.js';
 import { fundingSummary, isPublishedDigitalBook } from '../../services/bookFundingService.js';
+import { assertBookEditable, isBookEditLocked } from '../../services/bookEditLock.js';
 
 export default {
   Query: {
@@ -54,6 +55,7 @@ export default {
              throw new Error("Yetkiniz yok.");
         }
 
+        await assertBookEditable(book._id);
         // Import edilen Book modeli kullanılıyor
         const { classification, ...metadata } = updates;
         if (metadata.imageUrl !== undefined && metadata.imageUrl !== null) {
@@ -131,6 +133,14 @@ export default {
             return await query.exec();
          } catch (e) { return [] }
     },
+
+    likedByViewer: async (parent, _, context) => {
+      const viewer = context.user?._id || context.user?.id;
+      if (!viewer) return false;
+      return getLoaders(context).viewerLikes.load(`${viewer}:${parent._id || parent.id}`);
+    },
+    // True while a support campaign holds the text fixed; the writing desk then opens read-only.
+    editLocked: async parent => parent.kind === 'PRINTED' ? false : isBookEditLocked(parent._id || parent.id),
 
     commentCount: async (parent, args, context) => {
         try {

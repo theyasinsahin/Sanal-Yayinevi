@@ -30,7 +30,9 @@ export default function ClassificationFields({ value, onChange, disabled = false
   const [tagSearch, setTagSearch] = useState('');
   const [tagError, setTagError] = useState('');
   useEffect(() => { const timer = setTimeout(() => setTagSearch(tag.trim()), 250); return () => clearTimeout(timer); }, [tag]);
-  const { data: tagData } = useQuery(SEARCH_CLASSIFICATION_TAGS, { variables: { search: tagSearch }, skip: tagSearch.length < 2 });
+  // Boş alanda sık kullanılan etiketler gelir; tek harfte arama yapılmaz.
+  const { data: tagData } = useQuery(SEARCH_CLASSIFICATION_TAGS, { variables: { search: tagSearch }, skip: tagSearch.length === 1 || disabled });
+  const tagSuggestions = (tagSearch.length === 1 ? [] : tagData?.searchClassificationTags || []).filter(item => !value.tags.some(name => normalized(name) === normalized(item.name)));
   const [genreNotice, setGenreNotice] = useState('');
   const set = (key, next) => onChange({ ...value, [key]: next });
   const toggle = (key, selected) => set(key, value[key].includes(selected) ? value[key].filter(item => item !== selected) : [...value[key], selected]);
@@ -96,7 +98,8 @@ export default function ClassificationFields({ value, onChange, disabled = false
     <fieldset className="classification-group" aria-describedby={`${id}-tags-hint`}><legend>Etiketler ({value.tags.length}/8, isteğe bağlı)</legend>
       <p id={`${id}-tags-hint`} className="classification-hint classification-hint--lead">Kitabını anlatan serbest anahtar kelimeler. Listede yoksa kendin yazıp ekleyebilirsin. Ör. “zaman yolculuğu”, “İstanbul”, “ilk aşk”.</p>
       <div className="classification-tag-input"><label htmlFor={`${id}-tag`}>Etiket ara veya yeni etiket yaz<input id={`${id}-tag`} value={tag} maxLength={50} disabled={disabled || !ready} onChange={event => setTag(event.target.value)} onKeyDown={event => { if (event.key === 'Enter') { event.preventDefault(); addTag(); } }} /></label><Button type="button" variant="outline" disabled={disabled || !ready || !tag.trim() || value.tags.length >= 8} onClick={() => addTag()}>Ekle</Button></div>
-      {tag && <div className="classification-chips">{tagData?.searchClassificationTags.filter(item => !value.tags.some(name => normalized(name) === normalized(item.name))).map(item => <button key={item.id} type="button" disabled={disabled || !ready} onClick={() => addTag(item.name)}
+      {tagSuggestions.length > 0 && value.tags.length < 8 && <p id={`${id}-tag-suggestions`} className="classification-hint">{tagSearch ? 'Öneriler' : 'Sık kullanılan etiketler'}</p>}
+      {tagSuggestions.length > 0 && value.tags.length < 8 && <div className="classification-chips" role="group" aria-labelledby={`${id}-tag-suggestions`}>{tagSuggestions.slice(0, 12).map(item => <button key={item.id} type="button" disabled={disabled || !ready} onClick={() => addTag(item.name)}
         aria-label={`${item.name} etiketini ekle${item.usageCount ? `, ${item.usageCount} kitapta kullanılıyor` : ''}`}>{item.name}{item.usageCount ? <span className="classification-usage" aria-hidden="true"> · {item.usageCount} kitap</span> : null} +</button>)}</div>}
       <div className="classification-chips">{value.tags.map(name => <button key={name} type="button" disabled={disabled || !ready} onClick={() => set('tags', value.tags.filter(item => item !== name))} aria-label={`${name} etiketini kaldır`}>{name} ×</button>)}</div>
       {tagError && <p role="alert">{tagError}</p>}

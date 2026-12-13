@@ -41,7 +41,6 @@ import { useReaderImmersive } from '../../hooks/useReaderImmersive';
 import { chapterFolio, runningHead } from '../../utils/readerFolio';
 
 // Remembered once the reader closes the quote tip, so it opens by itself only on the first visit.
-const QUOTE_HELP_KEY = 'betik:quote-help-seen';
 
 const BookReaderContent = ({ resolvedId, resolvedChapterId } = {}) => {
   const params = useParams();
@@ -64,12 +63,11 @@ const BookReaderContent = ({ resolvedId, resolvedChapterId } = {}) => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const sidebarRef = useRef(null);
   const menuButtonRef = useRef(null);
-  // The quote tip opens under its button by itself only on the first reading visit.
-  const [quoteHelpOpen, setQuoteHelpOpen] = useState(() => { try { return localStorage.getItem(QUOTE_HELP_KEY) !== '1'; } catch { return false; } });
+  // The quote tip stays closed until the reader asks for it.
+  const [quoteHelpOpen, setQuoteHelpOpen] = useState(false);
   const quoteHelpRef = useRef(null);
   const closeQuoteHelp = useCallback(() => {
     setQuoteHelpOpen(false);
-    try { localStorage.setItem(QUOTE_HELP_KEY, '1'); } catch { /* storage blocked */ }
   }, []);
   useEffect(() => {
     if (!quoteHelpOpen) return undefined;
@@ -432,13 +430,14 @@ const BookReaderContent = ({ resolvedId, resolvedChapterId } = {}) => {
         {chapterId && (
           <div className="chapter-reading-mode">
             {/* Dizgi sayfası süsleri: ekran okuyucular başlığı ve bölüm etiketini zaten duyar. */}
-            <p className="reader-running-head" aria-hidden="true">{runningHead(book?.title, currentChapter.title)}</p>
+            {/* Sayfa başlığı: solda küçük bölüm sayacı, yanında kitap ve bölüm adı (başlığa yapışık mühür yerine). */}
+            <div className="reader-page-head">
+              <span className="reader-page-head__chapter">Bölüm {currentChapterIndex + 1} / {chapters.length}</span>
+              <p className="reader-running-head" aria-hidden="true">{runningHead(book?.title, currentChapter.title)}</p>
+            </div>
 
             {/* Bölüm Başlığı */}
             <div className="chapter-header">
-              <div className="chapter-number-label">
-                Bölüm {currentChapterIndex + 1} / {chapters.length}
-              </div>
               <h2>{currentChapter.title}</h2>
               {!currentChapter.isHidden && <SocialShareButton type="CHAPTER" id={currentChapter.id} label="Bölümü paylaş" />}
               {bookmarkChapterIndex >= 0 && <button type="button" className="reader-bookmark-jump" onClick={goToBookmark}>

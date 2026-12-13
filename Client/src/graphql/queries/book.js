@@ -19,6 +19,7 @@ export const BOOK_CARD_FIELDS = gql`
     author { id username fullName profilePicture }
     ...WorkClassificationFields
     stats { views likes }
+    likedByViewer
     commentCount currentFunding fundingTarget backerCount
     ...BookFundingFields
   }
@@ -45,7 +46,7 @@ export const GET_BOOK_DETAIL = gql`
   query GetBookDetail($id: ID!) {
     getBookById(id: $id) {
       ...BookCardFields ...PrintedBookFields
-      authorId likedBy tags
+      authorId likedBy tags editLocked
       chapters { id title createdAt pageCount isHidden canReadContent accessStatus wordCount }
     }
   }
@@ -181,6 +182,7 @@ export const GET_BOOK_BY_ID = gql`
       status
       digitalStatus
       writingStatus
+      editLocked
     }
   }
 `;
