@@ -7,6 +7,7 @@ const PrivacySettingsSchema = new mongoose.Schema({
   isFollowListPublic:  { type: Boolean, default: true },
   allowMessages:       { type: String, enum: ['everyone', 'followers', 'none'], default: 'everyone' },
   showInSearchEngines: { type: Boolean, default: true },
+  showFriendHighlights: { type: Boolean, default: true },
 }, { _id: false });
 
 const NotificationSettingsSchema = new mongoose.Schema({

@@ -1,6 +1,7 @@
 /* src/components/ParagraphComment/ParagraphRenderer/ParagraphRenderer.css */
 
 .paragraph-renderer {
+  position: relative;
   width: 100%;
 }
 
