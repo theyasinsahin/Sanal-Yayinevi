@@ -1,3 +1,4 @@
+import { GraphQLError } from 'graphql';
 import { validateClassification } from '../../services/classificationService.js';
 import { inactiveUserIds } from '../../utils/activeUsers.js';
 import { canViewProfile, sameUser } from '../../utils/profileAccess.js';
@@ -55,6 +56,15 @@ export default {
 
         // Import edilen Book modeli kullanılıyor
         const { classification, ...metadata } = updates;
+        if (metadata.imageUrl !== undefined && metadata.imageUrl !== null) {
+          // A cover is replaced, never removed: books need one to be listed.
+          let cover;
+          try { cover = new URL(metadata.imageUrl); } catch { cover = null; }
+          const local = cover && ['localhost', '127.0.0.1'].includes(cover.hostname);
+          if (!cover || metadata.imageUrl.length > 500 || !(cover.protocol === 'https:' || (local && cover.protocol === 'http:'))) {
+            throw new GraphQLError('Geçerli bir kapak görseli adresi gerekli.', { extensions: { code: 'BAD_USER_INPUT' } });
+          }
+        } else delete metadata.imageUrl;
         const validated = classification ? await validateClassification(classification, user._id) : {};
         return Book.findByIdAndUpdate(bookId, { $set: { ...metadata, ...validated } }, { new: true, runValidators: true });
     },

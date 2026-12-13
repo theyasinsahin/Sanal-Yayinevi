@@ -20,7 +20,7 @@ jest.mock('../../components/Books/BackersSection', () => () => null);
 jest.mock('../../components/Comments/CommentList', () => () => null);
 jest.mock('../../components/Quote/QuoteCard', () => ({ quote }) => <p data-testid="quote-card">{quote.text}</p>);
 jest.mock('../../components/Messaging/ShareModal', () => ({ __esModule: true, default: ({ attachedBookId, currentUserId }) => <div role="dialog" aria-label="Betik mesajı">{attachedBookId} / {currentUserId}</div> }));
-jest.mock('@mui/icons-material', () => Object.fromEntries(['ArrowBack', 'FavoriteBorder', 'Favorite', 'BookmarkBorder', 'Bookmark', 'MenuBook', 'Edit', 'Delete', 'CardGiftcard', 'Comment', 'CheckCircle', 'Error', 'Info', 'Close', 'Warning'].map(name => [name, () => null])));
+jest.mock('@mui/icons-material', () => Object.fromEntries(['AddPhotoAlternate', 'ArrowBack', 'FavoriteBorder', 'Favorite', 'BookmarkBorder', 'Bookmark', 'MenuBook', 'Edit', 'Delete', 'CardGiftcard', 'Comment', 'CheckCircle', 'Error', 'Info', 'Close', 'Warning'].map(name => [name, () => null])));
 
 const baseBook = { id: 'book-1', kind: 'DIGITAL', title: 'Paylaşılacak kitap', description: 'Kitabın tanıtım metni.', status: 'WRITING', authorId: 'author', author: { id: 'author', username: 'author', fullName: 'Yazar' }, chapters: [], likedBy: [], stats: { likes: 0 }, pageCount: 200, imageUrl: '', tags: [], commentCount: 0 };
 let book, topQuotes;

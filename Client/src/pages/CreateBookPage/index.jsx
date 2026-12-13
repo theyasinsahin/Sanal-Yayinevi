@@ -155,6 +155,7 @@ const CreateBookPage = () => {
                         onError={message => setErrors(prev => ({ ...prev, imageUrl: message }))}
                         onUploadSuccess={handleImageSuccess}
                         label="Kapak Yükle"
+                        chooseCrop
                         currentImage={bookData.imageUrl}
                     />
                   </div>

@@ -2,6 +2,7 @@ import ChapterMusicSection from '../../components/ChapterMusic/ChapterMusicSecti
 import { hasChapterContent } from '../../utils/chapterContent';
 import ClassificationEditor from '../../components/Books/Classification/ClassificationEditor';
 import BookReaders from '../../components/Books/BookReaders';
+import BookCoverChanger from '../../components/Books/BookCoverChanger';
 import { bookPath, readerPath } from '../../utils/publicPaths';
 import React, { useState, useEffect, useLayoutEffect, useRef, useMemo, useCallback } from 'react';
 import { useParams, Link, useNavigate, useBlocker } from 'react-router-dom';
@@ -369,6 +370,10 @@ const BookDashboard = () => {
         {/* Aksiyon Butonları */}
         <div className="sidebar-actions">
            <ClassificationEditor key={book.id} book={book} />
+           {book.kind !== 'PRINTED' && <details className="dashboard-cover-edit">
+             <summary>Kapağı değiştir</summary>
+             <BookCoverChanger book={book} showToast={showNotification} />
+           </details>}
            <Link to={readerPath(book)} className="w-full no-underline">
               <Button variant="outline" size="small" className="w-full" icon={<Visibility fontSize="small"/>}>
                 Okuyucu Modu
