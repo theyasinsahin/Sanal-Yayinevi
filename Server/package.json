@@ -20,6 +20,7 @@
     "security:scan": "node src/scripts/securityScan.js",
     "perf:benchmark": "node src/scripts/performanceBenchmark.js optimized",
     "seed:badges": "node src/scripts/seedBadges.js",
+    "badges:sync": "node src/scripts/syncBadges.js",
     "seed:books": "node src/scripts/seedBook.js",
     "migrate:points": "node src/scripts/migratePoints.js",
     "migrate:classification": "node src/scripts/migrateClassification.js",
