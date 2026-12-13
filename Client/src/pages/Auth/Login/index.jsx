@@ -13,6 +13,7 @@ import { LOGIN } from '../../../graphql/mutations/user';
 import { Typography } from '../../../components/UI/Typography';
 import { Button } from '../../../components/UI/Button';
 import { Input } from '../../../components/UI/Input';
+import { PasswordInput } from '../../../components/UI/PasswordInput';
 import { Container } from '../../../components/UI/Container';
 
 // CSS Dosyası
@@ -143,10 +144,9 @@ const LoginPage = () => {
               disabled={loading}
             />
 
-            <Input
+            <PasswordInput
               label="Şifre"
               name="password"
-              type="password"
               placeholder="••••••••"
               value={formData.password}
               onChange={handleChange}
