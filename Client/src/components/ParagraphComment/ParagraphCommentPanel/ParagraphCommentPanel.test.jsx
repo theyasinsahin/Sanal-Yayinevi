@@ -94,25 +94,29 @@ test('a person it was shared with sees that it was shared with them', async () =
   expect(await screen.findByText('Seninle paylaşıldı.', { exact: false })).toBeInTheDocument();
 });
 
-test('a spoiler stays hidden until the reader asks, but not for its author', async () => {
+test('a spoiler stays hidden until asked, can be hidden again, and has no tag beside it', async () => {
   mockUser = { id: 'ana' };
   show([list([mine({ isSpoiler: true, content: 'Katil uşak' })])]);
   expect(await screen.findByRole('button', { name: 'Sürprizbozan içerik. Göstermek için tıkla.' })).toBeInTheDocument();
   expect(screen.queryByText('Katil uşak')).not.toBeInTheDocument();
   fireEvent.click(screen.getByRole('button', { name: 'Sürprizbozan içerik. Göstermek için tıkla.' }));
   expect(screen.getByText('Katil uşak')).toBeInTheDocument();
+  expect(screen.queryByText('Sürprizbozan', { selector: '.pcpanel-tag' })).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'Sürprizbozanı gizle' }));
+  expect(screen.queryByText('Katil uşak')).not.toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Sürprizbozan içerik. Göstermek için tıkla.' })).toBeInTheDocument();
 });
 
-test('the author sees their own spoiler comment, and ticking the box marks a new one', async () => {
+test('ticking "Yorumum sürprizbozan içeriyor" marks a new comment, and the author\'s own spoiler starts hidden too', async () => {
   const saved = mine({ isSpoiler: true });
   const add = jest.fn(() => ({ data: { addParagraphComment: saved } }));
   show([list([saved]), { request: { query: ADD_PARAGRAPH_COMMENT, variables: { bookId: 'book', ...variables, content: 'Uyarı', isSpoiler: true } }, result: add }, list([saved])]);
-  expect(await screen.findByText('A thought')).toBeInTheDocument();
+  expect(await screen.findByRole('button', { name: 'Sürprizbozan içerik. Göstermek için tıkla.' })).toBeInTheDocument();
   write('Uyarı');
-  fireEvent.click(screen.getByRole('checkbox', { name: 'Sürprizbozan içeriyor' }));
+  fireEvent.click(screen.getByRole('checkbox', { name: 'Yorumum sürprizbozan içeriyor' }));
   fireEvent.click(screen.getByRole('button', { name: 'Gönder' }));
   await waitFor(() => expect(add).toHaveBeenCalledTimes(1));
-  await waitFor(() => expect(screen.getByRole('checkbox', { name: 'Sürprizbozan içeriyor' })).not.toBeChecked());
+  await waitFor(() => expect(screen.getByRole('checkbox', { name: 'Yorumum sürprizbozan içeriyor' })).not.toBeChecked());
 });
 
 test('a refused private comment keeps the draft and shows why', async () => {
@@ -129,5 +133,5 @@ test('guests are not offered visibility or spoiler choices', async () => {
   show([list([])]);
   expect(await screen.findByRole('textbox')).toBeInTheDocument();
   expect(screen.queryByRole('radio')).not.toBeInTheDocument();
-  expect(screen.queryByRole('checkbox', { name: 'Sürprizbozan içeriyor' })).not.toBeInTheDocument();
+  expect(screen.queryByRole('checkbox', { name: 'Yorumum sürprizbozan içeriyor' })).not.toBeInTheDocument();
 });

@@ -109,3 +109,7 @@
 .feed-filters .classification-select { font-family: var(--font-body); font-weight: 700; }
 .feed-filters .classification-fields :is(select, input) { border: 0; border-bottom: 1px solid var(--rule-strong); border-radius: 0; background-color: var(--paper-raised); background-image: none; }
 .sort-option:has(input:checked) { background: var(--accent-soft); color: var(--ink); }
+
+/* Odak çerçevesi alanın kendi sınırlarının içinde kalır (ana sayfadaki arama çubuğu gibi). */
+.feed-filters .classification-fields :is(select, input):focus-visible { outline: 2px solid var(--accent-strong); outline-offset: -2px; border-radius: 0; }
+.feed-filters .classification-fields :is(select, input):hover { border-bottom-color: var(--ink); }

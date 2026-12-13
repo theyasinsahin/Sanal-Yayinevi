@@ -496,7 +496,7 @@ const BookDetailPage = ({ resolvedId } = {}) => {
                     rows={3}
                   />
                   <div className="comment-submit-row">
-                    {currentUserId && <label className="comment-spoiler-check"><input type="checkbox" checked={commentSpoiler} onChange={event => setCommentSpoiler(event.target.checked)} /> Sürprizbozan içeriyor</label>}
+                    {currentUserId && <label className="comment-spoiler-check"><input type="checkbox" checked={commentSpoiler} onChange={event => setCommentSpoiler(event.target.checked)} /> Yorumum sürprizbozan içeriyor</label>}
                     <Button 
                       variant="primary" 
                       onClick={handleCommentSubmit} 

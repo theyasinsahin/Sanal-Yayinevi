@@ -301,7 +301,13 @@
   display: inline-block; padding: 0.05rem 0.5rem; border: 1px solid var(--wine); border-radius: var(--radius-full);
   background: var(--wine-soft); color: var(--wine); font: 600 0.72rem var(--font-ui);
 }
-.pcpanel-tag--spoiler { margin-left: 0.5rem; border-color: var(--ember); background: var(--ember-soft); color: var(--ember-deep); }
+.pcpanel-spoiler-rehide {
+  display: inline-flex; align-items: center; min-height: 32px; margin: 0.3rem 0 0; padding: 0.2rem 0.6rem;
+  border: 1px dashed var(--ember); border-radius: var(--radius-sm); background: none;
+  color: var(--ember-deep); font: 600 0.78rem var(--font-ui); cursor: pointer;
+}
+.pcpanel-spoiler-rehide:hover { background: var(--ember-soft); }
+.pcpanel-spoiler-rehide:focus-visible { outline: 2px solid var(--ember); outline-offset: 2px; }
 .pcpanel-spoiler-gate {
   min-height: 36px; padding: 0.35rem 0.8rem; border: 1px dashed var(--ember); border-radius: var(--radius-md);
   background: var(--ember-soft); color: var(--ember-deep); font: 600 0.85rem var(--font-ui); cursor: pointer;
@@ -309,5 +315,5 @@
 .pcpanel-spoiler-gate:focus-visible { outline: 2px solid var(--ember); outline-offset: 2px; }
 @media (max-width: 768px) {
   .pcpanel-visibility label, .pcpanel-spoiler { min-height: 44px; }
-  .pcpanel-spoiler-gate { min-height: 44px; }
+  .pcpanel-spoiler-gate, .pcpanel-spoiler-rehide { min-height: 44px; }
 }

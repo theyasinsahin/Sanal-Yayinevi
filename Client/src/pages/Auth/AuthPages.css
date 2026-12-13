@@ -80,6 +80,76 @@
 .auth-error-summary button { padding: 0.15rem 0; border: 0; background: none; color: var(--danger); font: inherit; text-align: left; text-decoration: underline; cursor: pointer; }
 .w-full { width: 100%; }
 .mb-2 { margin-bottom: 0.5rem; }
+/* ==== Defter ızgarası ====
+   Sağ sayfa 24px'lik satırlardan oluşur. Her bileşenin üst/alt kenarı bir defter çizgisine denk gelir,
+   yükseklikleri 24'ün katıdır; çizgiler hiçbir çubuğun içinden geçmez ve defter çizgisinden başka çizgi yoktur.
+   Düzen için gereken ayraçlar (ayırıcı, alt bağlantı) da bir defter çizgisinin üzerine oturur. */
+.auth-stage > .auth-card.ruled-paper {
+  --grid: 24px;
+  --ruled-gap: var(--grid);
+  padding: calc(var(--grid) * 2) 2rem calc(var(--grid) * 2) 2.75rem;
+  line-height: var(--grid);
+  background-position: 0 0, 0 0;
+  background-attachment: scroll;
+}
+.auth-card .typography, .auth-card p, .auth-card label, .auth-card span { line-height: var(--grid); }
+.auth-header { margin: 0 0 var(--grid); }
+.auth-icon-circle { width: 100%; height: calc(var(--grid) * 2); margin: 0; }
+.auth-icon-circle svg { font-size: 1.75rem; }
+.auth-header .typography { margin: 0; }
+.auth-header .typography.h3, .auth-header .typography.body { line-height: var(--grid); margin: 0; }
+.auth-card .input-wrapper { margin: 0; }
+.auth-card .input-label { height: var(--grid); margin: 0; gap: 0.4rem; line-height: var(--grid); }
+.auth-card .input-container { height: calc(var(--grid) * 2); }
+/* Alan: tam iki satır, düz dolgu; yalnızca alt kenarı defter çizgisiyle çakışır. */
+.auth-card .form-input {
+  box-sizing: border-box; height: calc(var(--grid) * 2); min-height: 0; padding: 0 0.75rem;
+  border: 0; border-bottom: 1px solid var(--rule-strong); border-radius: 0;
+  background-color: color-mix(in srgb, var(--paper-deep) 55%, var(--paper-raised)); background-image: none; line-height: var(--grid);
+}
+.auth-card .form-input:hover:not(:disabled) { border-bottom-color: var(--ink); }
+.auth-card .form-input:focus { box-shadow: none; outline: 2px solid var(--accent-strong); outline-offset: -2px; border-bottom-color: var(--rule-strong); }
+.auth-card .has-error .form-input { border-bottom-color: var(--danger); }
+.auth-card .has-error .form-input:focus { box-shadow: none; }
+.auth-card .input-error-message, .auth-card .username-field-hint, .auth-card .username-field-status {
+  display: flex; align-items: center; min-height: var(--grid); margin: 0; font-size: 0.8125rem; line-height: var(--grid);
+}
+.auth-card .username-field-suggestions { margin: 0; min-height: var(--grid); gap: 0 0.4rem; line-height: var(--grid); }
+.auth-card .username-field-chip { min-height: var(--grid); padding: 0 0.65rem; border: 0; border-radius: 0; line-height: var(--grid); }
+.auth-card .password-strength-wrapper { margin: 0; padding: 0; }
+.auth-card .strength-bars { height: var(--grid); margin: 0; }
+.auth-card .strength-label { line-height: var(--grid); }
+.auth-card .password-rules-list { gap: 0; }
+.auth-card .rule-item { min-height: var(--grid); line-height: var(--grid); }
+.auth-form .password-strength-wrapper { margin: 0 0 var(--grid); }
+.auth-card .form-row { gap: 0 0.75rem; }
+.auth-required-note { margin: 0; font-size: 0.8125rem; line-height: var(--grid); }
+.auth-options { height: var(--grid); margin: 0 0 var(--grid); align-items: center; line-height: var(--grid); }
+.auth-form > .btn[type="submit"] { box-sizing: border-box; height: calc(var(--grid) * 2); min-height: 0; padding: 0 1rem; line-height: var(--grid); }
+.auth-form > .btn[type="submit"] + * { margin-top: var(--grid); }
+.auth-card > .ui-notice, .auth-form > .ui-notice {
+  margin: 0 0 var(--grid); padding: calc(var(--grid) / 2) 0.75rem; border: 0; border-radius: 0;
+  box-shadow: inset 3px 0 0 var(--wine); line-height: var(--grid);
+}
+.auth-card .ui-notice .typography { line-height: var(--grid); }
+.auth-error-summary ul { margin: 0; line-height: var(--grid); }
+.auth-error-summary button { padding: 0; line-height: var(--grid); }
+.google-auth-wrapper { box-sizing: border-box; align-items: flex-start; height: calc(var(--grid) * 3); margin: 0; padding-top: calc(var(--grid) / 2); }
+.google-auth-wrapper > * { max-height: calc(var(--grid) * 2); }
+/* Ayırıcı: metin bir defter çizgisinin üstünde ortalanır, yanındaki çizgiler o defter çizgisinin ta kendisidir. */
+.auth-divider { box-sizing: border-box; height: var(--grid); margin: calc(var(--grid) / -2) 0 calc(var(--grid) / 2); gap: 0.75rem; align-items: flex-start; }
+.auth-divider::before, .auth-divider::after { align-self: flex-start; margin-top: calc(var(--grid) / 2 - 1px); background: var(--rule-strong); }
+.divider-text { line-height: var(--grid); }
+.terms-wrapper { margin: 0 0 var(--grid); gap: 0 0.65rem; }
+.terms-label, .terms-open { line-height: var(--grid); }
+.terms-checkbox { margin-top: 3px; }
+.auth-footer { position: relative; margin: var(--grid) 0 0; padding: 0; border: 0; line-height: var(--grid); }
+.auth-footer::before { content: ''; position: absolute; top: -1px; left: 0; right: 0; height: 1px; background: var(--rule-strong); }
+.auth-footer .typography { line-height: var(--grid); margin: 0; }
+.auth-secondary-action { margin-top: var(--grid); }
+.auth-result { gap: var(--grid); }
+.auth-form > .typography.small { margin: 0 0 var(--grid); }
+.auth-card .btn { line-height: var(--grid); }
 @media (max-width: 1024px) and (min-width: 768px) {
   .auth-stage > .auth-card.ruled-paper { padding: 1.5rem 1rem 1.5rem 2rem; }
   .form-row { grid-template-columns: 1fr; gap: 0; }

@@ -72,7 +72,7 @@ test('undoing a repost asks first and only goes ahead after confirming', async (
   expect(screen.getByRole('button', { name: '1 yeniden paylaşım' })).toBeInTheDocument();
   fireEvent.click(screen.getByRole('button', { name: /yeniden paylaşım/ }));
   fireEvent.click(screen.getByRole('button', { name: 'Evet, geri al' }));
-  await waitFor(() => expect(screen.getByRole('button', { name: '0 yeniden paylaşım' })).toBeInTheDocument());
+  await screen.findByRole('button', { name: '0 yeniden paylaşım' });
   expect(mutations.some(fn => fn.mock.calls.some(([options]) => options?.variables?.originalQuoteId === 'quote'))).toBe(true);
 });
 
@@ -84,5 +84,25 @@ test('the comment count on the button follows comments added here', async () => 
   fireEvent.click(screen.getByRole('button', { name: '2 yorum' }));
   fireEvent.change(screen.getByPlaceholderText('Yorum yaz...'), { target: { value: 'Güzel' } });
   fireEvent.click(screen.getByRole('button', { name: '' }));
-  await waitFor(() => expect(screen.getByRole('button', { name: '3 yorum' })).toBeInTheDocument());
+  await screen.findByRole('button', { name: '3 yorum' });
+});
+
+test('deleting your own quote comment asks first and only deletes after confirming', async () => {
+  const mutations = [];
+  useMutation.mockImplementation(() => { const fn = jest.fn().mockResolvedValue({ data: {} }); mutations.push(fn); return [fn, {}]; });
+  useAuth.mockReturnValue({ user: { id: 'reader' } });
+  const mine = { id: 'mine', content: 'Benim yorumum', user: { id: 'reader', username: 'reader' } };
+  useQuery.mockReturnValue({ data: { getQuoteComments: [mine] }, refetch: jest.fn() });
+  render(<MemoryRouter><QuoteCard quote={publicQuote} /></MemoryRouter>);
+  fireEvent.click(screen.getByRole('button', { name: '2 yorum' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Yorumu sil' }));
+  expect(screen.getByRole('alertdialog', { name: 'Yorumu sil' })).toBeInTheDocument();
+  expect(mutations.some(fn => fn.mock.calls.some(([options]) => options?.variables?.id === 'mine'))).toBe(false);
+  fireEvent.click(screen.getByRole('button', { name: 'Vazgeç' }));
+  expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
+  expect(mutations.some(fn => fn.mock.calls.some(([options]) => options?.variables?.id === 'mine'))).toBe(false);
+  fireEvent.click(screen.getByRole('button', { name: 'Yorumu sil' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Evet, sil' }));
+  await screen.findByRole('button', { name: '1 yorum' });
+  expect(mutations.some(fn => fn.mock.calls.some(([options]) => options?.variables?.id === 'mine'))).toBe(true);
 });

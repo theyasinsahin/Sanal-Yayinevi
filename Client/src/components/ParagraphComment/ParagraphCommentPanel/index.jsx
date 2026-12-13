@@ -18,14 +18,14 @@ import { useAuth } from '../../../context/AuthContext';
 import PersonPicker from '../../People/PersonPicker';
 import './ParagraphCommentPanel.css';
 
-function CommentContent({ comment, own }) {
+function CommentContent({ comment }) {
   const targetRef = useContentTarget(`paragraph-comment-${comment.id}`);
   const [revealed, setRevealed] = useState(false);
-  const hidden = comment.isSpoiler && !own && !revealed;
+  const hidden = comment.isSpoiler && !revealed;
   return <p id={`paragraph-comment-${comment.id}`} ref={targetRef} tabIndex={-1} className="pcpanel-comment-content">
     {hidden
       ? <button type="button" className="pcpanel-spoiler-gate" onClick={() => setRevealed(true)}>Sürprizbozan içerik. Göstermek için tıkla.</button>
-      : <><MentionText>{comment.content}</MentionText>{comment.isSpoiler && <span className="pcpanel-tag pcpanel-tag--spoiler">Sürprizbozan</span>}</>}
+      : <><MentionText>{comment.content}</MentionText>{comment.isSpoiler && <button type="button" className="pcpanel-spoiler-rehide" onClick={() => setRevealed(false)}>Sürprizbozanı gizle</button>}</>}
   </p>;
 }
 
@@ -150,7 +150,7 @@ const ParagraphCommentPanel = ({ bookId, chapterId, paragraphIndex, onClose, onC
                   </button>
                 )}
               </div>
-              <CommentContent comment={comment} own={user?.id === comment.user?.id} />
+              <CommentContent comment={comment} />
               <PrivateNote comment={comment} own={user?.id === comment.user?.id} />
             </div>
           ))
@@ -179,7 +179,7 @@ const ParagraphCommentPanel = ({ bookId, chapterId, paragraphIndex, onClose, onC
               }}
               rows={3}
             />
-            {user && <label className="pcpanel-spoiler"><input type="checkbox" checked={spoiler} onChange={event => setSpoiler(event.target.checked)} /> Sürprizbozan içeriyor</label>}
+            {user && <label className="pcpanel-spoiler"><input type="checkbox" checked={spoiler} onChange={event => setSpoiler(event.target.checked)} /> Yorumum sürprizbozan içeriyor</label>}
             {error && <p className="pcpanel-error" role="alert">{error}</p>}
             <button
               className="pcpanel-send"

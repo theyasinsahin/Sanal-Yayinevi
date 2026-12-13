@@ -55,6 +55,7 @@ const QuoteCard = ({ quote, showBookSource = true }) => {
   const alreadyReposted = user ? (quote.repostedBy || []).includes(user.id) : false;
   const [showRepostInput, setShowRepostInput] = useState(false);
   const [confirmUnrepost, setConfirmUnrepost] = useState(false);
+  const [commentToDelete, setCommentToDelete] = useState(null);
   const [repostComment, setRepostComment] = useState('');
   const [repostDone, setRepostDone] = useState(alreadyReposted);
 
@@ -400,7 +401,8 @@ const QuoteCard = ({ quote, showBookSource = true }) => {
                   {user?.id === comment.user?.id && (
                     <button
                       className="quote-card-comment-delete"
-                      onClick={() => handleDeleteComment(comment.id)}
+                      onClick={() => setCommentToDelete(comment.id)}
+                      aria-label="Yorumu sil"
                     >
                       <Delete fontSize="inherit" />
                     </button>
@@ -416,6 +418,10 @@ const QuoteCard = ({ quote, showBookSource = true }) => {
       {confirmUnrepost && <ConfirmDialog title="Yeniden paylaşımı geri al" tone="danger" confirmLabel="Evet, geri al"
         message="Bu alıntıyı yeniden paylaşmaktan vazgeçmek istediğine emin misin? Paylaşım profilinden kalkar."
         onCancel={() => setConfirmUnrepost(false)} onConfirm={() => { setConfirmUnrepost(false); handleRepost(); }} />}
+
+      {commentToDelete && <ConfirmDialog title="Yorumu sil" tone="danger" confirmLabel="Evet, sil"
+        message="Bu yorumu silmek istediğine emin misin? Bu işlem geri alınamaz."
+        onCancel={() => setCommentToDelete(null)} onConfirm={() => { const id = commentToDelete; setCommentToDelete(null); handleDeleteComment(id); }} />}
 
       {/* ShareModal */}
       {!isPrivate && shareOpen && (
