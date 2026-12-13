@@ -11,3 +11,7 @@ export const GET_CHAPTER_BY_ID = gql`
         }
     }
 `;
+
+export const CHAPTER_MUSIC_AVAILABLE = gql`
+  query ChapterMusicAvailable { chapterMusicAvailable }
+`;

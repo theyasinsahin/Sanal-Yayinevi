@@ -12,6 +12,11 @@ export function musicConfiguration(env = process.env) {
   return { cloud, key, secret };
 }
 
+/** Whether uploads can work right now (flag on and provider keys present). Never throws, never leaks values. */
+export function musicAvailable(env = process.env) {
+  try { musicConfiguration(env); return true; } catch { return false; }
+}
+
 export function musicTitle(header) {
   let title;
   try { title = decodeURIComponent(header || '').trim(); } catch { throw musicError(400, 'INVALID_MUSIC_TITLE', 'Müzik başlığı kodlaması geçersiz.'); }
@@ -40,13 +45,19 @@ async function providerRequest(action, form, config, fetcher = fetch) {
   }
 }
 
+// MP3 files very often carry an embedded cover picture, which Cloudinary reports as a still-image video
+// stream with width/height. That is still plain audio when delivered as .mp3, so a still-picture codec is
+// accepted; any real video stream (or an unknown stream description) is refused.
+const COVER_ART_CODECS = new Set(['mjpeg', 'png', 'bmp']);
+const isAudioOnlyDelivery = asset => asset.video == null || (typeof asset.video === 'object' && COVER_ART_CODECS.has(String(asset.video.codec).toLowerCase()));
+
 export function verifiedMusic(asset, publicId, bytes, title) {
   let url;
   try { url = new URL(asset.secure_url); } catch { /* rejected below */ }
   if (asset.public_id !== publicId || asset.resource_type !== 'video' || asset.format !== 'mp3'
     || !Number.isSafeInteger(asset.bytes) || asset.bytes !== bytes || asset.bytes < 1 || asset.bytes > MAX_MUSIC_BYTES
     || !Number.isFinite(asset.duration) || asset.duration <= 0 || asset.duration > 600
-    || !asset.audio || asset.audio.codec !== 'mp3' || asset.video != null || asset.width != null || asset.height != null
+    || !asset.audio || asset.audio.codec !== 'mp3' || !isAudioOnlyDelivery(asset)
     || url?.protocol !== 'https:' || url.hostname !== 'res.cloudinary.com' || url.username || url.password) {
     throw musicError(422, 'INVALID_MUSIC', 'Yalnızca 15 MiB ve 600 saniyeyi aşmayan, video içermeyen MP3 dosyaları kabul edilir.');
   }

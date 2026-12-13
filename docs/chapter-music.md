@@ -50,6 +50,17 @@ Cloudinary sesleri `video` kaynak türüyle işler:
 Tarayıcı sesli otomatik oynatımı sınırlayabilir:
 [MDN autoplay](https://developer.mozilla.org/en-US/docs/Web/Media/Guides/Autoplay).
 
+## Kapak resimli MP3 ve özelliğin açık/kapalı durumu
+
+- Kapak resmi gömülü MP3'ler çok yaygındır; Cloudinary bunu hareketsiz bir resim akışı (`mjpeg`, `png`, `bmp`) ve
+  genişlik/yükseklik olarak bildirebilir. Sunucu bunları kabul eder, çünkü `.mp3` olarak sunulan dosya yine yalnız sestir.
+  Gerçek bir video akışı (ör. `h264`) veya tanımsız akış bilgisi reddedilmeye devam eder.
+- `chapterMusicAvailable` GraphQL sorgusu (herkese açık, kullanıcı verisi yok) özelliğin kullanılabildiğini bildirir:
+  `CHAPTER_MUSIC_ENABLED=true` ve üç Cloudinary değeri tanımlıysa `true`. Bölüm editörü yalnız `true` iken müzik panelini
+  gösterir; yanıt gelmediyse veya `false` ise panel gizli kalır. Daha önce eklenmiş müzik okuyucuda çalmaya devam eder.
+- Bu değişiklik gerçek Cloudinary yüklemesiyle henüz denenmedi; testlerde sağlayıcı yanıtları taklit edilir.
+  Canlıda açmadan önce kapak resimli ve resimsiz iki MP3 ile bir yükleme yapın.
+
 ## Doğrulama (12 Kasım 2026)
 
 - İzole Docker testlerinde backend: 8 grup / 80 test başarılı (müzik servis,
