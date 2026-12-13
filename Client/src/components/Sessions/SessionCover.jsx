@@ -5,6 +5,6 @@ export default function SessionCover({ src, title, className = '', eager = false
   const [failed, setFailed] = useState('');
   if (!src || src === DEFAULT_SESSION_COVER || src === failed) return null;
   const image = src;
-  return <img src={image} alt={`${title} oturumunun kapak fotoğrafı`} className={className}
+  return <img src={image} alt={`${title} odasının kapak fotoğrafı`} className={className}
     loading={eager ? 'eager' : 'lazy'} decoding="async" onError={() => { if (image !== DEFAULT_SESSION_COVER) setFailed(image); }} />;
 }

@@ -13,7 +13,7 @@ export function foxScene(pathname) {
   if (/^\/(profile|user|yazar)(\/|$)/.test(pathname)) return { kind: 'portrait', fox: 'standing', anchors: ['.profile-header-card h1', '.profile-header-card h2'] };
   if (/^\/(book-detail|kitap)(\/|$)/.test(pathname)) return { kind: 'bookmark', fox: 'standing', anchors: ['.book-title-lg', '.printed-book-title', '.printed-detail h1'] };
   if (/^\/(feed|printed-books|authors)(\/|$)/.test(pathname)) return { kind: 'discovery', fox: 'plane', anchors: ['.feed-header h4', '.community-page > header h1'] };
-  if (/^\/(quotes|sessions|oturum)(\/|$)/.test(pathname)) return { kind: 'conversation', fox: 'standing', anchors: ['.quotes-page-title h3', '.session-detail-header h1'] };
+  if (/^\/(quotes|odalar|sessions|oturum)(\/|$)/.test(pathname)) return { kind: 'conversation', fox: 'standing', anchors: ['.quotes-page-title h3', '.session-detail-header h1'] };
   if (/^\/(create-book|print|donate|funding-history|payment|publisher)(\/|$)/.test(pathname)) return { kind: 'journey', fox: 'plane', anchors: ['.page-header h2', '.page-header h1'] };
   if (/^\/admin(\/|$)/.test(pathname)) return { kind: 'desk', fox: 'standing', anchors: ['.admin-header h4'] };
   return { kind: 'postcard', fox: 'standing', anchors: ['.community-page > header h1', '.auth-header h3', '.notfound-title'] };

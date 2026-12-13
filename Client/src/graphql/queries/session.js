@@ -13,6 +13,7 @@ const SESSION_FIELDS = gql`
     isActive
     tags
     participantCount
+    viewerCanEnter
     createdAt
     updatedAt
     createdBy {

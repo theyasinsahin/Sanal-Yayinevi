@@ -16,6 +16,8 @@ type Session {
   isActive: Boolean!
   tags: [String]
   participantCount: Int!
+  "False when the viewer may not enter (a followers-only room of someone they do not follow)."
+  viewerCanEnter: Boolean!
   createdAt: String!
   updatedAt: String!
 }

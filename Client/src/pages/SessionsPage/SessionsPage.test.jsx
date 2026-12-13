@@ -36,6 +36,38 @@ test('sessions without a cover preserve their content and readable links without
   expect(within(card).getByRole('link', { name: new RegExp(session.title) })).toHaveAttribute('href', session.publicPath);
 });
 
+test('the first visit explains what rooms are, once', () => {
+  localStorage.clear();
+  const view = show();
+  const intro = screen.getByRole('complementary', { name: 'Odalar nedir?' });
+  expect(intro).toHaveTextContent('birlikte yazıştığı ortak sayfalardır');
+  fireEvent.click(within(intro).getByRole('button', { name: 'Anladım' }));
+  expect(screen.queryByRole('complementary', { name: 'Odalar nedir?' })).not.toBeInTheDocument();
+  view.unmount(); show();
+  expect(screen.queryByRole('complementary', { name: 'Odalar nedir?' })).not.toBeInTheDocument();
+  localStorage.clear();
+});
+
+test.each([[{ id: 'reader' }, false], [null, true]])('a followers-only room the viewer may not enter warns instead of opening', (viewer, guest) => {
+  useAuth.mockReturnValue({ user: viewer });
+  useGetSessions.mockReturnValue({ sessions: [{ ...session, type: 'FOLLOWERS_ONLY', viewerCanEnter: false }], loading: false, hasMore: false });
+  show();
+  fireEvent.click(within(screen.getByRole('article')).getByRole('link', { name: new RegExp(session.title) }));
+  expect(screen.getByTestId('location')).toHaveTextContent('/sessions');
+  const alert = screen.getByRole('alert');
+  expect(alert).toHaveTextContent('takipçilerine açık');
+  expect(within(alert).queryByRole('link', { name: 'Giriş yap' }) !== null).toBe(guest);
+  fireEvent.click(within(alert).getByRole('button', { name: 'Kapat' }));
+  expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+});
+
+test('followers can open a followers-only room from the list', () => {
+  useGetSessions.mockReturnValue({ sessions: [{ ...session, type: 'FOLLOWERS_ONLY', viewerCanEnter: true }], loading: false, hasMore: false });
+  show();
+  fireEvent.click(within(screen.getByRole('article')).getByRole('link', { name: new RegExp(session.title) }));
+  expect(screen.getByTestId('location')).toHaveTextContent(session.publicPath);
+});
+
 test('sessions with a cover display the uploaded photo', () => {
   const cover = 'https://res.cloudinary.com/c/image/upload/event.jpg';
   useGetSessions.mockReturnValue({ sessions: [{ ...session, coverImageUrl: cover }], loading: false, hasMore: false });
@@ -46,24 +78,24 @@ test('legacy premium membership alone does not reveal session creation', () => {
   useAuth.mockReturnValue({ user: { id: 'organizer', isPremium: true } });
   useSessionCreationAccess.mockReturnValue({ access: { status: 'NONE' }, loading: false, refetch: jest.fn() });
   show();
-  expect(screen.queryByRole('button', { name: '+ Oturum Aç' })).not.toBeInTheDocument();
-  expect(screen.getByRole('button', { name: 'Oturum açma izni iste' })).toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: '+ Oda Aç' })).not.toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Oda açma izni iste' })).toBeInTheDocument();
   expect(screen.queryByText('Ücretli Üyeliğe Geç')).not.toBeInTheDocument();
 });
 
 test('losing permission closes an open creation modal', () => {
   const view = show();
-  fireEvent.click(screen.getByRole('button', { name: '+ Oturum Aç' }));
+  fireEvent.click(screen.getByRole('button', { name: '+ Oda Aç' }));
   expect(screen.getByRole('dialog')).toBeInTheDocument();
   useSessionCreationAccess.mockReturnValue({ access: { status: 'PENDING' }, loading: false, refetch: jest.fn() });
   // Rerender through the existing tree without replacing router/provider state.
   view.rerender(<MockedProvider addTypename={false}><MemoryRouter><SessionsPage /></MemoryRouter></MockedProvider>);
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-  expect(screen.queryByRole('button', { name: '+ Oturum Aç' })).not.toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: '+ Oda Aç' })).not.toBeInTheDocument();
 });
 
 test('card shares open the existing dialog and include a WhatsApp link without navigating away', async () => {
-  show(); fireEvent.click(screen.getByRole('button', { name: 'Oturumu paylaş' }));
+  show(); fireEvent.click(screen.getByRole('button', { name: 'Odayı paylaş' }));
   expect(await screen.findByRole('dialog', { name: 'Paylaş' })).toBeInTheDocument();
   const whatsapp = await screen.findByRole('link', { name: 'WhatsApp' });
   expect(new URL(whatsapp.href).searchParams.get('text')).toContain('/share/session/kitap-fuari');
@@ -72,7 +104,7 @@ test('card shares open the existing dialog and include a WhatsApp link without n
 
 test.each(['PRIVATE', 'FOLLOWERS_ONLY'])('%s cards do not offer public sharing', type => {
   useGetSessions.mockReturnValue({ sessions: [{ ...session, type }], loading: false, hasMore: false });
-  show(); expect(screen.queryByRole('button', { name: 'Oturumu paylaş' })).not.toBeInTheDocument();
+  show(); expect(screen.queryByRole('button', { name: 'Odayı paylaş' })).not.toBeInTheDocument();
 });
 
 test('creating a session includes the selected uploaded cover', async () => {
@@ -80,7 +112,7 @@ test('creating a session includes the selected uploaded cover', async () => {
   render(<MockedProvider><CreateSessionModal onCreate={onCreate} onClose={onClose} /></MockedProvider>);
   fireEvent.change(screen.getByRole('textbox', { name: 'Başlık' }), { target: { value: 'Etkinlik' } });
   fireEvent.click(screen.getByRole('button', { name: 'Fotoğraf seç' }));
-  fireEvent.click(screen.getByRole('button', { name: 'Oturum Oluştur' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Oda Aç' }));
   await screen.findByRole('dialog');
   expect(onCreate).toHaveBeenCalledWith(expect.objectContaining({ title: 'Etkinlik', type: 'OPEN', coverImageUrl: 'https://res.cloudinary.com/dw1sepw7z/image/upload/cover.jpg' }));
 });
@@ -89,25 +121,25 @@ test('creating without a photo or after removing a selected photo submits an emp
   const onCreate = jest.fn().mockResolvedValue({});
   render(<MockedProvider><CreateSessionModal onCreate={onCreate} onClose={jest.fn()} /></MockedProvider>);
   fireEvent.change(screen.getByRole('textbox', { name: 'Başlık' }), { target: { value: 'Etkinlik' } });
-  fireEvent.click(screen.getByRole('button', { name: 'Oturum Oluştur' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Oda Aç' }));
   expect(onCreate).toHaveBeenLastCalledWith(expect.objectContaining({ coverImageUrl: '' }));
   fireEvent.click(screen.getByRole('button', { name: 'Fotoğraf seç' }));
   fireEvent.click(screen.getByRole('button', { name: 'Fotoğrafı kaldır' }));
-  fireEvent.click(screen.getByRole('button', { name: 'Oturum Oluştur' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Oda Aç' }));
   expect(onCreate).toHaveBeenLastCalledWith(expect.objectContaining({ coverImageUrl: '' }));
 });
 
 test('submission is disabled until the image finishes uploading', () => {
   render(<MockedProvider><CreateSessionModal onCreate={jest.fn()} onClose={jest.fn()} /></MockedProvider>);
   fireEvent.click(screen.getByRole('button', { name: 'Yükleme başlat' }));
-  expect(screen.getByRole('button', { name: 'Oturum Oluştur' })).toBeDisabled();
+  expect(screen.getByRole('button', { name: 'Oda Aç' })).toBeDisabled();
 });
 
 test('a create failure keeps the form open and shows the server error', async () => {
   const onClose = jest.fn();
   render(<MockedProvider><CreateSessionModal onCreate={jest.fn().mockRejectedValue(new Error('Oturum kaydedilemedi.'))} onClose={onClose} /></MockedProvider>);
   fireEvent.change(screen.getByRole('textbox', { name: 'Başlık' }), { target: { value: 'Etkinlik' } });
-  fireEvent.click(screen.getByRole('button', { name: 'Oturum Oluştur' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Oda Aç' }));
   expect(await screen.findByRole('alert')).toHaveTextContent('Oturum kaydedilemedi.');
   expect(onClose).not.toHaveBeenCalled();
 });

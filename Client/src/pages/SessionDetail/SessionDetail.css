@@ -653,3 +653,6 @@
 .entry-card--own { box-shadow: inset 3px 0 0 var(--accent); }
 .entry-card-name { color: var(--ink); font-family: var(--font-ui); }
 .entry-card-content { font-family: var(--font-reader); font-size: 1.05rem; line-height: 1.75; color: var(--ink); }
+
+/* Takipçiye özel oda: odaya almadan açıklama */
+.session-detail-followers-only { display: grid; justify-items: start; gap: 1rem; max-width: 40rem; margin: 3rem auto; }

@@ -119,7 +119,7 @@ const DangerZone = ({ profile, showToast }) => {
               Hesabı Kalıcı Olarak Sil
             </span>
             <span className="danger-action-desc">
-              Profiliniz, kitaplarınız, alıntılarınız ve oturumlarınız erişime kapatılır. Bu hesapla tekrar giriş yapamazsınız.
+              Profiliniz, kitaplarınız, alıntılarınız ve odalarınız erişime kapatılır. Bu hesapla tekrar giriş yapamazsınız.
             </span>
           </div>
           <div style={{ flexShrink: 0 }}>

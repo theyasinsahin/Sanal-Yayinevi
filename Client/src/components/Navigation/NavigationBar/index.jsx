@@ -19,7 +19,7 @@ const SECTIONS = [
   { to: '/quotes', label: 'Alıntılar' },
   { to: '/printed-books', label: 'Basılı Kitaplar' },
   { to: '/leaderboard', label: 'Aktiflik Tablosu' },
-  { to: '/sessions', label: 'Oturumlar' },
+  { to: '/odalar', label: 'Odalar' },
 ];
 
 const navClass = ({ isActive }) => `nav-item${isActive ? ' active' : ''}`;

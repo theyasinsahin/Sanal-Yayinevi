@@ -77,7 +77,9 @@ export async function resolvePublicRoute({ type, reference, legacy = false, chap
   }
   if (type === 'SESSION') {
     const match = await Session.findOne(legacy ? { _id: reference } : { urlSlug: reference }).exec();
-    record = match && await getSessionById(match.id, viewer?._id);
+    // The link of a followers-only room resolves for everyone (the room list already shows it);
+    // getSession then refuses the content and the room page explains why.
+    record = match && await getSessionById(match.id, viewer?._id, { enforceFollowers: false });
     return record ? { id: String(identifier(record)), path: await sessionPath(record) } : null;
   }
   return null;

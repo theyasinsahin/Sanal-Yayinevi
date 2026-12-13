@@ -6,6 +6,7 @@ import Chapter from '../src/models/chapter.js';
 import User from '../src/models/user.js';
 import Session from '../src/models/session.js';
 import { bookPath, chapterPath, profilePath, sessionPath, slugify, resolvePublicRoute } from '../src/services/publicUrlService.js';
+import { getSessionById } from '../src/services/sessionService.js';
 
 let user, book, api;
 beforeAll(async () => {
@@ -78,12 +79,14 @@ test('printed moderation, deleted books and inactive authors remain enforced for
   expect(await resolvePublicRoute({ type: 'BOOK', reference: book.id, legacy: true })).toBeNull();
 });
 
-test('session names have permanent links without bypassing follower access', async () => {
+test('session names have permanent links and followers-only content stays closed', async () => {
   const session = await Session.create({ title: 'Birlikte Okuyalım', createdBy: user.id, type: 'OPEN' });
   expect(await sessionPath(session)).toBe('/oturum/birlikte-okuyalim');
   expect(await resolvePublicRoute({ type: 'SESSION', reference: 'birlikte-okuyalim' })).toMatchObject({ id: session.id });
   await Session.updateOne({ _id: session.id }, { type: 'FOLLOWERS_ONLY' });
-  await expect(resolvePublicRoute({ type: 'SESSION', reference: 'birlikte-okuyalim' })).rejects.toThrow('takipçiler');
+  // The link resolves so the room page can explain the follow requirement; the content stays closed.
+  expect(await resolvePublicRoute({ type: 'SESSION', reference: 'birlikte-okuyalim' })).toMatchObject({ id: session.id, path: '/oturum/birlikte-okuyalim' });
+  await expect(getSessionById(session.id, undefined)).rejects.toThrow('takipçileri');
   expect(await resolvePublicRoute({ type: 'SESSION', reference: session.id, legacy: true }, user)).toMatchObject({ id: session.id });
 });
 

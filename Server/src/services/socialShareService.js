@@ -97,7 +97,7 @@ export async function getSocialShare(type, id) {
     const session = await Session.findOne({ _id: id, isDeleted: false, isActive: true, type: 'OPEN' });
     if (!session || !await activeUser(session.createdBy)) throw unavailable();
     title = session.title;
-    description = plainSummary(session.description) || 'Betik’teki bu oturuma katıl ve düşüncelerini paylaş.';
+    description = plainSummary(session.description) || 'Betik’teki bu odaya katıl ve düşüncelerini paylaş.';
     path = await sessionPath(session);
     imagePath = sessionCover(session) || DEFAULT_SESSION_COVER;
   }

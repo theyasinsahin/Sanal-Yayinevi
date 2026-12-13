@@ -64,7 +64,7 @@ export async function reviewSessionAccess(context, { userId, revision, approve, 
     if (!user) throw fail('Başvuru değişmiş veya hesap kapatılmış. Listeyi yenileyip tekrar inceleyin.', 'CONFLICT');
     await AdminAudit.create([{ actorId: admin._id, resource: 'User', recordId: userId,
       action: approve ? 'SESSION_ACCESS_APPROVE' : user.sessionCreationAccess.status === 'APPROVED' ? 'SESSION_ACCESS_REVOKE' : 'SESSION_ACCESS_REJECT',
-      reason: note.trim() || 'Oturum oluşturma izni onaylandı.', fields: ['sessionCreationAccess'] }], { session });
+      reason: note.trim() || 'Oda açma izni onaylandı.', fields: ['sessionCreationAccess'] }], { session });
     const updated = await User.findById(userId).select(fields).session(session).exec();
     return view(updated);
   });

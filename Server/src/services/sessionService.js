@@ -7,6 +7,7 @@ import Session from '../models/session.js';
 import SessionEntry from '../models/sessionEntry.js';
 import User from '../models/user.js';
 import { pubsub } from '../config/pubsub.js';
+import { GraphQLError } from 'graphql';
 
 import * as ScoreService from './scoreService.js';
 import { normalizeSessionCover } from '../utils/sessionCover.js';
@@ -25,9 +26,20 @@ async function validSessionCode(session, accessCode, userId, context) {
   return Boolean(valid);
 }
 
+// Takipçiye özel odaya takipçi olmadan gelen kişi kodlu bir hata alır; istemci bununla
+// odaya almadan uyarı gösterir. Kurucunun adı zaten oda listesinde herkese açıktır.
+async function followersOnlyError(session, userId) {
+  const creatorId = session.createdBy?._id || session.createdBy;
+  const creator = session.createdBy?.username ? session.createdBy : await User.findById(creatorId).select('username fullName');
+  return new GraphQLError(userId ? 'Bu odaya yalnızca kurucusunun takipçileri girebilir.' : 'Bu odaya yalnızca kurucusunun takipçileri girebilir. Lütfen giriş yapın.', {
+    extensions: { code: 'SESSION_FOLLOWERS_ONLY', requiresLogin: !userId,
+      creator: creator ? { id: String(creator._id), username: creator.username, fullName: creator.fullName || null } : null },
+  });
+}
+
 // --- YARDIMCI: Kullanıcı erişim kontrolü ---
 const checkAccess = async (session, userId) => {
-  if (!session.isActive) throw new Error('Bu oturum kapatılmış.');
+  if (!session.isActive) throw new Error('Bu oda kapatılmış.');
 
   if (session.type === 'OPEN') return true;
 
@@ -38,13 +50,13 @@ const checkAccess = async (session, userId) => {
       .includes(userId.toString());
     const isCreator = session.createdBy.toString() === userId.toString();
     if (!isFollower && !isCreator) {
-      throw new Error('Bu oturuma sadece takipçiler katılabilir.');
+      throw await followersOnlyError(session, userId);
     }
     return true;
   }
 
   if (session.type === 'PRIVATE') {
-    throw new Error('Özel oturumlara erişmek için erişim kodu gereklidir.');
+    throw new Error('Özel odalara girmek için erişim kodu gereklidir.');
   }
 };
 
@@ -57,7 +69,7 @@ async function mentionSession(userId, session, content, entryId) {
   const creator = session.type === 'FOLLOWERS_ONLY' ? await User.findById(session.createdBy).select('followers') : null;
   const participants = session.type === 'PRIVATE'
     ? new Set([String(session.createdBy), ...(await SessionEntry.distinct('userId', { sessionId: session._id, isDeleted: false })).map(String)]) : null;
-  return notifyMentions({ actorId: userId, content, type: 'SESSION_MENTION', message: `${session.title} oturumunda etiketlendin.`,
+  return notifyMentions({ actorId: userId, content, type: 'SESSION_MENTION', message: `${session.title} odasında etiketlendin.`,
     meta: { sessionId: String(session._id), ...(entryId ? { entryId: String(entryId) } : {}) },
     canAccess: recipient => session.type === 'FOLLOWERS_ONLY'
       ? String(recipient._id) === String(session.createdBy) || creator?.followers.some(id => String(id) === String(recipient._id))
@@ -73,7 +85,7 @@ async function mentionSession(userId, session, content, entryId) {
 export const createSession = async (userId, input) => {
   const user = await User.findOne({ _id: userId, isDeleted: false, isActive: { $ne: false } }).select('sessionCreationAccess');
   if (user?.sessionCreationAccess?.status !== 'APPROVED') {
-    throw new Error('Oturum açmak için yönetici onaylı oturum oluşturma izni gerekir.');
+    throw new Error('Oda açmak için yönetici onaylı oda açma izni gerekir.');
   }
 
   const { title, description, type, accessCode, tags } = input;
@@ -81,7 +93,7 @@ export const createSession = async (userId, input) => {
   // PRIVATE ise accessCode zorunlu
   if (type === 'PRIVATE') {
     if (!accessCode || accessCode.trim().length < 4) {
-      throw new Error('Özel oturumlar için en az 4 karakterli bir erişim kodu gereklidir.');
+      throw new Error('Özel odalar için en az 4 karakterli bir erişim kodu gereklidir.');
     }
   }
 
@@ -117,13 +129,14 @@ export const getSessions = async (limit = 20, offset = 0) => {
 
 export async function updateSessionCover(user, sessionId, coverImageUrl) {
   const session = await Session.findOne({ _id: sessionId, isDeleted: false }).exec();
-  if (!session) throw new Error('Oturum bulunamadı.');
-  if (String(session.createdBy) !== String(user._id) && user.role !== 'ADMIN') throw new Error('Yalnızca kendi oturumunuzun kapağını değiştirebilirsiniz.');
+  if (!session) throw new Error('Oda bulunamadı.');
+  if (String(session.createdBy) !== String(user._id) && user.role !== 'ADMIN') throw new Error('Yalnızca kendi odanızın kapağını değiştirebilirsiniz.');
   return Session.findOneAndUpdate({ _id: sessionId, isDeleted: false }, { $set: { coverImageUrl: normalizeSessionCover(coverImageUrl) } }, { new: true, runValidators: true })
     .populate('createdBy', 'username fullName profilePicture').exec();
 }
 
-export const getSessionById = async (sessionId, userId) => {
+// enforceFollowers: false only resolves a public link; the room content still checks followers.
+export const getSessionById = async (sessionId, userId, { enforceFollowers = true } = {}) => {
   const session = await Session.findOne({ _id: sessionId, isDeleted: false, createdBy: { $nin: await inactiveUserIds() } })
     .populate('createdBy', 'username fullName profilePicture');
 
@@ -135,17 +148,15 @@ export const getSessionById = async (sessionId, userId) => {
   // oturum, girişsiz herkese tamamen açık kalıyordu. Şimdi misafir
   // isteği de bu bloğa giriyor ve aşağıdaki "giriş yapın" hatasıyla
   // engelleniyor — davranış artık tutarlı.
-  if (session.type === 'FOLLOWERS_ONLY') {
-    if (!userId) {
-      throw new Error('Bu oturuma sadece takipçiler erişebilir. Lütfen giriş yapın.');
-    }
+  if (session.type === 'FOLLOWERS_ONLY' && enforceFollowers) {
+    if (!userId) throw await followersOnlyError(session, userId);
     const isCreator = session.createdBy._id.toString() === userId.toString();
     if (!isCreator) {
       const creator = await User.findById(session.createdBy._id).select('followers');
       const isFollower = creator?.followers
         ?.map(id => id.toString())
         .includes(userId.toString());
-      if (!isFollower) throw new Error('Bu oturuma sadece takipçiler erişebilir.');
+      if (!isFollower) throw await followersOnlyError(session, userId);
     }
   }
 
@@ -154,9 +165,9 @@ export const getSessionById = async (sessionId, userId) => {
 
 export const closeSession = async (sessionId, userId) => {
   const session = await Session.findOne({ _id: sessionId, isDeleted: false, createdBy: { $nin: await inactiveUserIds() } });
-  if (!session) throw new Error('Oturum bulunamadı.');
+  if (!session) throw new Error('Oda bulunamadı.');
   if (session.createdBy.toString() !== userId.toString()) {
-    throw new Error('Sadece oturumu açan kişi kapatabilir.');
+    throw new Error('Odayı yalnızca açan kişi kapatabilir.');
   }
   session.isActive = false;
   await session.save();
@@ -167,8 +178,8 @@ export const closeSession = async (sessionId, userId) => {
 
 export const addSessionEntry = async (userId, sessionId, content, accessCode = null, context) => {
   const session = await Session.findOne({ _id: sessionId, isDeleted: false, createdBy: { $nin: await inactiveUserIds() } });
-  if (!session) throw new Error('Oturum bulunamadı.');
-  if (!session.isActive) throw new Error('Bu oturum kapatılmış.');
+  if (!session) throw new Error('Oda bulunamadı.');
+  if (!session.isActive) throw new Error('Bu oda kapatılmış.');
 
   // PRIVATE tipinde accessCode ile doğrulama
   if (session.type === 'PRIVATE') {
@@ -204,7 +215,7 @@ export const addSessionEntry = async (userId, sessionId, content, accessCode = n
   const recipients = new Set([String(session.createdBy), ...(await SessionEntry.distinct('userId', { sessionId, isDeleted: false })).map(String)]);
   for (const recipientId of mentioned) recipients.delete(recipientId);
   for (const recipientId of recipients) {
-    await notifyUser(recipientId, 'sessionReply', { type: 'SESSION_REPLY', title: 'Oturuma yeni bir ileti eklendi', message: session.title + ' oturumunda yeni bir ileti var.', icon: '💬', meta: { sessionId, entryId: String(entry._id) } }, userId);
+    await notifyUser(recipientId, 'sessionReply', { type: 'SESSION_REPLY', title: 'Odaya yeni bir ileti eklendi', message: session.title + ' odasında yeni bir ileti var.', icon: '💬', meta: { sessionId, entryId: String(entry._id) } }, userId);
   }
   const populated = await populateEntry(SessionEntry.findById(entry._id));
 
@@ -227,9 +238,9 @@ export async function getSessionEntry(sessionId, entryId, userId, accessCode, co
 
 export async function requireSessionRead(sessionId, userId, accessCode, context) {
   const session = await getSessionById(sessionId, userId);
-  if (!session) throw new Error('Oturum bulunamadı.');
+  if (!session) throw new Error('Oda bulunamadı.');
   if (session.type === 'PRIVATE' && String(session.createdBy._id || session.createdBy) !== String(userId)) {
-    if (!await validSessionCode(session, accessCode, userId, context)) throw new Error('Özel oturum için geçerli erişim kodu gereklidir.');
+    if (!await validSessionCode(session, accessCode, userId, context)) throw new Error('Özel oda için geçerli erişim kodu gereklidir.');
   }
   return session;
 }
@@ -237,22 +248,20 @@ export async function requireSessionRead(sessionId, userId, accessCode, context)
 export const readSessionEntries = async (sessionId, limit = 30, offset = 0, userId, accessCode, context) => {
   await requireSessionRead(sessionId, userId, accessCode, context);
   const session = await Session.findOne({ _id: sessionId, isDeleted: false, createdBy: { $nin: await inactiveUserIds() } });
-  if (!session) throw new Error('Oturum bulunamadı.');
+  if (!session) throw new Error('Oda bulunamadı.');
 
   // FOLLOWERS_ONLY kontrolü — getSessionById'deki aynı düzeltme burada da
   // uygulandı: artık "&& userId" değil, misafir istekleri de bu bloğa girip
   // engelleniyor.
   if (session.type === 'FOLLOWERS_ONLY') {
-    if (!userId) {
-      throw new Error('Bu oturuma sadece takipçiler erişebilir. Lütfen giriş yapın.');
-    }
+    if (!userId) throw await followersOnlyError(session, userId);
     const isCreator = session.createdBy.toString() === userId.toString();
     if (!isCreator) {
       const creator = await User.findById(session.createdBy).select('followers');
       const isFollower = creator?.followers
         ?.map(id => id.toString())
         .includes(userId.toString());
-      if (!isFollower) throw new Error('Bu oturuma sadece takipçiler erişebilir.');
+      if (!isFollower) throw await followersOnlyError(session, userId);
     }
   }
 
@@ -310,7 +319,7 @@ export const toggleSessionEntryLike = async (entryId, userId, accessCode, contex
 export const verifySessionAccessCode = async (sessionId, accessCode, context) => {
   const session = await Session.findOne({ _id: sessionId, isDeleted: false, createdBy: { $nin: await inactiveUserIds() } });
 
-  if (!session) throw new Error('Oturum bulunamadı.');
+  if (!session) throw new Error('Oda bulunamadı.');
   if (session.type !== 'PRIVATE') return true;
   if (!session.accessCode) return false;
   return validSessionCode(session, accessCode, context?.user?._id, context);
