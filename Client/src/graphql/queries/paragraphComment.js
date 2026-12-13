@@ -4,7 +4,8 @@ import { gql } from '@apollo/client';
 export const GET_PARAGRAPH_COMMENTS = gql`
   query GetParagraphComments($chapterId: ID!, $paragraphIndex: Int!) {
     getParagraphComments(chapterId: $chapterId, paragraphIndex: $paragraphIndex) {
-      id content likedBy createdAt
+      id content likedBy createdAt visibility isSpoiler
+      visibleTo { id username fullName }
       user { id username fullName profilePicture }
     }
   }

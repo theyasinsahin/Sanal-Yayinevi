@@ -8,6 +8,10 @@ const ParagraphCommentSchema = new mongoose.Schema({
   paragraphIndex: { type: Number, required: true },
   content:        { type: String, required: true },
   likedBy:        [{ type: mongoose.Schema.Types.ObjectId, ref: 'User', default: [] }],
+  // PRIVATE comments are seen only by their author and the chosen people in `visibleTo` (followed, at most ten).
+  visibility:     { type: String, enum: ['PUBLIC', 'PRIVATE'], default: 'PUBLIC' },
+  visibleTo:      { type: [{ type: mongoose.Schema.Types.ObjectId, ref: 'User' }], default: [], validate: value => value.length <= 10 },
+  isSpoiler:      { type: Boolean, default: false },
   adminArchiveId: { type: mongoose.Schema.Types.ObjectId, ref: 'AdminAudit' },
   isDeleted: { type: Boolean, default: false },
   deletedAt: { type: Date, default: null },

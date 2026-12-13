@@ -5,21 +5,33 @@ import User from '../models/user.js';
 import { inactiveUserIds } from '../utils/activeUsers.js';
 import mongoose from 'mongoose';
 import ParagraphComment from '../models/paragraphComment.js';
+import { blockedByUser, isBlockedBetween, usersBlocking, validatePickedPeople } from './userBlockService.js';
 
 const populate = (query) =>
   query.populate('userId', 'username fullName profilePicture');
 
+/**
+ * What a reader may see: every public comment, their own, and private ones shared with them (unless a block lies between
+ * them and the author). Listings AND counters use this, so a private comment never shows up even as a number.
+ */
+export async function commentVisibility(viewer) {
+  const open = { visibility: { $ne: 'PRIVATE' } };
+  if (!viewer?._id) return open;
+  const refused = [...await blockedByUser(viewer._id), ...await usersBlocking(viewer._id)].map(id => new mongoose.Types.ObjectId(id));
+  return { $or: [open, { userId: viewer._id }, { visibleTo: viewer._id, userId: { $nin: refused } }] };
+}
+
 export const getParagraphComments = async (chapterId, paragraphIndex, viewer) => {
   if (!await readableChapter(chapterId, viewer)) return [];
   return await populate(
-    ParagraphComment.find({ chapterId, paragraphIndex, isDeleted: { $ne: true }, userId: { $nin: await inactiveUserIds() } }).sort({ createdAt: 1 })
+    ParagraphComment.find({ chapterId, paragraphIndex, isDeleted: { $ne: true }, userId: { $nin: await inactiveUserIds() }, ...await commentVisibility(viewer) }).sort({ createdAt: 1 })
   );
 };
 
 export const getParagraphCommentCounts = async (chapterId, viewer) => {
   if (!await readableChapter(chapterId, viewer)) return [];
   const results = await ParagraphComment.aggregate([
-    { $match: { isDeleted: { $ne: true }, userId: { $nin: await inactiveUserIds() }, chapterId: new (await import('mongoose')).default.Types.ObjectId(chapterId) } },
+    { $match: { isDeleted: { $ne: true }, userId: { $nin: await inactiveUserIds() }, chapterId: new mongoose.Types.ObjectId(chapterId), ...await commentVisibility(viewer) } },
     { $group: { _id: '$paragraphIndex', count: { $sum: 1 } } },
     { $project: { paragraphIndex: '$_id', count: 1, _id: 0 } },
   ]);
@@ -36,13 +48,20 @@ export const getMyCommentedChapters = async (bookId, viewer) => {
   return results.map(({ _id, count }) => ({ chapterId: String(_id), count }));
 };
 
-export const addParagraphComment = async (userId, { bookId, chapterId, paragraphIndex, content }) => {
+export const addParagraphComment = async (userId, { bookId, chapterId, paragraphIndex, content, visibility = 'PUBLIC', recipientIds = [], isSpoiler = false }) => {
   if (!await readableChapter(chapterId, await User.findById(userId), bookId)) throw new Error('Bu bölümün içeriğine erişiminiz yok.');
-  const comment = new ParagraphComment({ userId, bookId, chapterId, paragraphIndex, content });
+  const isPrivate = visibility === 'PRIVATE';
+  // Only the author and the chosen people see a private comment; an empty list is a note to oneself.
+  const visibleTo = isPrivate ? await validatePickedPeople(userId, recipientIds) : [];
+  const comment = new ParagraphComment({ userId, bookId, chapterId, paragraphIndex, content, visibility: isPrivate ? 'PRIVATE' : 'PUBLIC', visibleTo, isSpoiler: Boolean(isSpoiler) });
   const saved = await comment.save();
+  // A private comment only tags people who can see it, so a tag never reveals it to anyone else.
   await notifyMentions({ actorId: userId, content, type: 'PARAGRAPH_MENTION', message: 'Bir paragraf yorumunda etiketlendin.',
     meta: { bookId: String(bookId), chapterId: String(chapterId), paragraphIndex, commentId: String(saved._id) },
-    canAccess: recipient => readableChapter(chapterId, recipient, bookId) });
+    canAccess: async recipient => {
+      if (isPrivate && (!visibleTo.some(id => String(id) === String(recipient._id)) || await isBlockedBetween(userId, recipient._id))) return false;
+      return readableChapter(chapterId, recipient, bookId);
+    } });
   return await populate(ParagraphComment.findById(saved._id));
 };
 
@@ -55,9 +74,10 @@ export const deleteParagraphComment = async (id, userId) => {
 };
 
 export const toggleParagraphCommentLike = async (id, userId) => {
-  const comment = await ParagraphComment.findById(id);
+  const viewer = await User.findById(userId);
+  const comment = await ParagraphComment.findOne({ _id: id, ...await commentVisibility(viewer) });
   if (!comment) throw new Error('Yorum bulunamadı.');
-  if (!await readableChapter(comment.chapterId, await User.findById(userId))) throw new Error('Bu bölüme erişiminiz yok.');
+  if (!await readableChapter(comment.chapterId, viewer)) throw new Error('Bu bölüme erişiminiz yok.');
   comment.likedBy.includes(userId)
     ? comment.likedBy.pull(userId)
     : comment.likedBy.push(userId);

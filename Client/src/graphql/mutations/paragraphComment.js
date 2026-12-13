@@ -7,14 +7,21 @@ export const ADD_PARAGRAPH_COMMENT = gql`
     $chapterId: ID!
     $paragraphIndex: Int!
     $content: String!
+    $visibility: ParagraphCommentVisibility
+    $recipientIds: [ID!]
+    $isSpoiler: Boolean
   ) {
     addParagraphComment(
       bookId: $bookId
       chapterId: $chapterId
       paragraphIndex: $paragraphIndex
       content: $content
+      visibility: $visibility
+      recipientIds: $recipientIds
+      isSpoiler: $isSpoiler
     ) {
-      id content createdAt
+      id content createdAt visibility isSpoiler
+      visibleTo { id username fullName }
       user { id username fullName profilePicture }
     }
   }
