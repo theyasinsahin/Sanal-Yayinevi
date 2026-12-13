@@ -14,5 +14,6 @@ const ParagraphCommentSchema = new mongoose.Schema({
 }, { timestamps: true });
 
 ParagraphCommentSchema.index({ chapterId: 1, paragraphIndex: 1 });
+ParagraphCommentSchema.index({ userId: 1, bookId: 1 });
 
 export default mongoose.model('ParagraphComment', ParagraphCommentSchema);

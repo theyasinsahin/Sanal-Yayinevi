@@ -1,5 +1,5 @@
 import React from 'react';
-import { act, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import ParagraphRenderer from './index';
 jest.mock('@apollo/client', () => ({ ...jest.requireActual('@apollo/client'), useQuery: () => ({ data: { getParagraphCommentCounts: [] } }) }));
 jest.mock('../ParagraphCommentPanel', () => ({ paragraphIndex }) => <div data-testid="open-comments">{paragraphIndex}</div>);
@@ -45,4 +45,28 @@ test('only the first paragraph gets the drop-cap hook, even after a leading head
   const first = container.querySelectorAll('.paragraph-block--first');
   expect(first).toHaveLength(1);
   expect(first[0]).toHaveTextContent('İlk paragraf');
+});
+
+test('the bookmark names its paragraph and the buttons say what they do', () => {
+  const onSetBookmark = jest.fn(), onRemoveBookmark = jest.fn();
+  render(<ParagraphRenderer {...props} bookmark={{ paragraphIndex: 1 }} onSetBookmark={onSetBookmark} onRemoveBookmark={onRemoveBookmark} />);
+  const marked = screen.getByLabelText('Ayraç: 2. paragraf, kaldığın yer');
+  expect(marked).toHaveTextContent('Ayraç · Burada kaldın');
+  expect(marked).toHaveTextContent('İkinci paragraf');
+  expect(screen.getAllByRole('button', { name: 'Ayracı bu paragrafa koy' })).toHaveLength(2);
+  fireEvent.click(screen.getByRole('button', { name: 'Bu paragraftaki ayracı kaldır' }));
+  expect(onRemoveBookmark).toHaveBeenCalledTimes(1);
+  fireEvent.click(screen.getAllByRole('button', { name: 'Ayracı bu paragrafa koy' })[1]);
+  expect(onSetBookmark).toHaveBeenCalledWith(2);
+});
+
+test('"Ayraca git" brings the bookmarked paragraph to the middle of the screen and focuses it', () => {
+  const view = render(<ParagraphRenderer {...props} bookmark={{ paragraphIndex: 2 }} jumpTo={{ paragraphIndex: 2, at: 1 }} />);
+  act(() => jest.runOnlyPendingTimers());
+  expect(Element.prototype.scrollIntoView).toHaveBeenLastCalledWith({ block: 'center', behavior: 'smooth' });
+  expect(Element.prototype.scrollIntoView.mock.instances.at(-1).textContent).toContain('Üçüncü paragraf');
+  expect(screen.getByLabelText('Ayraç: 3. paragraf, kaldığın yer')).toHaveFocus();
+  view.rerender(<ParagraphRenderer {...props} bookmark={{ paragraphIndex: 2 }} jumpTo={{ paragraphIndex: 2, at: 2 }} />);
+  act(() => jest.runOnlyPendingTimers());
+  expect(Element.prototype.scrollIntoView).toHaveBeenCalledTimes(2);
 });

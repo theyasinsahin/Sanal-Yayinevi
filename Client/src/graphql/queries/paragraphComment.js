@@ -18,3 +18,12 @@ export const GET_PARAGRAPH_COMMENT_COUNTS = gql`
     }
   }
 `;
+// Chapters of a book where the signed-in reader left paragraph comments (reader side panel).
+export const GET_MY_COMMENTED_CHAPTERS = gql`
+  query MyCommentedChapters($bookId: ID!) {
+    myCommentedChapters(bookId: $bookId) {
+      chapterId
+      count
+    }
+  }
+`;
