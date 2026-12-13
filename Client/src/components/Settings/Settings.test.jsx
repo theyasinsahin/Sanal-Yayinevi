@@ -1,3 +1,5 @@
+import { GET_BLOCKED_USERS } from '../../graphql/userBlock';
+import { GET_MUTED_HIGHLIGHT_SENDERS } from '../../graphql/sharedHighlight';
 import React from 'react';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MockedProvider } from '@apollo/client/testing';
@@ -15,13 +17,17 @@ const showToast = jest.fn();
 const profile = {
   id: 'user-1', email: 'reader@example.test', weeklyWritingWords: 40,
   privacySettings: { __typename: 'PrivacySettings', isProfilePublic: true, isLibraryPublic: false,
-    isFollowListPublic: false, allowMessages: 'followers', showInSearchEngines: false, authorCanSeeReading: true },
+    isFollowListPublic: false, allowMessages: 'followers', showInSearchEngines: false, authorCanSeeReading: true, showFriendHighlights: true },
   notificationSettings: { __typename: 'NotificationSettings', newFollower: true, mentionInSession: true, mentionInComment: true,
     bookComment: true, bookLike: false, quoteLike: true, sessionReply: true },
   authorSettings: { __typename: 'AuthorSettings', copyrightNote: 'Telif notum', weeklyWordGoal: 100, preferredGenres: ['Roman'] },
 };
+const emptyLists = [
+  { request: { query: GET_BLOCKED_USERS, variables: { limit: 20, offset: 0 } }, result: { data: { getBlockedUsers: { total: 0, items: [] } } } },
+  { request: { query: GET_MUTED_HIGHLIGHT_SENDERS }, result: { data: { getMutedHighlightSenders: [] } } },
+];
 const show = (mocks = [], onUpdate = jest.fn()) => render(
-  <MockedProvider mocks={mocks} addTypename={false}><MemoryRouter><ReadingPreferencesProvider>
+  <MockedProvider mocks={[...mocks, ...emptyLists]} addTypename={false}><MemoryRouter><ReadingPreferencesProvider>
     <UserSettings profile={profile} onUpdate={onUpdate} showToast={showToast} />
   </ReadingPreferencesProvider></MemoryRouter></MockedProvider>,
 );
@@ -52,6 +58,20 @@ test('saved privacy values reload and save without Apollo metadata in the input'
   fireEvent.click(screen.getByRole('button', { name: 'Kaydet' }));
   await waitFor(() => expect(updated).toHaveBeenCalledTimes(1));
   expect(showToast).toHaveBeenCalledWith('Gizlilik ayarları kaydedildi.', 'success');
+});
+
+test('friend underlines can be switched off for reading and the choice is saved', async () => {
+  const privacySettings = { ...profile.privacySettings, showFriendHighlights: false };
+  delete privacySettings.__typename;
+  const updated = jest.fn();
+  show([{ request: { query: UPDATE_PRIVACY_SETTINGS_MUTATION, variables: { privacySettings } },
+    result: { data: { updatePrivacySettings: { id: profile.id, privacySettings } } } }], updated);
+  fireEvent.click(screen.getByRole('button', { name: 'Gizlilik' }));
+  const toggle = screen.getByLabelText('Arkadaş çizgilerini göster');
+  expect(toggle).toBeChecked();
+  fireEvent.click(toggle);
+  fireEvent.click(screen.getByRole('button', { name: 'Kaydet' }));
+  await waitFor(() => expect(updated).toHaveBeenCalledTimes(1));
 });
 
 test('only supported event notifications remain and saved disabled preferences are respected', async () => {

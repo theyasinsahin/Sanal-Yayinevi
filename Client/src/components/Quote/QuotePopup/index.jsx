@@ -10,7 +10,10 @@ import { CHECK_QUOTE_EXISTS } from '../../../graphql/queries/quote';
 import { useAuth } from '../../../context/AuthContext';
 import { invalidateQuoteLists } from '../../../utils/quoteCache';
 import QuoteVisibility from '../QuoteVisibility';
+import FriendLineForm from '../../SharedHighlight/FriendLineForm';
+import { MAX_LINE_LENGTH, buildAnchor, rangeOffsets } from '../../../utils/highlightAnchor';
 import { useRegistration, useRestoredRegistration } from '../../../hooks/useRegistration';
+import '../../SharedHighlight/SharedHighlight.css';
 import './QuotePopup.css';
 
 export const MAX_QUOTE_LENGTH = 1000;
@@ -29,6 +32,9 @@ export default function QuotePopup({ bookId, chapterId, chapterTitle, chapterInd
   const [checking, setChecking] = useState(false);
   const [checkFailed, setCheckFailed] = useState(false);
   const [saved, setSaved] = useState(false);
+  // 'quote' saves the selection as a quote; 'line' underlines it for chosen followed people.
+  const [mode, setMode] = useState('quote');
+  const [picked, setPicked] = useState([]);
   const popupRef = useRef(null), generation = useRef(0), closeTimer = useRef(null);
   const lastSelection = useRef(null);
   // Window position the reader dragged to, relative to where it opens; reset for each new selection.
@@ -61,6 +67,20 @@ export default function QuotePopup({ bookId, chapterId, chapterTitle, chapterInd
     } finally { if (request === generation.current) setChecking(false); }
   }
 
+  // The selection as a friend-underline anchor: it has to sit inside one paragraph and be short enough.
+  const lineFor = (range, elementFor) => {
+    const startBlock = elementFor(range.startContainer)?.closest('[data-paragraph-index]');
+    const endBlock = elementFor(range.endContainer)?.closest('[data-paragraph-index]');
+    if (!startBlock || startBlock !== endBlock) return { problem: 'Çizgi tek bir paragrafın içinde olmalı. Seçimi kısaltıp yeniden dene.' };
+    const full = startBlock.textContent;
+    let { start, end } = rangeOffsets(startBlock, range);
+    while (start < end && /\s/.test(full[start])) start++;
+    while (end > start && /\s/.test(full[end - 1])) end--;
+    if (end - start > MAX_LINE_LENGTH) return { problem: `En fazla ${MAX_LINE_LENGTH} karakterlik bir satırı çizebilirsin. Seçimi kısalt.` };
+    if (end - start < 3) return { problem: 'Çizmek için en az 3 karakter seç.' };
+    return { anchor: buildAnchor(full, Number(startBlock.dataset.paragraphIndex), start, end) };
+  };
+
   useEffect(() => {
     let selectionTimer;
     const selectText = event => {
@@ -85,8 +105,8 @@ export default function QuotePopup({ bookId, chapterId, chapterTitle, chapterInd
         return;
       }
       setTooLong(0); dragOffset.current = { x: 0, y: 0 };
-      setSaved(false); setNote(''); setSpoiler(false);
-      setPopup({ visible: true, text, x: rect.left + rect.width / 2, y: rect.top, bottom: rect.bottom ?? rect.top + 20,
+      setSaved(false); setNote(''); setSpoiler(false); setMode('quote');
+      setPopup({ visible: true, text, line: lineFor(range, elementFor), x: rect.left + rect.width / 2, y: rect.top, bottom: rect.bottom ?? rect.top + 20,
         source: source.dataset.chapterId ? { chapterId: source.dataset.chapterId, chapterTitle: source.dataset.chapterTitle, chapterIndex: Number(source.dataset.chapterIndex) } : { chapterId, chapterTitle, chapterIndex },
         location: { startOffset: range.startOffset, endOffset: range.endOffset } });
       check(text, visibility);
@@ -202,8 +222,12 @@ export default function QuotePopup({ bookId, chapterId, chapterTitle, chapterInd
   return <div ref={popupRef} className="quote-popup" style={{ left: `${popup.x}px`, top: `${popup.y}px` }} role="dialog" aria-label="Alıntı kaydet" aria-describedby="reader-quote-selection">
     <div className="quote-popup-actions quote-popup-handle" onPointerDown={startDrag}>
       <button type="button" className="quote-popup-drag" aria-label="Alıntı penceresini taşı" title="Sürükleyerek veya ok tuşlarıyla taşı" onKeyDown={moveWithKeys}><DragIndicator fontSize="small" /></button>
-      <strong>Alıntı kaydet</strong><button type="button" className="quote-popup-btn ghost" onClick={close} aria-label="Alıntı penceresini kapat"><Close fontSize="small" /></button></div>
-    {saved ? <div className="quote-popup-saved" role="status"><Check fontSize="small" />{visibility === 'PRIVATE' ? 'Özel alıntı kaydedildi!' : 'Alıntı kaydedildi!'}</div> : <>
+      <strong>{mode === 'line' ? 'Arkadaşa çiz' : 'Alıntı kaydet'}</strong><button type="button" className="quote-popup-btn ghost" onClick={close} aria-label="Alıntı penceresini kapat"><Close fontSize="small" /></button></div>
+    {user && !saved && <div className="quote-popup-modes" role="group" aria-label="Seçimle ne yapmak istersin?">
+      <button type="button" aria-pressed={mode === 'quote'} onClick={() => setMode('quote')}>Alıntı kaydet</button>
+      <button type="button" aria-pressed={mode === 'line'} onClick={() => setMode('line')}>Arkadaşa çiz</button>
+    </div>}
+    {mode === 'line' && user ? <FriendLineForm chapterId={popup.source?.chapterId || chapterId} line={popup.line} picked={picked} onPick={setPicked} onDone={() => { closeTimer.current = setTimeout(close, 1400); }} /> : saved ? <div className="quote-popup-saved" role="status"><Check fontSize="small" />{visibility === 'PRIVATE' ? 'Özel alıntı kaydedildi!' : 'Alıntı kaydedildi!'}</div> : <>
       <blockquote id="reader-quote-selection" className="quote-selection-preview">{popup.text}</blockquote>
       <QuoteVisibility value={visibility} disabled={busy} id="reader-quote-visibility" onChange={value => { setVisibility(value); check(popup.text, value); }} />
       {checking && <p role="status">Alıntı kontrol ediliyor…</p>}

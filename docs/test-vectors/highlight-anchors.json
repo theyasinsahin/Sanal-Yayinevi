@@ -1,0 +1,285 @@
+{
+  "description": "Test vectors for resolving stored friend underlines after a chapter changed. Positions are UTF-16 code unit offsets (as in JavaScript and Dart strings). For each case: resolve `anchor` against `paragraphs` and expect exactly `expected`.",
+  "contextLength": 32,
+  "algorithm": [
+    "1. If paragraphs[anchor.paragraphIndex] has anchor.text at anchor.start: status ok.",
+    "2. Else if that paragraph contains the text elsewhere: status shifted at the occurrence whose surroundings (common suffix of the text before it with prefix + common prefix of the text after it with suffix) match best; ties go to the occurrence nearest to anchor.start.",
+    "3. Else search the other paragraphs: status moved at the occurrence with the best surroundings score; ties go to the nearest paragraph, then the first one.",
+    "4. Else status changed: paragraphIndex is clamped into the chapter (0 when empty) and start/end are null."
+  ],
+  "vectors": [
+    {
+      "name": "unchanged text stays where it was",
+      "paragraphs": [
+        "Bir varmış bir yokmuş.",
+        "Gece uzundu ve kimse uyumuyordu.",
+        "Sabah oldu."
+      ],
+      "anchor": {
+        "paragraphIndex": 1,
+        "start": 5,
+        "end": 11,
+        "text": "uzundu",
+        "prefix": "Gece ",
+        "suffix": " ve kimse uyumuyordu."
+      },
+      "expected": {
+        "status": "ok",
+        "paragraphIndex": 1,
+        "start": 5,
+        "end": 11
+      }
+    },
+    {
+      "name": "text typed before the line in the same paragraph moves the offsets",
+      "paragraphs": [
+        "Bir varmış bir yokmuş.",
+        "Çok uzun bir gece uzundu ve kimse uyumuyordu.",
+        "Sabah oldu."
+      ],
+      "anchor": {
+        "paragraphIndex": 1,
+        "start": 5,
+        "end": 11,
+        "text": "uzundu",
+        "prefix": "Gece ",
+        "suffix": " ve kimse uyumuyordu."
+      },
+      "expected": {
+        "status": "shifted",
+        "paragraphIndex": 1,
+        "start": 18,
+        "end": 24
+      }
+    },
+    {
+      "name": "a paragraph inserted above pushes the line to the next paragraph",
+      "paragraphs": [
+        "Yeni bir giriş paragrafı.",
+        "Bir varmış bir yokmuş.",
+        "Gece uzundu ve kimse uyumuyordu.",
+        "Sabah oldu."
+      ],
+      "anchor": {
+        "paragraphIndex": 1,
+        "start": 5,
+        "end": 11,
+        "text": "uzundu",
+        "prefix": "Gece ",
+        "suffix": " ve kimse uyumuyordu."
+      },
+      "expected": {
+        "status": "moved",
+        "paragraphIndex": 2,
+        "start": 5,
+        "end": 11
+      }
+    },
+    {
+      "name": "a paragraph removed above pulls the line up",
+      "paragraphs": [
+        "Gece uzundu ve kimse uyumuyordu.",
+        "Sabah oldu."
+      ],
+      "anchor": {
+        "paragraphIndex": 1,
+        "start": 5,
+        "end": 11,
+        "text": "uzundu",
+        "prefix": "Gece ",
+        "suffix": " ve kimse uyumuyordu."
+      },
+      "expected": {
+        "status": "moved",
+        "paragraphIndex": 0,
+        "start": 5,
+        "end": 11
+      }
+    },
+    {
+      "name": "the same words twice in a paragraph: the surroundings decide",
+      "paragraphs": [
+        "Kapı açıldı. Kapı kapandı. Sonra sessizlik oldu."
+      ],
+      "anchor": {
+        "paragraphIndex": 0,
+        "start": 13,
+        "end": 17,
+        "text": "Kapı",
+        "prefix": "Kapı açıldı. ",
+        "suffix": " kapandı. Sonra sessizlik oldu."
+      },
+      "expected": {
+        "status": "ok",
+        "paragraphIndex": 0,
+        "start": 13,
+        "end": 17
+      }
+    },
+    {
+      "name": "the same words twice and text added before: the matching surroundings win over the earlier spot",
+      "paragraphs": [
+        "Kapı açıldı. Eve girdi. Kapı kapandı. Sonra sessizlik oldu."
+      ],
+      "anchor": {
+        "paragraphIndex": 0,
+        "start": 13,
+        "end": 17,
+        "text": "Kapı",
+        "prefix": "Kapı açıldı. ",
+        "suffix": " kapandı. Sonra sessizlik oldu."
+      },
+      "expected": {
+        "status": "shifted",
+        "paragraphIndex": 0,
+        "start": 24,
+        "end": 28
+      }
+    },
+    {
+      "name": "the same sentence in two paragraphs: the nearest one wins when the surroundings tie",
+      "paragraphs": [
+        "Yağmur yağıyordu. Hava soğuktu.",
+        "Başka bir şey.",
+        "Yağmur yağıyordu. Hava soğuktu."
+      ],
+      "anchor": {
+        "paragraphIndex": 1,
+        "start": 0,
+        "end": 5,
+        "text": "Başka",
+        "prefix": "",
+        "suffix": " bir şey."
+      },
+      "expected": {
+        "status": "ok",
+        "paragraphIndex": 1,
+        "start": 0,
+        "end": 5
+      }
+    },
+    {
+      "name": "the surroundings beat the distance when two paragraphs match",
+      "paragraphs": [
+        "Dışarıda Yağmur yağıyordu.",
+        "Başka bir şey.",
+        "Başka satır.",
+        "Pencerede Yağmur yağıyordu. Hava soğuktu."
+      ],
+      "anchor": {
+        "paragraphIndex": 2,
+        "start": 10,
+        "end": 27,
+        "text": "Yağmur yağıyordu.",
+        "prefix": "Pencerede ",
+        "suffix": " Hava soğuktu."
+      },
+      "expected": {
+        "status": "moved",
+        "paragraphIndex": 3,
+        "start": 10,
+        "end": 27
+      }
+    },
+    {
+      "name": "when the words were rewritten the line is kept as changed, at its old paragraph",
+      "paragraphs": [
+        "Bir varmış bir yokmuş.",
+        "Gece kısaydı ve herkes uyuyordu.",
+        "Sabah oldu."
+      ],
+      "anchor": {
+        "paragraphIndex": 1,
+        "start": 5,
+        "end": 11,
+        "text": "uzundu",
+        "prefix": "Gece ",
+        "suffix": " ve kimse uyumuyordu."
+      },
+      "expected": {
+        "status": "changed",
+        "paragraphIndex": 1,
+        "start": null,
+        "end": null
+      }
+    },
+    {
+      "name": "a chapter that lost paragraphs keeps the changed note inside the chapter",
+      "paragraphs": [
+        "Tek paragraf kaldı."
+      ],
+      "anchor": {
+        "paragraphIndex": 5,
+        "start": 0,
+        "end": 4,
+        "text": "Gece",
+        "prefix": "",
+        "suffix": " uzundu."
+      },
+      "expected": {
+        "status": "changed",
+        "paragraphIndex": 0,
+        "start": null,
+        "end": null
+      }
+    },
+    {
+      "name": "an empty chapter cannot hold the line",
+      "paragraphs": [],
+      "anchor": {
+        "paragraphIndex": 1,
+        "start": 5,
+        "end": 11,
+        "text": "uzundu",
+        "prefix": "Gece ",
+        "suffix": " ve kimse uyumuyordu."
+      },
+      "expected": {
+        "status": "changed",
+        "paragraphIndex": 0,
+        "start": null,
+        "end": null
+      }
+    },
+    {
+      "name": "positions count UTF-16 code units, so Turkish letters and emoji line up in both apps",
+      "paragraphs": [
+        "Önce biraz daha. İlk şüphe 😀 çok büyüktü ve ığdır’a gitti."
+      ],
+      "anchor": {
+        "paragraphIndex": 0,
+        "start": 13,
+        "end": 22,
+        "text": "çok büyük",
+        "prefix": "İlk şüphe 😀 ",
+        "suffix": "tü ve ığdır’a gitti."
+      },
+      "expected": {
+        "status": "shifted",
+        "paragraphIndex": 0,
+        "start": 30,
+        "end": 39
+      }
+    },
+    {
+      "name": "emoji inside the line itself",
+      "paragraphs": [
+        "İlk şüphe 😀 çok büyüktü ve ığdır’a gitti."
+      ],
+      "anchor": {
+        "paragraphIndex": 0,
+        "start": 10,
+        "end": 16,
+        "text": "😀 çok",
+        "prefix": "İlk şüphe ",
+        "suffix": " büyüktü ve ığdır’a gitti."
+      },
+      "expected": {
+        "status": "ok",
+        "paragraphIndex": 0,
+        "start": 10,
+        "end": 16
+      }
+    }
+  ]
+}

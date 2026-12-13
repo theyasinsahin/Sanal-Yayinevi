@@ -1063,6 +1063,7 @@ html.reader-immersive .navigation-bar { display: none; }
   .book-reader .reader-quote-help { left: 0.75rem; right: 0.75rem; width: auto; margin: 0; }
   .book-reader .reader-quote-help::before { display: none; }
 }
+
 /* ── Okuma ayarları, ayraç ve yorum işaretleri (kenar paneli) ── */
 .reader-bookmark-summary {
   display: flex;

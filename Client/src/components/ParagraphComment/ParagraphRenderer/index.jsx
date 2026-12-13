@@ -4,7 +4,12 @@ import React, { useState, useMemo, useRef, useCallback, useEffect } from 'react'
 import { useQuery } from '@apollo/client';
 import { ChatBubbleOutline, Bookmark, BookmarkBorder } from '@mui/icons-material';
 import { GET_PARAGRAPH_COMMENT_COUNTS } from '../../../graphql/queries/paragraphComment';
+import { GET_SHARED_HIGHLIGHTS } from '../../../graphql/sharedHighlight';
+import { useAuth } from '../../../context/AuthContext';
+import { resolveAnchor, wrapTextRanges } from '../../../utils/highlightAnchor';
+import FriendLineBubble from '../../SharedHighlight/FriendLineBubble';
 import ParagraphCommentPanel from '../ParagraphCommentPanel';
+import '../../SharedHighlight/SharedHighlight.css';
 import './ParagraphRenderer.css';
 import { cleanRichText } from '../../../utils/richText';
 
@@ -21,7 +26,11 @@ const ParagraphRenderer = ({
   onRemoveBookmark // () => void
 }) => {
   const [openPanelIndex, setOpenPanelIndex] = useState(null);
+  const [bubble, setBubble] = useState(null);
+  const rootRef = useRef(null);
+  const bubbleTarget = useRef(null);
   const blockRefs = useRef({});
+  const signedIn = Boolean(useAuth()?.user);
   const restored = useRef('');
   useEffect(() => {
     if (Number.isInteger(requestedParagraphIndex) && requestedParagraphIndex >= 0) setOpenPanelIndex(requestedParagraphIndex);
@@ -31,6 +40,10 @@ const ParagraphRenderer = ({
     GET_PARAGRAPH_COMMENT_COUNTS,
     { variables: { chapterId }, skip: !chapterId }
   );
+
+  // Lines friends underlined for this reader (and the reader's own). Guests have none.
+  const { data: lineData } = useQuery(GET_SHARED_HIGHLIGHTS, { variables: { chapterId }, skip: !chapterId || !signedIn });
+  const lines = useMemo(() => (signedIn ? lineData?.getSharedHighlights : null) || [], [signedIn, lineData]);
 
   const countsMap = useMemo(() => {
     const map = {};
@@ -50,7 +63,7 @@ const ParagraphRenderer = ({
       if (node.nodeName === 'P') {
         const html = node.outerHTML;
         const idx = paragraphIndex++;
-        return { type: 'paragraph', html, index: idx };
+        return { type: 'paragraph', html, index: idx, text: node.textContent };
       }
       const div = document.createElement('div');
       div.appendChild(node.cloneNode(true));
@@ -58,11 +71,44 @@ const ParagraphRenderer = ({
     });
   }, [content]);
 
+  // Where each stored line sits in the chapter as it is now. Lines whose text is gone are listed under their old paragraph.
+  const placed = useMemo(() => {
+    const texts = segments.filter(segment => segment.type === 'paragraph').map(segment => segment.text);
+    const ranges = {}, changed = {};
+    for (const line of lines) {
+      const where = resolveAnchor(texts, line.anchor);
+      if (where.status === 'changed') (changed[where.paragraphIndex] ||= []).push(line);
+      else (ranges[where.paragraphIndex] ||= []).push({ start: where.start, end: where.end, ids: [line.id] });
+    }
+    return { ranges, changed };
+  }, [segments, lines]);
+
+  const openBubble = (items, target) => {
+    const root = rootRef.current?.getBoundingClientRect(), box = target.getBoundingClientRect();
+    const left = Math.max(0, Math.min(box.left - (root?.left || 0), (root?.width || 0) - 320));
+    bubbleTarget.current = target;
+    setBubble({ items, top: box.bottom - (root?.top || 0) + 6, left });
+  };
+  const closeBubble = useCallback(() => {
+    setBubble(null);
+    if (bubbleTarget.current?.isConnected) bubbleTarget.current.focus?.();
+  }, []);
+  const fromMark = event => {
+    const mark = event.target.closest?.('mark[data-friend-line]');
+    if (!mark) return;
+    if (event.type === 'keydown') { if (event.key !== 'Enter' && event.key !== ' ') return; event.preventDefault(); event.stopPropagation(); }
+    else if (!window.getSelection()?.isCollapsed) return;
+    const ids = mark.dataset.friendLine.split(' ');
+    openBubble(ids.map(id => lines.find(line => line.id === id)).filter(Boolean).map(line => ({ line, changed: false })), mark);
+  };
+  useEffect(() => { setBubble(null); }, [chapterId]);
+
   const handleToggle = (index) => {
     setOpenPanelIndex(prev => prev === index ? null : index);
   };
 
   const handleKeyDown = useCallback((e, index) => {
+    if (e.target.closest?.('mark[data-friend-line]')) return;
     if (e.key === ' ' || e.key === 'Enter') {
       if (openPanelIndex !== index) {
         e.preventDefault();
@@ -102,7 +148,7 @@ const ParagraphRenderer = ({
   }, [jumpTo, segments]);
 
   return (
-    <div className="paragraph-renderer" data-quote-source="">
+    <div className="paragraph-renderer" data-quote-source="" ref={rootRef} onClick={fromMark} onKeyDown={fromMark}>
       {segments.map((segment, i) => {
         if (segment.type === 'other') {
           return (
@@ -134,8 +180,19 @@ const ParagraphRenderer = ({
             {/* Paragraf içeriği */}
             <div
               className="paragraph-content"
-              dangerouslySetInnerHTML={{ __html: segment.html }}
+              data-paragraph-index={segment.index}
+              dangerouslySetInnerHTML={{ __html: placed.ranges[segment.index] ? wrapTextRanges(segment.html, placed.ranges[segment.index]) : segment.html }}
             />
+            {placed.changed[segment.index] && (
+              <div className="friend-line-changed-row">
+                {placed.changed[segment.index].map(line => (
+                  <button key={line.id} type="button" className="friend-line-changed"
+                    onClick={event => openBubble([{ line, changed: true }], event.currentTarget)}>
+                    Çizilmiş bir satır değişti
+                  </button>
+                ))}
+              </div>
+            )}
 
             {/* Ayraç ve yorum işlemleri metin seçiminden ayrı tutulur. */}
             <div
@@ -184,6 +241,7 @@ const ParagraphRenderer = ({
           </div>
         );
       })}
+      {bubble && <FriendLineBubble items={bubble.items} position={bubble} onClose={closeBubble} />}
     </div>
   );
 };

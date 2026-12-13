@@ -23,6 +23,7 @@ type PrivacySettings {
   allowMessages: String!
   showInSearchEngines: Boolean!
   authorCanSeeReading: Boolean!
+  showFriendHighlights: Boolean!
 }
 
 type NotificationSettings {
@@ -57,6 +58,7 @@ input PrivacySettingsInput {
   allowMessages: String
   showInSearchEngines: Boolean
   authorCanSeeReading: Boolean
+  showFriendHighlights: Boolean
 }
 
 input NotificationSettingsInput {

@@ -40,7 +40,7 @@ export const GET_USER_BY_ID = gql`
           isSearchIndexable
           weeklyWritingWords
           usernameChangeAvailableAt
-          privacySettings { isProfilePublic isLibraryPublic isFollowListPublic allowMessages showInSearchEngines authorCanSeeReading }
+          privacySettings { isProfilePublic isLibraryPublic isFollowListPublic allowMessages showInSearchEngines authorCanSeeReading showFriendHighlights }
           notificationSettings { newFollower mentionInSession mentionInComment bookComment bookLike quoteLike sessionReply }
           authorSettings { copyrightNote weeklyWordGoal preferredGenres }
           id,

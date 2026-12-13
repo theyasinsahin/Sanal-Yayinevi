@@ -118,6 +118,7 @@ export const UPDATE_PRIVACY_SETTINGS_MUTATION = gql`
         allowMessages
         showInSearchEngines
         authorCanSeeReading
+        showFriendHighlights
       }
     }
   }
