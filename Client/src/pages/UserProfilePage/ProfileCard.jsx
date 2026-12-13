@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Person, Edit, Save, Cancel, Logout, Verified, Star, Chat, Receipt } from '@mui/icons-material';
+import { Person, Edit, Save, Cancel, Logout, Verified, Chat, Receipt } from '@mui/icons-material';
 import CompactNumber from '../../components/UI/CompactNumber';
 import { Button } from '../../components/UI/Button';
 import { Input } from '../../components/UI/Input';
@@ -37,7 +37,7 @@ function LedgerCell({ value, label, hidden, onClick }) {
  */
 export default function ProfileCard({
   profile, targetId, isMe, canView, joined, score, badges,
-  bookCount, followerCount, followingCount, canViewFollowList,
+  followerCount, followingCount, canViewFollowList,
   editing, form, onFormChange, onSave, onCancel, saving, onEdit, onLogout, onUsernameStatus,
   onOpenFollow, onFollowUpdate, showToast, onMessage, messaging,
 }) {
@@ -85,13 +85,12 @@ export default function ProfileCard({
 
     {!editing && <>
       <ul className="profile-ledger" aria-label="Özet">
-        {/* Hiç kitabı olmayan (ya da görünmeyen) hesapta "Kitap 0" bilgi taşımaz; hücre hiç çizilmez. */}
-        {canView && bookCount > 0 && <LedgerCell value={<CompactNumber value={bookCount} />} label="Kitap" />}
         <LedgerCell value={<CompactNumber value={followerCount} />} label="Takipçi" hidden={!canViewFollowList} onClick={() => onOpenFollow('followers')} />
         <LedgerCell value={<CompactNumber value={followingCount} />} label="Takip" hidden={!canViewFollowList} onClick={() => onOpenFollow('following')} />
       </ul>
 
-      {canView && <p className="profile-points"><Star aria-hidden="true" /><CompactNumber value={score?.totalPoints} /><span>puan</span></p>}
+      {/* Okurlar puanın yanındaki yıldızı kitap puanı sandı; bu bir aktiflik puanı ve öyle adlandırılır. */}
+      {canView && <p className="profile-points"><CompactNumber value={score?.totalPoints} /><span>aktiflik puanı</span></p>}
 
       {isMe && goal > 0 && <div className="profile-goal">
         <p><span>Haftalık yazı hedefi</span><span>{words.toLocaleString('tr-TR')} / {goal.toLocaleString('tr-TR')} kelime</span></p>

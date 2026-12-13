@@ -3,7 +3,7 @@ import { ChevronLeft, ChevronRight } from '@mui/icons-material';
 import BookCard from '../BookCard';
 import './BookCarousel.css';
 
-const BookCarousel = ({ books, loading, skeletonCount = 3 }) => {
+const BookCarousel = ({ books, loading, skeletonCount = 3, emptyText = 'Burada henüz kitap yok.' }) => {
   const trackRef = useRef(null);
 
   // En son güncellenen kitaplar önce
@@ -44,7 +44,7 @@ const BookCarousel = ({ books, loading, skeletonCount = 3 }) => {
   if (!books || books.length === 0) {
     return (
       <div className="carousel-empty">
-        Henüz yayınlanmış kitap yok.
+        {emptyText}
       </div>
     );
   }
