@@ -587,7 +587,7 @@
   .reader-quote-help { margin: 1rem .75rem 0; padding: .85rem; gap: .25rem; }
   .book-reader .chapter-reading-mode { padding: 1.5rem 1rem 3rem; }
   .book-reader .chapter-header { margin: 1.5rem 0; }
-  .book-reader .chapter-header h2 { font-size: clamp(1.6rem, 6vw, 2.25rem); }
+  .book-reader .chapter-header h2 { font-size: clamp(1.45rem, 5vw, 1.9rem); }
   .book-reader .chapter-navigation { gap: .5rem; align-items: stretch; margin: 2rem 0 1rem; }
   .book-reader .chapter-nav-btn { flex: 1 1 0; justify-content: center; padding: .75rem .5rem; font-size: .85rem; }
   .book-reader .idle-warning-banner { width: calc(100% - 1.5rem); box-sizing: border-box; padding: 1rem; bottom: 5rem; }

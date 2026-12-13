@@ -443,6 +443,6 @@
 .detail-follow-hint { font-family: var(--font-ui); font-size: var(--fs-small); color: var(--ink-soft); }
 .meta-link { color: inherit; text-decoration: underline; text-decoration-color: var(--rule-strong); text-underline-offset: 3px; }
 .meta-link:hover { color: var(--wine); }
-.detail-contents-count { font-family: var(--font-ui); font-size: 0.7em; font-weight: 500; color: var(--ink-soft); }
+.detail-contents-count { font-family: var(--font-ui); font-size: 0.8125rem; font-weight: 500; color: var(--ink-soft); }
 #icindekiler { scroll-margin-top: calc(var(--navbar-height) + 1rem); }
 .detail-readers { margin: 1rem 0; padding: 0.75rem 1rem; border: 1px solid var(--rule); border-radius: var(--radius-md); background: var(--paper-raised); }
