@@ -13,8 +13,10 @@ import {
   MenuOpen,
   Close,
   Visibility, 
+  VisibilityOff,
   Delete,
-  ArrowBack
+  ArrowBack,
+  Home
 } from '@mui/icons-material';
 
 // --- LOGIC & DATA ---
@@ -29,7 +31,9 @@ import SocialShareButton from '../../components/Sharing/SocialShareButton';
 // --- UI KIT ---
 import { Button } from '../../components/UI/Button';
 import { Typography } from '../../components/UI/Typography';
-import { Input } from '../../components/UI/Input';
+import ConfirmDialog from '../../components/UI/ConfirmDialog';
+import Logo from '../../components/Logo';
+import { publicationConfirmations } from '../../utils/publicationConfirmations';
 import { Toast } from '../../components/UI/Toast';
 import { Badge } from '../../components/UI/Badge';
 import CompactNumber from '../../components/UI/CompactNumber';
@@ -41,6 +45,16 @@ import './BookDashboard.css';
 const CHAPTER_STAMPS = { draft: 'Taslak', hidden: 'Gizli', live: 'Yayında' };
 const chapterStamp = (chapter, bookIsDraft) => bookIsDraft ? 'draft' : chapter.isHidden ? 'hidden' : 'live';
 const ChapterStamp = ({ state }) => <span className={`stamp chapter-stamp chapter-stamp--${state}`}>{CHAPTER_STAMPS[state]}</span>;
+
+// Sidebar width is adjustable on desktop and remembered per browser.
+const SIDEBAR_WIDTH_KEY = 'betik:dashboard-sidebar-width';
+const SIDEBAR_MIN = 240, SIDEBAR_MAX = 480, SIDEBAR_DEFAULT = 300;
+const clampWidth = value => Math.min(SIDEBAR_MAX, Math.max(SIDEBAR_MIN, Math.round(value)));
+const storedSidebarWidth = () => {
+  try { const value = Number(localStorage.getItem(SIDEBAR_WIDTH_KEY)); return value ? clampWidth(value) : SIDEBAR_DEFAULT; }
+  catch { return SIDEBAR_DEFAULT; }
+};
+const rememberSidebarWidth = value => { try { localStorage.setItem(SIDEBAR_WIDTH_KEY, String(value)); } catch { /* storage blocked */ } };
 
 const BookDashboard = () => {
   const { bookId } = useParams();
@@ -68,6 +82,9 @@ const BookDashboard = () => {
   });
   
   const [saveChapterContent] = useMutation(UPDATE_CHAPTER_MUTATION);
+  const [renameChapter] = useMutation(UPDATE_CHAPTER_MUTATION, {
+    refetchQueries: [{ query: GET_BOOK_BY_ID, variables: { id: bookId } }], awaitRefetchQueries: true,
+  });
   const [setChapterVisibility] = useMutation(SET_CHAPTER_VISIBILITY, {
     refetchQueries: [{ query: GET_BOOK_BY_ID, variables: { id: bookId } }], awaitRefetchQueries: true,
   });
@@ -84,8 +101,13 @@ const BookDashboard = () => {
   // --- STATE ---
   const [book, setBook] = useState(null);
   const [chapterMusic, setChapterMusic] = useState({});
-  const [newChapterTitle, setNewChapterTitle] = useState('');
   const [newChapterHidden, setNewChapterHidden] = useState(false);
+  const pendingChapterId = useRef(null);
+  const [focusTitle, setFocusTitle] = useState(false);
+  const [titleDraft, setTitleDraft] = useState('');
+  const [pendingStatus, setPendingStatus] = useState(null);
+  const [sidebarWidth, setSidebarWidth] = useState(storedSidebarWidth);
+  const titleRef = useRef(null);
   const [notification, setNotification] = useState({ isVisible: false, message: '', type: '' });
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
 
@@ -172,19 +194,15 @@ const BookDashboard = () => {
 
   // --- HANDLERS ---
   
-  // 1. Taslak <-> Yayında Geçişi
-  const togglePublish = async () => {
-     const newStatus = (book.digitalStatus || (book.status === 'DRAFT' ? 'DRAFT' : 'PUBLISHED')) === 'DRAFT' ? 'WRITING' : 'DRAFT';
-     if(window.confirm(newStatus === 'WRITING' ? "Kitap herkese görünür olacak. Onaylıyor musunuz?" : "Kitap yayından kaldırılıp taslağa çekilecek.")) {
-        await runAfterSaving(() => updateStatus({ variables: { bookId, status: newStatus } }));
-     }
+  // 1. Taslak <-> Yayında geçişi ve 2. tamamlandı işaretleme: önce onay penceresi.
+  const togglePublish = () => {
+     setPendingStatus((book.digitalStatus || (book.status === 'DRAFT' ? 'DRAFT' : 'PUBLISHED')) === 'DRAFT' ? 'WRITING' : 'DRAFT');
   };
-
-  // 2. Tamamlandı İşaretleme
-  const markAsCompleted = async () => {
-     if(window.confirm("Kitabın yazım aşamasını bitirdiniz mi?")) {
-        await runAfterSaving(() => updateStatus({ variables: { bookId, status: 'COMPLETED' } }));
-     }
+  const markAsCompleted = () => setPendingStatus('COMPLETED');
+  const confirmStatus = async () => {
+     const status = pendingStatus;
+     setPendingStatus(null);
+     await runAfterSaving(() => updateStatus({ variables: { bookId, status } }));
   };
 
   // --- QUILL MODULES ---
@@ -215,12 +233,41 @@ const BookDashboard = () => {
     runAfterSaving(() => { manager.select(chapterId); setIsMobileSidebarOpen(false); });
   };
 
+  // "+ Yeni bölüm" creates the chapter at once with a numbered title, then opens it with the title
+  // field focused; testers typed their story into the old title box or pressed an empty "+ Ekle".
   const addNewChapter = async () => {
-    if (!newChapterTitle.trim() || !bookId) return;
+    if (!bookId) return;
     await runAfterSaving(async () => {
-      await addChapter({ variables: { bookId, title: newChapterTitle.trim(), content: '', userId: user?.id, ...(newChapterHidden ? { isHidden: true } : {}) } });
-      setNewChapterTitle('');
+      const response = await addChapter({ variables: { bookId, title: `${chapters.length + 1}. Bölüm`, content: '', userId: user?.id, ...(newChapterHidden ? { isHidden: true } : {}) } });
+      const id = response?.data?.createChapter?.id;
+      if (id) pendingChapterId.current = id;
+      setIsMobileSidebarOpen(false);
     });
+  };
+  // The refetch that follows creation brings the chapter into the autosave session; open it then.
+  useEffect(() => {
+    const id = pendingChapterId.current;
+    if (!id || !chapters.some(chapter => chapter.id === id)) return;
+    pendingChapterId.current = null;
+    setFocusTitle(true);
+    manager.select(id);
+  }, [chapters, manager]);
+  useEffect(() => {
+    if (!focusTitle || !titleRef.current) return;
+    titleRef.current.focus();
+    titleRef.current.select();
+    setFocusTitle(false);
+  }, [focusTitle, selectedChapter]);
+
+  const selectedRecord = chapters.find(chapter => chapter.id === selectedChapter);
+  useEffect(() => { setTitleDraft(selectedRecord?.title || ''); }, [selectedChapter, selectedRecord?.title]);
+  const commitTitle = async () => {
+    if (!selectedRecord) return;
+    const title = titleDraft.replace(/\s+/gu, ' ').trim();
+    if (title === selectedRecord.title) { setTitleDraft(title); return; }
+    if (!title) { setTitleDraft(selectedRecord.title); showNotification('Bölüm başlığı boş bırakılamaz.', 'error'); return; }
+    const saved = await runAfterSaving(() => renameChapter({ variables: { chapterId: selectedRecord.id, title, pageCount: parseContentToPages(content, title).length } }));
+    if (!saved) setTitleDraft(selectedRecord.title);
   };
 
   const handleDeleteChapter = async (event, chapterId) => {
@@ -233,8 +280,8 @@ const BookDashboard = () => {
     });
   };
 
-  const toggleChapterVisibility = async () => {
-    const chapter = chapters.find(item => item.id === selectedChapter);
+  const toggleChapterVisibility = async (chapterId = selectedChapter) => {
+    const chapter = chapters.find(item => item.id === chapterId);
     if (!chapter) return;
     await runAfterSaving(async () => {
       await setChapterVisibility({ variables: { chapterId: chapter.id, isHidden: !chapter.isHidden } });
@@ -251,6 +298,26 @@ const BookDashboard = () => {
   const isDraft = (book?.digitalStatus || (book?.status === 'DRAFT' ? 'DRAFT' : 'PUBLISHED')) === 'DRAFT';
   const isCompleted = book?.writingStatus ? book.writingStatus === 'COMPLETED' : ['COMPLETED', 'FUNDING', 'FUNDED', 'PUBLISHED'].includes(book?.status);
 
+  const startResize = event => {
+    if (event.button !== 0) return;
+    event.preventDefault();
+    const startX = event.clientX, startWidth = sidebarWidth;
+    let latest = startWidth;
+    const move = moveEvent => { latest = clampWidth(startWidth + moveEvent.clientX - startX); setSidebarWidth(latest); };
+    const end = () => {
+      window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', end);
+      rememberSidebarWidth(latest);
+    };
+    window.addEventListener('pointermove', move); window.addEventListener('pointerup', end);
+  };
+  const resizeWithKeys = event => {
+    const next = { ArrowLeft: sidebarWidth - 16, ArrowRight: sidebarWidth + 16, Home: SIDEBAR_MIN, End: SIDEBAR_MAX }[event.key];
+    if (next === undefined) return;
+    event.preventDefault();
+    const width = clampWidth(next);
+    setSidebarWidth(width); rememberSidebarWidth(width);
+  };
+
   // --- RENDER ---
   if (bookLoading) return <div className="p-8 text-center">Yükleniyor...</div>;
   if (bookError) return <div className="p-8 text-center text-red-600">Hata: {bookError.message}</div>;
@@ -258,7 +325,7 @@ const BookDashboard = () => {
   if (book.kind === 'PRINTED' && !book.canEditContent) return <div className="ui-notice" role="status">Bu kitaba içerik eklemek için yazar hak talebinizin onaylanması gerekir. <Link className="ui-text-link" to={bookPath(book)}>Kitaba dön</Link></div>;
 
   return (
-    <div className="dashboard-container" ref={dashboardRef}>
+    <div className="dashboard-container" ref={dashboardRef} style={{ '--dashboard-sidebar-width': `${sidebarWidth}px` }}>
       {/* Mobil: bölüm menüsü açılınca editörü örten karartma */}
       {isMobileSidebarOpen && (
         <button
@@ -321,16 +388,10 @@ const BookDashboard = () => {
         {/* Bölüm Listesi */}
         <div className="chapters-section">
           <div className="new-chapter-form">
-            <Input 
-              placeholder="Yeni Bölüm..." 
-              value={newChapterTitle}
-              onChange={(e) => setNewChapterTitle(e.target.value)}
-              onKeyDown={(e) => e.key === 'Enter' && addNewChapter()}
-              className="mb-2"
-            />
-            <Button variant="secondary" size="small" onClick={addNewChapter} disabled={editorLocked} className="w-full">
-               <Add fontSize="small" /> Ekle
+            <Button variant="secondary" size="small" onClick={addNewChapter} disabled={editorLocked} className="w-full" icon={<Add fontSize="small" />}>
+               Yeni bölüm ekle
             </Button>
+            <p className="new-chapter-hint">Bölüm hemen oluşur; başlığını editörün üstünden yazarsın.</p>
             <label className="new-chapter-visibility"><input type="checkbox" checked={newChapterHidden} disabled={editorLocked} onChange={event => setNewChapterHidden(event.target.checked)} /> Yeni bölümü gizli oluştur</label>
           </div>
 
@@ -346,6 +407,17 @@ const BookDashboard = () => {
                   <span className="chapter-title-text">{chapter.title}</span>
                 </div>
                 <ChapterStamp state={chapterStamp(chapter, isDraft)} />
+                <button
+                  type="button"
+                  className={`visibility-btn ${chapter.isHidden ? 'is-hidden' : ''}`}
+                  disabled={editorLocked}
+                  aria-pressed={chapter.isHidden === true}
+                  aria-label={`${chapter.title} bölümünü ${chapter.isHidden ? 'okuyuculara aç' : 'okuyuculardan gizle'}`}
+                  title={chapter.isHidden ? 'Okuyuculardan gizli — açmak için tıkla' : 'Okuyuculara açık — gizlemek için tıkla'}
+                  onClick={event => { event.stopPropagation(); toggleChapterVisibility(chapter.id); }}
+                >
+                  {chapter.isHidden ? <VisibilityOff fontSize="small" /> : <Visibility fontSize="small" />}
+                </button>
                 <button 
                   className="delete-btn"
                   disabled={editorLocked}
@@ -360,9 +432,18 @@ const BookDashboard = () => {
         </div>
 
       </aside>
+      <div className="dashboard-resize-handle" role="separator" aria-orientation="vertical" tabIndex={0}
+        aria-label="Bölüm panelinin genişliği" aria-valuemin={SIDEBAR_MIN} aria-valuemax={SIDEBAR_MAX} aria-valuenow={sidebarWidth}
+        onPointerDown={startResize} onKeyDown={resizeWithKeys} />
 
       {/* --- EDITOR AREA --- */}
       <main className="dashboard-main">
+        <nav className="dashboard-topnav" aria-label="Yazı masası gezinmesi">
+          <Link to="/" className="dashboard-topnav__brand" aria-label="Betik ana sayfa"><Logo className="dashboard-topnav__logo" /></Link>
+          <Link to="/" className="dashboard-topnav__link"><Home fontSize="small" aria-hidden="true" /> Ana sayfa</Link>
+          <Link to={bookPath(book)} className="dashboard-topnav__link"><ArrowBack fontSize="small" aria-hidden="true" /> Kitabıma dön</Link>
+          <span className="dashboard-topnav__book">{book?.title}</span>
+        </nav>
         <div className="dashboard-mobile-toolbar">
           <button
             type="button"
@@ -407,9 +488,20 @@ const BookDashboard = () => {
           <>
             <header className="editor-topbar">
               <div className="topbar-left">
-                <Typography variant="h5" weight="bold">
-                  {chapters.find(c => c.id === selectedChapter)?.title}
-                </Typography>
+                <div className="editor-title-field">
+                  <label htmlFor="editor-chapter-title" className="editor-title-label">Bölüm başlığı</label>
+                  <input id="editor-chapter-title" ref={titleRef} className="editor-chapter-title" value={titleDraft} maxLength={160}
+                    placeholder="Bölüm başlığı, ör. 1. Bölüm" disabled={editorLocked} autoComplete="off"
+                    onChange={event => setTitleDraft(event.target.value)} onBlur={commitTitle}
+                    onKeyDown={event => {
+                      if (event.key === 'Escape') { setTitleDraft(selectedRecord?.title || ''); return; }
+                      if (event.key !== 'Enter') return;
+                      event.preventDefault();
+                      // Enter moves on to the text; leaving the field saves the title.
+                      const editor = dashboardRef.current?.querySelector('.ql-editor');
+                      if (editor) editor.focus(); else event.currentTarget.blur();
+                    }} />
+                </div>
                 <span role={saveStatus === 'error' ? 'alert' : 'status'} aria-live="polite" className="editor-save-status">
                   <Badge variant={saveStatus === 'saved' ? 'success' : saveStatus === 'error' ? 'danger' : 'warning'}>{saveMessages[saveStatus]}</Badge>
                 </span>
@@ -460,10 +552,13 @@ const BookDashboard = () => {
           </>
         ) : (
           <div className="empty-state">
-             <Typography variant="h4" color="muted">Hoşgeldiniz</Typography>
+             <Typography variant="h4" color="muted">Hoş geldiniz</Typography>
              <Typography variant="body" color="muted">
-               Düzenlemek için bir bölüm seçin veya yeni bir bölüm oluşturun.
+               {chapters.length ? 'Düzenlemek için bir bölüm seçin veya yeni bir bölüm ekleyin.' : 'Yazmaya başlamak için ilk bölümünü ekle.'}
              </Typography>
+             <Button variant="primary" onClick={addNewChapter} disabled={editorLocked} icon={<Add fontSize="small" />}>
+               {chapters.length ? 'Yeni bölüm ekle' : 'İlk bölümü ekle'}
+             </Button>
              <button
                type="button"
                className="dashboard-empty-action"
@@ -474,6 +569,9 @@ const BookDashboard = () => {
           </div>
         )}
       </main>
+
+      {pendingStatus && <ConfirmDialog {...publicationConfirmations[pendingStatus]}
+        onConfirm={confirmStatus} onCancel={() => setPendingStatus(null)} />}
 
       <Toast 
         isVisible={notification.isVisible}

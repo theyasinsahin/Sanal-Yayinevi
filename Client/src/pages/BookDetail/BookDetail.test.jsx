@@ -63,25 +63,37 @@ test('book detail uses the same compact likes as book cards', () => {
   expect(screen.getByTitle('21.530 beğeni')).toBeInTheDocument();
 });
 
-test('the draft author can publish beside the writing and delete actions', async () => {
+test('the draft author publishes from the publication box after confirming in a dialog', async () => {
   book = { ...baseBook, status: 'DRAFT', digitalStatus: 'DRAFT', chapters: [{ id: 'chapter', title: 'Bölüm', wordCount: 5 }] };
   useAuth.mockReturnValue({ user: { id: 'author' } });
   const publish = jest.fn().mockImplementation(async () => { book = { ...book, status: 'WRITING', digitalStatus: 'PUBLISHED' }; return { data: { updateBookStatus: book } }; });
   useMutation.mockImplementation(document => [document === UPDATE_BOOK_STATUS_MUTATION ? publish : jest.fn(), { loading: false }]);
-  jest.spyOn(window, 'confirm').mockReturnValue(true);
+  const confirm = jest.spyOn(window, 'confirm');
   show();
-  const button = screen.getByRole('button', { name: 'Yayınla (Görünür Yap)' });
-  // This layout assertion checks that all author controls share one wrapper.
-  // eslint-disable-next-line testing-library/no-node-access
-  const actions = button.closest('.admin-actions');
-  expect(actions).toContainElement(screen.getByRole('button', { name: 'Sil' }));
+  const box = screen.getByRole('region', { name: 'Yayın yönetimi' });
+  expect(box).toHaveTextContent('Kitabınız taslak; yalnızca siz görüyorsunuz');
+  const button = within(box).getByRole('button', { name: 'Yayınla (Görünür Yap)' });
   // Yazmaya devam etmek açılış ekranındadır; okuma eylemleriyle aynı bölgede durur.
   expect(screen.getByRole('region', { name: 'Kitabın başlık sayfası' })).toContainElement(screen.getByRole('link', { name: 'Yazmaya Devam Et' }));
   fireEvent.click(button);
+  const dialog = screen.getByRole('alertdialog', { name: 'Kitabı yayınla' });
+  expect(publish).not.toHaveBeenCalled();
+  fireEvent.click(within(dialog).getByRole('button', { name: 'Evet, yayınla' }));
   await waitFor(() => expect(publish).toHaveBeenCalledWith({ variables: { bookId: 'book-1', status: 'WRITING' } }));
   expect(await screen.findByText('Kitabınız yayınlandı ve okuyuculara açıldı.')).toBeInTheDocument();
   expect(screen.queryByRole('button', { name: 'Yayınla (Görünür Yap)' })).not.toBeInTheDocument();
-  window.confirm.mockRestore();
+  expect(confirm).not.toHaveBeenCalled();
+});
+test('cancelling the publish dialog changes nothing', () => {
+  book = { ...baseBook, status: 'DRAFT', digitalStatus: 'DRAFT', chapters: [{ id: 'chapter', title: 'Bölüm', wordCount: 5 }] };
+  useAuth.mockReturnValue({ user: { id: 'author' } });
+  const publish = jest.fn();
+  useMutation.mockImplementation(document => [document === UPDATE_BOOK_STATUS_MUTATION ? publish : jest.fn(), { loading: false }]);
+  show();
+  fireEvent.click(screen.getByRole('button', { name: 'Yayınla (Görünür Yap)' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Vazgeç' }));
+  expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
+  expect(publish).not.toHaveBeenCalled();
 });
 
 test('a visitor cannot see author publication controls on a draft', () => {
@@ -90,12 +102,14 @@ test('a visitor cannot see author publication controls on a draft', () => {
   expect(screen.queryByRole('button', { name: 'Yayınla (Görünür Yap)' })).not.toBeInTheDocument();
 });
 
-test('an author cannot publish a book with no chapter content', () => {
+test('an author with no chapter content is sent to write instead of publishing', () => {
   useAuth.mockReturnValue({ user: { id: 'author' } });
   book = { ...baseBook, status: 'DRAFT', chapters: [{ id: 'empty', title: 'Boş bölüm', wordCount: 0 }] };
   show();
-  expect(screen.getByRole('button', { name: 'Yayınla (Görünür Yap)' })).toBeDisabled();
-  expect(screen.getByText('Yayınlamak için en az bir bölüme metin ekleyin.')).toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: 'Yayınla (Görünür Yap)' })).not.toBeInTheDocument();
+  const box = screen.getByRole('region', { name: 'Yayın yönetimi' });
+  expect(box).toHaveTextContent('Yayınlamak için önce en az bir bölüme metin ekleyin.');
+  expect(within(box).getByRole('link', { name: 'Bölüm yaz' })).toHaveAttribute('href', '/dashboard/book-1');
 });
 
 test.each([['Taslağa Çek', 'DRAFT'], ['Yazımı Tamamla', 'COMPLETED']])('published book detail exposes %s and sends the intended status', async (label, status) => {
@@ -103,12 +117,11 @@ test.each([['Taslağa Çek', 'DRAFT'], ['Yazımı Tamamla', 'COMPLETED']])('publ
   book = { ...baseBook, chapters: [{ id: 'chapter', title: 'Bölüm', wordCount: 5 }] };
   const updateStatus = jest.fn().mockResolvedValue({ data: {} });
   useMutation.mockImplementation(document => [document === UPDATE_BOOK_STATUS_MUTATION ? updateStatus : jest.fn(), { loading: false }]);
-  const confirm = jest.spyOn(window, 'confirm').mockReturnValue(true);
   show();
   expect(screen.getByRole('region', { name: 'Yayın yönetimi' })).toContainElement(screen.getByRole('button', { name: label }));
   fireEvent.click(screen.getByRole('button', { name: label }));
+  fireEvent.click(within(screen.getByRole('alertdialog')).getByRole('button', { name: /^Evet/ }));
   await waitFor(() => expect(updateStatus).toHaveBeenCalledWith({ variables: { bookId: book.id, status } }));
-  confirm.mockRestore();
 });
 
 test('completed books prominently link their author to the support-fund application', () => {
