@@ -1,16 +1,16 @@
 import React from 'react';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { useAuth } from '../../../context/AuthContext';
 import QuoteCard from './index';
-import { useQuery } from '@apollo/client';
-jest.mock('@apollo/client', () => ({ ...jest.requireActual('@apollo/client'), useMutation: () => [jest.fn(), {}], useQuery: jest.fn() }));
+import { useQuery, useMutation } from '@apollo/client';
+jest.mock('@apollo/client', () => ({ ...jest.requireActual('@apollo/client'), useMutation: jest.fn(), useQuery: jest.fn() }));
 jest.mock('../../../context/AuthContext', () => ({ useAuth: jest.fn() }));
 jest.mock('../../Messaging/ShareModal', () => () => null);
 jest.mock('../../Sharing/SocialShareDialog', () => () => null);
 jest.mock('@mui/icons-material', () => Object.fromEntries(['Favorite', 'FavoriteBorder', 'FormatQuote', 'Person', 'Repeat', 'ChatBubbleOutline', 'Delete', 'Send', 'IosShare'].map(name => [name, () => null])));
 const quote = { id: 'quote', text: 'Özel alıntı metni', note: 'Saklı not', visibility: 'PRIVATE', user: { id: 'owner', username: 'owner' } };
-beforeEach(() => useQuery.mockReturnValue({}));
+beforeEach(() => { useQuery.mockReturnValue({}); useMutation.mockImplementation(() => [jest.fn().mockResolvedValue({ data: {} }), {}]); });
 
 test.each([
   [999, '999', '1 B', '999', '1.000'],
@@ -55,4 +55,34 @@ test('a revealed spoiler can be hidden again', () => {
   fireEvent.click(screen.getByRole('button', { name: 'Sürprizbozanı gizle' }));
   expect(screen.getByRole('button', { name: 'Sürprizbozan içeriyor, alıntıyı göster' })).toBeInTheDocument();
   expect(screen.queryByRole('button', { name: 'Sürprizbozanı gizle' })).not.toBeInTheDocument();
+});
+
+const publicQuote = { ...quote, visibility: 'PUBLIC', repostedBy: ['reader'], commentCount: 2, likedBy: [] };
+
+test('undoing a repost asks first and only goes ahead after confirming', async () => {
+  const mutations = [];
+  useMutation.mockImplementation(() => { const fn = jest.fn().mockResolvedValue({ data: {} }); mutations.push(fn); return [fn, {}]; });
+  useAuth.mockReturnValue({ user: { id: 'reader' } });
+  render(<MemoryRouter><QuoteCard quote={publicQuote} /></MemoryRouter>);
+  fireEvent.click(screen.getByRole('button', { name: /yeniden paylaşım/ }));
+  expect(screen.getByRole('alertdialog', { name: 'Yeniden paylaşımı geri al' })).toBeInTheDocument();
+  expect(mutations.some(fn => fn.mock.calls.length)).toBe(false);
+  fireEvent.click(screen.getByRole('button', { name: 'Vazgeç' }));
+  expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
+  expect(screen.getByRole('button', { name: '1 yeniden paylaşım' })).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: /yeniden paylaşım/ }));
+  fireEvent.click(screen.getByRole('button', { name: 'Evet, geri al' }));
+  await waitFor(() => expect(screen.getByRole('button', { name: '0 yeniden paylaşım' })).toBeInTheDocument());
+  expect(mutations.some(fn => fn.mock.calls.some(([options]) => options?.variables?.originalQuoteId === 'quote'))).toBe(true);
+});
+
+test('the comment count on the button follows comments added here', async () => {
+  useAuth.mockReturnValue({ user: { id: 'reader' } });
+  useQuery.mockReturnValue({ data: { getQuoteComments: [] }, refetch: jest.fn() });
+  render(<MemoryRouter><QuoteCard quote={publicQuote} /></MemoryRouter>);
+  expect(screen.getByRole('button', { name: '2 yorum' })).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: '2 yorum' }));
+  fireEvent.change(screen.getByPlaceholderText('Yorum yaz...'), { target: { value: 'Güzel' } });
+  fireEvent.click(screen.getByRole('button', { name: '' }));
+  await waitFor(() => expect(screen.getByRole('button', { name: '3 yorum' })).toBeInTheDocument());
 });

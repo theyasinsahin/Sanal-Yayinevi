@@ -3,13 +3,13 @@
 .hero-content { position: relative; z-index: 2; width: 52%; max-width: 40rem; }
 .hero-masthead { display: flex; flex-wrap: wrap; gap: .65rem; font-family: var(--font-ui); font-size: .68rem; color: var(--ink-muted); text-transform: uppercase; border-bottom: 1px solid var(--rule-strong); padding-bottom: .75rem; margin-bottom: 1.5rem; }
 .hero-brand { font-family: var(--font-display); font-size: 6.5rem; line-height: 1.1; color: var(--ink); }
-.hero-title { font-family: var(--font-display); font-size: 2.6rem; line-height: 1.2; font-weight: 400; margin-top: .8rem; letter-spacing: 0; }
+.hero-title { font-family: var(--font-display); font-size: 2.6rem; line-height: 1.2; font-weight: var(--font-display-weight); margin-top: .8rem; letter-spacing: 0; }
 .hero-title em { font-style: normal; color: var(--accent-strong); text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: .17em; }
 .hero-subtitle { max-width: 43ch; margin-top: 1.25rem; font-family: var(--font-body); font-size: 1.12rem; color: var(--ink-muted); line-height: 1.65; }
 .hero-search { margin-top: 1.75rem; max-width: 33rem; }
 .hero-search label { display: block; margin-bottom: .5rem; font-family: var(--font-ui); font-size: .7rem; }
 .hero-search-field { display: flex; align-items: center; gap: .8rem; min-height: 52px; border-bottom: 1px solid var(--ink); background: var(--paper-raised); padding: 0 .75rem; }
-.hero-search-field:focus-within { outline: 2px solid var(--accent-strong); outline-offset: 3px; }
+.hero-search-field:focus-within { outline: 2px solid var(--accent-strong); outline-offset: -2px; }
 .hero-search-field input { min-width: 0; flex: 1; padding: .8rem 0; border: 0; outline: 0; background: transparent; font-family: var(--font-body); font-size: 1rem; }
 .hero-search-field input::placeholder { color: var(--ink-muted); opacity: 1; }
 .hero-search-field input::-webkit-search-cancel-button { -webkit-appearance: none; }

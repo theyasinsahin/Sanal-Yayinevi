@@ -339,8 +339,10 @@
 
 .quote-card-comment-input {
   display: flex;
-  align-items: center;
+  /* The @ hint sits under the field inside the same wrapper; align to the top so the button centres on the field only. */
+  align-items: flex-start;
   gap: 8px;
+  --quote-comment-control: 40px;
 }
 
 .quote-card-comment-field {
@@ -353,6 +355,10 @@
   font-family: inherit;
   background: var(--paper-deep);
   transition: border-color 0.15s;
+  box-sizing: border-box;
+  height: var(--quote-comment-control);
+  min-height: var(--quote-comment-control);
+  padding-block: 0;
 }
 
 .quote-card-comment-field:focus {
@@ -364,8 +370,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 34px;
-  height: 34px;
+  width: var(--quote-comment-control);
+  height: var(--quote-comment-control);
   border-radius: 50%;
   border: none;
   background: var(--wine);
@@ -530,7 +536,7 @@
 .quote-card-text {
   font-family: var(--font-display);
   font-size: clamp(1.1rem, 1.6vw, 1.3rem);
-  font-weight: 400;
+  font-weight: var(--font-display-weight);
   line-height: 1.55;
   color: var(--ink-strong);
   text-wrap: pretty;

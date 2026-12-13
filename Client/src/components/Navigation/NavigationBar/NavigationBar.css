@@ -15,18 +15,8 @@
     box-shadow var(--dur-base) var(--ease-out);
 }
 
-/* Çift ince bordo çizgi: dergi künyesi */
-.navigation-bar::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 4px;
-  border-top: 1px solid var(--rule-strong);
-  border-bottom: 1px solid var(--rule);
-  pointer-events: none;
-}
+/* Tek ince alt çizgi (iki çizgili künye kaldırıldı). */
+.navigation-bar { border-bottom: 1px solid var(--rule-strong); }
 
 .navigation-bar.scrolled {
   background-color: var(--paper-glass);
@@ -68,7 +58,7 @@
   font-size: 1.9rem;
   font-weight: 600;
   line-height: 1;
-  padding-top: 0.12em; /* Special Elite satır kutusunda yukarı oturur; simgeyle optik ortalama */
+  padding-top: 0.06em; /* simgeyle optik ortalama */
   letter-spacing: 0;
   color: var(--wine);
 }

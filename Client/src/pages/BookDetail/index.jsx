@@ -34,7 +34,7 @@ import { Container } from '../../components/UI/Container';
 import { Typography } from '../../components/UI/Typography';
 import { Button } from '../../components/UI/Button';
 import { Toast } from '../../components/UI/Toast';
-import BookCoverChanger from '../../components/Books/BookCoverChanger';
+import ShowMore, { SHOW_MORE_STEP } from '../../components/UI/ShowMore';
 import { Textarea } from '../../components/UI/Textarea';
 import BookFollowButton from '../../components/Books/BookFollowButton';
 import ConfirmDialog from '../../components/UI/ConfirmDialog';
@@ -82,6 +82,8 @@ const BookDetailPage = ({ resolvedId } = {}) => {
   const coverIn3D = useMediaQuery('(min-width: 768px)');
   const [commentText, setCommentText] = useState("");
   const [commentSpoiler, setCommentSpoiler] = useState(false);
+  // The contents list starts at five chapters; "Devamını gör" reveals five more each time.
+  const [visibleChapters, setVisibleChapters] = useState(SHOW_MORE_STEP);
   const [toast, setToast] = useState({ show: false, message: '', type: 'info' });
   const [pendingStatus, setPendingStatus] = useState(null);
 
@@ -426,10 +428,6 @@ const BookDetailPage = ({ resolvedId } = {}) => {
                     : <Link to={`/dashboard/${book.id}`} className="btn btn-primary btn-small">Bölüm yaz</Link>}
                 </div>
               </section>}
-              {isAuthor && <details className="detail-cover-edit">
-                <summary>Kapağı değiştir</summary>
-                <BookCoverChanger book={book} showToast={showToast} />
-              </details>}
               {isAuthor && !isDraft && <section className="book-publication-actions" aria-label="Yayın yönetimi">
                 <div><strong>{book.editLocked ? 'Destek kampanyası sürüyor' : 'Kitabınız okuyuculara görünüyor'}</strong>
                   <p>{book.editLocked ? 'Kampanya süresince bölümler ve kitap bilgileri değiştirilemez.' : 'Yazmaya devam edebilirsiniz; okurlar yeni bölümleri görür. Hazır olduğunuzda destek fonuna başvurabilirsiniz.'}</p>
@@ -467,7 +465,7 @@ const BookDetailPage = ({ resolvedId } = {}) => {
               <BookFundingPanel bookId={book.id} />
               {book.chapters?.length > 0 && <section className="detail-contents" id="icindekiler" aria-labelledby="detail-contents-title">
                 <Typography variant="h5" tag="h2" className="detail-section-title" id="detail-contents-title">İçindekiler <span className="detail-contents-count">· {book.chapters.length} bölüm</span></Typography>
-                <ol>{book.chapters.map((chapter, index) => {
+                <ol>{book.chapters.slice(0, visibleChapters).map((chapter, index) => {
                   const access = chapterAccessLabel(chapter);
                   return <li key={chapter.id} className={access ? 'contents-restricted' : undefined}>
                     <Link to={`${readerPath(book)}?chapter=${encodeURIComponent(chapter.id)}`}>
@@ -478,6 +476,7 @@ const BookDetailPage = ({ resolvedId } = {}) => {
                     </Link>
                   </li>;
                 })}</ol>
+                <ShowMore remaining={book.chapters.length - visibleChapters} onClick={() => setVisibleChapters(count => count + SHOW_MORE_STEP)} />
               </section>}
 
 

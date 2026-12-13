@@ -1,13 +1,10 @@
-/* Fonts (self-hosted via @fontsource, font-display: swap; latin + latin-ext cover Turkish). */
+/* Fonts (self-hosted via @fontsource, font-display: swap; latin + latin-ext cover Turkish).
+   The whole site is set in Courier Prime (regular, italic, bold, bold italic; OFL). The lira sign (U+20BA) is not
+   in the font and falls back to Courier New. Chapter text keeps the reader's own choice (Literata or typewriter). */
 @import '@fontsource/courier-prime/400.css';
 @import '@fontsource/courier-prime/700.css';
 @import '@fontsource/courier-prime/400-italic.css';
-@import '@fontsource/ibm-plex-mono/400.css';
-@import '@fontsource/ibm-plex-mono/500.css';
-@import '@fontsource/ibm-plex-mono/600.css';
-/* Display: Special Elite (Apache-2.0, tek ağırlık 400). Cutive Mono elendi: lang="tr" iken locl
-   küçük i'yi İ çiziyor, ş/Ş virgüllü (ș) — Türkçe için hatalı. */
-@import '@fontsource/special-elite/400.css';
+@import '@fontsource/courier-prime/700-italic.css';
 /* Okuma fontu (kitap serif, OFL). Dosyalar yalnızca bölüm metni çizilirken indirilir. */
 @import '@fontsource/literata/400.css';
 @import '@fontsource/literata/400-italic.css';
@@ -57,11 +54,11 @@
   --info-soft: color-mix(in srgb, var(--info) 10%, var(--paper));
 
   /* --- TYPOGRAPHY --- */
-  /* Display tek ağırlıklı (400): sahte kalın üretilmez, başlıklar 400 kalır. */
-  --font-display: 'Special Elite', 'Courier Prime', 'Courier New', monospace;
-  --font-display-weight: 400;
+  /* Her yerde Courier Prime; başlıklar gerçek Bold (700) ile çizilir, sahte kalın üretilmez. */
+  --font-display: 'Courier Prime', 'Courier New', monospace;
+  --font-display-weight: 700;
   --font-body: 'Courier Prime', 'Courier New', monospace;
-  --font-ui: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+  --font-ui: 'Courier Prime', 'Courier New', monospace;
   --font-mono: var(--font-ui);
   --leading-body: 1.65;
   --tracking-body: 0;
@@ -545,7 +542,7 @@ code {
 /* Display face with a faint, uneven ink edge */
 .type-display {
   font-family: var(--font-display);
-  font-weight: 400;
+  font-weight: var(--font-display-weight);
   letter-spacing: 0;
   text-shadow: 0.35px 0.2px 0 var(--ink-shadow), -0.25px 0 0 var(--ink-shadow);
 }

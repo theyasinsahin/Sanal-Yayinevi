@@ -201,3 +201,6 @@
 }
 .quote-length-warning p { flex: 1 1 auto; margin: 0; font-size: 0.9rem; line-height: 1.5; }
 .quote-length-warning .quote-popup-btn { color: inherit; }
+
+/* The popup is dark: the @ hint must read on it (the default hint colour is for paper). */
+.quote-popup .mention-hint { color: color-mix(in srgb, var(--paper) 72%, transparent); }

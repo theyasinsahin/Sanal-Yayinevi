@@ -1,6 +1,7 @@
 import CompactNumber from '../../UI/CompactNumber';
 import { bookPath, profilePath } from '../../../utils/publicPaths';
 import MentionInput from '../../Mentions/MentionInput';
+import ConfirmDialog from '../../UI/ConfirmDialog';
 import MentionText from '../../Mentions/MentionText';
 import useContentTarget from '../../../hooks/useContentTarget';
 // src/components/Quote/QuoteCard/index.jsx
@@ -53,6 +54,7 @@ const QuoteCard = ({ quote, showBookSource = true }) => {
   // --- Repost state ---
   const alreadyReposted = user ? (quote.repostedBy || []).includes(user.id) : false;
   const [showRepostInput, setShowRepostInput] = useState(false);
+  const [confirmUnrepost, setConfirmUnrepost] = useState(false);
   const [repostComment, setRepostComment] = useState('');
   const [repostDone, setRepostDone] = useState(alreadyReposted);
 
@@ -62,6 +64,8 @@ const QuoteCard = ({ quote, showBookSource = true }) => {
     if (pathname === `/quotes/${quote.id}` && hash.startsWith('#quote-comment-')) setShowComments(true);
   }, [hash, pathname, quote.id]);
   const [commentText, setCommentText] = useState('');
+  // The list loads only when opened, so the count shown on the button follows what this card added or removed.
+  const [commentDelta, setCommentDelta] = useState(0);
   useEffect(() => { if (restoredComment) { setCommentText(restoredComment.draft || ''); setShowComments(true); } }, [restoredComment]);
   useEffect(() => { if (restoredRepost) { setRepostComment(restoredRepost.draft || ''); setShowRepostInput(true); } }, [restoredRepost]);
 
@@ -153,6 +157,7 @@ const QuoteCard = ({ quote, showBookSource = true }) => {
     try {
       await addComment({ variables: { quoteId: quote.id, content: commentText.trim() } });
       setCommentText('');
+      setCommentDelta(delta => delta + 1);
       refetchComments();
     } catch (err) {
       console.error(err);
@@ -162,6 +167,7 @@ const QuoteCard = ({ quote, showBookSource = true }) => {
   const handleDeleteComment = async (commentId) => {
     try {
       await deleteComment({ variables: { id: commentId } });
+      setCommentDelta(delta => delta - 1);
       refetchComments();
     } catch (err) {
       console.error(err);
@@ -285,14 +291,14 @@ const QuoteCard = ({ quote, showBookSource = true }) => {
             onClick={() => setShowComments(!showComments)}
           >
             <ChatBubbleOutline fontSize="small" />
-            <CompactNumber value={quote.commentCount} label="yorum" />
+            <CompactNumber value={Math.max(0, (quote.commentCount || 0) + commentDelta)} label="yorum" />
           </button>
 
           {/* Repost */}
           {user && !quote.isRepost && (
             <button
               className={`quote-card-action-btn ${repostDone ? 'reposted' : ''}`}
-              onClick={() => repostDone ? handleRepost() : setShowRepostInput(!showRepostInput)}
+              onClick={() => repostDone ? setConfirmUnrepost(true) : setShowRepostInput(!showRepostInput)}
               title={repostDone ? 'Yeniden paylaşımı geri al' : 'Yeniden Paylaş'}
             >
               <Repeat fontSize="small" />
@@ -406,6 +412,10 @@ const QuoteCard = ({ quote, showBookSource = true }) => {
           )}
         </div>
       )}
+
+      {confirmUnrepost && <ConfirmDialog title="Yeniden paylaşımı geri al" tone="danger" confirmLabel="Evet, geri al"
+        message="Bu alıntıyı yeniden paylaşmaktan vazgeçmek istediğine emin misin? Paylaşım profilinden kalkar."
+        onCancel={() => setConfirmUnrepost(false)} onConfirm={() => { setConfirmUnrepost(false); handleRepost(); }} />}
 
       {/* ShareModal */}
       {!isPrivate && shareOpen && (

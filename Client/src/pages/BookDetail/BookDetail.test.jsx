@@ -174,6 +174,25 @@ test('the contents list is omitted when the book has no chapters', () => {
   expect(screen.queryByRole('heading', { name: 'İçindekiler' })).not.toBeInTheDocument();
 });
 
+test('the contents list shows five chapters and "Devamını gör" reveals five more at a time', () => {
+  book = { ...baseBook, chapters: Array.from({ length: 12 }, (_, index) => ({ id: `c${index}`, title: `Bölüm ${index + 1}`, pageCount: 3, isHidden: false, canReadContent: true, accessStatus: 'READABLE' })) };
+  show();
+  const contents = screen.getByRole('region', { name: 'İçindekiler · 12 bölüm' });
+  expect(within(contents).getAllByRole('listitem')).toHaveLength(5);
+  fireEvent.click(within(contents).getByRole('button', { name: 'Devamını gör (+5)' }));
+  expect(within(contents).getAllByRole('listitem')).toHaveLength(10);
+  fireEvent.click(within(contents).getByRole('button', { name: 'Devamını gör (+2)' }));
+  expect(within(contents).getAllByRole('listitem')).toHaveLength(12);
+  expect(within(contents).queryByRole('button', { name: /Devamını gör/ })).not.toBeInTheDocument();
+});
+
+test('authors do not get a "Kapağı değiştir" control on the book page', () => {
+  useAuth.mockReturnValue({ user: { id: 'author' } });
+  book = { ...baseBook, status: 'WRITING', chapters: [{ id: 'c', title: 'Bölüm', wordCount: 5 }] };
+  show();
+  expect(screen.queryByText('Kapağı değiştir')).not.toBeInTheDocument();
+});
+
 test('the contents list marks restricted chapters with the reader labels', () => {
   book = { ...baseBook, chapters: [
     { id: 'c1', title: 'Açık bölüm', pageCount: 12, isHidden: false, canReadContent: true, accessStatus: 'READABLE' },
