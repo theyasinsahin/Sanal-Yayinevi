@@ -4,15 +4,16 @@ import * as THREE from 'three';
 
 // Bu dosya yalnızca React.lazy ile yüklenir; three.js ana pakete girmez.
 
-// Colors come from the site tokens in src/index.css, so the scene follows the theme and accent.
+// The book is a physical object: dark cover, cream pages, in the light and the dark theme alike. Only the accent follows the site
+// token (it does not change with the theme); the ink and paper colors are fixed on purpose, not read from the themed tokens.
 const token = (name, fallback) => {
   const value = typeof document === 'undefined' ? '' : getComputedStyle(document.documentElement).getPropertyValue(name).trim();
   return /^#|^rgb/.test(value) ? value : fallback;
 };
-const INK = token('--ink', '#1f1b16');
-const INK_SOFT = token('--ink-soft', '#3a342c');
+const INK = '#1f1b16';
+const INK_SOFT = '#3a342c';
 const EMBER = token('--accent-base', '#FF4A1C');
-const PAPER = token('--paper-raised', '#fbf8f2');
+const PAPER = '#fbf8f2';
 
 // Kanvas çizimleri için mürekkep tonunda saydam renk
 const inkAlpha = alpha => {

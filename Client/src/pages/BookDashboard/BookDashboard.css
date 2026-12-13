@@ -462,3 +462,22 @@
 .dashboard-publish-bar .btn { border-width: 2px; border-radius: var(--radius-sm); font-family: var(--font-ui); letter-spacing: 0.04em; }
 .dashboard-save-button { text-transform: uppercase; letter-spacing: 0.14em; }
 @media (prefers-reduced-motion: reduce) { .chapter-row { transition: none; } .chapter-row:hover { transform: none; } }
+
+/* Quill kendi açık renklerini getirir; açılır menüler, bağlantı kutusu ve yer tutucu temadan renk alsın (koyu tema dahil). */
+.dashboard-main .ql-snow .ql-picker-options,
+.dashboard-main .ql-snow .ql-tooltip {
+  background-color: var(--paper-raised);
+  color: var(--ink);
+  border: 1px solid var(--rule-strong);
+  box-shadow: var(--shadow-md);
+}
+.dashboard-main .ql-snow .ql-picker-item { color: var(--ink); }
+.dashboard-main .ql-snow .ql-picker-item:hover,
+.dashboard-main .ql-snow .ql-picker-item.ql-selected { color: var(--ember-deep); }
+.dashboard-main .ql-snow .ql-tooltip input[type=text] {
+  background-color: var(--paper);
+  color: var(--ink);
+  border: 1px solid var(--rule-strong);
+}
+.dashboard-main .ql-snow a { color: var(--ember-deep); }
+.dashboard-main .ql-editor.ql-blank::before { color: var(--ink-muted); }

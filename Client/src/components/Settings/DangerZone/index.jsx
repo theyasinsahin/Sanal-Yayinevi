@@ -57,14 +57,14 @@ const DangerZone = ({ profile, showToast }) => {
   return (
     <div className="settings-section">
       <div className="settings-section-header">
-        <h2 className="settings-section-title" style={{ color: '#dc2626' }}>Tehlikeli Bölge</h2>
+        <h2 className="settings-section-title" style={{ color: 'var(--danger)' }}>Tehlikeli Bölge</h2>
         <p className="settings-section-desc">
           Devre dışı bırakma geri alınabilir; hesap silme işlemi uygulamadan geri alınamaz.
         </p>
       </div>
 
       <div className="settings-danger-zone">
-        <span className="settings-group-label" style={{ color: '#dc2626' }}>Hesap İşlemleri</span>
+        <span className="settings-group-label" style={{ color: 'var(--danger)' }}>Hesap İşlemleri</span>
 
         {/* ── Deactivate ── */}
         <div className="danger-action-row">
@@ -82,7 +82,7 @@ const DangerZone = ({ profile, showToast }) => {
             <Button
               variant="outline"
               onClick={() => setShowDeactivateConfirm(v => !v)}
-              style={{ borderColor: '#dc2626', color: '#dc2626' }}
+              style={{ borderColor: 'var(--danger)', color: 'var(--danger)' }}
             >
               Devre Dışı Bırak
             </Button>
@@ -100,7 +100,7 @@ const DangerZone = ({ profile, showToast }) => {
                 variant="primary"
                 onClick={handleDeactivate}
                 isLoading={deactivating}
-                style={{ background: '#dc2626', borderColor: '#dc2626' }}
+                style={{ background: 'var(--danger)', borderColor: 'var(--danger)', color: 'var(--paper)' }}
               >
                 Evet, Devre Dışı Bırak
               </Button>
@@ -126,7 +126,7 @@ const DangerZone = ({ profile, showToast }) => {
             <Button
               variant="outline"
               onClick={() => setShowDeleteConfirm(v => !v)}
-              style={{ borderColor: '#dc2626', color: '#dc2626' }}
+              style={{ borderColor: 'var(--danger)', color: 'var(--danger)' }}
             >
               Hesabı Sil
             </Button>
@@ -134,9 +134,9 @@ const DangerZone = ({ profile, showToast }) => {
         </div>
 
         {showDeleteConfirm && (
-          <div className="settings-confirm-box" style={{ borderColor: '#dc2626' }}>
+          <div className="settings-confirm-box" style={{ borderColor: 'var(--danger)' }}>
             <p>
-              <strong style={{ color: '#dc2626' }}>Bu işlem geri alınamaz.</strong>{' '}
+              <strong style={{ color: 'var(--danger)' }}>Bu işlem geri alınamaz.</strong>{' '}
               Devam etmek için aşağıya{' '}
               <strong>"{CONFIRM_PHRASE}"</strong>{' '}
               yazın.
@@ -152,7 +152,7 @@ const DangerZone = ({ profile, showToast }) => {
                 onClick={handleDelete}
                 isLoading={deleting}
                 disabled={deleteInput.trim().toLocaleLowerCase('tr-TR') !== CONFIRM_PHRASE}
-                style={{ background: '#dc2626', borderColor: '#dc2626' }}
+                style={{ background: 'var(--danger)', borderColor: 'var(--danger)', color: 'var(--paper)' }}
               >
                 Kalıcı Olarak Sil
               </Button>
