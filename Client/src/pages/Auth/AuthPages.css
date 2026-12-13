@@ -57,9 +57,8 @@
 .auth-secondary-action { margin-top: 0.75rem; }
 .auth-form > .typography.small { margin: 0.75rem 0; }
 .google-auth-wrapper { display: flex; justify-content: center; width: 100%; margin-bottom: 1rem; overflow: hidden; }
-/* Google düğmesi sabit piksel genişlikle gelir; dar ekranda kabın içine sıkıştırılır. */
-.google-auth-wrapper > * { max-width: 100%; }
-.google-auth-wrapper iframe { max-width: 100% !important; }
+/* Google düğmesinin genişliği GoogleSignInButton'da ölçülüp verilir. Google iframe'i düğmeden 20px geniş çizer (kenar gölgesi için
+   -10px kenar boşluğuyla); onu kabın genişliğine sıkıştırmak düğmenin sağ kenarını keser, bu yüzden sınırlama yok. */
 .auth-divider { display: flex; align-items: center; gap: 0.75rem; margin: 0.25rem 0 1rem; }
 .auth-divider::before, .auth-divider::after { content: ''; flex: 1; height: 1px; background: var(--rule); }
 .divider-text { font-family: var(--font-ui); font-size: var(--fs-caption); color: var(--ink-muted); }
@@ -136,7 +135,6 @@
 .auth-error-summary ul { margin: 0; line-height: var(--grid); }
 .auth-error-summary button { padding: 0; line-height: var(--grid); }
 .google-auth-wrapper { box-sizing: border-box; align-items: flex-start; height: calc(var(--grid) * 3); margin: 0; padding-top: calc(var(--grid) / 2); }
-.google-auth-wrapper > * { max-height: calc(var(--grid) * 2); }
 /* Ayırıcı: metin bir defter çizgisinin üstünde ortalanır, yanındaki çizgiler o defter çizgisinin ta kendisidir. */
 .auth-divider { box-sizing: border-box; height: var(--grid); margin: calc(var(--grid) / -2) 0 calc(var(--grid) / 2); gap: 0.75rem; align-items: flex-start; }
 .auth-divider::before, .auth-divider::after { align-self: flex-start; margin-top: calc(var(--grid) / 2 - 1px); background: var(--rule-strong); }

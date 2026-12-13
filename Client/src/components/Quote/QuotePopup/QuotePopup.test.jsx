@@ -2,7 +2,7 @@ import React from 'react';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { useLazyQuery, useMutation } from '@apollo/client';
-import { CREATE_QUOTE_MUTATION, REPOST_QUOTE_MUTATION } from '../../../graphql/mutations/quote';
+import { CREATE_QUOTE_MUTATION } from '../../../graphql/mutations/quote';
 import QuotePopup from './index';
 
 jest.mock('@apollo/client', () => ({ ...jest.requireActual('@apollo/client'), useLazyQuery: jest.fn(), useMutation: jest.fn(), useQuery: () => ({}) }));

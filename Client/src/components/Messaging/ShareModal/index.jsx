@@ -1,6 +1,6 @@
 import UserProfileLink from '../../UI/UserProfileLink';
 import React, { useState } from 'react';
-import { useGetConversations, useGetOrCreateConversation, useSendMessage } from '../../../hooks/useMessages';
+import { useGetConversations, useSendMessage } from '../../../hooks/useMessages';
 import { Typography } from '../../UI/Typography';
 import { Button } from '../../UI/Button';
 import './ShareModal.css';
@@ -24,7 +24,6 @@ const ShareModal = ({ isOpen, onClose, type, attachedBookId, attachedBook, attac
   const [sendError, setSendError] = useState('');
 
   const { conversations, loading: convsLoading } = useGetConversations();
-  const { getOrCreateConversation, loading: convCreating } = useGetOrCreateConversation();
   const { sendMessage, sending } = useSendMessage();
 
   if (!isOpen) return null;
@@ -60,12 +59,6 @@ const ShareModal = ({ isOpen, onClose, type, attachedBookId, attachedBook, attac
     } catch (err) {
       setSendError(err.message || 'Paylaşım gönderilemedi.');
     }
-  };
-
-  // Listede olmayan bir kullanıcıyla yeni konuşma başlat
-  const handleSelectNew = async (recipientId) => {
-    const conv = await getOrCreateConversation(recipientId);
-    if (conv) setSelectedConvId(conv.id);
   };
 
   return (

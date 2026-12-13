@@ -31,8 +31,6 @@ const ChatWindow = ({ conversationId, onBack }) => {
 
   const [inputValue, setInputValue]     = useState('');
   const [sendError, setSendError] = useState('');
-  const [editingId, setEditingId]       = useState(null);
-  const [editingValue, setEditingValue] = useState('');
 
   const messagesContainerRef = useRef(null);
   const inputRef             = useRef(null);
