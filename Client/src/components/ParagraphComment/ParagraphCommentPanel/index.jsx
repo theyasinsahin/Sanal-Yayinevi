@@ -15,16 +15,38 @@ import {
   DELETE_PARAGRAPH_COMMENT 
 } from '../../../graphql/mutations/paragraphComment';
 import { useAuth } from '../../../context/AuthContext';
+import PersonPicker from '../../People/PersonPicker';
 import './ParagraphCommentPanel.css';
 
-function CommentContent({ comment }) {
+function CommentContent({ comment, own }) {
   const targetRef = useContentTarget(`paragraph-comment-${comment.id}`);
-  return <p id={`paragraph-comment-${comment.id}`} ref={targetRef} tabIndex={-1} className="pcpanel-comment-content"><MentionText>{comment.content}</MentionText></p>;
+  const [revealed, setRevealed] = useState(false);
+  const hidden = comment.isSpoiler && !own && !revealed;
+  return <p id={`paragraph-comment-${comment.id}`} ref={targetRef} tabIndex={-1} className="pcpanel-comment-content">
+    {hidden
+      ? <button type="button" className="pcpanel-spoiler-gate" onClick={() => setRevealed(true)}>Sürprizbozan içerik. Göstermek için tıkla.</button>
+      : <><MentionText>{comment.content}</MentionText>{comment.isSpoiler && <span className="pcpanel-tag pcpanel-tag--spoiler">Sürprizbozan</span>}</>}
+  </p>;
 }
 
-const ParagraphCommentPanel = ({ bookId, chapterId, paragraphIndex, onClose }) => {
+/** Who can see a private comment, from the reader's point of view. */
+function PrivateNote({ comment, own }) {
+  if (comment.visibility !== 'PRIVATE') return null;
+  const names = (comment.visibleTo || []).map(person => person.fullName || person.username);
+  return <p className="pcpanel-private-note">
+    <span className="pcpanel-tag">Özel</span>
+    {own ? (names.length ? ` Görenler: ${names.join(', ')}.` : ' Yalnız sen görüyorsun.') : ' Seninle paylaşıldı.'}
+  </p>;
+}
+
+const ParagraphCommentPanel = ({ bookId, chapterId, paragraphIndex, onClose, onCommentAdded }) => {
   const { user } = useAuth();
   const [content, setContent] = useState('');
+  // The choice stays for the next comment, so a private reader does not slip into public by accident.
+  const [visibility, setVisibility] = useState('PUBLIC');
+  const [picked, setPicked] = useState([]);
+  const [spoiler, setSpoiler] = useState(false);
+  const [error, setError] = useState('');
   const requestRegistration = useRegistration();
   const { pathname } = useLocation();
   const restored = useRestoredRegistration('paragraph-comment', { chapterId, paragraphIndex });
@@ -43,16 +65,23 @@ const ParagraphCommentPanel = ({ bookId, chapterId, paragraphIndex, onClose }) =
     if (!user) return requestRegistration({ action: 'paragraph-comment', bookId, chapterId, paragraphIndex, draft: content,
       returnTo: `${pathname}?chapter=${chapterId}&paragraph=${paragraphIndex}` });
     if (!content.trim()) return;
-    await addComment({
-      variables: { bookId, chapterId, paragraphIndex, content: content.trim() }
-    });
-    setContent('');
+    setError('');
+    try {
+      await addComment({
+        variables: { bookId, chapterId, paragraphIndex, content: content.trim(),
+          ...(visibility === 'PRIVATE' ? { visibility, recipientIds: picked.map(person => person.id) } : {}),
+          ...(spoiler ? { isSpoiler: true } : {}) },
+      });
+    } catch (failure) { setError(failure.message); return; }
+    setContent(''); setSpoiler(false);
     refetch();
+    onCommentAdded?.();
   };
 
   const handleDelete = async (id) => {
     await deleteComment({ variables: { id } });
     refetch();
+    onCommentAdded?.();
   };
 
   const timeAgo = (dateStr) => {
@@ -121,7 +150,8 @@ const ParagraphCommentPanel = ({ bookId, chapterId, paragraphIndex, onClose }) =
                   </button>
                 )}
               </div>
-              <CommentContent comment={comment} />
+              <CommentContent comment={comment} own={user?.id === comment.user?.id} />
+              <PrivateNote comment={comment} own={user?.id === comment.user?.id} />
             </div>
           ))
         )}
@@ -130,6 +160,15 @@ const ParagraphCommentPanel = ({ bookId, chapterId, paragraphIndex, onClose }) =
       <div className="pcpanel-input-area">
         {(
           <>
+            {user && <fieldset className="pcpanel-visibility">
+              <legend>Yorumu kimler görsün?</legend>
+              <label><input type="radio" name={`pcpanel-visibility-${paragraphIndex}`} checked={visibility === 'PUBLIC'} onChange={() => setVisibility('PUBLIC')} /> Herkes</label>
+              <label><input type="radio" name={`pcpanel-visibility-${paragraphIndex}`} checked={visibility === 'PRIVATE'} onChange={() => setVisibility('PRIVATE')} /> Özel (ben ve seçtiklerim)</label>
+            </fieldset>}
+            {user && visibility === 'PRIVATE' && <>
+              <PersonPicker value={picked} onChange={setPicked} label="Kimlerle paylaşılsın?" disabled={adding} />
+              <p className="pcpanel-hint">Kimseyi seçmezsen yorumu yalnız sen görürsün.</p>
+            </>}
             <MentionInput
               className="pcpanel-input"
               placeholder="Yorumunuzu yazın..."
@@ -140,6 +179,8 @@ const ParagraphCommentPanel = ({ bookId, chapterId, paragraphIndex, onClose }) =
               }}
               rows={3}
             />
+            {user && <label className="pcpanel-spoiler"><input type="checkbox" checked={spoiler} onChange={event => setSpoiler(event.target.checked)} /> Sürprizbozan içeriyor</label>}
+            {error && <p className="pcpanel-error" role="alert">{error}</p>}
             <button
               className="pcpanel-send"
               onClick={handleAdd}

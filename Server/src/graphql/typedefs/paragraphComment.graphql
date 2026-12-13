@@ -1,5 +1,10 @@
 # paragraphComment.graphql
 
+enum ParagraphCommentVisibility {
+  PUBLIC
+  PRIVATE
+}
+
 type ParagraphComment {
   id: ID!
   bookId: ID!
@@ -9,6 +14,10 @@ type ParagraphComment {
   user: User
   likedBy: [ID]
   createdAt: String
+  visibility: ParagraphCommentVisibility!
+  isSpoiler: Boolean!
+  "Özel yorumda yazarın seçtiği kişiler. Yalnız yazara dolu gelir."
+  visibleTo: [PickablePerson!]!
 }
 
 type ParagraphCommentCount {
@@ -34,6 +43,10 @@ type Mutation {
     chapterId: ID!
     paragraphIndex: Int!
     content: String!
+    visibility: ParagraphCommentVisibility = PUBLIC
+    "Özel yorumu görecek kişiler (takip edilenler, en fazla 10). Boşsa yalnız yazar görür."
+    recipientIds: [ID!] = []
+    isSpoiler: Boolean = false
   ): ParagraphComment!
 
   deleteParagraphComment(id: ID!): Status!

@@ -1,5 +1,6 @@
 // src/graphql/resolvers/paragraphComment.js
 import * as ParagraphCommentService from '../../services/paragraphCommentService.js';
+import User from '../../models/user.js';
 
 export default {
   Query: {
@@ -28,5 +29,11 @@ export default {
 
   ParagraphComment: {
     user: (parent) => parent.userId,
+    visibleTo: async (parent, _, { user }) => {
+      const author = String(parent.userId?._id ?? parent.userId);
+      if (!user || String(user._id) !== author || !parent.visibleTo?.length) return [];
+      const people = await User.find({ _id: { $in: parent.visibleTo }, isDeleted: false }).select('username fullName profilePicture').lean();
+      return people.map(person => ({ id: String(person._id), username: person.username, fullName: person.fullName || '', profilePicture: person.profilePicture || '' }));
+    },
   },
 };

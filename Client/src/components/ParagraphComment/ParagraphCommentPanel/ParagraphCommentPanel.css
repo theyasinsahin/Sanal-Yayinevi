@@ -289,3 +289,25 @@
 .pcpanel-input:focus { border-color: var(--accent-strong); box-shadow: 0 0 0 2px var(--accent-ring); }
 .pcpanel-comment-content { font-family: var(--font-body); line-height: 1.8; }
 .pcpanel-send:hover:not(:disabled) { background: var(--accent-hover); }
+
+/* Private comments and spoilers */
+.pcpanel-visibility { display: flex; flex-wrap: wrap; gap: 0.35rem 1rem; margin: 0 0 0.5rem; padding: 0; border: 0; font: 0.85rem var(--font-ui); color: var(--ink); }
+.pcpanel-visibility legend { padding: 0; margin-bottom: 0.25rem; font-weight: 600; }
+.pcpanel-visibility label, .pcpanel-spoiler { display: inline-flex; align-items: center; gap: 0.4rem; min-height: 32px; cursor: pointer; }
+.pcpanel-spoiler { margin: 0.4rem 0; font: 0.85rem var(--font-ui); color: var(--ink); }
+.pcpanel-hint, .pcpanel-private-note { margin: 0.3rem 0 0.5rem; color: var(--ink-muted); font: 0.8rem var(--font-ui); }
+.pcpanel-error { margin: 0.4rem 0; color: var(--danger); font: 0.85rem var(--font-ui); }
+.pcpanel-tag {
+  display: inline-block; padding: 0.05rem 0.5rem; border: 1px solid var(--wine); border-radius: var(--radius-full);
+  background: var(--wine-soft); color: var(--wine); font: 600 0.72rem var(--font-ui);
+}
+.pcpanel-tag--spoiler { margin-left: 0.5rem; border-color: var(--ember); background: var(--ember-soft); color: var(--ember-deep); }
+.pcpanel-spoiler-gate {
+  min-height: 36px; padding: 0.35rem 0.8rem; border: 1px dashed var(--ember); border-radius: var(--radius-md);
+  background: var(--ember-soft); color: var(--ember-deep); font: 600 0.85rem var(--font-ui); cursor: pointer;
+}
+.pcpanel-spoiler-gate:focus-visible { outline: 2px solid var(--ember); outline-offset: 2px; }
+@media (max-width: 768px) {
+  .pcpanel-visibility label, .pcpanel-spoiler { min-height: 44px; }
+  .pcpanel-spoiler-gate { min-height: 44px; }
+}
