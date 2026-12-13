@@ -298,7 +298,7 @@ const RegisterPage = () => {
                       disabled={codeLoading}
                       onStatusChange={setUsernameState}
                     />
-                    {fieldErrors.username && <span className="input-error-message" role="alert">{fieldErrors.username}</span>}
+                    {fieldErrors.username && <span className="input-error-message">{fieldErrors.username}</span>}
                   </div>
                 </div>
                 <div data-field="email">
