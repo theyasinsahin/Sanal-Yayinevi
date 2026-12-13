@@ -544,3 +544,21 @@
 .dashboard-cover-edit summary { cursor: pointer; font-weight: 600; min-height: 32px; display: flex; align-items: center; }
 .dashboard-cover-edit summary:focus-visible { outline: 2px solid var(--wine); outline-offset: 2px; }
 .dashboard-cover-edit[open] summary { margin-bottom: 0.75rem; }
+/* Quill kendi açık renklerini getirir; açılır menüler, bağlantı kutusu ve yer tutucu temadan renk alsın (koyu tema dahil). */
+.dashboard-main .ql-snow .ql-picker-options,
+.dashboard-main .ql-snow .ql-tooltip {
+  background-color: var(--paper-raised);
+  color: var(--ink);
+  border: 1px solid var(--rule-strong);
+  box-shadow: var(--shadow-md);
+}
+.dashboard-main .ql-snow .ql-picker-item { color: var(--ink); }
+.dashboard-main .ql-snow .ql-picker-item:hover,
+.dashboard-main .ql-snow .ql-picker-item.ql-selected { color: var(--ember-deep); }
+.dashboard-main .ql-snow .ql-tooltip input[type=text] {
+  background-color: var(--paper);
+  color: var(--ink);
+  border: 1px solid var(--rule-strong);
+}
+.dashboard-main .ql-snow a { color: var(--ember-deep); }
+.dashboard-main .ql-editor.ql-blank::before { color: var(--ink-muted); }

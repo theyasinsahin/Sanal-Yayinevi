@@ -225,6 +225,50 @@
 /* Okuma fontu tercihi: ReadingPreferencesContext <html data-reading-font> yazar. */
 :root[data-reading-font="typewriter"] { --font-reader: var(--font-body); }
 
+/* === KOYU TEMA ===
+   ThemeContext <html data-theme="dark"> yazar (ilk boyamadan önce public/index.html de yazar). Yalnızca taban paleti, durum
+   renkleri ve gölgeler değişir; türetilmiş tokenlar (kurallar, yumuşak zeminler, gölgeler) kendiliğinden uyar.
+   Kontrast (WCAG): ink/paper 14.6, ink-muted/paper 7.2, durum renkleri/paper 8.3–9.8, accent-contrast/accent 5.1.
+   src/utils/darkTokens.test.js bu çiftleri her çalıştırmada ölçer. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --paper: #17140f;
+  --paper-raised: #211d17;   /* kartlar, paneller: zeminden açık */
+  --paper-deep: #120f0b;     /* içe gömülü alanlar */
+  --paper-inset: #0e0c09;    /* kuyular, izler */
+  --paper-edge: #3b352b;     /* sayfa kenarları, ince çizgiler */
+  --ink: #ece5d6;
+  --ink-soft: #cfc7b6;
+  --ink-muted: #a9a191;
+  --ink-faint: #6b6356;      /* yalnızca süs, metin için değil */
+
+  --success: #7fcf8f;
+  --warning: #e4a653;
+  --danger: #ff8f80;
+  --info: #93b6ea;
+
+  /* Vurgu üstündeki yazı koyu kalır (açık mürekkep turuncu üstünde okunmaz). */
+  --accent-contrast: #1f1b16;
+  --accent-hover: color-mix(in srgb, var(--accent) 88%, white);
+
+  /* Gölgeler ve perdeler koyu zeminde açık değil, siyah olmalı. */
+  --ink-shadow: color-mix(in srgb, black 55%, transparent);
+  --gutter-shadow: color-mix(in srgb, black 60%, transparent);
+  --surface-scrim: color-mix(in srgb, black 62%, transparent);
+  --wine-scrim: color-mix(in srgb, black 62%, transparent);
+
+  /* Kağıt grenini koyu zeminde zayıflat. */
+  --texture-opacity: 0.1;
+  --texture-opacity-light: 0.14;
+  --texture-opacity-heavy: 0.2;
+}
+
+/* Fotoğraflar (kapak, avatar) koyu zeminde göz almasın; çizim ve logolar (svg) olduğu gibi kalır. */
+:root[data-theme="dark"] img:not([src$=".svg"]):not([src^="data:image/svg"]) {
+  filter: brightness(0.9) contrast(1.03);
+}
+
 
 /* === TEMEL === */
 *,

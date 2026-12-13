@@ -138,20 +138,20 @@ const ImageUpload = ({ onUploadSuccess, label = 'Resim Yükle', currentImage, as
       <label htmlFor={inputId} style={{ cursor: disabled ? 'default' : 'pointer', display: 'block', width: '100%', height: '100%' }}>
         <div style={{
           width: '100%', height: '100%',
-          border: '2px dashed #ccc', borderRadius: '10px',
+          border: '2px dashed var(--rule-strong)', borderRadius: '10px',
           display: 'flex', alignItems: 'center', justifyContent: 'center',
           overflow: 'hidden', position: 'relative',
-          backgroundColor: '#f9f9f9', boxSizing: 'border-box',
+          backgroundColor: 'var(--paper-deep)', boxSizing: 'border-box',
         }}>
           {loading ? (
-            <span style={{ color: '#666' }}>Yükleniyor...</span>
+            <span style={{ color: 'var(--ink-muted)' }}>Yükleniyor...</span>
           ) : preview ? (
             <img src={preview} alt="Kapak"
                  style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
           ) : (
             <div style={{ display: 'flex', flexDirection: 'column',
-                          alignItems: 'center', color: '#888' }}>
-              <AddPhotoAlternate style={{ fontSize: 48, color: '#9CA3AF' }} />
+                          alignItems: 'center', color: 'var(--ink-muted)' }}>
+              <AddPhotoAlternate style={{ fontSize: 48, color: 'var(--ink-faint)' }} />
               <span style={{ fontSize: '14px', marginTop: '10px',
                              fontWeight: '500' }}>{label}</span>
             </div>

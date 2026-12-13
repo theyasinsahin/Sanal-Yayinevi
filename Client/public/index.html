@@ -21,6 +21,17 @@
 
     <!-- PWA / adres çubuğu rengi — manifest.json'daki theme_color ile aynı -->
     <meta name="theme-color" content="#f7f3ea" />
+    <!-- Tema: sayfa boyanmadan önce seçilen (ya da cihazın) temayı uygular, koyu temada beyaz çakmayı önler.
+         Karar src/utils/theme.js ile aynıdır; depolama kapalıysa sessizce cihaz tercihine düşer. -->
+    <script>
+      (function () {
+        var choice = 'system';
+        try { choice = localStorage.getItem('app_theme') || 'system'; } catch (e) {}
+        var dark = choice === 'dark' || (choice !== 'light' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+        document.querySelector('meta[name="theme-color"]').setAttribute('content', dark ? '#17140f' : '#f7f3ea');
+      })();
+    </script>
 
     <meta
       name="description"

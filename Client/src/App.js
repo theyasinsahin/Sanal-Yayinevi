@@ -35,6 +35,7 @@ import PublisherRoute from './components/Route/PublisherRoute';
 import { GoogleOAuthProvider } from '@react-oauth/google';
 
 import { ReadingPreferencesProvider } from './context/ReadingPreferencesContext';
+import { ThemeProvider } from './context/ThemeContext';
 
 
 import { API_URL, WS_URL } from './config/api';
@@ -252,6 +253,7 @@ function OptionalGoogleProvider({ children }) {
 
 function App() {
   return (
+    <ThemeProvider>
     <OptionalGoogleProvider>
       <ApolloProvider client={client}>
         <AuthProvider>
@@ -265,6 +267,7 @@ function App() {
         </AuthProvider>
       </ApolloProvider>
     </OptionalGoogleProvider>
+    </ThemeProvider>
   );
 }
 

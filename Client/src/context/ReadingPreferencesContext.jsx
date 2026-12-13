@@ -34,7 +34,6 @@ export function ReadingPreferencesProvider({ children }) {
   const [readingFont, setReadingFont] = useState(() => readStored('app_reading_font', READING_FONTS, 'book'));
   useEffect(() => {
     document.documentElement.style.setProperty('--reading-font-size', `${fontSize}px`);
-    document.documentElement.setAttribute('data-theme', 'light');
     document.documentElement.lang = 'tr';
   }, [fontSize]);
   useEffect(() => {

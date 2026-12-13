@@ -23,6 +23,7 @@ import { SET_BOOKMARK, REMOVE_BOOKMARK } from '../../graphql/mutations/bookmark'
 import { GET_MY_COMMENTED_CHAPTERS } from '../../graphql/queries/paragraphComment';
 import { useReadingPreferences } from '../../context/ReadingPreferencesContext';
 import ReadingSizeSlider from '../../components/UI/ReadingSizeSlider';
+import ThemeSwitch from '../../components/UI/ThemeSwitch';
 
 
 
@@ -343,6 +344,10 @@ const BookReaderContent = ({ resolvedId, resolvedChapterId } = {}) => {
             <button type="button" className="ui-text-link" onClick={goToBookmark}>Ayraca git</button>
           </div>}
           <ReadingSizeSlider className="reader-size-control" value={fontSize} onChange={changeFontSize} />
+          <div className="reader-theme-control">
+            <span className="reader-theme-label">Tema</span>
+            <ThemeSwitch label="Okuma teması" />
+          </div>
         </div>
 
         <div className="chapters-list">

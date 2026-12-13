@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Button } from '../../UI/Button';
 import { READING_FONTS, useReadingPreferences } from '../../../context/ReadingPreferencesContext';
 import ReadingSizeSlider from '../../UI/ReadingSizeSlider';
+import ThemeSwitch from '../../UI/ThemeSwitch';
 
 const PREVIEW_FONTS = { book: 'var(--font-book)', typewriter: 'var(--font-body)' };
 
@@ -25,6 +26,11 @@ export default function AppearanceSettings({ showToast }) {
     <div className="settings-section-header">
       <h2 className="settings-section-title">Görünüm</h2>
       <p className="settings-section-desc">Okuma yazı boyutunu ve fontunu bu cihaz için ayarlayın.</p>
+    </div>
+    <div className="settings-group">
+      <span className="settings-group-label" id="theme-label">Tema</span>
+      <p className="settings-row-sublabel">“Sistem” cihazının açık ya da koyu ayarını izler. Seçim hemen uygulanır ve bu cihazda saklanır.</p>
+      <ThemeSwitch label="Tema" />
     </div>
     <fieldset className="settings-group">
       <legend className="settings-group-label">Okuma Yazı Boyutu</legend>

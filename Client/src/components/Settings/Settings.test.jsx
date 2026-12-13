@@ -90,10 +90,11 @@ test('only supported event notifications remain and saved disabled preferences a
   await waitFor(() => expect(updated).toHaveBeenCalledTimes(1));
 });
 
-test('reading size persists across remounts; theme and language controls are absent', async () => {
+test('reading size persists across remounts; there is a theme control but no language control', async () => {
   const view = show();
   fireEvent.click(screen.getByRole('button', { name: 'Görünüm' }));
-  expect(screen.queryByText('Tema')).not.toBeInTheDocument();
+  expect(screen.getByRole('radiogroup', { name: 'Tema' })).toBeInTheDocument();
+  expect(screen.getByRole('radio', { name: 'Sistem' })).toBeChecked();
   expect(screen.queryByText('Uygulama Dili')).not.toBeInTheDocument();
   const slider = screen.getByRole('slider', { name: 'Yazı boyutu' });
   expect(slider).toHaveValue('18');

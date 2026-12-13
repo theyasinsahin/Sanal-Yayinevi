@@ -1111,3 +1111,6 @@ html.reader-immersive .navigation-bar { display: none; }
 .reader-bookmark-jump:hover { background: var(--ember-soft); }
 .reader-bookmark-jump:focus-visible { outline: 2px solid var(--ember); outline-offset: 2px; }
 @media (max-width: 768px) { .reader-bookmark-jump { min-height: 44px; } }
+
+.reader-theme-control { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; margin-top: 1rem; }
+.reader-theme-label { font: 600 0.8rem var(--font-ui); color: var(--ink-muted); }
