@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { GoogleLogin } from '@react-oauth/google';
 import { GOOGLE_LOGIN_URI } from '../../../config/api';
 import { isEmbeddedBrowser } from '../../../utils/inAppBrowser';
+import { repairGoogleCsrfCookies } from '../../../utils/googleCsrfCookie';
 import './GoogleSignInButton.css';
 
 // Google draws the button inside its own iframe at a fixed pixel width (200-400). Without an explicit
@@ -14,6 +15,9 @@ export default function GoogleSignInButton({ nonce, onError, text = 'continue_wi
   const box = useRef(null);
   const [width, setWidth] = useState(null);
   const [embedded] = useState(() => isEmbeddedBrowser());
+
+  // Runs before the first measurement, so Google's button is only drawn once stale CSRF cookies are gone.
+  useEffect(() => { repairGoogleCsrfCookies(); }, []);
 
   useEffect(() => {
     const element = box.current;

@@ -5,7 +5,7 @@ import { once } from 'node:events';
 const authenticate = jest.fn();
 jest.unstable_mockModule('../src/services/userService.js', () => ({ authenticateWithGoogleCredential: authenticate }));
 jest.unstable_mockModule('../src/security/rateLimit.js', () => ({ consumeRate: jest.fn() }));
-const { default: googleRoutes } = await import('../src/routes/googleAuthRoutes.js');
+const { default: googleRoutes, expireCsrfCookies } = await import('../src/routes/googleAuthRoutes.js');
 const { default: paymentRoutes } = await import('../src/routes/paymentRoutes.js');
 let server, baseUrl;
 const previousClientUrl = process.env.CLIENT_URL;
@@ -57,6 +57,22 @@ test.each([undefined, '', 'wrong-csrf-token'])('Google callback clears stale CSR
   expect(result.headers.get('location')).toBe('https://client.example.test/login?error=google_csrf_failed');
   expect(result.headers.get('set-cookie')).toContain('g_csrf_token=; Path=/');
   expect(authenticate).not.toHaveBeenCalled();
+});
+test('two g_csrf_token cookies are rejected and every cookie variant is expired', async () => {
+  const result = await fetch(`${baseUrl}/auth/google/callback`, { method: 'POST', redirect: 'manual', headers: { cookie: 'g_csrf_token=synthetic-google-csrf-token; g_csrf_token=another-synthetic-csrf-token' }, body: new URLSearchParams({ g_csrf_token: 'synthetic-google-csrf-token', credential: 'attacker-credential' }) });
+  expect(result.headers.get('location')).toBe('https://client.example.test/login?error=google_csrf_failed');
+  expect(result.headers.get('set-cookie')).toContain('g_csrf_token=; Path=/');
+  expect(authenticate).not.toHaveBeenCalled();
+});
+test.each([
+  ['www.betik.example.com', [undefined, 'www.betik.example.com', 'betik.example.com', 'example.com']],
+  ['localhost', [undefined]],
+  ['127.0.0.1', [undefined]],
+])('stale CSRF cookies are expired for %s and its parent domains only', (hostname, expected) => {
+  const calls = [];
+  expireCsrfCookies({ hostname }, { clearCookie: (name, options) => calls.push([name, options.path, options.domain]) });
+  expect(calls.every(([name, path]) => name === 'g_csrf_token' && path === '/')).toBe(true);
+  expect(calls.map(([, , domain]) => domain)).toEqual(expected);
 });
 test.each(['Google rejected', 'ACCOUNT_DELETED'])('Google authentication failure %s redirects safely', async message => {
   jest.spyOn(console, 'error').mockImplementation(() => {});
