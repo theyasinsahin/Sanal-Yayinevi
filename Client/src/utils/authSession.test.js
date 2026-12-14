@@ -1,4 +1,4 @@
-import { AUTH_SESSION_CHANGED, tokenExpiresAt, readSession, clearSession, invalidateSession, writeSession, sessionToken } from './authSession';
+import { AUTH_SESSION_CHANGED, tokenExpiresAt, readSession, clearSession, invalidateSession, writeSession, sessionToken, discardStoredSession } from './authSession';
 
 const token = payload => `header.${btoa(JSON.stringify(payload))}.signature`;
 beforeEach(() => { localStorage.clear(); jest.spyOn(Date, 'now').mockReturnValue(100000); });
@@ -35,6 +35,24 @@ test('clearing credentials preserves other preferences and broadcasts the sessio
     expect(localStorage.getItem('reader-theme')).toBe('value');
     expect(listener).toHaveBeenCalledTimes(1);
   } finally { window.removeEventListener(AUTH_SESSION_CHANGED, listener); }
+});
+test('discardStoredSession clears leftover credentials but keeps unrelated storage', () => {
+  localStorage.setItem('reader-theme', 'value');
+  expect(discardStoredSession()).toBe(false);
+  localStorage.setItem('token', 'stale'); localStorage.setItem('userId', 'u'); localStorage.setItem('user', '{broken');
+  expect(discardStoredSession()).toBe(true);
+  ['token', 'userId', 'user'].forEach(key => expect(localStorage.getItem(key)).toBeNull());
+  expect(localStorage.getItem('reader-theme')).toBe('value');
+  localStorage.removeItem('reader-theme');
+});
+test('onlyInvalid keeps a session that is still valid and drops an expired one', () => {
+  const valid = token({ exp: Math.floor(Date.now() / 1000) + 3600 });
+  writeSession(valid, { id: 'reader' });
+  expect(discardStoredSession({ onlyInvalid: true })).toBe(false);
+  expect(sessionToken()).toBe(valid);
+  writeSession(token({ exp: 1 }), { id: 'reader' });
+  expect(discardStoredSession({ onlyInvalid: true })).toBe(true);
+  expect(sessionToken()).toBeNull();
 });
 test('a response for an old token cannot clear a newer login', () => {
   localStorage.setItem('token', 'new-token');

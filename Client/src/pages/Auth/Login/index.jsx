@@ -6,6 +6,7 @@ import { GOOGLE_LOGIN_ENABLED } from '../../../config/integrations';
 
 // --- IMPORTS ---
 import { useAuth } from '../../../context/AuthContext';
+import { discardStoredSession } from '../../../utils/authSession';
 import { LOGIN } from '../../../graphql/mutations/user';
 
 // --- UI KIT IMPORTS ---
@@ -75,6 +76,7 @@ const LoginPage = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setCustomError('');
+    discardStoredSession(); // never send an old bearer token along with a sign-in
     try {
       const { data } = await loginMutation({ variables: { ...formData } });
       if (data?.login) {

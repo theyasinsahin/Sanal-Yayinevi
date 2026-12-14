@@ -44,3 +44,15 @@ test('a regular browser shows no hint', () => {
   render(<GoogleSignInButton nonce="n" />);
   expect(screen.queryByRole('note')).not.toBeInTheDocument();
 });
+
+test('a dead stored session is removed before Google\'s button is drawn, a valid one is kept', () => {
+  const jwt = exp => `h.${btoa(JSON.stringify({ exp }))}.s`;
+  localStorage.setItem('token', jwt(1)); localStorage.setItem('userId', 'u'); localStorage.setItem('user', JSON.stringify({ id: 'u' }));
+  const { unmount } = render(<GoogleSignInButton nonce="n" />);
+  expect(localStorage.getItem('token')).toBeNull();
+  unmount();
+  localStorage.setItem('token', jwt(Math.floor(Date.now() / 1000) + 3600)); localStorage.setItem('userId', 'u'); localStorage.setItem('user', JSON.stringify({ id: 'u' }));
+  render(<GoogleSignInButton nonce="n" />);
+  expect(localStorage.getItem('token')).not.toBeNull();
+  localStorage.clear();
+});

@@ -35,6 +35,19 @@ test('successful login forwards the server token and public user to the auth con
   fireEvent.click(screen.getByRole('button', { name: 'Giriş Yap' }));
   await waitFor(() => expect(mockLogin).toHaveBeenCalledWith('token', 'reader', expect.objectContaining({ id: 'reader', username: 'reader' })));
 });
+test('signing in first discards a leftover stored session', async () => {
+  jest.spyOn(console, 'error').mockImplementation(() => {});
+  localStorage.setItem('token', 'stale-token'); localStorage.setItem('userId', 'old'); localStorage.setItem('user', JSON.stringify({ id: 'old' }));
+  localStorage.setItem('reader-theme', 'dark');
+  show(<Login />, [{ request: { query: LOGIN, variables: { email: fields.email, password: 'wrong' } }, error: new Error('x') }]);
+  change(/^E-Posta/, fields.email); change(/^Şifre/, 'wrong');
+  fireEvent.click(screen.getByRole('button', { name: 'Giriş Yap' }));
+  expect(localStorage.getItem('token')).toBeNull();
+  expect(localStorage.getItem('user')).toBeNull();
+  expect(localStorage.getItem('reader-theme')).toBe('dark');
+  await screen.findByRole('alert');
+  localStorage.removeItem('reader-theme');
+});
 test('login failures show a generic hint and never create a session', async () => {
   jest.spyOn(console, 'error').mockImplementation(() => {});
   show(<Login />, [{ request: { query: LOGIN, variables: { email: fields.email, password: 'wrong' } }, error: new Error('Bad password details') }]);

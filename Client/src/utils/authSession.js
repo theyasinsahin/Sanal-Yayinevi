@@ -40,6 +40,16 @@ export function clearSession() {
   window.dispatchEvent(new Event(AUTH_SESSION_CHANGED));
 }
 
+// A sign-in starts from a clean slate. Credentials left over from an expired, revoked or half-written session
+// would otherwise travel with the login request as a bearer token and be mistaken for the new session.
+// `onlyInvalid` keeps a session that is still valid (used where the page may be opened while signed in).
+export function discardStoredSession({ onlyInvalid = false } = {}) {
+  if (!hasSessionCredentials()) return false;
+  if (onlyInvalid && readSession()) return false;
+  clearSession();
+  return true;
+}
+
 export function readSession() {
   if (volatileSession) return tokenExpiresAt(volatileSession.token) > Date.now() ? volatileSession : null;
   try {
