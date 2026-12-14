@@ -11,7 +11,7 @@ beforeEach(() => {
   ['scrollHeight', 'clientHeight', 'scrollTop'].forEach(name => jest.spyOn(Element.prototype, name, 'get').mockImplementation(() => metrics[name]));
 });
 afterEach(() => jest.restoreAllMocks());
-const bodyOf = () => screen.getByRole('dialog').querySelector('.terms-dialog__body');
+const bodyOf = () => screen.getByRole('region', { name: 'Kullanım koşulları metni' });
 
 test('acceptance stays locked until the text is scrolled to its end', () => {
   show();
@@ -38,8 +38,7 @@ test('the dialog can take focus itself, so Escape and Shift+Tab still work after
   expect(dialog).toHaveAttribute('tabindex', '-1');
   dialog.focus();
   fireEvent.keyDown(dialog, { key: 'Tab', shiftKey: true });
-  expect(dialog.contains(document.activeElement)).toBe(true);
-  expect(document.activeElement).not.toBe(dialog);
+  expect(screen.getByRole('button', { name: 'Vazgeç' })).toHaveFocus();
   fireEvent.keyDown(dialog, { key: 'Escape' });
   expect(onClose).toHaveBeenCalled();
 });

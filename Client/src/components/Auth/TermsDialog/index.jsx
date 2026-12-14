@@ -63,7 +63,7 @@ export default function TermsDialog({ onAccept, onClose }) {
             <span aria-hidden="true">×</span><span className="sr-only">Kapat</span>
           </button>
         </header>
-        <div ref={bodyRef} className="terms-dialog__body" tabIndex={0} onScroll={checkEnd} aria-describedby={hintId}>
+        <div ref={bodyRef} className="terms-dialog__body" tabIndex={0} role="region" aria-label="Kullanım koşulları metni" onScroll={checkEnd} aria-describedby={hintId}>
           <p className="ui-notice ui-notice--warning">Bu metin taslaktır ve hukuki inceleme bekliyor.</p>
           {document.sections.map(([title, body]) => <section key={title}><h3>{title}</h3><p>{body}</p></section>)}
           <p><Link to="/kullanim-kosullari" target="_blank" rel="noopener" className="ui-text-link">Metni ayrı sayfada aç</Link></p>
