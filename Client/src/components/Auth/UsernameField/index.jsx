@@ -7,8 +7,9 @@ import './UsernameField.css';
 const DEBOUNCE_MS = 450;
 
 /** What the form should do with the current name: `idle`, `checking`, `available` or `unavailable`. */
-export function usernameStatus({ normalized, current, formatError, checked, loading, settled }) {
-  if (!normalized || normalized === current) return 'idle';
+export function usernameStatus({ normalized, current, formatError, checked, loading, settled, locked = false }) {
+  // While the 30-day limit is on the field is disabled and no check is made, so there is nothing to wait for.
+  if (locked || !normalized || normalized === current) return 'idle';
   if (formatError) return 'unavailable';
   if (!settled || loading || !checked || checked.username !== normalized) return 'checking';
   return checked.available ? 'available' : 'unavailable';
@@ -36,11 +37,11 @@ export default function UsernameField({
   const locked = Boolean(changeAvailableAt && new Date(changeAvailableAt) > new Date());
   const skip = locked || !debounced || debounced === current || Boolean(usernameFormatError(debounced));
   const { data, loading } = useQuery(CHECK_USERNAME_AVAILABILITY, {
-    variables: { username: debounced, fullName: fullName.trim() || null },
+    variables: { username: debounced, fullName: (fullName || '').trim() || null },
     skip, fetchPolicy: 'network-only',
   });
   const checked = data?.checkUsernameAvailability;
-  const status = usernameStatus({ normalized, current, formatError, checked, loading, settled: debounced === normalized });
+  const status = usernameStatus({ normalized, current, formatError, checked, loading, settled: debounced === normalized, locked });
   useEffect(() => { onStatusChange?.(status); }, [status, onStatusChange]);
 
   const reason = formatError || (status === 'unavailable' ? checked?.reason || 'Bu kullanıcı adı alınmış.' : '');

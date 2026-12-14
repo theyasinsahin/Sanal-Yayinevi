@@ -22,6 +22,8 @@ export default function CropDialog({ file, aspectRatio, title = 'Kapakta görün
 
   useEffect(() => {
     const objectUrl = URL.createObjectURL(file);
+    // A new picture starts from its own centre: the old crop position and size describe another image.
+    setSize(null); setZoom(1); setCenter(null);
     setUrl(objectUrl);
     return () => URL.revokeObjectURL(objectUrl);
   }, [file]);

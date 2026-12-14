@@ -101,3 +101,17 @@ describe('inside the uploader', () => {
     expect(success).not.toHaveBeenCalled();
   });
 });
+
+test('picking another file resets the crop position, zoom and size', () => {
+  const confirm = jest.fn();
+  const { rerender } = render(<CropDialog file={file} aspectRatio={2 / 3} onConfirm={confirm} onCancel={jest.fn()} />);
+  loaded();
+  fireEvent.change(screen.getByLabelText('Yakınlaştır'), { target: { value: '2' } });
+  fireEvent.keyDown(screen.getByRole('group', { name: 'Kırpma alanı' }), { key: 'ArrowRight' });
+  rerender(<CropDialog file={new File(['other'], 'other.jpg', { type: 'image/jpeg' })} aspectRatio={2 / 3} onConfirm={confirm} onCancel={jest.fn()} />);
+  expect(screen.getByLabelText('Yakınlaştır')).toHaveValue('1');
+  expect(screen.getByRole('button', { name: 'Kırp ve yükle' })).toBeDisabled();
+  loaded(1000, 1500);
+  fireEvent.click(screen.getByRole('button', { name: 'Kırp ve yükle' }));
+  expect(confirm).toHaveBeenCalledWith({ x: 0, y: 0, width: 1000, height: 1500 });
+});

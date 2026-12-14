@@ -101,3 +101,17 @@ test('bell notifications open the book, chapter, campaign book or room', () => {
   expect(notificationTarget({ type: 'AUTHOR_ROOM', meta: { sessionId: 's1' } })).toBe('/sessions/s1');
   expect(notificationTarget({ type: 'AUTHOR_ROOM', meta: {} })).toBeNull();
 });
+
+test('Escape typed elsewhere on the page leaves the open bell panel alone, Escape inside it closes it', async () => {
+  showBell([query(withBooks(base))]);
+  const bell = await screen.findByRole('button', { name: /Zil açık/ });
+  fireEvent.click(bell);
+  expect(bell).toHaveAttribute('aria-expanded', 'true');
+  const elsewhere = document.createElement('input');
+  document.body.appendChild(elsewhere);
+  fireEvent.keyDown(elsewhere, { key: 'Escape' });
+  expect(bell).toHaveAttribute('aria-expanded', 'true');
+  fireEvent.keyDown(bell, { key: 'Escape' });
+  expect(bell).toHaveAttribute('aria-expanded', 'false');
+  elsewhere.remove();
+});

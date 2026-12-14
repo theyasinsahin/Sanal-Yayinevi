@@ -79,3 +79,13 @@ test('on the profile an unchanged legacy name is left alone and the 30-day limit
   expect(screen.getByLabelText(/Kullanıcı adı/)).toBeDisabled();
   expect(screen.getByText(/30 günde bir değiştirebilirsin/)).toHaveTextContent('Bir sonraki değişiklik: 5 Mart 2099.');
 });
+
+test('a locked field never shows an endless "Kontrol ediliyor…" for a name that differs from the current one', () => {
+  render(<Harness initial="yenisim" currentUsername="eskisim" changeAvailableAt={new Date(Date.now() + 86400000).toISOString()} />);
+  act(() => { jest.advanceTimersByTime(600); });
+  expect(screen.queryByText('Kontrol ediliyor…')).not.toBeInTheDocument();
+});
+
+test('a null fullName from a caller does not crash the field', () => {
+  expect(() => render(<Harness initial="" fullName={null} />)).not.toThrow();
+});

@@ -30,7 +30,12 @@ export default function AuthorBell({ authorId, authorName, showToast }) {
   useEffect(() => {
     if (!open) return undefined;
     const outside = event => { if (!root.current?.contains(event.target)) setOpen(false); };
-    const escape = event => { if (event.key === 'Escape') { setOpen(false); button.current?.focus(); } };
+    // Only an Escape pressed inside the bell (or with nothing focused) closes it; one typed elsewhere belongs to that page.
+    const escape = event => {
+      if (event.key !== 'Escape') return;
+      if (!root.current?.contains(event.target) && event.target !== document.body) return;
+      setOpen(false); button.current?.focus();
+    };
     document.addEventListener('mousedown', outside);
     document.addEventListener('keydown', escape);
     return () => { document.removeEventListener('mousedown', outside); document.removeEventListener('keydown', escape); };

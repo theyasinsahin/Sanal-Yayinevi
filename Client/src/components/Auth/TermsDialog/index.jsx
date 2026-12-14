@@ -30,9 +30,18 @@ export default function TermsDialog({ onAccept, onClose }) {
     const previousOverflow = window.document.body.style.overflow;
     window.document.body.style.overflow = 'hidden';
     bodyRef.current?.focus();
-    // Text that fits without scrolling counts as read.
+    // Text that fits without scrolling counts as read, now and whenever the layout changes (resize, zoom-out,
+    // rotation): no scroll event fires then, so the end would otherwise never be noticed again.
     checkEnd();
-    return () => { window.document.body.style.overflow = previousOverflow; previousFocus?.focus?.(); };
+    window.addEventListener('resize', checkEnd);
+    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(checkEnd);
+    if (observer && bodyRef.current) observer.observe(bodyRef.current);
+    return () => {
+      window.removeEventListener('resize', checkEnd);
+      observer?.disconnect();
+      window.document.body.style.overflow = previousOverflow;
+      previousFocus?.focus?.();
+    };
   }, [checkEnd]);
 
   const keyDown = event => {
@@ -40,13 +49,14 @@ export default function TermsDialog({ onAccept, onClose }) {
     if (event.key !== 'Tab') return;
     const focusable = [...dialogRef.current.querySelectorAll('button:not([disabled]), a[href], [tabindex="0"]')];
     const first = focusable[0], last = focusable[focusable.length - 1];
-    if (event.shiftKey && window.document.activeElement === first) { event.preventDefault(); last?.focus(); }
+    // Focus rests on the dialog itself after a click on its title or footer text.
+    if (event.shiftKey && (window.document.activeElement === first || window.document.activeElement === dialogRef.current)) { event.preventDefault(); last?.focus(); }
     else if (!event.shiftKey && window.document.activeElement === last) { event.preventDefault(); first?.focus(); }
   };
 
   return createPortal(
     <div className="terms-dialog-backdrop" onMouseDown={event => { if (event.target === event.currentTarget) onClose(); }}>
-      <div ref={dialogRef} className="terms-dialog" role="dialog" aria-modal="true" aria-labelledby={headingId} onKeyDown={keyDown}>
+      <div ref={dialogRef} className="terms-dialog" role="dialog" aria-modal="true" aria-labelledby={headingId} tabIndex={-1} onKeyDown={keyDown}>
         <header className="terms-dialog__head">
           <h2 id={headingId}>{document.title}</h2>
           <button type="button" className="terms-dialog__close" onClick={onClose}>
