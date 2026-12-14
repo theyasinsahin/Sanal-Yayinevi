@@ -4,6 +4,7 @@ import { Menu, Close, Person } from '@mui/icons-material';
 import { FiMessageCircle } from 'react-icons/fi';
 
 import MobileMenu from '../MobileMenu';
+import ThemeToggle from '../ThemeToggle';
 import { useAuth } from '../../../context/AuthContext';
 import { Container } from '../../UI/Container';
 import NotificationBell from '../../Notification/NotificationBell';
@@ -97,15 +98,18 @@ const NavigationBar = () => {
             </div>
           </div>
 
-          <button
-            type="button"
-            className="mobile-toggle-btn"
-            onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-            aria-label="Menüyü Aç/Kapat"
-            aria-expanded={isMobileMenuOpen}
-          >
-            {isMobileMenuOpen ? <Close /> : <Menu />}
-          </button>
+          <div className="nav-trailing">
+            <ThemeToggle />
+            <button
+              type="button"
+              className="mobile-toggle-btn"
+              onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+              aria-label="Menüyü Aç/Kapat"
+              aria-expanded={isMobileMenuOpen}
+            >
+              {isMobileMenuOpen ? <Close /> : <Menu />}
+            </button>
+          </div>
 
         </div>
       </Container>

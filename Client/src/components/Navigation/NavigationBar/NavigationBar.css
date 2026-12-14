@@ -188,6 +188,11 @@
   line-height: 1;
 }
 
+/* === TEMA DÜĞMESİ ===
+   Giriş yapmamış okur da temayı değiştirebilsin diye menüden bağımsız, hep görünür; mobilde menü düğmesinin yanında. */
+.nav-trailing { display: flex; align-items: center; gap: 0.5rem; flex-shrink: 0; }
+button.nav-icon-btn { padding: 0; font: inherit; cursor: pointer; }
+
 /* === MOBİL AÇMA DÜĞMESİ === */
 .mobile-toggle-btn {
   display: none;

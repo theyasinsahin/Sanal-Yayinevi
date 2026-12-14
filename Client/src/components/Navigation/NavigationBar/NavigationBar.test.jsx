@@ -1,8 +1,9 @@
 import React from 'react';
-import { act, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { useApolloClient } from '@apollo/client';
 import { AuthProvider } from '../../../context/AuthContext';
+import { ThemeProvider } from '../../../context/ThemeContext';
 import NavigationBar from './index';
 
 jest.mock('@apollo/client', () => ({ ...jest.requireActual('@apollo/client'), useApolloClient: jest.fn() }));
@@ -82,4 +83,17 @@ test('activity ranking stays in both the desktop and mobile navigation', async (
   const links = screen.getAllByRole('link', { name: 'Aktiflik Tablosu' });
   expect(links).toHaveLength(2);
   links.forEach(link => expect(link).toHaveAttribute('href', '/leaderboard'));
+});
+
+test('a signed-out visitor can switch the theme from the navbar and the choice is kept', async () => {
+  jest.useRealTimers();
+  document.documentElement.removeAttribute('data-theme');
+  render(<MemoryRouter><ThemeProvider><AuthProvider><NavigationBar /></AuthProvider></ThemeProvider></MemoryRouter>);
+  expect(screen.queryByText('Kitap Oluştur')).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'Koyu temaya geç' }));
+  expect(document.documentElement).toHaveAttribute('data-theme', 'dark');
+  expect(localStorage.getItem('app_theme')).toBe('dark');
+  fireEvent.click(screen.getByRole('button', { name: 'Açık temaya geç' }));
+  expect(document.documentElement).toHaveAttribute('data-theme', 'light');
+  expect(localStorage.getItem('app_theme')).toBe('light');
 });
