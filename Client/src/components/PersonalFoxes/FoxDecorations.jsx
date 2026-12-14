@@ -6,8 +6,8 @@ import './PersonalFoxes.css';
 const FALLBACKS = ['main h1', 'main h2', 'main h3', 'main h4', '.auth-header h3', '.notfound-title', '.admin-header h4', 'main h5', 'main h6'];
 
 export function foxScene(pathname) {
-  if (/^\/dashboard\//.test(pathname)) return { kind: 'writer', fox: 'standing', anchors: ['.editor-topbar .topbar-left', '.empty-state h4'] };
-  if (/^\/book-reader\/|^\/kitap\/[^/]+\/(oku|bolum)(\/|$)/.test(pathname)) return { kind: 'reader', fox: 'plane', anchors: ['.chapter-number-label', '.sidebar-header h3'] };
+  if (/^\/dashboard\//.test(pathname)) return { kind: 'writer', fox: 'standing', anchors: ['.editor-topbar .topbar-left', '.editor-topbar .editor-title-field', '.empty-state h4'] };
+  if (/^\/book-reader\/|^\/kitap\/[^/]+\/(oku|bolum)(\/|$)/.test(pathname)) return { kind: 'reader', fox: 'plane', anchors: ['.chapter-number-label', '.sidebar-header h3', '.chapter-header h2'] };
   if (/^\/messages(\/|$)/.test(pathname)) return { kind: 'messages', fox: 'plane', anchors: [pathname === '/messages' ? '.conv-list-header' : '.chat-header', '.conv-list-header'] };
   if (pathname === '/') return { kind: 'welcome', fox: 'plane', anchors: ['.hero-title'] };
   if (/^\/(profile|user|yazar)(\/|$)/.test(pathname)) return { kind: 'portrait', fox: 'standing', anchors: ['.profile-header-card h1', '.profile-header-card h2'] };

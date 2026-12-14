@@ -40,6 +40,7 @@ async function mockCounts(page) {
       GetUserBadges: { getUserBadges: [] }, GetBookDetail: { getBookById: books[2] },
       GetCommentsByBookId: { getCommentsByBookId: [] }, GetQuotesByBook: { getQuotesByBook: [] },
       GetBookBackers: { getBookBackers: [] },
+      GetBookTopQuotes: { top: { __typename: 'QuotePage', total: 0, items: [] }, all: { __typename: 'QuotePage', total: 0 } },
       PrintOverview: { printPaymentMode: 'DISABLED', printOverview: null },
       GetCommunityConfig: { getCommunityConfig: { email: '', phone: '', socials: {} } },
     };
