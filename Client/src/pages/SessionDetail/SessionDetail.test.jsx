@@ -23,13 +23,13 @@ jest.mock('../../hooks/useSessions', () => ({
 }));
 beforeEach(() => {
   mockUser = { id: 'reader' }; mockError = null; mockLoading = false;
-  mockSession = { id: 'room', title: 'Reading room', description: 'Discuss books', type: 'OPEN', isActive: true, coverImageUrl: '', tags: ['reading'], participantCount: 1, createdBy: { id: 'owner', username: 'owner', fullName: 'Room owner' } };
+  mockSession = { id: 'room', title: 'Reading room', description: 'Discuss books', type: 'OPEN', isActive: true, coverImageUrl: '', tags: ['reading'], participantCount: 1, viewerCanEnter: true, createdBy: { id: 'owner', username: 'owner', fullName: 'Room owner' } };
   mockEntries = [{ id: 'entry', content: 'A thoughtful entry', likedBy: [], likeCount: 0, createdAt: '2026-01-01', user: { id: 'reader', username: 'reader', fullName: 'Reader' } }];
   [mockAdd, mockDelete, mockLike, mockClose].forEach(fn => fn.mockReset().mockResolvedValue({}));
   mockToast.mockReset(); jest.spyOn(window, 'scrollTo').mockImplementation(() => {});
 });
 afterEach(() => jest.restoreAllMocks());
-const show = (mocks = [], path = '/sessions/room') => render(<MockedProvider mocks={mocks}><MemoryRouter initialEntries={[path]} future={{ v7_startTransition: true, v7_relativeSplatPath: true }}><Routes><Route path="/sessions/:sessionId" element={<SessionDetail />} /><Route path="/sessions" element={<h1>Sessions destination</h1>} /></Routes></MemoryRouter></MockedProvider>);
+const show = (mocks = [], path = '/sessions/room') => render(<MockedProvider mocks={mocks}><MemoryRouter initialEntries={[path]} future={{ v7_startTransition: true, v7_relativeSplatPath: true }}><Routes><Route path="/sessions/:sessionId" element={<SessionDetail />} /><Route path="/odalar" element={<h1>Sessions destination</h1>} /></Routes></MemoryRouter></MockedProvider>);
 const compose = value => fireEvent.change(screen.getByPlaceholderText('Düşüncelerini yaz...'), { target: { value } });
 
 test('a mention notification opens and focuses an entry outside the loaded page', async () => {
@@ -89,7 +89,7 @@ test('only the creator sees the close action and a confirmed close returns to th
   mockUser = { id: 'owner' };
   jest.spyOn(window, 'confirm').mockReturnValue(true);
   show();
-  fireEvent.click(screen.getByRole('button', { name: 'Oturumu Kapat' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Odayı Kapat' }));
   expect(await screen.findByRole('heading', { name: 'Sessions destination' })).toBeInTheDocument();
   expect(mockClose).toHaveBeenCalledWith('room');
 });
@@ -98,10 +98,27 @@ test('closed rooms show their entries and disable new writing', () => {
   expect(screen.queryByPlaceholderText('Düşüncelerini yaz...')).not.toBeInTheDocument();
   expect(screen.getByText(/Yeni yazı eklenemez/)).toBeInTheDocument();
 });
-test.each([['missing', 'Oturum bulunamadı.'], ['forbidden', 'Bu oturuma erişim yetkiniz yok.']])('an unavailable room renders %s feedback', (state, text) => {
+test.each([['missing', 'Oda bulunamadı.'], ['forbidden', 'Bu odaya erişim yetkiniz yok.']])('an unavailable room renders %s feedback', (state, text) => {
   mockSession = null; mockError = state === 'forbidden' ? new Error('Forbidden') : null;
   show(); expect(screen.getByText(text)).toBeInTheDocument();
   expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
+});
+test('a followers-only room explains the follow requirement and links to the founder instead of opening', () => {
+  const { ApolloError } = jest.requireActual('@apollo/client');
+  mockSession = null;
+  mockError = new ApolloError({ graphQLErrors: [{ message: 'Bu odaya yalnızca kurucusunun takipçileri girebilir.', extensions: { code: 'SESSION_FOLLOWERS_ONLY', requiresLogin: false, creator: { id: 'owner', username: 'owner', fullName: 'Oda Sahibi' } } }] });
+  show();
+  expect(screen.getByRole('alert')).toHaveTextContent('Bu oda yalnızca Oda Sahibi kişisinin takipçilerine açık.');
+  expect(screen.getByRole('link', { name: 'Oda Sahibi profiline git' })).toHaveAttribute('href', '/yazar/owner');
+  expect(screen.queryByRole('link', { name: 'Giriş yap' })).not.toBeInTheDocument();
+  expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
+});
+test('guests at a followers-only room are asked to sign in as well', () => {
+  const { ApolloError } = jest.requireActual('@apollo/client');
+  mockSession = null; mockUser = null;
+  mockError = new ApolloError({ graphQLErrors: [{ message: 'x', extensions: { code: 'SESSION_FOLLOWERS_ONLY', requiresLogin: true, creator: { id: 'owner', username: 'owner', fullName: 'Oda Sahibi' } } }] });
+  show();
+  expect(screen.getByRole('link', { name: 'Giriş yap' })).toHaveAttribute('href', '/login');
 });
 test('private room content stays behind the code gate until successful verification', async () => {
   mockSession.type = 'PRIVATE';

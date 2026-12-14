@@ -152,7 +152,7 @@ export const useCreateSession = () => {
 
   const createSession = async (input) => {
     const { data } = await createSessionMutation({ variables: { input } });
-    if (!data?.createSession) throw new Error('Oturum oluşturulamadı. Lütfen tekrar deneyin.');
+    if (!data?.createSession) throw new Error('Oda açılamadı. Lütfen tekrar deneyin.');
     return data.createSession;
   };
 

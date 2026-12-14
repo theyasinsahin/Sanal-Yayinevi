@@ -1,12 +1,15 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Person, Edit, Save, Cancel, Logout, Verified, Star, Chat, Receipt } from '@mui/icons-material';
+import { Person, Edit, Save, Cancel, Logout, Verified, Chat, Receipt } from '@mui/icons-material';
 import CompactNumber from '../../components/UI/CompactNumber';
 import { Button } from '../../components/UI/Button';
 import { Input } from '../../components/UI/Input';
+import UsernameField from '../../components/Auth/UsernameField';
 import { Textarea } from '../../components/UI/Textarea';
 import ImageUpload from '../../components/ImageUpload';
 import UserFollowButton from '../../components/Follow/UserFollowButton';
+import AuthorBell from '../../components/Follow/AuthorBell';
+import BlockButton from '../../components/Block/BlockButton';
 import SocialShareButton from '../../components/Sharing/SocialShareButton';
 
 function Avatar({ src, name, editing, editImage, onUpload }) {
@@ -36,8 +39,8 @@ function LedgerCell({ value, label, hidden, onClick }) {
  */
 export default function ProfileCard({
   profile, targetId, isMe, canView, joined, score, badges,
-  bookCount, followerCount, followingCount, canViewFollowList,
-  editing, form, onFormChange, onSave, onCancel, saving, onEdit, onLogout,
+  followerCount, followingCount, canViewFollowList,
+  editing, form, onFormChange, onSave, onCancel, saving, onEdit, onLogout, onUsernameStatus,
   onOpenFollow, onFollowUpdate, showToast, onMessage, messaging,
 }) {
   const goal = Number(profile.authorSettings?.weeklyWordGoal) || 0;
@@ -64,7 +67,8 @@ export default function ProfileCard({
 
       {editing ? <div className="profile-edit">
         <Input label="Ad Soyad" value={form.fullName} onChange={event => onFormChange({ ...form, fullName: event.target.value })} />
-        <Input label="Kullanıcı Adı" value={form.username} onChange={event => onFormChange({ ...form, username: event.target.value })} required />
+        <UsernameField label="Kullanıcı Adı" name="profile-username" value={form.username} onChange={username => onFormChange({ ...form, username })}
+          fullName={form.fullName} currentUsername={profile.username} changeAvailableAt={profile.usernameChangeAvailableAt} onStatusChange={onUsernameStatus} />
         <Textarea label="Hakkımda" value={form.bio} onChange={event => onFormChange({ ...form, bio: event.target.value })} rows={4} />
         <div className="profile-edit-actions">
           <Button variant="primary" onClick={onSave} isLoading={saving} icon={<Save fontSize="small" />}>Kaydet</Button>
@@ -83,13 +87,12 @@ export default function ProfileCard({
 
     {!editing && <>
       <ul className="profile-ledger" aria-label="Özet">
-        {/* Hiç kitabı olmayan (ya da görünmeyen) hesapta "Kitap 0" bilgi taşımaz; hücre hiç çizilmez. */}
-        {canView && bookCount > 0 && <LedgerCell value={<CompactNumber value={bookCount} />} label="Kitap" />}
         <LedgerCell value={<CompactNumber value={followerCount} />} label="Takipçi" hidden={!canViewFollowList} onClick={() => onOpenFollow('followers')} />
         <LedgerCell value={<CompactNumber value={followingCount} />} label="Takip" hidden={!canViewFollowList} onClick={() => onOpenFollow('following')} />
       </ul>
 
-      {canView && <p className="profile-points"><Star aria-hidden="true" /><CompactNumber value={score?.totalPoints} /><span>puan</span></p>}
+      {/* Okurlar puanın yanındaki yıldızı kitap puanı sandı; bu bir aktiflik puanı ve öyle adlandırılır. */}
+      {canView && <p className="profile-points"><CompactNumber value={score?.totalPoints} /><span>aktiflik puanı</span></p>}
 
       {isMe && goal > 0 && <div className="profile-goal">
         <p><span>Haftalık yazı hedefi</span><span>{words.toLocaleString('tr-TR')} / {goal.toLocaleString('tr-TR')} kelime</span></p>
@@ -111,7 +114,9 @@ export default function ProfileCard({
           {profile.followStatus === 'PENDING' && <p className="profile-pending" role="status">Takip isteği onay bekliyor.</p>}
           <Button variant="outline" disabled={!profile.canMessage} isLoading={messaging} onClick={onMessage} icon={<Chat fontSize="small" />}
             title={!profile.canMessage ? 'Bu kullanıcı mesaj almayı sınırlandırmış.' : undefined}>Mesaj Gönder</Button>
+          <AuthorBell authorId={targetId} authorName={profile.fullName || profile.username} showToast={showToast} />
           <div className="profile-actions-row"><SocialShareButton type="PROFILE" id={targetId} label="Profili paylaş" /></div>
+          <BlockButton key={targetId} userId={targetId} name={profile.fullName || profile.username} blocked={Boolean(profile.blockedByMe)} onChange={onFollowUpdate} showToast={showToast} />
         </>}
       </div>
     </>}

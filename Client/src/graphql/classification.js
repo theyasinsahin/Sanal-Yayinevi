@@ -24,7 +24,7 @@ export const GET_CLASSIFICATION_OPTIONS = gql`
 `;
 export const SEARCH_CLASSIFICATION_TAGS = gql`
   query SearchClassificationTags($search: String) {
-    searchClassificationTags(search: $search) { id slug name isActive }
+    searchClassificationTags(search: $search) { id slug name isActive usageCount }
   }
 `;
 export const UPDATE_BOOK_CLASSIFICATION = gql`

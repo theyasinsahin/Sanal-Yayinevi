@@ -15,6 +15,11 @@ import Comment from '../models/comment.js';
 import ParagraphComment from '../models/paragraphComment.js';
 import QuoteComment from '../models/quoteComment.js';
 import Message from '../models/message.js';
+import AuthorSubscription from '../models/authorSubscription.js';
+import ReadingProgress from '../models/readingProgress.js';
+import SharedHighlight from '../models/sharedHighlight.js';
+import HighlightMute from '../models/highlightMute.js';
+import UserBlock from '../models/userBlock.js';
 
 import Verification from '../models/verification.js'; // Yeni bir model gerekecek
 import transporter from '../config/smtp.js';
@@ -29,6 +34,7 @@ import '../config/environment.js';
 
 import { OAuth2Client } from 'google-auth-library';
 import { paginate } from '../security/pagination.js';
+import { requireNewUsername, generateAvailableUsername, changeUsername, usernameTaken } from './usernameService.js';
 
 const emailPattern = email => new RegExp(`^${email.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i');
 const tokenHash = value => crypto.createHash('sha256').update(value).digest('hex');
@@ -36,9 +42,7 @@ const normalizeEmail = email => {
   if (typeof email !== 'string' || email.length > 254 || !/^[^\s@<>,;:"\\]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(email.trim())) throw new Error('Geçerli bir e-posta girin.');
   return email.trim().toLowerCase();
 };
-const checkUsername = username => {
-  if (typeof username !== 'string' || !/^[\p{L}\p{N}_][\p{L}\p{N}_.-]{2,49}$/u.test(username)) throw new Error('Kullanıcı adı 3–50 harf, rakam, nokta, tire veya alt çizgiden oluşmalı.');
-};
+// Username rules live in usernamePolicy; availability and name changes in usernameService.
 const resetResponse = () => ({ code: 200, message: 'Kayıtlı bir hesap varsa sıfırlama isteğiniz alındı. E-postanızı ve spam klasörünü kontrol edin; ulaşmazsa biraz sonra tekrar deneyin.' });
 // Equal bcrypt work also for nonexistent/deleted accounts.
 const dummyPasswordHash = '$2b$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy';
@@ -219,6 +223,23 @@ export const deactivateAccount = async (userId) => {
 // çağrısı hiçbir işe yaramıyordu çünkü Session şemasında hiç `book` alanı
 // yok — Session'lar bir kitaba değil `createdBy` ile doğrudan kullanıcıya
 // bağlı. Bu sürümde doğru alan adları ve doğru ilişki kullanılıyor.
+/**
+ * Okuma ilerlemesi, paylaştığı çizgiler, sessize alma ve engelleme kayıtları. Başkalarının aldığı
+ * sessize alma/engelleme kayıtları da silinir: silinen hesap geri dönmez ve kayıt yalnız onun kimliğini taşır.
+ * Başkasının paylaştığı çizgilerden yalnız bu kişi alıcı olarak çıkarılır; kimseye gösterilecek alıcısı kalmayan çizgi silinir.
+ */
+export async function eraseLinkedRecords(objectId) {
+  await Promise.all([
+    AuthorSubscription.deleteMany({ $or: [{ subscriberId: objectId }, { authorId: objectId }] }),
+    ReadingProgress.deleteMany({ userId: objectId }),
+    SharedHighlight.deleteMany({ ownerId: objectId }),
+    HighlightMute.deleteMany({ $or: [{ userId: objectId }, { mutedUserId: objectId }] }),
+    UserBlock.deleteMany({ $or: [{ blockerId: objectId }, { blockedId: objectId }] }),
+    SharedHighlight.updateMany({ $or: [{ recipients: objectId }, { hiddenBy: objectId }] }, { $pull: { recipients: objectId, hiddenBy: objectId } }),
+  ]);
+  await SharedHighlight.deleteMany({ recipients: { $size: 0 } });
+}
+
 export const deleteAccountCompletely = async (userId) => {
   const objectId = new mongoose.Types.ObjectId(userId);
   const now = new Date();
@@ -252,7 +273,11 @@ export const deleteAccountCompletely = async (userId) => {
     { $pull: { followers: objectId, following: objectId } },
   );
 
-  // 5) Kullanıcıyı SOFT-DELETE et
+  // 5) Yalnız bu kişiye bağlı kayıtları gerçekten sil (mantıksal silme yeterli değil: çizgilerde kitaptan alınmış metin var).
+  //    Hepsi tekrar çalıştırılabilir; yarıda kalırsa hesap henüz silinmiş sayılmaz ve istek tekrarlanabilir.
+  await eraseLinkedRecords(objectId);
+
+  // 6) Kullanıcıyı SOFT-DELETE et
   await User.findByIdAndUpdate(objectId, {
     isDeleted: true,
     deletedAt: now,
@@ -285,6 +310,9 @@ const client = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
 // REST /auth/google/callback route'u (redirect akışı için) bu
 // fonksiyonu kullanır. Böylece iki farklı giriş noktasında Google
 // doğrulama/kullanıcı oluşturma mantığı birbirinden sapmaz.
+// The callback route turns these into specific login-page messages instead of one generic failure.
+const googleFailure = (message, googleCode) => Object.assign(new Error(message), { googleCode });
+
 export const authenticateWithGoogleCredential = async (idToken, { requireNonce = false } = {}) => {
   if (process.env.BETIK_DOCKER_DEV === 'true'
     && (process.env.DEV_EXTERNAL_INTEGRATIONS !== 'true' || !process.env.GOOGLE_CLIENT_ID)) {
@@ -311,7 +339,7 @@ export const authenticateWithGoogleCredential = async (idToken, { requireNonce =
   let user = await User.findOne({ googleSubject: payload.sub, isDeleted: false });
   if (!user) {
     user = await User.findOne({ email: emailPattern(email), isDeleted: false });
-    if (user && (user.googleSubject && user.googleSubject !== payload.sub || !email.endsWith('@gmail.com') && !payload.hd)) throw new Error('Bu hesaba mevcut parolanızla giriş yapın; Google bağlantısı ayrıca doğrulanmalıdır.');
+    if (user && (user.googleSubject && user.googleSubject !== payload.sub || !email.endsWith('@gmail.com') && !payload.hd)) throw googleFailure('Bu hesaba mevcut parolanızla giriş yapın; Google bağlantısı ayrıca doğrulanmalıdır.', 'google_use_password');
   }
 
   let isNewAccount = false;
@@ -319,20 +347,27 @@ export const authenticateWithGoogleCredential = async (idToken, { requireNonce =
     // Silinmiş bir hesapla aynı e-posta varsa net bir hata ver
     const deletedUser = await User.findOne({ email, isDeleted: true });
     if (deletedUser) {
-      throw new Error('Bu e-posta adresine ait hesap silinmiş.');
+      throw googleFailure('Bu e-posta adresine ait hesap silinmiş.', 'account_deleted');
     }
 
-    // 4. Kullanıcı yoksa YENİ KAYIT oluştur.
-    user = new User({
-      fullName: name,
-      email: email,
-      username: email.split('@')[0] + Math.floor(Math.random() * 1000),
-      password: await bcrypt.hash(crypto.randomBytes(32).toString('hex'), 12),
-      googleSubject: payload.sub,
-      isVerified: true,
-      profilePicture: highResPicture
-    });
-    await user.save();
+    // 4. Kullanıcı yoksa YENİ KAYIT oluştur. Ad soyaddan müsait bir kullanıcı adı seçilir; aynı anda
+    // başka biri aynı adı alırsa kayıt bozulmaz, sıradaki adla tekrar denenir.
+    const password = await bcrypt.hash(crypto.randomBytes(32).toString('hex'), 12);
+    for (let attempt = 0; ; attempt++) {
+      user = new User({
+        fullName: name || email.split('@')[0],
+        email: email,
+        username: await generateAvailableUsername({ fullName: name, email }),
+        password,
+        googleSubject: payload.sub,
+        isVerified: true,
+        profilePicture: highResPicture
+      });
+      try { await user.save(); break; } catch (failure) {
+        const usernameClash = failure?.code === 11000 && (failure.keyPattern?.username || failure.keyPattern?.usernameKey);
+        if (!usernameClash || attempt >= 4) throw failure;
+      }
+    }
     isNewAccount = true;
   }
 
@@ -381,10 +416,11 @@ export const getUserWithFollowers = async (id) => {
 
 // 1. ADIM: KOD GÖNDERME
 export const sendRegistrationCode = async (email, username) => {
-  email = normalizeEmail(email); checkUsername(username);
-  // Önce çakışma var mı kontrol et (silinmiş hesaplar hariç — email/username tekrar kullanılabilsin mi
-  // istersen burada isDeleted:false filtresi eklenebilir; şu an mevcut davranış korunuyor)
-  const existingUser = await User.findOne({ $or: [{ email: emailPattern(email) }, { username }] });
+  email = normalizeEmail(email);
+  // Kullanıcı adları profillerde zaten herkese açık; alınmışsa bunu açıkça söyleriz. E-posta için
+  // hesap varlığını ele vermemek adına eski birleşik mesaj korunur.
+  username = await requireNewUsername(username);
+  const existingUser = await User.findOne({ email: emailPattern(email) });
   if (existingUser) throw new Error('E-posta veya kullanıcı adı zaten kullanımda.');
 
   const code = crypto.randomInt(0, 1000000).toString().padStart(6, '0');
@@ -414,7 +450,8 @@ export const sendRegistrationCode = async (email, username) => {
 
 // 2. ADIM: ASIL KAYIT (REGISTER)
 export const registerUser = async ({ username, fullName, email, password, code }, { startSession = false } = {}) => {
-  email = normalizeEmail(email); checkUsername(username);
+  email = normalizeEmail(email);
+  username = await requireNewUsername(username);
   if (typeof fullName !== 'string' || fullName.trim().length < 2 || fullName.length > 120) throw new Error('Ad soyad 2–120 karakter olmalı.');
   const passwordError = validatePassword(password);
   if (passwordError) throw new Error(passwordError);
@@ -431,7 +468,10 @@ export const registerUser = async ({ username, fullName, email, password, code }
   if (!consumed.deletedCount) throw new Error('Geçersiz veya süresi dolmuş doğrulama kodu.');
   const hashedPassword = await bcrypt.hash(password, 12);
   const user = new User({ username, fullName: fullName.trim(), email, password: hashedPassword, isVerified: true });
-  await user.save();
+  try { await user.save(); } catch (failure) {
+    if (failure?.code === 11000 && (failure.keyPattern?.username || failure.keyPattern?.usernameKey)) throw usernameTaken();
+    throw failure;
+  }
 
   if (startSession) {
     try {
@@ -503,4 +543,14 @@ export const getUsersBooksByUserId = async (userId) => {
 export const findUsersByIds = async (userIds) => {
   if (!userIds || userIds.length === 0) return [];
   return await User.find({ _id: { $in: userIds }, isDeleted: false, isActive: { $ne: false } });
+};
+
+// Profil güncelleme: kullanıcı adı değişikliği kurallara, 30 gün sınırına ve eski adın 30 gün
+// saklanmasına tabidir; diğer alanlar önceki gibi yazılır.
+export const updateProfile = async (user, { username, ...rest }) => {
+  if (typeof username === 'string' && username.trim() && username.trim() !== user.username) await changeUsername(user, username);
+  const fields = Object.fromEntries(Object.entries(rest).filter(([key, value]) => ['fullName', 'bio', 'profilePicture'].includes(key) && value !== undefined));
+  if (!Object.keys(fields).length) return user;
+  Object.assign(user, fields);
+  return user.save();
 };

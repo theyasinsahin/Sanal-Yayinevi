@@ -48,9 +48,9 @@ test('fresh database supports real book creation, chapter saving, publication an
   await seedDevelopmentData('Synthetic-local-password');
   const options = await getClassificationOptions();
   expect(options.formats).toHaveLength(27);
-  expect(options.genres).toHaveLength(45);
+  expect(options.genres).toHaveLength(46);
   expect(options.narrativeFeatures).toHaveLength(46);
-  expect(options.targetAudiences).toHaveLength(4);
+  expect(options.targetAudiences).toHaveLength(6);
   expect(options.contentWarnings).toHaveLength(7);
   expect(await Badge.countDocuments()).toBe(10);
   const author = await User.findById(developmentIds.author);

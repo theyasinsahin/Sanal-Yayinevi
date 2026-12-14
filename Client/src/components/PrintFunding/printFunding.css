@@ -34,7 +34,7 @@
 /* =====================================================================
    MAKBUZ VE DEFTER KATMANI (yalnızca sunum)
    Basım, destek ve ön sipariş ekranları: kâğıt makbuz, defter satırı, damga.
-   Tutarlar IBM Plex ile tabular; SANDBOX uyarısı her ekranda tam metinle görünür.
+   Tutarlar Courier Prime (sabit genişlik) ile hizalı; SANDBOX uyarısı her ekranda tam metinle görünür.
    Tutar biçimlendirme, onay adımları ve ödeme akışına bu dosya dokunmaz.
    ===================================================================== */
 .main-content > .print-page,
@@ -46,7 +46,7 @@
 .print-page > h1,
 .print-page .print-heading h1 {
   font-family: var(--font-display);
-  font-size: clamp(1.75rem, 5vw, 3.25rem);
+  font-size: clamp(1.6rem, 3.8vw, 2.4rem);
   font-weight: var(--font-display-weight);
   line-height: 1.05;
   letter-spacing: 0;

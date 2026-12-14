@@ -30,5 +30,8 @@ const ReadingProgressSchema = new mongoose.Schema({
 
 // Bir kullanıcı bir kitap için tek kayıt tutabilir
 ReadingProgressSchema.index({ userId: 1, bookId: 1 }, { unique: true });
+// Reader lists of one book and a person's shelves page through these without scanning.
+ReadingProgressSchema.index({ bookId: 1, lastReadAt: -1, _id: -1 });
+ReadingProgressSchema.index({ userId: 1, isCompleted: 1, lastReadAt: -1, _id: -1 });
 
 export default mongoose.model('ReadingProgress', ReadingProgressSchema);

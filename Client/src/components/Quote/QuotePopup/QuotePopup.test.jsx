@@ -2,12 +2,12 @@ import React from 'react';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { useLazyQuery, useMutation } from '@apollo/client';
-import { CREATE_QUOTE_MUTATION, REPOST_QUOTE_MUTATION } from '../../../graphql/mutations/quote';
+import { CREATE_QUOTE_MUTATION } from '../../../graphql/mutations/quote';
 import QuotePopup from './index';
 
 jest.mock('@apollo/client', () => ({ ...jest.requireActual('@apollo/client'), useLazyQuery: jest.fn(), useMutation: jest.fn(), useQuery: () => ({}) }));
 jest.mock('../../../context/AuthContext', () => ({ useAuth: () => ({ user: { id: 'reader' } }) }));
-jest.mock('@mui/icons-material', () => ({ Check: () => null, Close: () => null, Repeat: () => null }));
+jest.mock('@mui/icons-material', () => ({ Check: () => null, Close: () => null, DragIndicator: () => null, Repeat: () => null }));
 let check, create, repost, source, selectedNode;
 const text = 'Kitaptan seçilen anlamlı bir cümle.';
 beforeEach(() => {
@@ -109,4 +109,33 @@ test('popup stays below the navbar and fits the available height after resizing'
   } finally {
     navbar.remove(); window.innerHeight = originalHeight;
   }
+});
+
+test('a selection over 1000 characters shows a clear warning and never opens the window', async () => {
+  const long = 'a'.repeat(1001);
+  window.getSelection.mockReturnValue({ toString: () => long, rangeCount: 1, removeAllRanges: jest.fn(), getRangeAt: () => ({ startContainer: selectedNode, endContainer: selectedNode, startOffset: 0, endOffset: 30, getBoundingClientRect: () => ({ left: 10, top: 10, width: 10, bottom: 20 }) }) });
+  render(<MemoryRouter><QuotePopup bookId="book" chapterId="chapter" chapterTitle="Bölüm" chapterIndex={0} /></MemoryRouter>);
+  fireEvent.mouseUp(document.body);
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  expect(screen.getByRole('alert')).toHaveTextContent('1.001 karakter seçtin; bir alıntı en fazla 1.000 karakter olabilir');
+  expect(check).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByRole('button', { name: 'Uyarıyı kapat' }));
+  expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+});
+
+test('the quote window can be moved by dragging its header or with the arrow keys', async () => {
+  // jsdom has no PointerEvent; a MouseEvent carries the same coordinates.
+  if (!window.PointerEvent) window.PointerEvent = class extends MouseEvent {};
+  await select();
+  const dialog = screen.getByRole('dialog', { name: 'Alıntı kaydet' });
+  const startLeft = parseFloat(dialog.style.left), startTop = parseFloat(dialog.style.top);
+  const handle = screen.getByRole('button', { name: 'Alıntı penceresini taşı' });
+  fireEvent.keyDown(handle, { key: 'ArrowDown' });
+  expect(parseFloat(dialog.style.top)).toBe(startTop + 24);
+  fireEvent.pointerDown(handle, { button: 0, clientX: 100, clientY: 100 });
+  fireEvent.pointerMove(window, { clientX: 140, clientY: 130 });
+  fireEvent.pointerUp(window);
+  expect(parseFloat(dialog.style.left)).toBe(startLeft + 40);
+  expect(parseFloat(dialog.style.top)).toBe(startTop + 54);
+  expect(dialog).toHaveClass('is-moved');
 });

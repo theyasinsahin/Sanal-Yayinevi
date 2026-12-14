@@ -1,6 +1,6 @@
 import React from 'react';
 import 'whatwg-fetch';
-import { act, fireEvent, render, screen, cleanup } from '@testing-library/react';
+import { act, fireEvent, render, screen, cleanup, within } from '@testing-library/react';
 import { createMemoryRouter, RouterProvider } from 'react-router-dom';
 import { useMutation, useQuery } from '@apollo/client';
 import BookDashboard from './index';
@@ -11,7 +11,7 @@ jest.mock('@apollo/client', () => ({ ...jest.requireActual('@apollo/client'), us
 jest.mock('../../context/AuthContext', () => ({ useAuth: () => ({ user: { id: 'owner' } }) }));
 jest.mock('@mui/icons-material', () => {
   const icon = () => null;
-  return Object.fromEntries(['Add', 'Save', 'FolderOpen', 'MenuOpen', 'Close', 'Visibility', 'Delete', 'ArrowBack', 'CheckCircle', 'Error', 'Info', 'Warning'].map(name => [name, icon]));
+  return Object.fromEntries(['AddPhotoAlternate', 'Add', 'Save', 'FolderOpen', 'MenuOpen', 'Close', 'Visibility', 'VisibilityOff', 'Delete', 'ArrowBack', 'Home', 'CheckCircle', 'Error', 'Info', 'Warning', 'ExpandLess', 'ExpandMore', 'Lock'].map(name => [name, icon]));
 });
 jest.mock('react-quill', () => function Editor({ value, onChange, readOnly }) {
   return <textarea aria-label="Editor" value={value} readOnly={readOnly} onChange={event => onChange(event.target.value, {}, 'user')} />;
@@ -22,6 +22,8 @@ jest.mock('../../components/Books/CostCalculatorModal', () => ({ CostCalculatorM
 const deferred = () => { let resolve, reject; const promise = new Promise((a, b) => { resolve = a; reject = b; }); return { promise, resolve, reject }; };
 const settle = async () => { await act(async () => { for (let i = 0; i < 15; i++) await Promise.resolve(); }); };
 const edit = value => fireEvent.change(screen.getByLabelText('Editor'), { target: { value } });
+// Publication changes are confirmed in the site's dialog instead of window.confirm.
+const confirmDialog = () => fireEvent.click(within(screen.getByRole('alertdialog')).getByRole('button', { name: /^Evet/ }));
 
 describe('book editor autosave integration', () => {
   let book, save, add, remove, status, visibility, router;
@@ -48,6 +50,8 @@ describe('book editor autosave integration', () => {
       { path: '/profile', element: <div>Profile destination</div> },
       { path: '/book-reader/:bookId', element: <div>Reader destination</div> },
       { path: '/print/:bookId', element: <div>Print application destination</div> },
+      { path: '/', element: <div>Home destination</div> },
+      { path: '/book-detail/:id', element: <div>Book page destination</div> },
     ], { initialEntries: ['/write/book'] });
   });
   afterEach(async () => { cleanup(); await settle(); router.dispose(); jest.restoreAllMocks(); jest.useRealTimers(); });
@@ -70,11 +74,72 @@ describe('book editor autosave integration', () => {
 
   test('new chapters can be created hidden before any content is written', async () => {
     render(<RouterProvider router={router} />);
-    fireEvent.change(screen.getByPlaceholderText('Yeni Bölüm...'), { target: { value: 'Private chapter' } });
     fireEvent.click(screen.getByRole('checkbox', { name: 'Yeni bölümü gizli oluştur' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Ekle' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Yeni bölüm ekle' }));
     await settle();
-    expect(add).toHaveBeenCalledWith({ variables: { bookId: 'book', title: 'Private chapter', content: '', userId: 'owner', isHidden: true } });
+    expect(add).toHaveBeenCalledWith({ variables: { bookId: 'book', title: '3. Bölüm', content: '', userId: 'owner', isHidden: true } });
+  });
+
+  test('a new chapter opens at once with its numbered title selected for typing', async () => {
+    add.mockImplementation(async () => {
+      book = { ...book, chapters: [...book.chapters, { id: 'c', title: '3. Bölüm', content: '', pageCount: 0 }] };
+      return { data: { createChapter: { id: 'c', title: '3. Bölüm' } } };
+    });
+    const { rerender } = render(<RouterProvider router={router} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Yeni bölüm ekle' }));
+    await settle();
+    rerender(<RouterProvider router={router} />); await settle();
+    const title = screen.getByLabelText('Bölüm başlığı');
+    expect(title).toHaveValue('3. Bölüm');
+    expect(title).toHaveFocus();
+    expect(screen.getByLabelText('Editor')).toHaveValue('');
+  });
+
+  test('the chapter title is edited above the text and saved when leaving the field', async () => {
+    render(<RouterProvider router={router} />);
+    const title = screen.getByLabelText('Bölüm başlığı');
+    expect(title).toHaveValue('First');
+    expect(title).toHaveAttribute('placeholder', 'Bölüm başlığı, ör. 1. Bölüm');
+    fireEvent.change(title, { target: { value: '  Yeni   başlık ' } });
+    fireEvent.blur(title); await settle();
+    expect(save).toHaveBeenCalledWith({ variables: { chapterId: 'a', title: 'Yeni başlık', pageCount: 3 } });
+    fireEvent.change(title, { target: { value: '   ' } });
+    fireEvent.blur(title); await settle();
+    expect(title).toHaveValue('First');
+    expect(save).toHaveBeenCalledTimes(1);
+  });
+
+  test('every chapter row has an always visible eye button for reader visibility', async () => {
+    render(<RouterProvider router={router} />);
+    const eye = screen.getByRole('button', { name: 'Second bölümünü okuyuculardan gizle' });
+    expect(eye).toHaveAttribute('aria-pressed', 'false');
+    fireEvent.click(eye); await settle();
+    expect(visibility).toHaveBeenCalledWith({ variables: { chapterId: 'b', isHidden: true } });
+    // The selected chapter does not change when another row's eye is used.
+    expect(screen.getByLabelText('Bölüm başlığı')).toHaveValue('First');
+  });
+
+  test('the writing desk links back to the home page and to the book', () => {
+    render(<RouterProvider router={router} />);
+    const nav = screen.getByRole('navigation', { name: 'Yazı masası gezinmesi' });
+    expect(within(nav).getByRole('link', { name: /Ana sayfa/ })).toHaveAttribute('href', '/');
+    expect(within(nav).getByRole('link', { name: 'Betik ana sayfa' })).toHaveAttribute('href', '/');
+    expect(within(nav).getByRole('link', { name: /Kitabıma dön/ })).toHaveAttribute('href', '/book-detail/book');
+  });
+
+  test('the chapter panel width is adjustable from the keyboard and remembered', () => {
+    localStorage.clear();
+    const { unmount } = render(<RouterProvider router={router} />);
+    const handle = screen.getByRole('separator', { name: 'Bölüm panelinin genişliği' });
+    expect(handle).toHaveAttribute('aria-valuenow', '300');
+    fireEvent.keyDown(handle, { key: 'ArrowRight' });
+    expect(handle).toHaveAttribute('aria-valuenow', '316');
+    fireEvent.keyDown(handle, { key: 'End' });
+    expect(handle).toHaveAttribute('aria-valuenow', '480');
+    unmount();
+    render(<RouterProvider router={router} />);
+    expect(screen.getByRole('separator', { name: 'Bölüm panelinin genişliği' })).toHaveAttribute('aria-valuenow', '480');
+    localStorage.clear();
   });
 
   test('first user change autosaves and the manual button retains its layout class', async () => {
@@ -124,15 +189,45 @@ describe('book editor autosave integration', () => {
     expect(screen.getByRole('status')).toHaveTextContent('Kaydedildi');
   });
 
-  test('published books show drafting and completion actions in the main publication bar', async () => {
+  test('published books offer drafting and the support fund; applying marks the book complete first', async () => {
     book.status = 'WRITING';
     render(<RouterProvider router={router} />);
     const bar = screen.getByRole('region', { name: 'Yayın yönetimi' });
+    expect(bar).toHaveTextContent('Kitabınız okuyuculara görünüyor');
+    expect(bar).not.toHaveTextContent(/yazımı tamamlandı/i);
     expect(bar).toContainElement(screen.getByRole('button', { name: 'Taslağa Çek' }));
-    expect(bar).toContainElement(screen.getByRole('button', { name: 'Yazımı Tamamla' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Yazımı Tamamla' }));
+    expect(screen.queryByRole('button', { name: 'Yazımı Tamamla' })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Destek Fonu İçin Başvur/ }));
+    expect(screen.getByRole('alertdialog', { name: 'Destek fonuna başvur' })).toBeInTheDocument();
+    expect(status).not.toHaveBeenCalled();
+    fireEvent.click(within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Devam et' }));
     await settle();
     expect(status).toHaveBeenCalledWith({ variables: { bookId: 'book', status: 'COMPLETED' } });
+    expect(screen.getByText('Print application destination')).toBeInTheDocument();
+  });
+
+  test('a running support campaign opens the desk read-only without drafting or cover controls', () => {
+    book = { ...book, status: 'COMPLETED', editLocked: true };
+    render(<RouterProvider router={router} />);
+    expect(screen.getByLabelText('Editor')).toHaveAttribute('readonly');
+    expect(screen.getByRole('region', { name: 'Yayın yönetimi' })).toHaveTextContent('Destek kampanyası sürüyor');
+    expect(screen.queryByRole('button', { name: 'Taslağa Çek' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Yeni bölüm ekle' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Destek kampanyasını gör' })).toBeInTheDocument();
+  });
+
+  test('the chapter panel and the publication bar can be hidden and stay hidden', () => {
+    const { unmount } = render(<RouterProvider router={router} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Yayın panelini gizle' }));
+    expect(screen.queryByRole('region', { name: 'Yayın yönetimi' })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Paneli gizle' }));
+    expect(screen.getByRole('button', { name: 'Paneli göster' })).toHaveAttribute('aria-expanded', 'false');
+    expect(JSON.parse(localStorage.getItem('betik:dashboard-panels'))).toEqual({ sidebar: false, publish: false });
+    unmount();
+    render(<RouterProvider router={router} />);
+    expect(screen.queryByRole('region', { name: 'Yayın yönetimi' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Yayın panelini göster' })).toHaveAttribute('aria-expanded', 'false');
+    localStorage.removeItem('betik:dashboard-panels');
   });
 
   test.each([[[]], [[{ id: 'a', title: 'Empty', content: '<p>&nbsp;<br></p>' }]]])('empty books cannot be published and editing text enables publication', async chapters => {
@@ -150,6 +245,7 @@ describe('book editor autosave integration', () => {
     const pending = deferred(); save.mockReturnValueOnce(pending.promise);
     render(<RouterProvider router={router} />);
     edit('publish text'); fireEvent.click(screen.getByRole('button', { name: /Yayınla/ }));
+    confirmDialog();
     expect(status).not.toHaveBeenCalled();
     await act(async () => pending.resolve({ data: { updateChapter: { pageCount: 3 } } }));
     expect(status).toHaveBeenCalledWith({ variables: { bookId: 'book', status: 'WRITING' } });
@@ -158,8 +254,7 @@ describe('book editor autosave integration', () => {
   test('adding a chapter saves first and stale query text does not replace the editor draft', async () => {
     render(<RouterProvider router={router} />);
     edit('retained text');
-    fireEvent.change(screen.getByPlaceholderText('Yeni Bölüm...'), { target: { value: 'Third' } });
-    fireEvent.click(screen.getByRole('button', { name: /Ekle/ })); await settle();
+    fireEvent.click(screen.getByRole('button', { name: 'Yeni bölüm ekle' })); await settle();
     expect(save).toHaveBeenCalledTimes(1);
     expect(add).toHaveBeenCalledTimes(1);
     book = { ...book, chapters: [...book.chapters, { id: 'c', title: 'Third', content: '', pageCount: 0 }] };
@@ -215,7 +310,7 @@ describe('book editor autosave integration', () => {
     unmount(); await settle();
     book = { ...book, status: 'PUBLISHED', chapters: [book.chapters[0], { ...book.chapters[1], isHidden: true }] };
     render(<RouterProvider router={router} />);
-    expect(screen.getByText('Yayında')).toHaveClass('chapter-stamp', 'chapter-stamp--live');
+    expect(screen.getAllByText('Yayında').find(element => element.classList.contains('chapter-stamp'))).toHaveClass('chapter-stamp--live');
     expect(screen.getByText('Gizli')).toHaveClass('chapter-stamp', 'chapter-stamp--hidden');
   });
 

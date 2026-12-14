@@ -45,7 +45,9 @@ test('period tabs request the selected period for both rankings', () => {
   expect(mockLiveQuery.mock.calls.some(([, options]) => options.variables?.period === 'weekly')).toBe(true);
 });
 test('the reader own rank is not duplicated when they already appear in the leaderboard', () => {
-  mockEntries[0].user.id = 'reader'; show();
+  // The list starts at fourth place, so the reader stands there.
+  mockEntries = ['bir', 'iki', 'uc', 'reader'].map((name, index) => ({ rank: index + 1, points: 400 - index * 100, user: { id: name, username: name, fullName: name, profilePicture: '' } }));
+  show();
   expect(screen.queryByText('Senin sıran')).not.toBeInTheDocument();
   // Inspect structural markup that has no independent accessible control.
   // eslint-disable-next-line testing-library/no-node-access

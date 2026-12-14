@@ -5,12 +5,16 @@ import adminResolvers from './admin.js';
 import classificationResolvers from './classification.js';
 import catalogResolvers from './catalog.js';
 import followRequestResolvers from './followRequest.js';
+import userBlockResolvers from './userBlock.js';
+import sharedHighlightResolvers from './sharedHighlight.js';
 import socialShareResolvers from './socialShare.js';
 import printedBookResolvers from './printedBook.js';
 import printedReadingResolvers from './printedReading.js';
+import readingShelfResolvers from './readingShelf.js';
 import printFundingResolvers from './printFunding.js';
 import communityResolvers from './community.js';
 import mobileAppResolvers from './mobileApp.js';
+import chapterMusicResolvers from './chapterMusic.js';
 import userResolvers from "./user.js";
 import bookResolvers from "./book.js";
 import chapterResolvers from "./chapter.js";
@@ -27,12 +31,15 @@ import commonResolvers from "./common.js";
 import paragraphCommentResolvers from "./paragraphComment.js";
 import bookmarkResolvers from "./bookmark.js";
 import bookFollowResolvers from "./bookFollow.js";
+import authorSubscriptionResolvers from './authorSubscription.js';
 
 
 // Tüm resolver modüllerini bir dizi içine koyup gönderiyoruz.
 // schema.js içindeki mergeResolvers bunları otomatik birleştirecek.
 export default [
+    authorSubscriptionResolvers,
     mentionResolvers,
+    chapterMusicResolvers,
     publisherResolvers,
     classificationResolvers,
     printFundingResolvers,
@@ -42,7 +49,10 @@ export default [
     socialShareResolvers,
     printedBookResolvers,
     printedReadingResolvers,
+    readingShelfResolvers,
     followRequestResolvers,
+    userBlockResolvers,
+    sharedHighlightResolvers,
     communityResolvers,
     mobileAppResolvers,
     userResolvers,

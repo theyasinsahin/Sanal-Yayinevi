@@ -61,6 +61,30 @@ test('contact validates, reports delivery failure and accepts only accepted mail
   expect(sendMail.mock.calls[1][0].html).toContain('Okunmayı bekleyen bir mesaj.');
   expect(sendMail.mock.calls[1][0].text).toContain(body.message);
 });
+const suggestionMutation = `mutation($input: SuggestionInput!) { sendSuggestion(input: $input) { code message } }`;
+const asUser = (source, variableValues, user) => graphql({ schema, source, variableValues, contextValue: { req: { ip: `test-${testNumber}` }, user } });
+test('suggestions are checked, mailed to the team and answered at the right address', async () => {
+  const input = { category: 'FEATURE', message: 'Okuma listeleri paylaşılabilsin.' };
+  for (const bad of [{ ...input, message: 'kısa' }, { ...input, email: 'bad' }, { ...input, website: 'https://spam.example' }]) {
+    expect((await run(suggestionMutation, { input: bad })).errors[0].extensions.code).toBe('BAD_USER_INPUT');
+  }
+  expect(sendMail).not.toHaveBeenCalled();
+  sendMail.mockResolvedValue({ accepted: ['contact@example.test'] });
+  expect((await run(suggestionMutation, { input: { ...input, email: 'guest@example.test' } })).data.sendSuggestion).toMatchObject({ code: 200 });
+  expect(sendMail.mock.calls[0][0]).toMatchObject({ to: 'contact@example.test', replyTo: 'guest@example.test' });
+  expect(sendMail.mock.calls[0][0].html).toContain('Bir özellik');
+  expect(sendMail.mock.calls[0][0].text).toContain(input.message);
+  await run(suggestionMutation, { input });
+  expect(sendMail.mock.calls[1][0].replyTo).toBeUndefined();
+  expect(sendMail.mock.calls[1][0].text).toContain('yanıt adresi yok');
+  await asUser(suggestionMutation, { input: { ...input, email: 'other@example.test' } }, { email: 'member@example.test', username: 'member', fullName: 'Üye Okur' });
+  expect(sendMail.mock.calls[2][0].replyTo).toBe('member@example.test');
+  expect(sendMail.mock.calls[2][0].text).toContain('Üye Okur (@member)');
+});
+test('a suggestion the mail service does not accept is reported as a failure', async () => {
+  sendMail.mockResolvedValueOnce({ accepted: [] });
+  expect((await run(suggestionMutation, { input: { category: 'BOOK', message: 'Şu kitabı katalogunuza ekleyin.' } })).errors[0].extensions.code).toBe('INTERNAL_SERVER_ERROR');
+});
 test('newsletter requires consent, confirms once, deduplicates and unsubscribes', async () => {
   expect((await run(subscribeMutation, { input: { email: 'reader@example.test', consent: false } })).errors[0].extensions.code).toBe('BAD_USER_INPUT');
   sendMail.mockResolvedValue({ accepted: ['reader@example.test'] });

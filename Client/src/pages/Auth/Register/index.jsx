@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useMutation } from '@apollo/client';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../../context/AuthContext';
@@ -22,16 +22,33 @@ import { validatePassword } from '../../../utils/PasswordValidation';
 import { Typography } from '../../../components/UI/Typography';
 import { Button } from '../../../components/UI/Button';
 import { Input } from '../../../components/UI/Input';
+import UsernameField from '../../../components/Auth/UsernameField';
+import { normalizeUsername } from '../../../utils/username';
 import { Container } from '../../../components/UI/Container';
-import { GoogleLogin } from '@react-oauth/google';
 import { GOOGLE_LOGIN_ENABLED } from '../../../config/integrations';
 
 import '../AuthPages.css';
 import { MainLayout } from '../../../components/Layout/MainLayout';
 
-import { GOOGLE_LOGIN_URI } from '../../../config/api';
+import GoogleSignInButton from '../../../components/Auth/GoogleSignInButton';
 import { googleLoginNonce } from '../../../utils/googleLoginNonce';
 import AuthQuotePanel from '../../../components/Auth/AuthQuotePanel';
+import TermsDialog from '../../../components/Auth/TermsDialog';
+import { PasswordInput } from '../../../components/UI/PasswordInput';
+
+// Visual order of the account form; validation lists and focuses errors in this order.
+const FIELD_ORDER = ['fullName', 'username', 'email', 'password', 'terms'];
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+export function registrationErrors(formData, termsAccepted) {
+  const errors = {};
+  if (formData.fullName.trim().length < 2) errors.fullName = 'Tam adını yaz.';
+  if (formData.username.trim().length < 3) errors.username = 'En az 3 karakterlik bir kullanıcı adı seç.';
+  if (!EMAIL_PATTERN.test(formData.email.trim())) errors.email = 'Geçerli bir e-posta adresi yaz.';
+  if (!validatePassword(formData.password).isValid) errors.password = 'Şifreniz gereken koşulları sağlamıyor.';
+  if (!termsAccepted) errors.terms = 'Devam etmek için kullanım koşullarını okuyup kabul et.';
+  return errors;
+}
 
 const RegisterPage = () => {
   const [googleNonce] = useState(googleLoginNonce);
@@ -51,6 +68,11 @@ const RegisterPage = () => {
   });
 
   const [termsAccepted, setTermsAccepted] = useState(false);
+  const [termsOpen, setTermsOpen] = useState(false);
+  const [fieldErrors, setFieldErrors] = useState({});
+  const [usernameState, setUsernameState] = useState('idle');
+  const formRef = useRef(null);
+  const noticeRef = useRef(null);
   
   // Backend'den dönen özel { code, message } yanıtlarını tutmak için
   const [customError, setCustomError] = useState('');
@@ -67,7 +89,29 @@ const RegisterPage = () => {
   const [register, { loading: regLoading, error: regError }] = useMutation(REGISTER_AND_LOGIN);
 
   const handleChange = (e) => {
-    setFormData({ ...formData, [e.target.name]: e.target.value });
+    const { name, value } = e.target;
+    setFormData({ ...formData, [name]: value });
+    if (fieldErrors[name]) setFieldErrors(previous => ({ ...previous, [name]: undefined }));
+  };
+
+  // Errors above the fold went unnoticed in testing: bring the first one into view and focus it.
+  const focusField = name => {
+    const field = formRef.current?.querySelector(`[data-field="${name}"]`);
+    if (!field) return;
+    field.scrollIntoView?.({ behavior: 'smooth', block: 'center' });
+    (field.querySelector('input') || field).focus({ preventScroll: true });
+  };
+  const showNotice = message => {
+    setCustomError(message);
+    requestAnimationFrame(() => {
+      noticeRef.current?.scrollIntoView?.({ behavior: 'smooth', block: 'center' });
+      noticeRef.current?.focus({ preventScroll: true });
+    });
+  };
+  const acceptTerms = () => {
+    setTermsAccepted(true);
+    setTermsOpen(false);
+    setFieldErrors(previous => ({ ...previous, terms: undefined }));
   };
 
   // 1. ADIM: E-posta Gönderme
@@ -75,18 +119,21 @@ const RegisterPage = () => {
     e.preventDefault();
     setCustomError(''); // Yeni istek öncesi eski hataları temizle
 
-    if (!termsAccepted) return alert("Lütfen kullanım koşullarını kabul edin.");
-
-    // Şifre validasyonu
-    const { isValid } = validatePassword(formData.password);
-    if (!isValid) {
-      setCustomError("Şifreniz gereken koşulları sağlamıyor.");
+    const errors = registrationErrors(formData, termsAccepted);
+    setFieldErrors(errors);
+    if (Object.keys(errors).length) {
+      requestAnimationFrame(() => focusField(FIELD_ORDER.find(name => errors[name])));
+      return;
+    }
+    if (usernameState === 'unavailable') {
+      setFieldErrors({ username: 'Lütfen kullanılabilir bir kullanıcı adı seç.' });
+      requestAnimationFrame(() => focusField('username'));
       return;
     }
 
     try {
       const res = await sendCode({ 
-        variables: { email: formData.email, username: formData.username } 
+        variables: { email: formData.email.trim(), username: normalizeUsername(formData.username) } 
       });
       
       const result = res.data.sendRegistrationCode;
@@ -97,11 +144,11 @@ const RegisterPage = () => {
         setResendCooldown(60);
       } else {
         // Backend 400 (hata) döndüyse mesajı ekrana yazdır
-        setCustomError(result.message);
+        showNotice(result.message);
       }
     } catch (err) {
       // GraphQL isteği hiç gidemezse (örn. internet kopukluğu)
-      setCustomError(err.networkError ? 'Sunucuya ulaşılamadı. Bağlantınızı kontrol edip yeniden deneyin.' : err.message);
+      showNotice(err.networkError ? 'Sunucuya ulaşılamadı. Bağlantınızı kontrol edip yeniden deneyin.' : err.message);
     }
   };
 
@@ -112,7 +159,7 @@ const RegisterPage = () => {
 
     try {
       const res = await register({ 
-        variables: { ...formData, code: verificationCode } 
+        variables: { ...formData, fullName: formData.fullName.trim(), email: formData.email.trim(), username: normalizeUsername(formData.username), code: verificationCode } 
       });
       
       const result = res.data.registerAndLogin;
@@ -126,7 +173,7 @@ const RegisterPage = () => {
         }
       } else {
         // Geçersiz kod vb. durumlarda hatayı ekrana bas
-        setCustomError(result.message);
+        showNotice(result.message);
       }
     } catch (err) {
       setCustomError(err.networkError ? 'Sunucuya ulaşılamadı. Bağlantınızı kontrol edip yeniden deneyin.' : err.message);
@@ -136,7 +183,7 @@ const RegisterPage = () => {
   const resendCode = async () => {
     setCustomError('');
     try {
-      const { data } = await sendCode({ variables: { email: formData.email, username: formData.username } });
+      const { data } = await sendCode({ variables: { email: formData.email.trim(), username: normalizeUsername(formData.username) } });
       if (data?.sendRegistrationCode?.code !== 200) throw new Error(data?.sendRegistrationCode?.message || 'Kod gönderilemedi.');
       setVerificationCode('');
       setResendCooldown(60);
@@ -160,13 +207,21 @@ const RegisterPage = () => {
               <Typography variant="body" color="muted" className="text-center">
                 {step === 1 
                   ? "Betik ailesine katılmak için bilgilerinizi girin" 
-                  : `${formData.email} adresine gönderilen kodu girin.`}
+                  : `${formData.email.trim()} adresine gönderilen kodu girin.`}
               </Typography>
             </div>
 
             {/* HATA MESAJLARI (Backend Custom Error VEYA GraphQL Network Error) */}
+            {step === 1 && FIELD_ORDER.some(name => fieldErrors[name]) && (
+              <div className="ui-notice ui-notice--error auth-error-summary" role="alert">
+                <strong>Hesabı oluşturmak için şunları düzelt:</strong>
+                <ul>{FIELD_ORDER.filter(name => fieldErrors[name]).map(name => (
+                  <li key={name}><button type="button" onClick={() => focusField(name)}>{fieldErrors[name]}</button></li>
+                ))}</ul>
+              </div>
+            )}
             {(codeError || regError || customError) && (
-              <div className="ui-notice ui-notice--error" role="alert">
+              <div ref={noticeRef} tabIndex={-1} className="ui-notice ui-notice--error" role="alert">
                 <Typography variant="small" color="danger">
                   {customError || codeError?.message || regError?.message || "Bir sorun oluştu."}
                 </Typography>
@@ -185,7 +240,7 @@ const RegisterPage = () => {
 
             {/* --- ADIM 1: KAYIT FORMU --- */}
             {step === 1 && (
-              <form onSubmit={handleRegisterSubmit} className="auth-form">
+              <form ref={formRef} onSubmit={handleRegisterSubmit} className="auth-form" noValidate>
                 {/* DÜZELTME: Google butonu ve "VEYA E-POSTA İLE" ayırıcısı
                     önceden yanlışlıkla .form-row (2 sütunlu grid) içindeydi.
                     Bu yüzden CSS Grid onları da otomatik olarak sütunlara
@@ -196,78 +251,95 @@ const RegisterPage = () => {
                     Artık form-row SADECE gerçekten yan yana olması gereken
                     iki input'u sarmalıyor; Google butonu ve ayırıcı kendi
                     tam genişlikte satırlarında. */}
-                {GOOGLE_LOGIN_ENABLED && <div className="google-auth-wrapper mb-4">
-                  {/* ux_mode="redirect": popup + postMessage yerine gerçek sayfa
-                      yönlendirmesi kullanır (COOP sorununu tamamen ortadan
-                      kaldırır). useOneTap kaldırıldı — o da iframe/postMessage
-                      tabanlı olduğu için aynı türde sorunlara açıktı. */}
-                  {googleNonce ? <GoogleLogin locale="tr"
-                      nonce={googleNonce}
-                      ux_mode="redirect"
-                      login_uri={GOOGLE_LOGIN_URI}
-                      onError={() => setCustomError("Google penceresi açılamadı veya iptal edildi.")}
-                  /> : <p role="status">Tarayıcı oturum depolaması kapalı. E-posta ile devam edebilirsiniz.</p>}
-                </div>}
+                {GOOGLE_LOGIN_ENABLED && <GoogleSignInButton nonce={googleNonce} text="signup_with"
+                  onError={() => setCustomError("Google penceresi açılamadı veya iptal edildi.")} />}
 
                 {GOOGLE_LOGIN_ENABLED && <div className="auth-divider">
                     <span className="divider-text">VEYA E-POSTA İLE</span>
                 </div>}
 
+                <p className="auth-required-note"><span aria-hidden="true">*</span> işaretli alanlar zorunludur.</p>
                 <div className="form-row">
+                  <div data-field="fullName">
+                    <Input 
+                      label="Tam Adınız" 
+                      name="fullName" 
+                      value={formData.fullName} 
+                      onChange={handleChange} 
+                      icon={<Person fontSize="small" />} 
+                      error={fieldErrors.fullName}
+                      aria-invalid={Boolean(fieldErrors.fullName)}
+                      autoComplete="name"
+                      required 
+                      disabled={codeLoading} 
+                    />
+                  </div>
+                  <div data-field="username">
+                    <UsernameField
+                      label="Kullanıcı Adı"
+                      value={formData.username}
+                      onChange={username => {
+                        setFormData(current => ({ ...current, username }));
+                        if (fieldErrors.username) setFieldErrors(previous => ({ ...previous, username: undefined }));
+                      }}
+                      fullName={formData.fullName}
+                      icon={<AlternateEmail fontSize="small" />}
+                      disabled={codeLoading}
+                      onStatusChange={setUsernameState}
+                    />
+                    {fieldErrors.username && <span className="input-error-message">{fieldErrors.username}</span>}
+                  </div>
+                </div>
+                <div data-field="email">
                   <Input 
-                    label="Tam Adınız" 
-                    name="fullName" 
-                    value={formData.fullName} 
+                    label="E-Posta" 
+                    name="email" 
+                    type="email" 
+                    value={formData.email} 
                     onChange={handleChange} 
-                    icon={<Person fontSize="small" />} 
-                    required 
-                    disabled={codeLoading} 
-                  />
-                  <Input 
-                    label="Kullanıcı Adı" 
-                    name="username" 
-                    value={formData.username} 
-                    onChange={handleChange} 
-                    icon={<AlternateEmail fontSize="small" />} 
+                    icon={<Email fontSize="small" />} 
+                    error={fieldErrors.email}
+                    aria-invalid={Boolean(fieldErrors.email)}
+                    autoComplete="email"
                     required 
                     disabled={codeLoading} 
                   />
                 </div>
-                <Input 
-                  label="E-Posta" 
-                  name="email" 
-                  type="email" 
-                  value={formData.email} 
-                  onChange={handleChange} 
-                  icon={<Email fontSize="small" />} 
-                  required 
-                  disabled={codeLoading} 
-                />
-                <Input 
-                  label="Şifre" 
-                  name="password" 
-                  type="password" 
-                  value={formData.password} 
-                  onChange={handleChange} 
-                  icon={<Lock fontSize="small" />} 
-                  required 
-                  disabled={codeLoading} 
-                />
-                <PasswordStrengthIndicator password={formData.password} />
+                <div data-field="password">
+                  <PasswordInput 
+                    label="Şifre" 
+                    name="password" 
+                    value={formData.password} 
+                    onChange={handleChange} 
+                    icon={<Lock fontSize="small" />} 
+                    error={fieldErrors.password}
+                    aria-invalid={Boolean(fieldErrors.password)}
+                    autoComplete="new-password"
+                    required 
+                    disabled={codeLoading} 
+                  />
+                  <PasswordStrengthIndicator password={formData.password} />
+                </div>
                 
-                <div className="terms-wrapper">
+                <div className={`terms-wrapper ${fieldErrors.terms ? 'terms-wrapper--invalid' : ''}`} data-field="terms">
                   <input 
                     type="checkbox" 
                     id="terms" 
                     className="terms-checkbox"
                     checked={termsAccepted} 
-                    onChange={(e) => setTermsAccepted(e.target.checked)} 
+                    // Ticking opens the text; only "Okudum, kabul ediyorum" in the dialog sets it.
+                    onChange={(e) => { if (e.target.checked) setTermsOpen(true); else setTermsAccepted(false); }}
+                    aria-invalid={Boolean(fieldErrors.terms)}
+                    aria-describedby={fieldErrors.terms ? 'terms-error' : undefined}
                     required 
                   />
                   <label htmlFor="terms" className="terms-label">
-                    <Link to="/kullanim-kosullari" className="ui-text-link">Kullanım Koşulları</Link>'nı kabul ediyorum.
+                    Kullanım Koşulları’nı okudum ve kabul ediyorum. <span className="required-mark" aria-hidden="true">*</span>
                   </label>
+                  <button type="button" className="ui-text-link terms-open" onClick={() => setTermsOpen(true)}>Metni oku</button>
+                  {fieldErrors.terms && <span id="terms-error" className="input-error-message">{fieldErrors.terms}</span>}
                 </div>
+                {termsOpen && <TermsDialog onAccept={acceptTerms} onClose={() => setTermsOpen(false)} />}
 
                 <Button 
                   type="submit" 

@@ -1,6 +1,7 @@
 // src/graphql/resolvers/score.js
 import * as ScoreService from '../../services/scoreService.js';
 import * as ReadingService from '../../services/readingService.js';
+import { visibleUserBadges } from '../../services/badgeTiers.js';
 import { pubsub } from '../../config/pubsub.js';
 
 function periodPoints(period) {
@@ -28,7 +29,7 @@ getUserScore: async (_, { userId }) => {
     return await ScoreService.getUserScore(userId);
   },    getUserRank: (_, { userId, period }) => ScoreService.getUserRank(userId, period || 'total'),
     getUserBadges: async (_, { userId }, { UserBadge }) => {
-      return await UserBadge.find({ userId }).populate('badgeId');
+      return visibleUserBadges(await UserBadge.find({ userId }).populate('badgeId'));
     },
     getNotifications: async (_, __, { user }) => {
       if (!user) throw new Error('Giriş yapmalısınız.');

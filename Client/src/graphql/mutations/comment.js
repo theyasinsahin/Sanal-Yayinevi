@@ -1,10 +1,11 @@
 import { gql } from '@apollo/client';
 
 export const CREATE_COMMENT_MUTATION = gql`
-  mutation CreateComment($bookId:ID!, $content:String!){
-    createComment(bookId:$bookId, content:$content){
+  mutation CreateComment($bookId:ID!, $content:String!, $isSpoiler: Boolean){
+    createComment(bookId:$bookId, content:$content, isSpoiler:$isSpoiler){
         id,
         content,
+        isSpoiler,
         bookId,
         userId {
           id

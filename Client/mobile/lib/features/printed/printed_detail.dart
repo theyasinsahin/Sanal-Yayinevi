@@ -189,7 +189,7 @@ class _PrintedReadingEditorState extends State<PrintedReadingEditor> {
     setState(() => _error = null);
     try {
       await context.services.api.run(
-        'mutation SavePrintedReading(\$bookId: ID!, \$rating: Int!, \$review: String) { savePrintedBookReading(bookId: \$bookId, rating: \$rating, review: \$review) { $_readingFields } }',
+        'mutation SavePrintedReading(\$bookId: ID!, \$rating: Float!, \$review: String) { savePrintedBookReading(bookId: \$bookId, rating: \$rating, review: \$review) { $_readingFields } }',
         variables: {'bookId': widget.bookId, 'rating': _rating, 'review': _review.text.trim()},
       );
       if (!mounted) return;

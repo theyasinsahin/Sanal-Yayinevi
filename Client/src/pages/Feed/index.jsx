@@ -2,7 +2,7 @@ import { RegistrationCard } from '../../components/Registration/RegistrationProm
 import { useRestoredRegistration } from '../../hooks/useRegistration';
 import GenrePreferenceChoices from '../../components/Books/Classification/GenrePreferenceChoices';
 import { genreName } from '../../utils/genreDisplay';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useQuery } from '@apollo/client';
 import { Link, useSearchParams } from 'react-router-dom';
 
@@ -24,6 +24,8 @@ import { PageMasthead } from '../../components/UI/PageMasthead';
 import { useUserPreference, useRecommendations } from '../../hooks/useRecommendations';
 
 import './FeedPage.css';
+
+const MOBILE_FILTERS_QUERY = '(max-width: 768px)';
 
 // --- ONBOARDING ---
 const FeedOnboarding = ({ onComplete }) => {
@@ -127,9 +129,17 @@ const FeedPage = () => {
   const recommendedBooks = recommendations.map(r => r.book);
 
   // Telefonda filtreler kapalı başlar; kitaplar ekrana daha önce gelir
-  const [filtersOpenInitially] = useState(() => !window.matchMedia?.('(max-width: 768px)').matches);
+  // Masaüstünde açma/kapama düğmesi yok: telefonda kapatılıp geniş ekrana geçilince filtreler yeniden açılır.
+  const [filtersOpen, setFiltersOpen] = useState(() => !window.matchMedia?.(MOBILE_FILTERS_QUERY).matches);
+  useEffect(() => {
+    const query = window.matchMedia?.(MOBILE_FILTERS_QUERY);
+    if (!query) return undefined;
+    const reopenOnDesktop = event => { if (!event.matches) setFiltersOpen(true); };
+    query.addEventListener?.('change', reopenOnDesktop);
+    return () => query.removeEventListener?.('change', reopenOnDesktop);
+  }, []);
   const filtersPanel = (
-    <details className="feed-filters-disclosure" open={filtersOpenInitially}>
+    <details className="feed-filters-disclosure" open={filtersOpen} onToggle={event => setFiltersOpen(event.currentTarget.open)}>
       <summary>Filtreler ve sıralama</summary>
       <FeedFilters />
     </details>

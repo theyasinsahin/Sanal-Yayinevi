@@ -25,7 +25,7 @@ export default {
   },
 
   Mutation: {
-      createComment: async (_, { bookId, content }, { user }) => {
+      createComment: async (_, { bookId, content, isSpoiler }, { user }) => {
           if(!user) throw new Error("Giriş yapmalısınız");
           
           // Kitap referansını güncelleme işini Service içindeki createComment'e ekleyebilirsin
@@ -34,6 +34,7 @@ export default {
               userId: user._id,
               bookId,
               content,
+              isSpoiler: isSpoiler === true,
               date: new Date().toISOString()
           });
       },
@@ -66,6 +67,7 @@ export default {
 
   // FIELD RESOLVERS (İlişkileri Çözme)
   Comment: {
+    isSpoiler: parent => parent.isSpoiler === true,
     // comment.userId (User Objesi) istendiğinde çalışır
     userId: async (parent, _, context) => {
       // parent.userId veritabanındaki ID'dir.

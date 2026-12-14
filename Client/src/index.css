@@ -1,13 +1,10 @@
-/* Fonts (self-hosted via @fontsource, font-display: swap; latin + latin-ext cover Turkish). */
+/* Fonts (self-hosted via @fontsource, font-display: swap; latin + latin-ext cover Turkish).
+   The whole site is set in Courier Prime (regular, italic, bold, bold italic; OFL). The lira sign (U+20BA) is not
+   in the font and falls back to Courier New. Chapter text keeps the reader's own choice (Literata or typewriter). */
 @import '@fontsource/courier-prime/400.css';
 @import '@fontsource/courier-prime/700.css';
 @import '@fontsource/courier-prime/400-italic.css';
-@import '@fontsource/ibm-plex-mono/400.css';
-@import '@fontsource/ibm-plex-mono/500.css';
-@import '@fontsource/ibm-plex-mono/600.css';
-/* Display: Special Elite (Apache-2.0, tek ağırlık 400). Cutive Mono elendi: lang="tr" iken locl
-   küçük i'yi İ çiziyor, ş/Ş virgüllü (ș) — Türkçe için hatalı. */
-@import '@fontsource/special-elite/400.css';
+@import '@fontsource/courier-prime/700-italic.css';
 /* Okuma fontu (kitap serif, OFL). Dosyalar yalnızca bölüm metni çizilirken indirilir. */
 @import '@fontsource/literata/400.css';
 @import '@fontsource/literata/400-italic.css';
@@ -57,11 +54,11 @@
   --info-soft: color-mix(in srgb, var(--info) 10%, var(--paper));
 
   /* --- TYPOGRAPHY --- */
-  /* Display tek ağırlıklı (400): sahte kalın üretilmez, başlıklar 400 kalır. */
-  --font-display: 'Special Elite', 'Courier Prime', 'Courier New', monospace;
-  --font-display-weight: 400;
+  /* Her yerde Courier Prime; başlıklar gerçek Bold (700) ile çizilir, sahte kalın üretilmez. */
+  --font-display: 'Courier Prime', 'Courier New', monospace;
+  --font-display-weight: 700;
   --font-body: 'Courier Prime', 'Courier New', monospace;
-  --font-ui: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+  --font-ui: 'Courier Prime', 'Courier New', monospace;
   --font-mono: var(--font-ui);
   --leading-body: 1.65;
   --tracking-body: 0;
@@ -203,15 +200,15 @@
   /* Okuyucudaki bölüm metni: varsayılan kitap serif, Ayarlar'dan daktilo seçilebilir. */
   --font-book: 'Literata', Georgia, 'Times New Roman', serif;
   --font-reader: var(--font-book);
-  --fs-display: 4.5rem;
-  --fs-h1: 2.75rem;
-  --fs-h2: 2.25rem;
-  --fs-h3: 1.5rem;
-  --fs-h4: 1.25rem;
-  --fs-lead: 1.2rem;
+  --fs-display: 3.5rem;
+  --fs-h1: 2.25rem;
+  --fs-h2: 1.875rem;
+  --fs-h3: 1.375rem;
+  --fs-h4: 1.125rem;
+  --fs-lead: 1.1rem;
   --fs-body: 1rem;
   --fs-small: 0.875rem;
-  --fs-caption: 0.75rem;
+  --fs-caption: 0.8rem;
   --tracking-eyebrow: 0;
   --focus-ring: 0 0 0 2px var(--paper-raised), 0 0 0 4px var(--accent-strong);
   --ease-cinema: cubic-bezier(0.2, 0.7, 0.1, 1);
@@ -225,6 +222,53 @@
 /* Okuma fontu tercihi: ReadingPreferencesContext <html data-reading-font> yazar. */
 :root[data-reading-font="typewriter"] { --font-reader: var(--font-body); }
 
+/* === KOYU TEMA ===
+   ThemeContext <html data-theme="dark"> yazar (ilk boyamadan önce public/index.html de yazar). Yalnızca taban paleti, durum
+   renkleri ve gölgeler değişir; türetilmiş tokenlar (kurallar, yumuşak zeminler, gölgeler) kendiliğinden uyar.
+   Kontrast (WCAG): ink/paper 14.6, ink-muted/paper 7.2, durum renkleri/paper 8.3–9.8, accent-contrast/accent 5.1.
+   src/utils/darkTokens.test.js bu çiftleri her çalıştırmada ölçer. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --paper: #17140f;
+  --paper-raised: #211d17;   /* kartlar, paneller: zeminden açık */
+  --paper-deep: #120f0b;     /* içe gömülü alanlar */
+  --paper-inset: #0e0c09;    /* kuyular, izler */
+  --paper-edge: #3b352b;     /* sayfa kenarları, ince çizgiler */
+  --ink: #ece5d6;
+  --ink-soft: #cfc7b6;
+  --ink-muted: #a9a191;
+  --ink-faint: #6b6356;      /* yalnızca süs, metin için değil */
+
+  --success: #7fcf8f;
+  --warning: #e4a653;
+  --danger: #ff8f80;
+  --info: #93b6ea;
+
+  /* Vurgu üstündeki yazı koyu kalır (açık mürekkep turuncu üstünde okunmaz). */
+  --accent-contrast: #1f1b16;
+  --accent-hover: color-mix(in srgb, var(--accent) 88%, white);
+
+  /* Gölgeler ve perdeler koyu zeminde açık değil, siyah olmalı. */
+  --ink-shadow: color-mix(in srgb, black 55%, transparent);
+  --gutter-shadow: color-mix(in srgb, black 60%, transparent);
+  --surface-scrim: color-mix(in srgb, black 62%, transparent);
+  --wine-scrim: color-mix(in srgb, black 62%, transparent);
+
+  /* Kağıt grenini koyu zeminde zayıflat. */
+  --texture-opacity: 0.1;
+  --texture-opacity-light: 0.14;
+  --texture-opacity-heavy: 0.2;
+}
+
+/* Fotoğraflar (kapak, avatar) koyu zeminde göz almasın; çizim ve logolar (svg) olduğu gibi kalır. */
+:root[data-theme="dark"] img:not([src$=".svg"]):not([src^="data:image/svg"]) {
+  filter: brightness(0.9) contrast(1.03);
+}
+
+/* Mühür kâğıda "multiply" ile basılır; koyu zeminde multiply açık mürekkebi karartır ve mühür kaybolur. */
+:root[data-theme="dark"] .stamp { mix-blend-mode: normal; }
+
 
 /* === TEMEL === */
 *,
@@ -236,6 +280,8 @@
 }
 
 html {
+  /* Courier Prime is wider than the faces the sizes were first set for: a 15px root scales every rem size down about 6%. */
+  font-size: 93.75%;
   font-synthesis-weight: none;
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
@@ -498,7 +544,7 @@ code {
 /* Display face with a faint, uneven ink edge */
 .type-display {
   font-family: var(--font-display);
-  font-weight: 400;
+  font-weight: var(--font-display-weight);
   letter-spacing: 0;
   text-shadow: 0.35px 0.2px 0 var(--ink-shadow), -0.25px 0 0 var(--ink-shadow);
 }

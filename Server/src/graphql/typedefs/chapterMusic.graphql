@@ -1,0 +1,4 @@
+extend type Query {
+  "True when chapter music uploads can work on this server (switch on and provider configured). Public, holds no user data."
+  chapterMusicAvailable: Boolean!
+}

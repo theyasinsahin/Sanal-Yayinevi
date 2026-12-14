@@ -1,0 +1,28 @@
+.betik-welcome {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  width: 100%;
+  max-width: 34rem;
+  margin: 0 auto;
+  padding: 2rem 1.25rem;
+}
+
+.betik-welcome .bubble { max-width: 100%; }
+.betik-welcome .bubble-text + .bubble-text { margin-top: 0.55rem; }
+
+.betik-welcome-sender {
+  margin: 0 0 0.35rem;
+  font-family: var(--font-ui);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--wine);
+}
+
+.betik-welcome-avatar {
+  background: var(--wine);
+  color: var(--on-wine);
+  font-family: var(--font-display);
+  font-weight: 700;
+}

@@ -276,11 +276,16 @@
 
 /* Typed catalog drawer: controls remain the existing filter and URL controls. */
 .feed-sidebar { gap: 1.5rem; }
-.feed-search { padding: 0.85rem; border: 1px solid var(--rule-strong); border-radius: var(--radius-sm); background: var(--paper-raised); box-shadow: var(--shadow-paper); }
-.feed-search .form-input { border: 0; border-bottom: 1px solid var(--rule-strong); border-radius: 0; }
+.feed-search { padding: 0; border: 0; background: none; box-shadow: none; }
+.feed-search .form-input { border: 0; border-bottom: 1px solid var(--rule-strong); border-radius: 0; background-image: none; }
+/* The field's own bottom border is the only line; focus thickens it instead of adding a ring around the box. */
+.feed-search .form-input:focus { box-shadow: 0 1px 0 0 var(--accent); border-bottom-color: var(--accent); }
 .feed-tabs { padding: 0; gap: 0.4rem; border: 0; border-bottom: 1px solid var(--rule-strong); background: transparent; }
 .feed-tab { border: 1px solid var(--rule); border-bottom: 2px solid transparent; border-radius: var(--radius-sm) var(--radius-sm) 0 0; font-family: var(--font-ui); }
 .preference-genre-tag { color: var(--ink); border-color: var(--rule-strong); background: var(--paper-deep); }
 .feed-main-content .book-grid { gap: 2.5rem 2rem; padding-block: 0.5rem 1.5rem; }
 .no-results-box, .feed-error { border-radius: var(--radius-sm); background-image: var(--paper-grain); box-shadow: var(--shadow-paper); }
 @media (max-width: 768px) { .feed-main-content .book-grid { gap: 1.75rem; } }
+
+/* Courier is wider than the old face: keep the whole search hint visible in the 280px sidebar. */
+@media (min-width: 769px) { .feed-search .form-input { font-size: 0.8125rem; padding-inline: 0.5rem; } }

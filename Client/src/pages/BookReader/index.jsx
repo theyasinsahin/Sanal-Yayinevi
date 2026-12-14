@@ -4,20 +4,26 @@ import { isChapterLocked, chapterLengthLabel } from '../../utils/chapterVisibili
 import { bookPath, readerPath } from '../../utils/publicPaths';
 import { useRegistration, useRestoredRegistration } from '../../hooks/useRegistration';
 import { RegistrationCard } from '../../components/Registration/RegistrationPrompt';
-import React, { useState, useEffect, useRef, useMemo } from 'react';
+import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import { useQuery, useMutation } from '@apollo/client';
 import { 
   ArrowBack, 
   Check,
   ChevronLeft,
-  ChevronRight
+  ChevronRight,
+  Bookmark,
+  ChatBubbleOutline
 } from '@mui/icons-material';
 
 import { GET_BOOK_READER_DATA, GET_READING_CHAPTER } from '../../graphql/queries/book';
 import { INCREMENT_BOOK_VIEW_MUTATION } from '../../graphql/mutations/book';
 import { GET_BOOKMARK } from '../../graphql/queries/bookmark';
 import { SET_BOOKMARK, REMOVE_BOOKMARK } from '../../graphql/mutations/bookmark';
+import { GET_MY_COMMENTED_CHAPTERS } from '../../graphql/queries/paragraphComment';
+import { useReadingPreferences } from '../../context/ReadingPreferencesContext';
+import ReadingSizeSlider from '../../components/UI/ReadingSizeSlider';
+import ThemeSwitch from '../../components/UI/ThemeSwitch';
 
 
 
@@ -33,6 +39,8 @@ import { useReadingTracker } from '../../hooks/useReadingTracker';
 import { useReaderProgress } from '../../hooks/useReaderProgress';
 import { useReaderImmersive } from '../../hooks/useReaderImmersive';
 import { chapterFolio, runningHead } from '../../utils/readerFolio';
+
+// Remembered once the reader closes the quote tip, so it opens by itself only on the first visit.
 
 const BookReaderContent = ({ resolvedId, resolvedChapterId } = {}) => {
   const params = useParams();
@@ -55,7 +63,20 @@ const BookReaderContent = ({ resolvedId, resolvedChapterId } = {}) => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const sidebarRef = useRef(null);
   const menuButtonRef = useRef(null);
-  const [quoteHelpOpen, setQuoteHelpOpen] = useState(true);
+  // The quote tip stays closed until the reader asks for it.
+  const [quoteHelpOpen, setQuoteHelpOpen] = useState(false);
+  const quoteHelpRef = useRef(null);
+  const closeQuoteHelp = useCallback(() => {
+    setQuoteHelpOpen(false);
+  }, []);
+  useEffect(() => {
+    if (!quoteHelpOpen) return undefined;
+    const outside = event => { if (!quoteHelpRef.current?.contains(event.target)) closeQuoteHelp(); };
+    const escape = event => { if (event.key === 'Escape') closeQuoteHelp(); };
+    document.addEventListener('pointerdown', outside);
+    document.addEventListener('keydown', escape);
+    return () => { document.removeEventListener('pointerdown', outside); document.removeEventListener('keydown', escape); };
+  }, [quoteHelpOpen, closeQuoteHelp]);
   const immersive = useReaderImmersive({ escapeEnabled: !sidebarOpen });
 
   useEffect(() => {
@@ -101,6 +122,18 @@ const BookReaderContent = ({ resolvedId, resolvedChapterId } = {}) => {
   const [removeBookmarkMutation] = useMutation(REMOVE_BOOKMARK);
 
   const bookmark = bookmarkData?.getBookmark;
+  // "Ayraca git": which paragraph to bring into view once its chapter is on screen.
+  const [bookmarkJump, setBookmarkJump] = useState(null);
+
+  const { fontSize, saveFontSize } = useReadingPreferences();
+  // The slider still works for this visit when the browser refuses to store the choice.
+  const changeFontSize = size => { try { saveFontSize(size); } catch { /* kept for this visit only */ } };
+
+  const { data: commentedData, refetch: refetchCommented } = useQuery(GET_MY_COMMENTED_CHAPTERS, {
+    variables: { bookId }, skip: !bookId || !user, fetchPolicy: 'cache-and-network',
+  });
+  const commentedChapters = useMemo(() => Object.fromEntries(
+    (commentedData?.myCommentedChapters || []).map(({ chapterId, count }) => [chapterId, count])), [commentedData]);
 
   const handleSetBookmark = async (paragraphIndex) => {
     const chapter = chapters[currentChapterIndex];
@@ -238,6 +271,14 @@ const BookReaderContent = ({ resolvedId, resolvedChapterId } = {}) => {
     setCurrentChapterIndex(index);
   };
 
+  const bookmarkChapterIndex = bookmark ? chapters.findIndex(chapter => chapter.id === bookmark.chapterId) : -1;
+  const goToBookmark = () => {
+    if (bookmarkChapterIndex < 0) return;
+    setBookmarkJump({ chapterId: bookmark.chapterId, paragraphIndex: bookmark.paragraphIndex, at: Date.now() });
+    if (bookmarkChapterIndex === currentChapterIndex) setSidebarOpen(false);
+    else goToChapter(bookmarkChapterIndex);
+  };
+
   const progressPercentage = chapters.length > 0 
     ? (completedChapters.length / chapters.length) * 100 
     : 0;
@@ -295,6 +336,16 @@ const BookReaderContent = ({ resolvedId, resolvedChapterId } = {}) => {
               style={{ width: `${progressPercentage}%` }}
             />
           </div>
+          {bookmarkChapterIndex >= 0 && <div className="reader-bookmark-summary">
+            <Bookmark fontSize="small" aria-hidden="true" />
+            <span>Ayracın: Bölüm {bookmarkChapterIndex + 1}, {bookmark.paragraphIndex + 1}. paragraf</span>
+            <button type="button" className="ui-text-link" onClick={goToBookmark}>Ayraca git</button>
+          </div>}
+          <ReadingSizeSlider className="reader-size-control" value={fontSize} onChange={changeFontSize} />
+          <div className="reader-theme-control">
+            <span className="reader-theme-label">Tema</span>
+            <ThemeSwitch label="Okuma teması" />
+          </div>
         </div>
 
         <div className="chapters-list">
@@ -318,6 +369,12 @@ const BookReaderContent = ({ resolvedId, resolvedChapterId } = {}) => {
                 <div className="chapter-number">Bölüm {index + 1}</div>
                 <div className="chapter-title">{chapter.title}</div>
                 <span className="chapter-length">{chapterLengthLabel(chapter)}</span>
+                {commentedChapters[chapter.id] > 0 && <span className="chapter-comment-mark">
+                  <ChatBubbleOutline fontSize="inherit" aria-hidden="true" />{commentedChapters[chapter.id]} yorumun var
+                </span>}
+                {bookmark?.chapterId === chapter.id && <span className="chapter-bookmark-mark">
+                  <Bookmark fontSize="inherit" aria-hidden="true" />Ayracın bu bölümde
+                </span>}
                 {chapter.isHidden && <span className="chapter-visibility-label">Okuyuculara kapalı</span>}
                 {chapter.accessStatus === 'REGISTRATION_REQUIRED' && <span className="chapter-visibility-label">Ücretsiz üyelikle oku</span>}
               </button>
@@ -349,25 +406,20 @@ const BookReaderContent = ({ resolvedId, resolvedChapterId } = {}) => {
         <div className="reader-controls">
           {isCompact && <button ref={menuButtonRef} type="button" className="reader-chapters-toggle" aria-controls="reader-chapters"
             aria-expanded={sidebarOpen} onClick={() => setSidebarOpen(true)}>Bölümler ({chapters.length})</button>}
-          <button
-            className="control-btn"
-            onClick={() => navigate(bookPath(book || { id: bookId }))}
-            title="Kitaba dön"
-          >
-            <ArrowBack />
-          </button>
           {immersive.available && <button type="button" className="reader-immersive-toggle" aria-pressed={immersive.active}
             onClick={immersive.active ? immersive.exit : immersive.enter}>{immersive.active ? 'Tam ekrandan çık' : 'Tam ekran'}</button>}
-          <button type="button" className="reader-quote-help-toggle" aria-expanded={quoteHelpOpen} aria-controls="reader-quote-help" onClick={() => setQuoteHelpOpen(value => !value)}>Alıntı nasıl eklenir?</button>
-        </div>
-
-        {quoteHelpOpen && <aside id="reader-quote-help" className="reader-quote-help" aria-label="Alıntı ekleme ipucu">
-          <div><strong>Beğendiğiniz satırları saklayın</strong>
-            <p>Bilgisayarda metni fareyle seçin. Telefonda bir kelimeye basılı tutup seçim tutamaçlarını sürükleyin. 10–1000 karakter seçtiğinizde alıntı penceresi açılır; not ve görünürlük seçerek kaydedebilirsiniz.</p>
-            {!user && <p>Alıntı kaydetmek için giriş yapmalısınız.</p>}
+          <div className="reader-quote-help-anchor" ref={quoteHelpRef}>
+            <button type="button" className="reader-quote-help-toggle" aria-expanded={quoteHelpOpen} aria-controls="reader-quote-help"
+              onClick={() => (quoteHelpOpen ? closeQuoteHelp() : setQuoteHelpOpen(true))}>Alıntı nasıl eklenir?</button>
+            {quoteHelpOpen && <aside id="reader-quote-help" className="reader-quote-help" aria-label="Alıntı ekleme ipucu">
+              <div><strong>Beğendiğiniz satırları saklayın</strong>
+                <p>Bilgisayarda metni fareyle seçin. Telefonda bir kelimeye basılı tutup seçim tutamaçlarını sürükleyin. 10–1000 karakter seçtiğinizde alıntı penceresi açılır; not ve görünürlük seçerek kaydedebilirsiniz.</p>
+                {!user && <p>Alıntı kaydetmek için giriş yapmalısınız.</p>}
+              </div>
+              <button type="button" aria-label="Alıntı ipucunu kapat" onClick={closeQuoteHelp}>×</button>
+            </aside>}
           </div>
-          <button type="button" aria-label="Alıntı ipucunu kapat" onClick={() => setQuoteHelpOpen(false)}>×</button>
-        </aside>}
+        </div>
         {!currentChapter.isHidden && !locked && chapterReady && (
           <QuotePopup key={chapterId} bookId={bookId} chapterId={currentChapter.id}
             chapterTitle={currentChapter.title} chapterIndex={currentChapterIndex} />
@@ -378,15 +430,20 @@ const BookReaderContent = ({ resolvedId, resolvedChapterId } = {}) => {
         {chapterId && (
           <div className="chapter-reading-mode">
             {/* Dizgi sayfası süsleri: ekran okuyucular başlığı ve bölüm etiketini zaten duyar. */}
-            <p className="reader-running-head" aria-hidden="true">{runningHead(book?.title, currentChapter.title)}</p>
+            {/* Sayfa başlığı: solda küçük bölüm sayacı, yanında kitap ve bölüm adı (başlığa yapışık mühür yerine). */}
+            <div className="reader-page-head">
+              <span className="reader-page-head__chapter">Bölüm {currentChapterIndex + 1} / {chapters.length}</span>
+              <p className="reader-running-head" aria-hidden="true">{runningHead(book?.title, currentChapter.title)}</p>
+            </div>
 
             {/* Bölüm Başlığı */}
             <div className="chapter-header">
-              <div className="chapter-number-label">
-                Bölüm {currentChapterIndex + 1} / {chapters.length}
-              </div>
               <h2>{currentChapter.title}</h2>
               {!currentChapter.isHidden && <SocialShareButton type="CHAPTER" id={currentChapter.id} label="Bölümü paylaş" />}
+              {bookmarkChapterIndex >= 0 && <button type="button" className="reader-bookmark-jump" onClick={goToBookmark}>
+                <Bookmark fontSize="small" aria-hidden="true" />
+                Ayraca git{bookmarkChapterIndex !== currentChapterIndex ? ` · Bölüm ${bookmarkChapterIndex + 1}` : ''}
+              </button>}
             </div>
 
             {!locked && !registrationRequired && chapterReady && !chapterLoading && !chapterError && loadedChapter?.music?.url &&
@@ -407,6 +464,8 @@ const BookReaderContent = ({ resolvedId, resolvedChapterId } = {}) => {
               bookId={bookId}
               chapterId={currentChapter.id}
               bookmark={chapterBookmark}
+              jumpTo={bookmarkJump?.chapterId === currentChapter.id ? bookmarkJump : null}
+              onCommentAdded={user ? () => { refetchCommented().catch(() => {}); } : undefined}
               onSetBookmark={handleSetBookmark}
               onRemoveBookmark={user ? handleRemoveBookmark : null}
             />}

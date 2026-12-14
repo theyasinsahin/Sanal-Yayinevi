@@ -1,0 +1,21 @@
+.person-picker { position: relative; display: flex; flex-direction: column; gap: 0.5rem; font-family: var(--font-ui); font-size: 0.9rem; color: var(--ink); }
+.person-picker__label { font-weight: 600; }
+.person-picker__count { margin-left: 0.4rem; color: var(--ink-muted); font-weight: 400; }
+.person-picker__chosen { list-style: none; display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0; padding: 0; }
+.person-picker__chip {
+  display: inline-flex; align-items: center; gap: 0.35rem; min-height: 32px; padding: 0.2rem 0.65rem; border: 1px solid var(--wine);
+  border-radius: var(--radius-full); background: var(--wine-soft); color: var(--wine); font: inherit; cursor: pointer;
+}
+.person-picker__input { width: 100%; min-height: 44px; padding: 0.55rem 0.8rem; border: 1px solid var(--rule-strong); border-radius: var(--radius-md); background: var(--paper-light); color: var(--ink); font: inherit; }
+.person-picker__input:disabled { opacity: 0.6; }
+.person-picker__chip:focus-visible, .person-picker__input:focus-visible { outline: 2px solid var(--wine); outline-offset: 2px; }
+.person-picker__options {
+  list-style: none; margin: 0; padding: 0.25rem; max-height: 15rem; overflow-y: auto; border: 1px solid var(--rule-strong);
+  border-radius: var(--radius-md); background: var(--paper-raised); box-shadow: var(--shadow-lg);
+}
+.person-picker__option { display: flex; flex-direction: column; padding: 0.5rem 0.65rem; border-radius: var(--radius-sm); cursor: pointer; }
+.person-picker__option small { color: var(--ink-muted); }
+.person-picker__option.is-active, .person-picker__option:hover { background: var(--wine-soft); }
+.person-picker__status { padding: 0.5rem 0.65rem; color: var(--ink-muted); }
+.person-picker__hint { margin: 0; color: var(--ink-muted); font-size: 0.82rem; }
+@media (max-width: 768px) { .person-picker__chip { min-height: 40px; } .person-picker__option { min-height: 44px; justify-content: center; } }

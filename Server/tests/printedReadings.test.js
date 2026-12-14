@@ -54,7 +54,11 @@ test('simultaneous first saves cannot produce duplicate user-book records', asyn
   expect(await PrintedBookReading.countDocuments({ userId: user.id, bookId: book.id })).toBe(1);
 });
 
-test.each([0, 6, 1.5, null])('invalid rating %s is rejected without persisting a record', async rating => {
+test.each([0.5, 1.5, 4.5])('half star %s is accepted and kept exactly', async rating => {
+  expect((await save({ rating })).rating).toBe(rating);
+});
+
+test.each([0, 0.25, 4.75, 5.5, 6, -1, Number.NaN, null])('invalid rating %s is rejected without persisting a record', async rating => {
   await expect(save({ rating })).rejects.toThrow('Puan');
   expect(await PrintedBookReading.countDocuments()).toBe(0);
 });

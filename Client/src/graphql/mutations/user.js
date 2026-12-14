@@ -117,6 +117,8 @@ export const UPDATE_PRIVACY_SETTINGS_MUTATION = gql`
         isFollowListPublic
         allowMessages
         showInSearchEngines
+        authorCanSeeReading
+        showFriendHighlights
       }
     }
   }

@@ -339,8 +339,10 @@
 
 .quote-card-comment-input {
   display: flex;
-  align-items: center;
+  /* The @ hint sits under the field inside the same wrapper; align to the top so the button centres on the field only. */
+  align-items: flex-start;
   gap: 8px;
+  --quote-comment-control: 40px;
 }
 
 .quote-card-comment-field {
@@ -353,6 +355,10 @@
   font-family: inherit;
   background: var(--paper-deep);
   transition: border-color 0.15s;
+  box-sizing: border-box;
+  height: var(--quote-comment-control);
+  min-height: var(--quote-comment-control);
+  padding-block: 0;
 }
 
 .quote-card-comment-field:focus {
@@ -364,8 +370,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 34px;
-  height: 34px;
+  width: var(--quote-comment-control);
+  height: var(--quote-comment-control);
   border-radius: 50%;
   border: none;
   background: var(--wine);
@@ -529,9 +535,9 @@
 
 .quote-card-text {
   font-family: var(--font-display);
-  font-size: clamp(1.1rem, 1.6vw, 1.3rem);
+  font-size: clamp(0.95rem, 1.3vw, 1.05rem);
   font-weight: 400;
-  line-height: 1.55;
+  line-height: 1.6;
   color: var(--ink-strong);
   text-wrap: pretty;
 }
@@ -562,3 +568,14 @@
 }
 
 .quote-card-footer { border-top-color: var(--rule); }
+
+/* Sürprizbozan perdesi artık bir düğme; açıldıktan sonra tekrar gizlenebilir */
+button.spoiler-overlay { width: 100%; padding: 0; font: inherit; color: inherit; }
+button.spoiler-overlay:focus-visible { outline: 2px solid var(--ember-deep); outline-offset: 2px; }
+.spoiler-rehide {
+  display: inline-flex; align-items: center; min-height: 32px; margin: 0.4rem 0 0; padding: 0.2rem 0.6rem;
+  border: 1px dashed var(--ember); border-radius: var(--radius-sm); background: none;
+  color: var(--ember-deep); font: 600 0.78rem var(--font-ui); cursor: pointer;
+}
+.spoiler-rehide:hover { background: var(--ember-soft); }
+.spoiler-rehide:focus-visible { outline: 2px solid var(--ember-deep); outline-offset: 2px; }

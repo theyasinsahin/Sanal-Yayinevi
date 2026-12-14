@@ -87,3 +87,19 @@ test.each([
   expect((await run(source, { id: chapter.id })).errors).toBeDefined();
   expect(await ParagraphComment.countDocuments()).toBe(0);
 });
+
+test('a reader sees which chapters they commented on, counting only their own live comments', async () => {
+  const second = await Chapter.create({ title: 'Second', bookId: book.id, authorId: author.id, content: '<p>More</p>' });
+  await add(reader, 0); await add(reader, 1);
+  await comments.addParagraphComment(reader.id, { bookId: book.id, chapterId: second.id, paragraphIndex: 0, content: 'Later' });
+  const removed = await comments.addParagraphComment(reader.id, { bookId: book.id, chapterId: second.id, paragraphIndex: 0, content: 'Gone' });
+  await ParagraphComment.updateOne({ _id: removed.id }, { isDeleted: true });
+  await add(other, 0);
+  const query = 'query($book:ID!){myCommentedChapters(bookId:$book){chapterId count}}';
+  const mine = await run(query, { book: book.id }, reader);
+  expect(mine.errors).toBeUndefined();
+  expect(mine.data.myCommentedChapters.sort((a, b) => b.count - a.count)).toEqual([{ chapterId: chapter.id, count: 2 }, { chapterId: second.id, count: 1 }]);
+  expect((await run(query, { book: book.id }, author)).data.myCommentedChapters).toEqual([]);
+  expect((await run(query, { book: book.id }, null)).data.myCommentedChapters).toEqual([]);
+  expect(await comments.getMyCommentedChapters('not-an-id', reader)).toEqual([]);
+});

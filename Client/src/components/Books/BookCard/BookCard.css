@@ -42,6 +42,11 @@
 .book-card .stat-icon { font-size: 14px; }
 .book-card .book-card-share-btn { position: relative; z-index: 2; margin-left: auto; min-width: 28px; min-height: 28px; padding: 0; flex-shrink: 0; justify-content: center; border: 0; background: transparent; cursor: pointer; }
 .book-card .book-card-share-btn:hover { color: var(--accent-strong); }
+/* Karttan beğeni: kartı açmadan kalp; beğenilmişse dolu ve vurgulu. */
+.book-card .book-card-like-btn { position: relative; z-index: 2; min-height: 28px; padding: 0 2px; border: 0; background: transparent; color: inherit; font: inherit; cursor: pointer; }
+.book-card .book-card-like-btn:hover:not(:disabled), .book-card .book-card-like-btn.is-liked { color: var(--accent-strong); }
+.book-card .book-card-like-btn:focus-visible { outline: 2px solid var(--ember-deep); outline-offset: 2px; }
+.book-card .book-card-like-btn:disabled { cursor: progress; }
 .book-card .book-card-open { position: absolute; inset: 0; z-index: 1; border: 0; border-radius: var(--radius-sm); background: transparent; cursor: pointer; }
 .book-card .book-card-open:focus-visible { outline: 2px solid var(--accent-strong); outline-offset: 4px; }
 .book-funding-progress { width: 100%; font-family: var(--font-ui); font-size: .67rem; margin: .25rem 0; }

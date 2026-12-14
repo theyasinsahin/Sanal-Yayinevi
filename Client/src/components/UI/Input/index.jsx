@@ -14,6 +14,7 @@ export const Input = ({
   required = false,
   disabled = false,
   className = '',
+  endAdornment = null,
   ...props
 }) => {
   return (
@@ -25,7 +26,7 @@ export const Input = ({
         </label>
       )}
       
-      <div className={`input-container ${error ? 'has-error' : ''}`}>
+      <div className={`input-container ${error ? 'has-error' : ''} ${endAdornment ? 'has-adornment' : ''}`}>
         <input
           id={name}
           type={type}
@@ -38,6 +39,7 @@ export const Input = ({
           required={required}
           {...props}
         />
+        {endAdornment && <span className="input-adornment">{endAdornment}</span>}
       </div>
       
       {error && <span className="input-error-message">{error}</span>}
@@ -57,4 +59,5 @@ Input.propTypes = {
   required: PropTypes.bool,
   disabled: PropTypes.bool,
   className: PropTypes.string,
+  endAdornment: PropTypes.node,
 };

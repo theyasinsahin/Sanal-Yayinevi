@@ -5,7 +5,7 @@ import Notification from '../models/notification.js';
 import { resolvePrintNotificationTargets } from './notificationService.js';
 import mongoose from 'mongoose';
 import { inactiveUserIds } from '../utils/activeUsers.js';
-export { awardPoints, initializeScores, onQuoteCreated, onCommentCreated, onRepostCreated, onBookPublished, onChapterAdded, onSessionEntryAdded } from './scoreAwards.js';
+export { awardPoints, initializeScores, onQuoteCreated, onCommentCreated, onRepostCreated, onBookPublished, onChapterAdded, onChapterDeleted, revokePoints, onSessionEntryAdded } from './scoreAwards.js';
 
 import { getPeriodStart } from '../utils/scorePeriod.js';
 

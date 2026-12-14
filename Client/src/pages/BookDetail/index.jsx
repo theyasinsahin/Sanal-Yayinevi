@@ -34,8 +34,13 @@ import { Container } from '../../components/UI/Container';
 import { Typography } from '../../components/UI/Typography';
 import { Button } from '../../components/UI/Button';
 import { Toast } from '../../components/UI/Toast';
+import ShowMore, { SHOW_MORE_STEP } from '../../components/UI/ShowMore';
 import { Textarea } from '../../components/UI/Textarea';
 import BookFollowButton from '../../components/Books/BookFollowButton';
+import ConfirmDialog from '../../components/UI/ConfirmDialog';
+import BookReaders from '../../components/Books/BookReaders';
+import { publicationConfirmations } from '../../utils/publicationConfirmations';
+import BookQuotesSection from '../../components/Books/BookQuotesSection';
 import CatalogBackLink from '../../components/Books/CatalogBackLink';
 
 // --- COMPONENTS ---
@@ -76,7 +81,11 @@ const BookDetailPage = ({ resolvedId } = {}) => {
   // Kapak sayfası: geniş ekranda CSS 3D kitap, dar ekranda düz kapak (tek kavram, üst üste binmez).
   const coverIn3D = useMediaQuery('(min-width: 768px)');
   const [commentText, setCommentText] = useState("");
+  const [commentSpoiler, setCommentSpoiler] = useState(false);
+  // The contents list starts at five chapters; "Devamını gör" reveals five more each time.
+  const [visibleChapters, setVisibleChapters] = useState(SHOW_MORE_STEP);
   const [toast, setToast] = useState({ show: false, message: '', type: 'info' });
+  const [pendingStatus, setPendingStatus] = useState(null);
 
   const [optimisticLiked, setOptimisticLiked] = useState(null);
   const [optimisticSaved, setOptimisticSaved] = useState(null);
@@ -139,6 +148,7 @@ const BookDetailPage = ({ resolvedId } = {}) => {
   const [createComment, { loading: commentSending }] = useMutation(CREATE_COMMENT_MUTATION, {
     onCompleted: () => {
       setCommentText("");
+      setCommentSpoiler(false);
       showToast('Yorum gönderildi', 'success');
       refetchComments();
     },
@@ -159,23 +169,20 @@ const BookDetailPage = ({ resolvedId } = {}) => {
     }
   };
 
-  const handlePublish = async () => {
+  const handlePublish = () => {
     if (!hasContent) { showToast('Yayınlamak için en az bir bölüme metin ekleyin.', 'error'); return; }
-    if (!window.confirm('Kitap herkese görünür olacak. Onaylıyor musunuz?')) return;
-    try {
-      await publishBook({ variables: { bookId: book.id, status: 'WRITING' } });
-      showToast('Kitabınız yayınlandı ve okuyuculara açıldı.', 'success');
-    } catch (error) {
-      showToast(error.message || 'Kitap yayınlanamadı. Lütfen tekrar deneyin.', 'error');
-    }
+    setPendingStatus('WRITING');
   };
-
-  const handlePublicationStatus = async status => {
-    const drafting = status === 'DRAFT';
-    if (!window.confirm(drafting ? 'Kitap yayından kaldırılıp taslağa çekilecek. Onaylıyor musunuz?' : 'Kitabın yazım aşamasını bitirdiniz mi?')) return;
+  const handlePublicationStatus = status => setPendingStatus(status);
+  const publicationSuccess = { WRITING: 'Kitabınız yayınlandı ve okuyuculara açıldı.', DRAFT: 'Kitabınız taslağa çekildi.' };
+  const confirmPublicationStatus = async () => {
+    const status = pendingStatus;
+    setPendingStatus(null);
     try {
       await publishBook({ variables: { bookId: book.id, status } });
-      showToast(drafting ? 'Kitabınız taslağa çekildi.' : 'Kitabınızın yazımı tamamlandı.', 'success');
+      // No separate "finish writing" step: confirming the support fund marks the book complete and opens the application.
+      if (status === 'COMPLETED') navigate(`/print/${book.id}`);
+      else showToast(publicationSuccess[status], 'success');
     } catch (error) { showToast(error.message || 'Yayın durumu değiştirilemedi. Lütfen tekrar deneyin.', 'error'); }
   };
 
@@ -217,7 +224,8 @@ const BookDetailPage = ({ resolvedId } = {}) => {
         await createComment({ 
             variables: { 
                 bookId: book.id, 
-                content: commentText 
+                content: commentText,
+                ...(commentSpoiler ? { isSpoiler: true } : {})
             } 
         });
     } catch (e) {
@@ -353,6 +361,7 @@ const BookDetailPage = ({ resolvedId } = {}) => {
               <ClassificationSummary book={book} compact />
               <dl className="meta-info-card">
                 <div className="meta-row"><dt className="meta-label">Sayfa</dt><dd className="meta-value">{book.pageCount}</dd></div>
+                {book.chapters?.length > 0 && <div className="meta-row"><dt className="meta-label">Bölüm</dt><dd className="meta-value"><a href="#icindekiler" className="meta-link">{book.chapters.length}</a></dd></div>}
                 {formattedPublishDate && <div className="meta-row"><dt className="meta-label">Yayın</dt><dd className="meta-value">{formattedPublishDate}</dd></div>}
                 <div className="meta-row"><dt className="meta-label">Beğeni</dt><dd className="meta-value"><CompactNumber value={likeCount} label="beğeni" /></dd></div>
               </dl>
@@ -369,6 +378,11 @@ const BookDetailPage = ({ resolvedId } = {}) => {
                     <CardGiftcard aria-hidden="true" /> Destek Ol
                   </Link>
                 </div>
+                {/* Ş6: takip etmek ikincil ikonların arasında kaybolmasın; okuma eylemlerinin hemen altında. */}
+                <div className="detail-follow-row">
+                  <BookFollowButton bookId={book.id} prominent />
+                  <span className="detail-follow-hint">Yeni bölüm eklenince bildirim al.</span>
+                </div>
                 <div className="secondary-actions">
                    <button
                      type="button"
@@ -383,15 +397,16 @@ const BookDetailPage = ({ resolvedId } = {}) => {
                    <button
                      type="button"
                      id="book-save" onClick={handleSave}
-                     className={`book-icon-action${isSaved ? ' is-active' : ''}`}
-                     aria-label={isSaved ? 'Kayıtlılardan çıkar' : 'Kitaplığıma kaydet'}
+                     className={`book-icon-action book-icon-action--labelled${isSaved ? ' is-active' : ''}`}
+                     aria-label={isSaved ? 'Kaydedildi, kayıtlılardan çıkar' : 'Kitaplığıma kaydet'}
                      aria-pressed={isSaved}
                      title={isSaved ? 'Kayıtlılardan çıkar' : 'Kitaplığıma kaydet'}
                    >
+                     {/* Testte yalnız ikon yorum düğmesi sanıldı; görünür etiket bunu önler. */}
                      {isSaved ? <Bookmark aria-hidden="true" /> : <BookmarkBorder aria-hidden="true" />}
+                     <span aria-hidden="true">{isSaved ? 'Kaydedildi' : 'Kaydet'}</span>
                    </button>
                    {book.status !== 'DRAFT' && <BookShareButton book={book} variant="ghost" />}
-                   <BookFollowButton bookId={book.id} />
                 </div>
               </div>
               {isAuthor && (
@@ -403,24 +418,29 @@ const BookDetailPage = ({ resolvedId } = {}) => {
           </section>
           <div className="book-detail-grid detail-body">
             <main className="right-panel">
-              {isAuthor && !isDraft && <section className="book-publication-actions" aria-label="Yayın yönetimi">
-                <div><strong>{isCompleted ? 'Kitabınızın yazımı tamamlandı' : 'Kitabınız okuyuculara açık'}</strong>
-                  <p>{isCompleted ? 'Destek fonu için basım başvurusu oluşturabilir veya başvurunuzu takip edebilirsiniz.' : 'Yazımı tamamlayabilir veya kitabınızı yeniden taslağa çekebilirsiniz.'}</p>
+              {/* Taslak kitapta da aynı yayın kutusu: testte "Yayınla" butonu Sil'in yanında gözden kaçıyordu. */}
+              {isAuthor && isDraft && <section className="book-publication-actions book-publication-actions--draft" aria-label="Yayın yönetimi">
+                <div><strong>Kitabınız taslak; yalnızca siz görüyorsunuz</strong>
+                  <p>{hasContent ? 'Hazır olduğunuzda yayınlayarak okuyuculara açabilirsiniz.' : 'Yayınlamak için önce en az bir bölüme metin ekleyin.'}</p>
                 </div>
                 <div className="book-publication-buttons">
-                  <Button variant="danger" size="small" onClick={() => handlePublicationStatus('DRAFT')} disabled={deleting} isLoading={publishing}>Taslağa Çek</Button>
-                  {isCompleted ? <Link to={`/print/${book.id}`} className={`btn btn-primary btn-small${deleting || publishing ? ' is-disabled' : ''}`} aria-disabled={deleting || publishing || undefined}>Destek Fonu İçin Başvur / Başvurumu Gör</Link>
-                    : <Button variant="primary" size="small" onClick={() => handlePublicationStatus('COMPLETED')} disabled={deleting || !hasContent} isLoading={publishing}>Yazımı Tamamla</Button>}
+                  {hasContent ? <Button variant="primary" size="small" onClick={handlePublish} isLoading={publishing} disabled={deleting}>Yayınla (Görünür Yap)</Button>
+                    : <Link to={`/dashboard/${book.id}`} className="btn btn-primary btn-small">Bölüm yaz</Link>}
                 </div>
               </section>}
+              {isAuthor && !isDraft && <section className="book-publication-actions" aria-label="Yayın yönetimi">
+                <div><strong>{book.editLocked ? 'Destek kampanyası sürüyor' : 'Kitabınız okuyuculara görünüyor'}</strong>
+                  <p>{book.editLocked ? 'Kampanya süresince bölümler ve kitap bilgileri değiştirilemez.' : 'Yazmaya devam edebilirsiniz; okurlar yeni bölümleri görür. Hazır olduğunuzda destek fonuna başvurabilirsiniz.'}</p>
+                </div>
+                <div className="book-publication-buttons">
+                  {!book.editLocked && <Button variant="danger" size="small" onClick={() => handlePublicationStatus('DRAFT')} disabled={deleting} isLoading={publishing}>Taslağa Çek</Button>}
+                  {isCompleted || book.editLocked ? <Link to={`/print/${book.id}`} className={`btn btn-primary btn-small${deleting || publishing ? ' is-disabled' : ''}`} aria-disabled={deleting || publishing || undefined}>{book.editLocked ? 'Kampanyayı gör' : 'Destek Fonu İçin Başvur / Başvurumu Gör'}</Link>
+                    : <Button variant="primary" size="small" onClick={() => handlePublicationStatus('COMPLETED')} disabled={deleting || !hasContent} isLoading={publishing}>Destek Fonu İçin Başvur</Button>}
+                </div>
+              </section>}
+              {isAuthor && book.kind !== 'PRINTED' && !isDraft && <div className="detail-readers"><BookReaders bookId={book.id} /></div>}
               {(isAuthor || isAdmin) && (
                 <div className="admin-actions">
-                   {isAuthor && (book.digitalStatus || (book.status === 'DRAFT' ? 'DRAFT' : 'PUBLISHED')) === 'DRAFT' && (
-                     <Button variant="primary" size="small" onClick={handlePublish} isLoading={publishing} disabled={deleting || !hasContent}>
-                       Yayınla (Görünür Yap)
-                     </Button>
-                   )}
-                   {isAuthor && book.status === 'DRAFT' && !hasContent && <p role="status">Yayınlamak için en az bir bölüme metin ekleyin.</p>}
                    <Button 
                      variant="danger" 
                      size="small" 
@@ -443,9 +463,9 @@ const BookDetailPage = ({ resolvedId } = {}) => {
               <ClassificationSummary book={book} />
               {(isAuthor || isAdmin) && <ClassificationEditor key={book.id} book={book} />}
               <BookFundingPanel bookId={book.id} />
-              {book.chapters?.length > 0 && <section className="detail-contents" aria-labelledby="detail-contents-title">
-                <Typography variant="h5" tag="h2" className="detail-section-title" id="detail-contents-title">İçindekiler</Typography>
-                <ol>{book.chapters.map((chapter, index) => {
+              {book.chapters?.length > 0 && <section className="detail-contents" id="icindekiler" aria-labelledby="detail-contents-title">
+                <Typography variant="h5" tag="h2" className="detail-section-title" id="detail-contents-title">İçindekiler <span className="detail-contents-count">· {book.chapters.length} bölüm</span></Typography>
+                <ol>{book.chapters.slice(0, visibleChapters).map((chapter, index) => {
                   const access = chapterAccessLabel(chapter);
                   return <li key={chapter.id} className={access ? 'contents-restricted' : undefined}>
                     <Link to={`${readerPath(book)}?chapter=${encodeURIComponent(chapter.id)}`}>
@@ -456,8 +476,11 @@ const BookDetailPage = ({ resolvedId } = {}) => {
                     </Link>
                   </li>;
                 })}</ol>
+                <ShowMore remaining={book.chapters.length - visibleChapters} onClick={() => setVisibleChapters(count => count + SHOW_MORE_STEP)} />
               </section>}
 
+
+              {!isDraft && <BookQuotesSection book={book} />}
 
               <div className="comments-wrapper" id="comments">
                 <Typography variant="h5" tag="h2" weight="bold" className="detail-section-title">
@@ -473,6 +496,7 @@ const BookDetailPage = ({ resolvedId } = {}) => {
                     rows={3}
                   />
                   <div className="comment-submit-row">
+                    {currentUserId && <label className="comment-spoiler-check"><input type="checkbox" checked={commentSpoiler} onChange={event => setCommentSpoiler(event.target.checked)} /> Yorumum sürprizbozan içeriyor</label>}
                     <Button 
                       variant="primary" 
                       onClick={handleCommentSubmit} 
@@ -500,6 +524,8 @@ const BookDetailPage = ({ resolvedId } = {}) => {
         </Container>
       </div>
 
+      {pendingStatus && <ConfirmDialog {...publicationConfirmations[pendingStatus]}
+        onConfirm={confirmPublicationStatus} onCancel={() => setPendingStatus(null)} />}
       <Toast 
         isVisible={toast.show}
         message={toast.message}

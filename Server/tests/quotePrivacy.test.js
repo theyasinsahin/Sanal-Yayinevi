@@ -138,3 +138,24 @@ test('a malformed public repost cannot expose a private original', async () => {
   const result = await execute('query($id:ID!){getQuoteById(id:$id){id text}}', { id: repost.id }, visitor);
   expect(result.data.getQuoteById).toBeNull();
 });
+
+test('book quote pages list public quotes by likes, can skip spoilers and never include private, hidden or draft quotes', async () => {
+  const make = (text, extra = {}) => Quote.create({ bookId: book.id, chapterId: chapter.id, userId: visitor.id, text, normalizedText: text, ...extra });
+  const liked = await make('most liked public line', { likedBy: [owner._id, admin._id] });
+  const spoiler = await make('spoiler public line with three likes', { isSpoiler: true, likedBy: [owner._id, admin._id, visitor._id] });
+  const hiddenChapter = await Chapter.create({ bookId: book._id, authorId: owner._id, title: 'Hidden', content: 'x', isHidden: true });
+  await make('quote from a hidden chapter', { chapterId: hiddenChapter.id, likedBy: [owner._id, admin._id, visitor._id] });
+  const query = 'query($id: ID!, $limit: Int, $offset: Int, $sortBy: String, $excludeSpoilers: Boolean) { getBookQuotes(bookId: $id, limit: $limit, offset: $offset, sortBy: $sortBy, excludeSpoilers: $excludeSpoilers) { total items { id text isSpoiler user { username } } } }';
+  const all = await execute(query, { id: book.id }, owner);
+  expect(all.errors).toBeUndefined();
+  expect(all.data.getBookQuotes.total).toBe(3);
+  expect(all.data.getBookQuotes.items.map(item => item.id)).toEqual([spoiler.id, liked.id, visible.id]);
+  const top = await execute(query, { id: book.id, limit: 3, excludeSpoilers: true });
+  expect(top.data.getBookQuotes).toMatchObject({ total: 2, items: [{ id: liked.id, user: { username: 'visitor' } }, { id: visible.id }] });
+  const page = await execute(query, { id: book.id, limit: 1, offset: 1, sortBy: 'newest' });
+  expect(page.data.getBookQuotes).toMatchObject({ total: 3, items: [{ id: liked.id }] });
+  expect(all.data.getBookQuotes.items.map(item => item.id)).not.toContain(hidden.id);
+  await Book.updateOne({ _id: book._id }, { status: 'DRAFT', digitalStatus: 'DRAFT' });
+  expect((await execute(query, { id: book.id }, visitor)).data.getBookQuotes).toEqual({ total: 0, items: [] });
+  expect((await execute(query, { id: 'not-an-id' })).data.getBookQuotes).toEqual({ total: 0, items: [] });
+});

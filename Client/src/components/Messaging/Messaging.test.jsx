@@ -69,3 +69,28 @@ test('failed message queries show feedback and do not show a composer for an ina
   expect(screen.getByText('Mesajlar yüklenemedi.')).toBeInTheDocument();
   expect(screen.queryByPlaceholderText('Mesaj yaz...')).not.toBeInTheDocument();
 });
+test('an empty conversation names who it is with and the message box grows with the text up to a limit', () => {
+  show(<ChatWindow conversationId="conversation" onBack={jest.fn()} />);
+  expect(screen.getByText('Other Reader ile konuşmanız burada başlıyor. İlk mesajı sen yaz.')).toBeInTheDocument();
+  const input = screen.getByRole('textbox', { name: 'Mesaj' });
+  expect(input.tagName).toBe('TEXTAREA');
+  Object.defineProperty(input, 'scrollHeight', { configurable: true, get: () => 96 });
+  fireEvent.change(input, { target: { value: 'Bir\nİki\nÜç' } });
+  expect(input.style.height).toBe('96px');
+  expect(input.style.overflowY).toBe('hidden');
+  Object.defineProperty(input, 'scrollHeight', { configurable: true, get: () => 400 });
+  fireEvent.change(input, { target: { value: 'Uzun\n'.repeat(20) } });
+  expect(input.style.height).toBe('160px');
+  expect(input.style.overflowY).toBe('auto');
+});
+test('an empty inbox greets the reader with a message from Betik that explains how to start', () => {
+  const BetikWelcome = require('./BetikWelcome').default;
+  const { unmount } = show(<BetikWelcome hasConversations={false} />);
+  const welcome = screen.getByRole('region', { name: "Betik'ten mesaj" });
+  expect(welcome).toHaveTextContent('mesaj kutuna hoş geldin');
+  expect(welcome).toHaveTextContent('Mesaj Gönder');
+  expect(screen.getByRole('link', { name: 'profil ayarlarından' })).toHaveAttribute('href', '/profile?sekme=settings');
+  unmount();
+  show(<BetikWelcome hasConversations />);
+  expect(screen.getByRole('region', { name: "Betik'ten mesaj" })).toHaveTextContent('Listeden bir konuşma seç');
+});

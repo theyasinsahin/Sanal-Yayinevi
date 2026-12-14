@@ -73,7 +73,7 @@ test('anonymous visitors and other members cannot change covers, while admins ca
   const session = await sessions.createSession(owner.id, { title: 'Etkinlik', type: 'OPEN', coverImageUrl: cover });
   const anonymous = await run(document('UPDATE_SESSION_COVER'), { sessionId: session.id, coverImageUrl: '' });
   expect(anonymous.errors[0].message).toContain('Giriş');
-  await expect(sessions.updateSessionCover(other, session.id, '')).rejects.toThrow('kendi oturumunuzun');
+  await expect(sessions.updateSessionCover(other, session.id, '')).rejects.toThrow('kendi odanızın');
   expect((await Session.findById(session.id)).coverImageUrl).toBe(cover);
   await sessions.updateSessionCover(admin, session.id, '');
   expect((await Session.findById(session.id)).coverImageUrl).toBe('');

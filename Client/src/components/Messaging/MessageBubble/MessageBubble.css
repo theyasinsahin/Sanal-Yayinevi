@@ -237,7 +237,7 @@
   border: none;
   font-size: 16px;
   cursor: pointer;
-  color: var(--ink-faint);
+  color: var(--ink-muted);
   padding: 2px 6px;
   border-radius: var(--radius-md);
   line-height: 1;

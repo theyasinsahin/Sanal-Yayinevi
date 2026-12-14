@@ -28,3 +28,25 @@ test('while loading the list is marked busy and shows placeholder rows', () => {
   expect(list).toHaveAttribute('aria-busy', 'true');
   expect(screen.queryByText('Senin sıran')).not.toBeInTheDocument();
 });
+
+test('the top three appear once on the podium and the list continues from fourth place', () => {
+  const entries = [1, 2, 3, 4, 5].map(rank => ({ rank, points: 100 - rank, user: { id: `u${rank}`, username: `okur${rank}`, fullName: `Okur ${rank}` } }));
+  mockLiveQuery.mockImplementation(query => (query.definitions[0].name.value === 'GetLeaderboard' ? { data: { getLeaderboard: entries }, loading: false } : { data: undefined }));
+  show();
+  expect(screen.getByRole('list', { name: 'İlk üç' })).toHaveTextContent('@okur1');
+  expect(screen.getAllByText('@okur1')).toHaveLength(1);
+  const list = screen.getAllByRole('list').at(-1);
+  expect(list).toHaveAttribute('start', '4');
+  expect(list).toHaveTextContent('#4');
+  expect(list).not.toHaveTextContent('#1');
+});
+
+test('with fewer than three people the podium still shows them and the list stays empty', () => {
+  const entries = [1, 2].map(rank => ({ rank, points: 50 - rank, user: { id: `u${rank}`, username: `okur${rank}`, fullName: `Okur ${rank}` } }));
+  mockLiveQuery.mockImplementation(query => (query.definitions[0].name.value === 'GetLeaderboard' ? { data: { getLeaderboard: entries }, loading: false } : { data: undefined }));
+  show();
+  const podium = screen.getByRole('list', { name: 'İlk üç' });
+  expect(podium).toHaveTextContent('@okur1');
+  expect(podium).toHaveTextContent('@okur2');
+  expect(screen.getAllByText('@okur1')).toHaveLength(1);
+});

@@ -15,12 +15,11 @@
   padding: 0;
 }
 
-/* --- YANITLARI KAPSAYAN ALAN (Thread Çizgisi Burada) --- */
+/* --- YANITLARI KAPSAYAN ALAN --- */
+/* Çizgiyi yanıtın kendisi taşır (turuncu kenar boşluğu çizgisi); burada ikinci bir çizgi yok. */
 .replies-wrapper {
   margin-top: 0.5rem;
-  margin-left: 1.2rem; /* Çizginin soldan uzaklığı */
-  padding-left: 1.2rem; /* Çizgi ile içerik arasındaki boşluk */
-  border-left: 2px solid var(--rule); /* İŞTE BU ÇİZGİ BAĞLANTIYI SAĞLAR */
+  margin-left: 1.2rem; /* Yanıtların soldan girintisi */
   display: flex;
   flex-direction: column;
   gap: 1rem;
@@ -159,3 +158,17 @@
   transition: opacity 0.2s;
 }
 .delete-icon-btn:hover { opacity: 1; }
+/* Sürprizbozan kitap yorumu: metin, okur kapıya dokununca açılır. */
+.comment-spoiler-gate {
+  min-height: 36px; margin: 0.25rem 0 0.5rem; padding: 0.35rem 0.8rem; border: 1px dashed var(--ember); border-radius: var(--radius-md);
+  background: var(--ember-soft); color: var(--ember-deep); font: 600 0.85rem var(--font-ui); cursor: pointer;
+}
+.comment-spoiler-gate:focus-visible { outline: 2px solid var(--ember); outline-offset: 2px; }
+.comment-spoiler-rehide {
+  display: inline-flex; align-items: center; min-height: 32px; margin: 0 0 0.5rem; padding: 0.2rem 0.6rem;
+  border: 1px dashed var(--ember); border-radius: var(--radius-sm); background: none;
+  color: var(--ember-deep); font: 600 0.78rem var(--font-ui); cursor: pointer;
+}
+.comment-spoiler-rehide:hover { background: var(--ember-soft); }
+.comment-spoiler-rehide:focus-visible { outline: 2px solid var(--ember); outline-offset: 2px; }
+@media (max-width: 768px) { .comment-spoiler-gate, .comment-spoiler-rehide { min-height: 44px; } }

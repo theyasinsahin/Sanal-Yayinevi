@@ -587,7 +587,7 @@
   .reader-quote-help { margin: 1rem .75rem 0; padding: .85rem; gap: .25rem; }
   .book-reader .chapter-reading-mode { padding: 1.5rem 1rem 3rem; }
   .book-reader .chapter-header { margin: 1.5rem 0; }
-  .book-reader .chapter-header h2 { font-size: clamp(1.6rem, 6vw, 2.25rem); }
+  .book-reader .chapter-header h2 { font-size: clamp(1.45rem, 5vw, 1.9rem); }
   .book-reader .chapter-navigation { gap: .5rem; align-items: stretch; margin: 2rem 0 1rem; }
   .book-reader .chapter-nav-btn { flex: 1 1 0; justify-content: center; padding: .75rem .5rem; font-size: .85rem; }
   .book-reader .idle-warning-banner { width: calc(100% - 1.5rem); box-sizing: border-box; padding: 1rem; bottom: 5rem; }
@@ -1044,3 +1044,85 @@ html.reader-immersive .navigation-bar { display: none; }
 /* Alıntı ipucu normal görünümün parçasıdır; tam ekranda metnin önünü kapatmasın (çıkınca geri gelir). */
 .book-reader.is-immersive .reader-quote-help,
 .book-reader.is-immersive .reader-quote-help-toggle { display: none; }
+
+/* Alıntı ipucu: butonun hemen altında açılan küçük pencere (sayfanın üstünde değil) */
+.reader-quote-help-anchor { position: relative; }
+.book-reader .reader-quote-help {
+  position: absolute; top: calc(100% + 8px); right: 0; z-index: 120;
+  width: min(24rem, calc(100vw - 1.5rem)); max-width: none; margin: 0;
+}
+.book-reader .reader-quote-help::before {
+  content: ""; position: absolute; top: -7px; right: 1.5rem; width: 12px; height: 12px;
+  background: var(--paper-raised); border-left: 1px solid var(--rule-strong); border-top: 1px solid var(--rule-strong);
+  transform: rotate(45deg);
+}
+@media (max-width: 640px) {
+  .reader-quote-help-anchor { flex: 1 1 auto; position: static; }
+  .reader-quote-help-anchor .reader-quote-help-toggle { width: 100%; }
+  .book-reader .reader-controls { position: sticky; }
+  .book-reader .reader-quote-help { left: 0.75rem; right: 0.75rem; width: auto; margin: 0; }
+  .book-reader .reader-quote-help::before { display: none; }
+}
+
+/* ── Okuma ayarları, ayraç ve yorum işaretleri (kenar paneli) ── */
+.reader-bookmark-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.5rem;
+  margin-top: 0.9rem;
+  font-family: var(--font-ui);
+  font-size: 0.8rem;
+  color: var(--ink-muted);
+}
+.reader-bookmark-summary svg { color: var(--ember-deep); }
+.reader-bookmark-summary .ui-text-link { font-weight: 700; }
+.reader-size-control { margin-top: 1rem; }
+
+.chapter-comment-mark,
+.chapter-bookmark-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  margin: 0.35rem 0.6rem 0 0;
+  font-family: var(--font-ui);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+.chapter-comment-mark { color: var(--wine); }
+.chapter-bookmark-mark { color: var(--ember-deep); }
+
+.reader-bookmark-jump {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 36px;
+  margin-top: 0.75rem;
+  padding: 0.35rem 0.8rem;
+  border: 1px solid var(--ember);
+  border-radius: 999px;
+  background: var(--paper-raised);
+  color: var(--ember-deep);
+  font-family: var(--font-ui);
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.reader-bookmark-jump:hover { background: var(--ember-soft); }
+.reader-bookmark-jump:focus-visible { outline: 2px solid var(--ember); outline-offset: 2px; }
+@media (max-width: 768px) { .reader-bookmark-jump { min-height: 44px; } }
+
+.reader-theme-control { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; margin-top: 1rem; }
+.reader-theme-label { font: 600 0.8rem var(--font-ui); color: var(--ink-muted); }
+
+/* Bölüm sayacı sayfanın sol üstünde, küçük ve düzenli; kitap/bölüm adı aynı satırda. */
+.reader-page-head {
+  display: flex; align-items: baseline; gap: 0.75rem; margin: 0 0 1.75rem; padding-bottom: 0.4rem;
+  border-bottom: 1px solid var(--rule);
+}
+.reader-page-head .reader-running-head { flex: 1 1 auto; min-width: 0; margin: 0; padding: 0; border: 0; text-align: right; }
+.reader-page-head__chapter {
+  flex-shrink: 0; font-family: var(--font-ui); font-size: 0.72rem; font-weight: 600; letter-spacing: 0.12em;
+  text-transform: uppercase; font-variant-numeric: tabular-nums; color: var(--accent-strong);
+}
+@media (max-width: 768px) { .reader-page-head { margin-bottom: 1.25rem; } }

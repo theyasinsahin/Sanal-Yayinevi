@@ -1,0 +1,6 @@
+.detail-quotes { display: grid; gap: 1rem; }
+.detail-quotes__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.5rem 1rem; }
+.detail-quotes__head .detail-section-title { margin: 0; }
+.detail-quotes__all { font-family: var(--font-ui); font-weight: 600; }
+.detail-quotes__list { display: grid; gap: 1rem; }
+.detail-quotes__status { margin: 0; color: var(--ink-soft); line-height: 1.6; }

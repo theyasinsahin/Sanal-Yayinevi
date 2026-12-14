@@ -35,6 +35,7 @@ import PublisherRoute from './components/Route/PublisherRoute';
 import { GoogleOAuthProvider } from '@react-oauth/google';
 
 import { ReadingPreferencesProvider } from './context/ReadingPreferencesContext';
+import { ThemeProvider } from './context/ThemeContext';
 
 
 import { API_URL, WS_URL } from './config/api';
@@ -65,6 +66,7 @@ const ForgotPasswordPage = lazy(() => import('./pages/Auth/ForgotPassword'));
 const ResetPasswordPage = lazy(() => import('./pages/Auth/ResetPassword'));
 const QuotesPage = lazy(() => import('./pages/QuotesPage'));
 const QuoteDetail = lazy(() => import('./pages/QuoteDetail'));
+const BookQuotesPage = lazy(() => import('./pages/BookQuotesPage'));
 const LeaderboardPage = lazy(() => import('./pages/LeaderboardPage'));
 const MessagesPage = lazy(() => import('./pages/MessagesPage'));
 const SessionsPage = lazy(() => import('./pages/SessionsPage'));
@@ -204,6 +206,7 @@ const router = createBrowserRouter([
       { path: "/payment/failure", element: <PaymentFailure /> },
       { path: "/quotes", element: <QuotesPage /> },
       { path: '/quotes/:quoteId', element: <QuoteDetail /> },
+      { path: '/quotes/book/:bookId', element: <BookQuotesPage /> },
       { path: "/leaderboard", element: <LeaderboardPage /> },
 
       // Messages — ProtectedRoute ile sar, giriş yapılmamışsa login'e yönlendir
@@ -214,7 +217,8 @@ const router = createBrowserRouter([
         element: <ProtectedRoute><MessagesPage /></ProtectedRoute>
       },
 
-      { path: "/sessions", element: <SessionsPage /> },
+      { path: "/odalar", element: <SessionsPage /> },
+      { path: "/sessions", element: <Navigate to="/odalar" replace /> },
       { path: "/sessions/:sessionId", element: <PublicContentRoute type="SESSION" legacy><SessionDetail /></PublicContentRoute> },
 
       { path: "/admin",
@@ -249,6 +253,7 @@ function OptionalGoogleProvider({ children }) {
 
 function App() {
   return (
+    <ThemeProvider>
     <OptionalGoogleProvider>
       <ApolloProvider client={client}>
         <AuthProvider>
@@ -262,6 +267,7 @@ function App() {
         </AuthProvider>
       </ApolloProvider>
     </OptionalGoogleProvider>
+    </ThemeProvider>
   );
 }
 

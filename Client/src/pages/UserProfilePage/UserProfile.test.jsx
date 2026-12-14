@@ -1,10 +1,12 @@
 import React from 'react';
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { useQuery, useMutation } from '@apollo/client';
 import { useAuth } from '../../context/AuthContext';
 import { GET_USER_BY_ID, GET_PROFILE_SAVED_BOOKS } from '../../graphql/queries/user';
 import { GET_QUOTES_BY_USER } from '../../graphql/queries/quote';
+import { GET_FOLLOWED_BOOKS } from '../../graphql/queries/bookFollow';
+import { TOGGLE_BOOK_FOLLOW } from '../../graphql/mutations/bookFollow';
 import UserProfile from './index';
 
 jest.mock('@apollo/client', () => ({ ...jest.requireActual('@apollo/client'), useQuery: jest.fn(), useMutation: jest.fn() }));
@@ -12,7 +14,8 @@ jest.mock('../../context/AuthContext', () => ({ useAuth: jest.fn() }));
 jest.mock('../../hooks/useLiveScoreQuery', () => ({ useLiveScoreQuery: () => ({ data: {} }) }));
 jest.mock('../../hooks/useMessages', () => ({ useGetOrCreateConversation: () => ({ getOrCreateConversation: jest.fn() }) }));
 jest.mock('../../components/Layout/MainLayout', () => ({ MainLayout: ({ children }) => <main>{children}</main> }));
-jest.mock('../../components/Books/BookCarousel', () => ({ __esModule: true, default: ({ books = [] }) => <div>{books.map(book => <span key={book.id}>{book.title}</span>)}</div> }));
+jest.mock('../../components/Books/BookCarousel', () => ({ __esModule: true, default: ({ books = [], renderAction }) => <div>{books.map(book => <span key={book.id}>{book.title}{renderAction?.(book)}</span>)}</div> }));
+jest.mock('../../components/Books/ReadingShelf', () => ({ __esModule: true, default: ({ userId, shelf }) => <div>Raf {shelf}: {userId}</div> }));
 jest.mock('../../components/Books/PrintedReadingLibrary', () => ({ __esModule: true, default: ({ userId }) => <div>Basılı kitaplık: {userId}</div> }));
 jest.mock('../../components/ImageUpload', () => () => null);
 jest.mock('../../components/Quote/QuoteCard', () => ({ quote }) => <blockquote>{quote.text}</blockquote>);
@@ -22,7 +25,7 @@ jest.mock('../../components/UI/Toast', () => ({ Toast: ({ isVisible, message }) 
 jest.mock('../../components/Follow/UserFollowButton', () => () => <button type="button">Takip Et</button>);
 jest.mock('../../components/Follow/RemoveFollowerButton', () => () => null);
 jest.mock('../../components/Sharing/SocialShareButton', () => () => null);
-jest.mock('@mui/icons-material', () => Object.fromEntries(['Person', 'Edit', 'Save', 'Cancel', 'Close', 'Logout', 'Verified', 'Star', 'Chat', 'Receipt', 'Lock'].map(name => [name, () => null])));
+jest.mock('@mui/icons-material', () => Object.fromEntries(['Person', 'Edit', 'Save', 'Cancel', 'Close', 'Logout', 'Verified', 'Star', 'Chat', 'Receipt', 'Lock', 'Notifications', 'NotificationsOutlined'].map(name => [name, () => null])));
 
 let profile;
 beforeEach(() => {
@@ -90,12 +93,31 @@ describe('identity card', () => {
     expect(screen.queryByText('okur@example.test')).not.toBeInTheDocument();
   });
 
-  test('the book count appears only when there is something to count', () => {
+  test('the book count sits beside the views under the works, not beside the follow counts', () => {
     show();
-    expect(screen.queryByText('Kitap')).not.toBeInTheDocument();
+    expect(screen.queryByText(/\bkitap$/)).not.toBeInTheDocument();
+    cleanup();
     authored();
     show();
-    expect(screen.getAllByText('Kitap').length).toBeGreaterThan(0);
+    expect(screen.getByLabelText('Özet')).not.toHaveTextContent(/Kitap/);
+    const summary = text => (_, element) => element?.tagName === 'SPAN' && element.textContent === text;
+    expect(screen.getByText(summary('2 kitap'))).toBeInTheDocument();
+    expect(screen.getByText(summary('10 görüntülenme'))).toBeInTheDocument();
+  });
+
+  test('empty lists say what is missing for the owner and for a visitor', () => {
+    authored();
+    show('/?sekme=quotes');
+    expect(screen.getByText(/Henüz alıntı paylaşmadın/)).toBeInTheDocument();
+    cleanup();
+    visitor();
+    show('/?sekme=quotes');
+    expect(screen.getByText('Kitap Okuru henüz alıntı paylaşmadı.')).toBeInTheDocument();
+  });
+
+  test('points are called activity points and carry no star that reads like a book rating', () => {
+    show();
+    expect(screen.getByText('aktiflik puanı')).toBeInTheDocument();
   });
 
   test('profile totals abbreviate followers, following and book interactions consistently', () => {
@@ -336,8 +358,28 @@ describe('follow lists', () => {
   test('the following list is separate and an empty list says so', () => {
     show();
     fireEvent.click(screen.getByRole('button', { name: /Takip$/ }));
-    expect(screen.getByRole('dialog', { name: 'Takip Edilenler' })).toHaveTextContent('Burada henüz kimse yok.');
+    expect(screen.getByRole('dialog', { name: 'Takip Edilenler' })).toHaveTextContent('Henüz kimseyi takip etmiyorsun.');
     fireEvent.click(screen.getByRole('button', { name: 'Kapat' }));
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+});
+
+describe('followed books', () => {
+  const followed = [{ id: 'own', title: 'Kendi Kitabım', author: { id: 'owner' } }, { id: 'other', title: 'Başkasının Kitabı', author: { id: 'writer' } }];
+  test('the owner can stop following any followed book, including their own', async () => {
+    const refetch = jest.fn().mockResolvedValue({}), toggle = jest.fn().mockResolvedValue({});
+    const implementation = useQuery.getMockImplementation();
+    useQuery.mockImplementation((query, options) => query === GET_FOLLOWED_BOOKS ? { data: { getFollowedBooks: followed }, loading: false, refetch } : implementation(query, options));
+    useMutation.mockImplementation(mutation => [mutation === TOGGLE_BOOK_FOLLOW ? toggle : jest.fn(), { loading: false }]);
+    show();
+    fireEvent.click(screen.getByRole('tab', { name: /Kitaplık/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Takip Ettiğim Kitaplar/ }));
+    expect(screen.getByRole('button', { name: 'Başkasının Kitabı kitabını takip etmeyi bırak' })).toHaveTextContent('Takibi bırak');
+    const own = screen.getByRole('button', { name: 'Kendi Kitabım kitabını takip etmeyi bırak' });
+    expect(own).toHaveTextContent('Kendi kitabımı takipten çıkar');
+    fireEvent.click(own);
+    await waitFor(() => expect(refetch).toHaveBeenCalled());
+    expect(toggle).toHaveBeenCalledWith({ variables: { bookId: 'own' } });
+    expect(await screen.findByText('"Kendi Kitabım" artık takip edilmiyor.')).toBeInTheDocument();
   });
 });

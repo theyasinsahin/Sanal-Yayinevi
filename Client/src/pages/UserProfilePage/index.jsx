@@ -12,6 +12,7 @@ import { GET_USER_BY_ID, GET_PROFILE_SAVED_BOOKS } from '../../graphql/queries/u
 import { UPDATE_USER_MUTATION } from '../../graphql/mutations/user';
 import { GET_USER_SCORE, GET_USER_BADGES } from '../../graphql/queries/score';
 import { GET_FOLLOWED_BOOKS } from '../../graphql/queries/bookFollow';
+import { TOGGLE_BOOK_FOLLOW } from '../../graphql/mutations/bookFollow';
 import { GET_QUOTES_BY_USER } from '../../graphql/queries/quote';
 
 import { MainLayout } from '../../components/Layout/MainLayout';
@@ -22,6 +23,7 @@ import { Toast } from '../../components/UI/Toast';
 import CompactNumber from '../../components/UI/CompactNumber';
 import BookCarousel from '../../components/Books/BookCarousel';
 import PrintedReadingLibrary from '../../components/Books/PrintedReadingLibrary';
+import ReadingShelf from '../../components/Books/ReadingShelf';
 import ProfileQuoteGroups from '../../components/Quote/ProfileQuoteGroups';
 import UserSettings from '../../components/Settings/UserSettings';
 import Leaderboard from '../../components/Score/Leaderboard';
@@ -41,6 +43,7 @@ const UserProfile = ({ resolvedId } = {}) => {
 
   const [isEditing, setIsEditing] = useState(false);
   const [editForm, setEditForm] = useState(EMPTY_FORM);
+  const [usernameState, setUsernameState] = useState('idle');
   const [toast, setToast] = useState({ show: false, message: '', type: 'info' });
   const [worksView, setWorksView] = useState(null);
   const [libraryView, setLibraryView] = useState(null);
@@ -107,10 +110,17 @@ const UserProfile = ({ resolvedId } = {}) => {
 
   const { data: scoreData } = useLiveScoreQuery(GET_USER_SCORE, { variables: { userId: targetId }, skip: !targetId });
   const { data: badgeData } = useLiveScoreQuery(GET_USER_BADGES, { variables: { userId: targetId }, skip: !targetId });
-  const { data: followedBooksData } = useQuery(GET_FOLLOWED_BOOKS, { skip: !isMe });
+  const { data: followedBooksData, refetch: refetchFollowedBooks } = useQuery(GET_FOLLOWED_BOOKS, { skip: !isMe });
+  const [toggleBookFollow] = useMutation(TOGGLE_BOOK_FOLLOW);
   const followedBooks = followedBooksData?.getFollowedBooks || [];
 
   const showToast = (message, type = 'info') => setToast({ show: true, message, type });
+
+  // Also covers the author's own books, which can be followed like any other.
+  const stopFollowingBook = async book => {
+    try { await toggleBookFollow({ variables: { bookId: book.id } }); await refetchFollowedBooks(); showToast(`"${book.title}" artık takip edilmiyor.`, 'success'); }
+    catch (failure) { showToast(failure.message || 'Takip bırakılamadı.', 'error'); }
+  };
 
   const [updateUser, { loading: updating }] = useMutation(UPDATE_USER_MUTATION, {
     onCompleted: updated => {
@@ -170,6 +180,7 @@ const UserProfile = ({ resolvedId } = {}) => {
   };
   const handleSave = async () => {
     if (!editForm.username.trim()) { showToast('Kullanıcı adı zorunludur.', 'error'); return; }
+    if (usernameState === 'unavailable') { showToast('Lütfen kullanılabilir bir kullanıcı adı seç.', 'error'); return; }
     await updateUser({ variables: { ...editForm } });
   };
   const handleLogout = () => { logout(); navigate('/login'); };
@@ -203,6 +214,8 @@ const UserProfile = ({ resolvedId } = {}) => {
     <div className="profile-panel-head">
       {visibleBookCount > 0
         ? <p className="profile-summary">
+          <span><CompactNumber value={visibleBookCount} /> kitap</span>
+          <span aria-hidden="true">·</span>
           <span><CompactNumber value={totalViews} /> görüntülenme</span>
           <span aria-hidden="true">·</span>
           <span><CompactNumber value={totalLikes} /> beğeni</span>
@@ -213,7 +226,10 @@ const UserProfile = ({ resolvedId } = {}) => {
         { id: 'drafts', label: 'Taslaklar', count: draftBooks.length },
       ]} />}
     </div>
-    <BookCarousel books={activeWorks === 'drafts' && isMe ? draftBooks : publishedBooks} loading={loading} />
+    <BookCarousel books={activeWorks === 'drafts' && isMe ? draftBooks : publishedBooks} loading={loading} emptyText={
+      activeWorks === 'drafts' && isMe ? 'Taslakta bekleyen bir kitabın yok.'
+        : isMe ? (books.length ? 'Henüz yayınladığın bir kitap yok; taslaklarından birini yayınlayabilirsin.' : 'Henüz yayınladığın bir kitap yok.')
+          : `${displayName} henüz bir kitap yayınlamadı.`} />
     {isMe && books.length === 0 && <p className="profile-empty-cta">İlk hikâyeni yazmaya hazırsan <Link to="/create-book">yeni bir kitap oluştur</Link>.</p>}
   </>;
 
@@ -223,20 +239,30 @@ const UserProfile = ({ resolvedId } = {}) => {
       <ProfileSegments label="Kitaplık türü" value={activeLibrary} onChange={setLibraryView} options={[
         { id: 'digital', label: 'Dijital Kitaplık' },
         { id: 'printed', label: 'Okuduğum Basılı Kitaplar' },
+        { id: 'started', label: 'Okumaya başladıklarım' },
+        { id: 'finished', label: 'Okumayı bitirdiklerim' },
         ...(isMe ? [{ id: 'followed', label: 'Takip Ettiğim Kitaplar', count: followedBooks.length }] : []),
       ]} />
     </div>
     {activeLibrary === 'digital' && (savedBooksError
       ? <div className="ui-notice ui-notice--error" role="alert">Dijital kitaplık yüklenemedi. <Button variant="link" onClick={() => refetchSavedBooks()}>Tekrar Dene</Button></div>
-      : <BookCarousel books={savedBooks.filter(book => book.kind !== 'PRINTED')} loading={savedBooksLoading} />)}
+      : <BookCarousel books={savedBooks.filter(book => book.kind !== 'PRINTED')} loading={savedBooksLoading} emptyText={isMe
+        ? 'Kitaplığına henüz kitap kaydetmedin. Beğendiğin kitapları, kitap sayfasındaki Kaydet düğmesiyle buraya ekleyebilirsin.'
+        : `${displayName} kitaplığına henüz kitap kaydetmedi.`} />)}
     {activeLibrary === 'printed' && <PrintedReadingLibrary key={`${targetId}:${authUser?.id || 'guest'}`} userId={targetId} />}
-    {activeLibrary === 'followed' && isMe && <BookCarousel books={followedBooks} loading={false} />}
+    {(activeLibrary === 'started' || activeLibrary === 'finished') && <ReadingShelf key={`${targetId}:${activeLibrary}`} userId={targetId} shelf={activeLibrary.toUpperCase()} />}
+    {activeLibrary === 'followed' && isMe && <BookCarousel books={followedBooks} loading={false}
+      emptyText="Henüz takip ettiğin bir kitap yok. Kitap sayfasında Takip et'e basarsan yeni bölüm eklenince haber verilir."
+      renderAction={book => <button type="button" className="followed-book-unfollow" onClick={() => stopFollowingBook(book)}
+        aria-label={`${book.title} kitabını takip etmeyi bırak`}>{book.author?.id === authUser?.id ? 'Kendi kitabımı takipten çıkar' : 'Takibi bırak'}</button>} />}
   </>;
 
   const quotesPanel = quotesLoading
     ? <p role="status">Alıntılar yükleniyor…</p>
     : quotesError ? <p role="alert">Alıntılar yüklenemedi.</p>
-      : quoteCount === 0 ? <p className="profile-empty">Henüz alıntı yok.</p> : <ProfileQuoteGroups quotes={userQuotes} />;
+      : quoteCount === 0 ? <p className="profile-empty">{isMe
+        ? 'Henüz alıntı paylaşmadın. Okurken bir cümleyi seçip alıntı olarak ekleyebilirsin.'
+        : `${displayName} henüz alıntı paylaşmadı.`}</p> : <ProfileQuoteGroups quotes={userQuotes} />;
 
   return <MainLayout>
     <div className="profile-page">
@@ -245,9 +271,9 @@ const UserProfile = ({ resolvedId } = {}) => {
           <ProfileCard
             profile={profile} targetId={targetId} isMe={isMe} canView={canView} joined={joined}
             score={scoreData?.getUserScore} badges={badgeData?.getUserBadges || []}
-            bookCount={visibleBookCount} followerCount={profile.followers?.length || 0} followingCount={profile.following?.length || 0}
+            followerCount={profile.followers?.length || 0} followingCount={profile.following?.length || 0}
             canViewFollowList={canViewFollowList}
-            editing={isEditing} form={editForm} onFormChange={setEditForm} onSave={handleSave} onCancel={() => setIsEditing(false)}
+            editing={isEditing} form={editForm} onFormChange={setEditForm} onSave={handleSave} onCancel={() => setIsEditing(false)} onUsernameStatus={setUsernameState}
             saving={updating} onEdit={() => setIsEditing(true)} onLogout={handleLogout}
             onOpenFollow={type => canViewFollowList && setFollowModal(type)}
             onFollowUpdate={refetch} showToast={showToast} onMessage={handleMessageClick} messaging={convLoading}

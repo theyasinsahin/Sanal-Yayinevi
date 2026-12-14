@@ -59,7 +59,7 @@
 
 .printed-heading h1.typography {
   margin: 0.75rem 0 1rem;
-  font-size: clamp(2.5rem, 6vw, 4.75rem);
+  font-size: clamp(2rem, 4.5vw, 3.5rem);
   line-height: 0.98;
   letter-spacing: -0.035em;
 }

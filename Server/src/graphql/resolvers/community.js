@@ -20,6 +20,7 @@ export default {
   },
   Mutation: {
     sendContactMessage: (_, { input }, { req }) => status(() => CommunityService.sendContactMessage(input, req)),
+    sendSuggestion: (_, { input }, { req, user }) => status(() => CommunityService.sendSuggestion(input, req, user)),
     subscribeNewsletter: (_, { input }, { req }) => status(() => CommunityService.subscribeNewsletter(input, req)),
     manageNewsletter: (_, args, { req }) => status(() => CommunityService.manageNewsletter(args, req)),
   },

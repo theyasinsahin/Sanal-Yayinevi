@@ -69,6 +69,16 @@ test.each(['/feed', '/printed-books?page=3'])('replacing search on %s preserves 
   expect(window.scrollY).toBe(650);
 });
 
+test('switching a profile tab (same page, replaced query) keeps the scroll position', () => {
+  show('/profil/ayse');
+  window.scrollY = 420;
+  fireEvent.scroll(window);
+  window.scrollTo.mockClear();
+  fireEvent.click(screen.getByText('Search'));
+  expect(window.scrollTo).not.toHaveBeenCalled();
+  expect(window.scrollY).toBe(420);
+});
+
 test('new catalog visits start at the top and have independent history positions', () => {
   show('/feed');
   window.scrollY = 1500; fireEvent.scroll(window);

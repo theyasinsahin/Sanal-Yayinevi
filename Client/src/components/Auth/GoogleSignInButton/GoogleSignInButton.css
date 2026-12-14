@@ -1,0 +1,6 @@
+/* The wrapper takes the full form width so it can be measured; Google's iframe is centered inside it. */
+.google-auth-wrapper { width: 100%; min-width: 0; }
+.google-auth-wrapper > div { margin-inline: auto; }
+.google-auth-wrapper > p { margin: 0; text-align: center; font-size: var(--fs-small); line-height: var(--grid, 24px); }
+
+.google-embedded-note { margin: 0; font-size: 0.8125rem; line-height: var(--grid, 24px); color: var(--ink-soft); text-align: center; }

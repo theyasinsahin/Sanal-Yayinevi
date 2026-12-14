@@ -11,6 +11,10 @@ import RemoveFollowerButton from '../../components/Follow/RemoveFollowerButton';
 export default function FollowDialog({ type, users, canRemove, onClose, onUpdate, showToast }) {
   const closeRef = useRef(null);
   const title = type === 'followers' ? 'Takipçiler' : 'Takip Edilenler';
+  // canRemove is true only on one's own profile.
+  const empty = type === 'followers'
+    ? (canRemove ? 'Henüz takipçin yok. Yazdıkça ve paylaştıkça seni takip edenler burada görünür.' : 'Henüz takipçisi yok.')
+    : (canRemove ? 'Henüz kimseyi takip etmiyorsun. Sevdiğin yazarların profilinden onları takip edebilirsin.' : 'Henüz kimseyi takip etmiyor.');
 
   useEffect(() => {
     const opener = document.activeElement;
@@ -30,7 +34,7 @@ export default function FollowDialog({ type, users, canRemove, onClose, onUpdate
         <button ref={closeRef} type="button" className="follow-dialog-close" onClick={onClose} aria-label="Kapat"><Close fontSize="small" /></button>
       </header>
       {(!users || users.length === 0)
-        ? <p className="follow-dialog-empty">Burada henüz kimse yok.</p>
+        ? <p className="follow-dialog-empty">{empty}</p>
         : <ul className="follow-dialog-list">
           {users.map(entry => {
             const user = typeof entry === 'object' ? entry : { id: entry };

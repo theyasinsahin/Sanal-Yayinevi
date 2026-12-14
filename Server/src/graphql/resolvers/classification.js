@@ -1,6 +1,7 @@
 import { getClassificationOptions, searchTags, validateClassification } from '../../services/classificationService.js';
 import Book from '../../models/book.js';
 import { getLoaders } from '../loaders.js';
+import { assertBookEditable } from '../../services/bookEditLock.js';
 const many = async (loader, ids = []) => (await loader.loadMany(ids)).filter(item => item && !(item instanceof Error));
 export default {
   Mutation: {
@@ -11,6 +12,7 @@ export default {
       const actorId = String(user._id || user.id);
       const permitted = user.role === 'ADMIN' || String(book.authorId) === actorId || (book.kind === 'PRINTED' && book.publicationStatus !== 'APPROVED' && String(book.submittedBy) === actorId);
       if (!permitted) throw new Error('Bu eserin sınıflandırmasını değiştirme yetkiniz yok.');
+      if (book.kind !== 'PRINTED') await assertBookEditable(book._id);
       const validated = await validateClassification(classification, user._id || user.id);
       return Book.findOneAndUpdate({ _id: bookId, isDeleted: false }, { $set: validated }, { new: true, runValidators: true });
     },

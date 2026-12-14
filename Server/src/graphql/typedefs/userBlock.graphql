@@ -1,0 +1,35 @@
+type BlockedUser {
+  id: ID!
+  username: String!
+  fullName: String!
+  profilePicture: String!
+  blockedAt: DateTime!
+}
+
+type BlockedUserPage {
+  items: [BlockedUser!]!
+  total: Int!
+}
+
+"A followed person that can be picked to share something with."
+type PickablePerson {
+  id: ID!
+  username: String!
+  fullName: String!
+  profilePicture: String!
+}
+
+extend type User {
+  "True when the signed-in person has blocked this account. Whether someone blocked *you* is never exposed."
+  blockedByMe: Boolean!
+}
+
+extend type Query {
+  getBlockedUsers(limit: Int = 20, offset: Int = 0): BlockedUserPage!
+  searchFollowedPeople(search: String, limit: Int = 10): [PickablePerson!]!
+}
+
+extend type Mutation {
+  blockUser(userId: ID!): Status!
+  unblockUser(userId: ID!): Status!
+}

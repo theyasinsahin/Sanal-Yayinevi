@@ -44,7 +44,7 @@
 
 .printed-detail-intro h1 {
   margin: 1rem 0 0.5rem;
-  font-size: clamp(2.25rem, 5vw, 3.5rem);
+  font-size: clamp(1.8rem, 4vw, 2.6rem);
   line-height: 1;
   letter-spacing: -0.03em;
   overflow-wrap: anywhere;

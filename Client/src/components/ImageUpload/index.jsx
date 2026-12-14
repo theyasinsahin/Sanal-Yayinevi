@@ -2,10 +2,13 @@ import React, { useEffect, useId, useRef, useState } from 'react';
 import { AddPhotoAlternate } from '@mui/icons-material';
 
 import { CLOUDINARY, IMAGE_UPLOAD_ENABLED } from '../../config/integrations';
+import { roundedRegion } from '../../utils/coverCrop';
+import CropDialog from './CropDialog';
 const CLOUD_NAME = CLOUDINARY.cloudName;
 const UPLOAD_PRESET = CLOUDINARY.uploadPreset;
 
-export const cropImage = (file, aspectRatio = 2 / 3, maxWidth = Infinity) => {
+// `region` ({ x, y, width, height } in image pixels) is the part the person chose; without it the centre is used.
+export const cropImage = (file, aspectRatio = 2 / 3, maxWidth = Infinity, region = null) => {
   return new Promise((resolve, reject) => {
     const img = new Image();
     const url = URL.createObjectURL(file);
@@ -18,7 +21,9 @@ export const cropImage = (file, aspectRatio = 2 / 3, maxWidth = Infinity) => {
 
         let srcX, srcY, srcW, srcH;
 
-        if (w / h > aspectRatio) {
+        if (region) {
+          ({ x: srcX, y: srcY, width: srcW, height: srcH } = roundedRegion(region, w, h));
+        } else if (w / h > aspectRatio) {
           // Resim çok geniş → yüksekliği baz al, genişliği kırp
           srcH = h;
           srcW = Math.round(h * aspectRatio);
@@ -53,9 +58,11 @@ export const cropImage = (file, aspectRatio = 2 / 3, maxWidth = Infinity) => {
 };
 
 const ImageUpload = ({ onUploadSuccess, label = 'Resim Yükle', currentImage, aspectRatio = 2 / 3, maxWidth = Infinity,
-  maxFileSize = 8 * 1024 * 1024, allowedTypes = ['image/jpeg', 'image/png', 'image/webp'], accept = 'image/jpeg,image/png,image/webp', disabled = false, onLoadingChange, onError }) => {
+  maxFileSize = 8 * 1024 * 1024, chooseCrop = false, cropTitle, allowedTypes = ['image/jpeg', 'image/png', 'image/webp'], accept = 'image/jpeg,image/png,image/webp', disabled = false, onLoadingChange, onError }) => {
   const [loading, setLoading]   = useState(false);
   const [preview, setPreview]   = useState(currentImage || '');
+  const [pending, setPending]   = useState(null);
+  const input = useRef(null);
   const inputId = useId();
   const mounted = useRef(true);
   const upload = useRef(null);
@@ -71,7 +78,7 @@ const ImageUpload = ({ onUploadSuccess, label = 'Resim Yükle', currentImage, as
     if (previewUrl.current) { URL.revokeObjectURL(previewUrl.current); previewUrl.current = null; }
   }, [currentImage]);
 
-  const handleFileChange = async (e) => {
+  const handleFileChange = e => {
     const file = e.target.files[0];
     if (!file || loading || disabled || !IMAGE_UPLOAD_ENABLED) return;
     if (file.size > maxFileSize || (allowedTypes && !allowedTypes.includes(file.type))) {
@@ -79,14 +86,19 @@ const ImageUpload = ({ onUploadSuccess, label = 'Resim Yükle', currentImage, as
       if (onError) onError(message); else alert(message);
       e.target.value = ''; return;
     }
+    e.target.value = '';
+    if (chooseCrop) setPending(file); else startUpload(file, null);
+  };
 
+  const startUpload = async (file, region) => {
+    setPending(null);
     setLoading(true);
     callbacks.current.onLoadingChange?.(true);
     const controller = new AbortController();
     upload.current = controller;
 
     try {
-      const croppedBlob = await cropImage(file, aspectRatio, maxWidth);
+      const croppedBlob = await cropImage(file, aspectRatio, maxWidth, region);
       if (!mounted.current || controller.signal.aborted) return;
 
       // Önizleme
@@ -117,7 +129,7 @@ const ImageUpload = ({ onUploadSuccess, label = 'Resim Yükle', currentImage, as
         else alert('Resim yüklenirken hata oluştu.');
       }
     } finally {
-      if (mounted.current) { setLoading(false); callbacks.current.onLoadingChange?.(false); e.target.value = ''; }
+      if (mounted.current) { setLoading(false); callbacks.current.onLoadingChange?.(false); if (input.current) input.current.value = ''; }
     }
   };
 
@@ -126,27 +138,28 @@ const ImageUpload = ({ onUploadSuccess, label = 'Resim Yükle', currentImage, as
       <label htmlFor={inputId} style={{ cursor: disabled ? 'default' : 'pointer', display: 'block', width: '100%', height: '100%' }}>
         <div style={{
           width: '100%', height: '100%',
-          border: '2px dashed #ccc', borderRadius: '10px',
+          border: '2px dashed var(--rule-strong)', borderRadius: '10px',
           display: 'flex', alignItems: 'center', justifyContent: 'center',
           overflow: 'hidden', position: 'relative',
-          backgroundColor: '#f9f9f9', boxSizing: 'border-box',
+          backgroundColor: 'var(--paper-deep)', boxSizing: 'border-box',
         }}>
           {loading ? (
-            <span style={{ color: '#666' }}>Yükleniyor...</span>
+            <span style={{ color: 'var(--ink-muted)' }}>Yükleniyor...</span>
           ) : preview ? (
             <img src={preview} alt="Kapak"
                  style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
           ) : (
             <div style={{ display: 'flex', flexDirection: 'column',
-                          alignItems: 'center', color: '#888' }}>
-              <AddPhotoAlternate style={{ fontSize: 48, color: '#9CA3AF' }} />
+                          alignItems: 'center', color: 'var(--ink-muted)' }}>
+              <AddPhotoAlternate style={{ fontSize: 48, color: 'var(--ink-faint)' }} />
               <span style={{ fontSize: '14px', marginTop: '10px',
                              fontWeight: '500' }}>{label}</span>
             </div>
           )}
         </div>
       </label>
-      <input id={inputId} type="file" accept={accept} disabled={disabled || loading || !IMAGE_UPLOAD_ENABLED} aria-label={label}
+      {pending && <CropDialog file={pending} aspectRatio={aspectRatio} title={cropTitle} onCancel={() => setPending(null)} onConfirm={region => startUpload(pending, region)} />}
+      <input ref={input} id={inputId} type="file" accept={accept} disabled={disabled || loading || !IMAGE_UPLOAD_ENABLED} aria-label={label}
              onChange={handleFileChange} style={{ display: 'none' }} />
     </div>
   );

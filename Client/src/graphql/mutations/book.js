@@ -7,8 +7,10 @@ export const LIKE_BOOK_MUTATION = gql`
       id
       stats {
         likes
+        views
       }
       likedBy
+      likedByViewer
     }
   }
 `;
@@ -81,5 +83,11 @@ export const UPDATE_BOOK_STATUS_MUTATION = gql`
         estimatedPageCount
       }
     }
+  }
+`;
+
+export const UPDATE_BOOK_COVER = gql`
+  mutation UpdateBookCover($bookId: ID!, $imageUrl: String!) {
+    updateBook(bookId: $bookId, imageUrl: $imageUrl) { id imageUrl }
   }
 `;

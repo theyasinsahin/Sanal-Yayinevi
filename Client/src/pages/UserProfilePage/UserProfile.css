@@ -75,7 +75,7 @@
   margin: 0;
   font-family: var(--font-display);
   font-size: 1.75rem;
-  font-weight: 400;
+  font-weight: var(--font-display-weight);
   line-height: 1.15;
   color: var(--ink);
   overflow-wrap: anywhere;
@@ -189,7 +189,6 @@
   font-size: 0.9rem;
   color: var(--ink-muted);
 }
-.profile-points svg { font-size: 1.05rem; color: var(--accent-strong); }
 .profile-points .compact-number { color: var(--ink); font-weight: 700; }
 
 .profile-goal { display: flex; flex-direction: column; gap: 0.45rem; }
@@ -291,7 +290,7 @@
   border-radius: var(--radius-md);
 }
 .profile-locked svg { font-size: 2rem; color: var(--ink-muted); }
-.profile-locked h2 { margin: 0; font-family: var(--font-display); font-size: 1.3rem; font-weight: 400; color: var(--ink); }
+.profile-locked h2 { margin: 0; font-family: var(--font-display); font-size: 1.3rem; font-weight: var(--font-display-weight); color: var(--ink); }
 .profile-locked p { margin: 0; max-width: 28rem; font-family: var(--font-body); color: var(--ink-muted); }
 
 /* Alıntı grupları (ProfileQuoteGroups) */
@@ -326,7 +325,7 @@
   box-shadow: var(--shadow-xl);
 }
 .follow-dialog-header { display: flex; align-items: center; justify-content: space-between; padding: 1rem 1.25rem; border-bottom: 1px solid var(--rule-strong); }
-.follow-dialog-header h2 { margin: 0; font-family: var(--font-display); font-size: 1.2rem; font-weight: 400; color: var(--ink); }
+.follow-dialog-header h2 { margin: 0; font-family: var(--font-display); font-size: 1.2rem; font-weight: var(--font-display-weight); color: var(--ink); }
 .follow-dialog-close { display: inline-flex; padding: 0.35rem; background: none; border: 0; border-radius: var(--radius-sm); color: var(--ink); cursor: pointer; }
 .follow-dialog-close:hover { background: var(--paper-deep); }
 .follow-dialog-close:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
@@ -375,3 +374,39 @@
 @media (prefers-reduced-motion: reduce) {
   .profile-tab { transition: none; }
 }
+
+.followed-book-unfollow {
+  display: block;
+  width: 100%;
+  margin-top: 0.6rem;
+  min-height: 36px;
+  padding: 0.35rem 0.6rem;
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius-sm);
+  background: var(--paper-raised);
+  color: var(--ink-muted);
+  font-family: var(--font-ui);
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+.followed-book-unfollow:hover { border-color: var(--danger); color: var(--danger); }
+.followed-book-unfollow:focus-visible { outline: 2px solid var(--wine); outline-offset: 2px; }
+@media (max-width: 768px) { .followed-book-unfollow { min-height: 44px; } }
+
+.followed-book-unfollow {
+  display: block;
+  width: 100%;
+  margin-top: 0.6rem;
+  min-height: 36px;
+  padding: 0.35rem 0.6rem;
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius-sm);
+  background: var(--paper-raised);
+  color: var(--ink-muted);
+  font-family: var(--font-ui);
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+.followed-book-unfollow:hover { border-color: var(--danger); color: var(--danger); }
+.followed-book-unfollow:focus-visible { outline: 2px solid var(--wine); outline-offset: 2px; }
+@media (max-width: 768px) { .followed-book-unfollow { min-height: 44px; } }

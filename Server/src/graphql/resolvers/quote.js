@@ -13,6 +13,7 @@ const visibleText = field => async (quote, _, context) => {
 export default {
   Query: {
     getQuotesByBook: (_, { bookId }, { user }) => QuoteService.getQuotesByBook(bookId, user),
+    getBookQuotes: (_, { bookId, limit, offset, sortBy, excludeSpoilers }, { user }) => QuoteService.getBookQuotes(bookId, user, { limit, offset, sortBy, excludeSpoilers }),
     getQuotesByUser: (_, { userId }, { user }) => QuoteService.getQuotesByUser(userId, user),
     getQuotesFeed: (_, { limit, offset, sortBy }) => QuoteService.getQuotesFeed(limit, offset, sortBy),
     searchQuotes: (_, { query, limit, offset }) => QuoteService.searchQuotes(query, limit, offset),

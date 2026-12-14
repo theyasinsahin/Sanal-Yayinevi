@@ -17,6 +17,7 @@ export const GET_COMMENTS_BY_BOOK_ID = gql`
     getCommentsByBookId(bookId: $bookId) {
       id
       content
+      isSpoiler
       date
       parentId
       userId {

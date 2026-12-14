@@ -83,6 +83,9 @@ export const deleteChapter = async (id) => {
   // Sayfa sayısını güncelle
   await updateBookTotalPageCount(chapter.bookId);
 
+  // Bölüm için verilen puan geri alınır: bölüm ekleyip silerek puan toplanamaz.
+  await ScoreService.onChapterDeleted(chapter.authorId, chapter._id);
+
   return { code: 200, message: "Bölüm başarıyla silindi." };
 };
 

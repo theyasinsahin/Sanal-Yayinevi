@@ -13,6 +13,10 @@ export function notificationTarget(notification, user) {
     case 'POINTS_EARNED': return null;
     case 'BOOK_REVIEW': return user?.role === 'ADMIN' ? '/admin/printed-books' : bookId ? `/book-detail/${bookId}` : '/printed-books';
     case 'NEW_CHAPTER': return bookId ? `/book-reader/${bookId}${chapterId ? `?chapter=${chapterId}` : ''}` : null;
+    case 'AUTHOR_NEW_BOOK':
+    case 'AUTHOR_CAMPAIGN': return bookId ? `/book-detail/${bookId}` : null;
+    case 'AUTHOR_NEW_CHAPTER': return bookId ? `/book-reader/${bookId}${chapterId ? `?chapter=${chapterId}` : ''}` : null;
+    case 'AUTHOR_ROOM': return sessionId ? `/sessions/${sessionId}` : null;
     case 'BOOK_LIKED': return bookId ? `/book-detail/${bookId}` : null;
     case 'COMMENT_RECEIVED':
     case 'COMMENT_MENTION': return bookId ? `/book-detail/${bookId}${commentId ? `#comment-${commentId}` : '#comments'}` : null;

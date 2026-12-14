@@ -69,6 +69,9 @@ const Leaderboard = ({ variant = 'page' }) => {
   const entries = data?.getLeaderboard || [];
   const userRank = rankData?.getUserRank;
   const headingId = `leaderboard-title-${variant}`;
+  // The top three stand on the podium (also when fewer than three have points); the list starts at fourth place.
+  const showPodium = !loading && entries.length > 0;
+  const listEntries = showPodium ? entries.slice(3) : entries;
 
   return (
     <section className={`leaderboard leaderboard--${variant}`} aria-labelledby={headingId}>
@@ -96,9 +99,9 @@ const Leaderboard = ({ variant = 'page' }) => {
         ))}
       </div>
 
-      {!loading && entries.length >= 3 && (
+      {showPodium && (
         <ol className="leaderboard-podium" aria-label="İlk üç">
-          {PODIUM_ORDER.map(rank => {
+          {PODIUM_ORDER.filter(rank => entries[rank - 1]).map(rank => {
             const entry = entries[rank - 1];
             return (
               <li key={entry.user?.id} className={`podium-item podium-item--${rank}`}>
@@ -122,11 +125,12 @@ const Leaderboard = ({ variant = 'page' }) => {
         </ol>
       )}
 
-      <ol className="leaderboard-list" aria-busy={loading}>
+      {/* Podyumdaki ilk üç kişi listede tekrar edilmez; liste dördüncüden devam eder. */}
+      <ol className="leaderboard-list" aria-busy={loading} start={showPodium ? 4 : undefined}>
         {loading ? (
           [...Array(10)].map((_, i) => <li key={i} className="leaderboard-skeleton" aria-hidden="true" />)
         ) : (
-          entries.map(entry => {
+          listEntries.map(entry => {
             const isCurrentUser = user?.id === entry.user?.id;
             return (
               <li key={entry.user?.id} className={`leaderboard-row${isCurrentUser ? ' is-me' : ''}${entry.rank <= 3 ? ' is-top' : ''}`}>

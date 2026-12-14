@@ -172,3 +172,31 @@ test('removed accounts do not occupy leaderboard places or inflate active users 
   expect(await scores.getUserRank(reader.id)).toMatchObject({ rank: 1, points: 5 });
   expect(await scores.getUserRank(author.id)).toMatchObject({ rank: null, points: 0 });
 });
+
+test('minute by minute reading points merge into one unread notification until it is read', async () => {
+  const token = await start();
+  for (let sequence = 1; sequence <= 3; sequence++) {
+    await advance(60);
+    await report(token, sequence, 60);
+  }
+  const grouped = await Notification.find({ userId: reader.id, type: 'POINTS_EARNED' });
+  expect(grouped).toHaveLength(1);
+  expect(grouped[0]).toMatchObject({ title: '+3 Puan!', message: 'Toplam 3 dakika okudun, puan kazandın.', isRead: false });
+  expect(grouped[0].meta).toMatchObject({ points: 3, minutes: 3 });
+  expect((await UserScore.findOne({ userId: reader.id })).totalPoints).toBe(3);
+  // After the reader has seen it, the next minute starts a new notification instead of rewriting the old one.
+  await scores.markNotificationsRead(reader.id);
+  await advance(60);
+  await report(token, 4, 60);
+  const all = await Notification.find({ userId: reader.id, type: 'POINTS_EARNED' }).sort({ createdAt: 1 });
+  expect(all.map(item => item.title)).toEqual(['+3 Puan!', '+1 Puan!']);
+  expect(all[0].isRead).toBe(true);
+});
+
+test('other point awards are never merged into the reading notification', async () => {
+  const token = await start();
+  await advance(60); await report(token, 1, 60);
+  await scores.onQuoteCreated(reader.id, 'quote-1');
+  await scores.onQuoteCreated(reader.id, 'quote-2');
+  expect(await Notification.countDocuments({ userId: reader.id, type: 'POINTS_EARNED' })).toBe(3);
+});

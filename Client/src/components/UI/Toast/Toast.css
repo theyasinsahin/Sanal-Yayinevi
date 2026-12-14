@@ -102,9 +102,10 @@
 }
 
 /* Stacking */
-.ui-toast:nth-child(2) { bottom: 5.5rem; }
-.ui-toast:nth-child(3) { bottom: 9rem; }
-.ui-toast:nth-child(4) { bottom: 12.5rem; }
+/* Yığın yalnızca ortak sarmalayıcıda: sayfaya doğrudan konan bir toast, kardeşlerinin sayısı yüzünden yukarı kaymasın. */
+.toast-stack > .ui-toast:nth-child(2) { bottom: 5.5rem; }
+.toast-stack > .ui-toast:nth-child(3) { bottom: 9rem; }
+.toast-stack > .ui-toast:nth-child(4) { bottom: 12.5rem; }
 
 @media (max-width: 640px) {
   .ui-toast { bottom: 1rem; right: 1rem; left: 1rem; min-width: auto; max-width: none; }

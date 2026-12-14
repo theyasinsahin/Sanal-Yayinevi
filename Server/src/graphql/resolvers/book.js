@@ -1,3 +1,4 @@
+import { GraphQLError } from 'graphql';
 import { validateClassification } from '../../services/classificationService.js';
 import { inactiveUserIds } from '../../utils/activeUsers.js';
 import { canViewProfile, sameUser } from '../../utils/profileAccess.js';
@@ -8,6 +9,7 @@ import { getLoaders, selectedFields } from '../loaders.js';
 import { updateDigitalStatus } from '../../services/print/applicationService.js';
 import { onBookPublished } from '../../services/scoreAwards.js';
 import { fundingSummary, isPublishedDigitalBook } from '../../services/bookFundingService.js';
+import { assertBookEditable, isBookEditLocked } from '../../services/bookEditLock.js';
 
 export default {
   Query: {
@@ -53,8 +55,18 @@ export default {
              throw new Error("Yetkiniz yok.");
         }
 
+        await assertBookEditable(book._id);
         // Import edilen Book modeli kullanılıyor
         const { classification, ...metadata } = updates;
+        if (metadata.imageUrl !== undefined && metadata.imageUrl !== null) {
+          // A cover is replaced, never removed: books need one to be listed.
+          let cover;
+          try { cover = new URL(metadata.imageUrl); } catch { cover = null; }
+          const local = cover && ['localhost', '127.0.0.1'].includes(cover.hostname);
+          if (!cover || metadata.imageUrl.length > 500 || !(cover.protocol === 'https:' || (local && cover.protocol === 'http:'))) {
+            throw new GraphQLError('Geçerli bir kapak görseli adresi gerekli.', { extensions: { code: 'BAD_USER_INPUT' } });
+          }
+        } else delete metadata.imageUrl;
         const validated = classification ? await validateClassification(classification, user._id) : {};
         return Book.findByIdAndUpdate(bookId, { $set: { ...metadata, ...validated } }, { new: true, runValidators: true });
     },
@@ -121,6 +133,14 @@ export default {
             return await query.exec();
          } catch (e) { return [] }
     },
+
+    likedByViewer: async (parent, _, context) => {
+      const viewer = context.user?._id || context.user?.id;
+      if (!viewer) return false;
+      return getLoaders(context).viewerLikes.load(`${viewer}:${parent._id || parent.id}`);
+    },
+    // True while a support campaign holds the text fixed; the writing desk then opens read-only.
+    editLocked: async parent => parent.kind === 'PRINTED' ? false : isBookEditLocked(parent._id || parent.id),
 
     commentCount: async (parent, args, context) => {
         try {

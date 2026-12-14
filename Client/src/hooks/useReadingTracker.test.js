@@ -2,7 +2,7 @@ import React from 'react';
 import { act, renderHook } from '@testing-library/react';
 import { useMutation } from '@apollo/client';
 import { useReadingTracker } from './useReadingTracker';
-import { START_READING_SESSION, REPORT_READING_TIME } from '../graphql/mutations/score';
+import { START_READING_SESSION } from '../graphql/mutations/score';
 
 jest.mock('@apollo/client', () => ({ ...jest.requireActual('@apollo/client'), useMutation: jest.fn() }));
 let start, report;

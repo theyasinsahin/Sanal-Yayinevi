@@ -50,9 +50,9 @@
 
 .page-masthead__title {
   font-family: var(--font-display);
-  font-size: var(--fs-display);
+  font-size: calc(var(--fs-display) * 0.85);
   font-weight: 600;
-  line-height: 0.98;
+  line-height: 1.05;
   letter-spacing: 0;
   color: var(--wine);
 }

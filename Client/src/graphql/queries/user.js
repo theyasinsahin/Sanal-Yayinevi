@@ -8,7 +8,7 @@ export const GET_BOOK_VIEWER = gql`
   }
 `;
 
-const PROFILE_BOOK_FIELDS = gql`
+export const PROFILE_BOOK_FIELDS = gql`
   ${WORK_CLASSIFICATION_FIELDS}
   ${BOOK_FUNDING_FIELDS}
   fragment ProfileBookFields on Book {
@@ -32,13 +32,15 @@ export const GET_USER_BY_ID = gql`
     query GetUserById($id:ID!){
         getUserById(id: $id){
           followStatus
+          blockedByMe
           canViewProfile
           canViewLibrary
           canViewFollowList
           canMessage
           isSearchIndexable
           weeklyWritingWords
-          privacySettings { isProfilePublic isLibraryPublic isFollowListPublic allowMessages showInSearchEngines }
+          usernameChangeAvailableAt
+          privacySettings { isProfilePublic isLibraryPublic isFollowListPublic allowMessages showInSearchEngines authorCanSeeReading showFriendHighlights }
           notificationSettings { newFollower mentionInSession mentionInComment bookComment bookLike quoteLike sessionReply }
           authorSettings { copyrightNote weeklyWordGoal preferredGenres }
           id,
@@ -103,3 +105,12 @@ export const GET_ALL_USERS = gql`
   }
 `;
 
+
+// Live username check for registration and profile forms (rate limited on the server).
+export const CHECK_USERNAME_AVAILABILITY = gql`
+  query CheckUsernameAvailability($username: String!, $fullName: String) {
+    checkUsernameAvailability(username: $username, fullName: $fullName) {
+      username available reason suggestions
+    }
+  }
+`;

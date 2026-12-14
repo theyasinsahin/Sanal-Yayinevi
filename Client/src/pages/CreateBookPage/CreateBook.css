@@ -41,6 +41,22 @@
   background: var(--danger-soft);
   color: var(--danger);
 }
+/* Başlık: formun ilk ve en belirgin alanı (tam genişlik, büyük yazı) */
+.create-book-title-field { grid-column: 1 / -1; }
+.create-book-title-field .input-label { font-family: var(--font-display); font-size: 1.1rem; font-weight: 600; color: var(--wine); }
+.create-book-title-field .form-input {
+  min-height: 56px;
+  font-family: var(--font-display);
+  font-size: clamp(1.15rem, 2.4vw, 1.5rem);
+  border: 1.5px solid var(--rule-strong);
+  border-radius: var(--radius-md);
+  background-color: var(--paper-light);
+}
+.create-book-title-field .form-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-ring); }
+.create-book-title-field .has-error .form-input { border-color: var(--danger); background-color: var(--danger-soft); }
+.create-book-required-note { grid-column: 1 / -1; margin: -2rem 0 0; font-size: var(--fs-caption); color: var(--ink-soft); }
+.create-book-required-note span { color: var(--ember-deep); font-weight: 700; }
+@media (max-width: 900px) { .create-book-required-note { margin-top: -1.25rem; } }
 .create-book-errors ul { margin: .5rem 0 0; padding-left: 1.25rem; }
 .create-book-errors button { border: 0; padding: .25rem 0; background: none; color: inherit; text-align: left; text-decoration: underline; cursor: pointer; font: inherit; }
 .create-book-page [data-field] { scroll-margin-top: calc(var(--navbar-height, 80px) + 24px); border-radius: 8px; }

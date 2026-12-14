@@ -454,7 +454,7 @@ export const notifications = [
   { to: 'aylin', type: 'BADGE_EARNED', title: 'Rozet kazandın', message: 'Yazar rozetini kazandın!', icon: '✍️', daysAgo: 9, read: true },
   { to: 'aylin', type: 'POINTS_EARNED', title: 'Puan kazandın', message: 'Bu hafta 120 puan topladın.', icon: '⭐', daysAgo: 4, read: true },
   { to: 'baris', type: 'NEW_CHAPTER', title: 'Yeni bölüm', message: 'Mert Kaya “Kırk Gün Sonra Mars” için yeni bir bölüm ekledi.', icon: '📖', daysAgo: 1, read: false },
-  { to: 'baris', type: 'SESSION_REPLY', title: 'Oturumda yanıt', message: 'Onur Çetin, “Kilitli Oda Problemi” oturumunda yanıt yazdı.', icon: '🪑', daysAgo: 2, read: false },
+  { to: 'baris', type: 'SESSION_REPLY', title: 'Odada yanıt', message: 'Onur Çetin, “Kilitli Oda Problemi” odasında yanıt yazdı.', icon: '🪑', daysAgo: 2, read: false },
   { to: 'baris', type: 'QUOTE_LIKED', title: 'Alıntı beğenildi', message: 'Deniz Acar alıntını beğendi.', icon: '✂️', daysAgo: 3, read: true },
   { to: 'baris', type: 'BADGE_EARNED', title: 'Rozet kazandın', message: 'Kitap Kurdu rozetini kazandın!', icon: '📚', daysAgo: 6, read: true },
   { to: 'selin', type: 'NEW_FOLLOWER', title: 'Yeni takipçi', message: 'Ela Sezer seni takip etmeye başladı.', icon: '👤', daysAgo: 2, read: false },
