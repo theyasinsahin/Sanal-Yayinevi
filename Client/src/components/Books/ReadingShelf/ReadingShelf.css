@@ -1,0 +1,6 @@
+.reading-shelf__count { margin: 0 0 var(--space-3, 1rem); color: var(--ink-muted); font-family: var(--font-ui); font-size: 0.9rem; }
+.reading-shelf__grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); gap: 1.25rem; }
+.reading-shelf__item { min-width: 0; }
+.reading-shelf__meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; margin: 0.5rem 0 0; color: var(--ink-muted); font-family: var(--font-ui); font-size: 0.8rem; }
+.reading-shelf__tag { padding: 0.1rem 0.45rem; border: 1px solid var(--rule-strong); border-radius: var(--radius-sm); color: var(--wine); font-weight: 600; }
+.reading-shelf__pager { display: flex; align-items: center; justify-content: center; gap: 1rem; margin-top: 1.5rem; font-family: var(--font-ui); }

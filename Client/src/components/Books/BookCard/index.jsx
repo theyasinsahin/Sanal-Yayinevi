@@ -1,31 +1,35 @@
 import UserProfileLink from '../../UI/UserProfileLink';
 import CompactNumber from '../../UI/CompactNumber';
-import ClassificationSummary from '../Classification/ClassificationSummary';
 import { bookPath } from '../../../utils/publicPaths';
 import React, { lazy, Suspense, useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { useQuery } from '@apollo/client';
+import { useMutation, useQuery } from '@apollo/client';
 import { 
+  Favorite,
   FavoriteBorder, 
   Pages, 
   Visibility as EyeIcon, 
   Comment as CommentIcon,
   TrendingUp,
-  Star,
   Share,
 } from '@mui/icons-material';
 
 import { GET_BOOK_CARD } from '../../../graphql/queries/book';
+import { LIKE_BOOK_MUTATION } from '../../../graphql/mutations/book';
+import { useRegistration } from '../../../hooks/useRegistration';
 import { getOptimizedImage } from '../../../utils/ImageUtils';
 import { useAuth } from '../../../context/AuthContext';
 
 import { Typography } from '../../UI/Typography';
-import { Badge } from '../../UI/Badge';
-import ReasonBadge from '../../Recommendation/ReasonBadge';
 import PrintedBookCard from '../PrintedBookCard';
+import ReasonBadge from '../../Recommendation/ReasonBadge';
 
 import './BookCard.css';
 import BookFundingProgress from './BookFundingProgress';
+import { cardCategory } from './cardCategory';
+import { bookStatusStamp, estimatedReadMinutes, isPopularBook } from '../../../utils/bookStatus';
+
+const EXCERPT_LENGTH = 120;
 
 // Share dialogs are downloaded only after the visitor opens them.
 const ShareModal = lazy(() => import('../../Messaging/ShareModal'));
@@ -37,6 +41,9 @@ const BookCard = ({ book: bookProp, bookId, skeleton, reason }) => {
   const { user } = useAuth();
   const [shareOpen, setShareOpen] = useState(false);
   const [messageOpen, setMessageOpen] = useState(false);
+  const [likeError, setLikeError] = useState(false);
+  const requestRegistration = useRegistration();
+  const [likeBook, { loading: liking }] = useMutation(LIKE_BOOK_MUTATION);
 
   const { data: bookData, loading: bookLoading, error: bookError } = useQuery(GET_BOOK_CARD, {
     variables: { id: bookId },
@@ -73,12 +80,30 @@ const BookCard = ({ book: bookProp, bookId, skeleton, reason }) => {
   const finalCoverImage  = imageUrl
     ? getOptimizedImage(imageUrl, 300, 450)
     : '/images/book-placeholder.svg';
-  const estimatedReadTime = pageCount ? Math.ceil(pageCount / 3) : 0;
-  const isTrending        = stats?.views > 1000;
+  const category = cardCategory(book);
+  const readMinutes = estimatedReadMinutes(pageCount);
+  const statusStamp = bookStatusStamp(status);
+  const popular = isPopularBook(book);
+  const excerpt = description && (description.length > EXCERPT_LENGTH ? `${description.substring(0, EXCERPT_LENGTH)}...` : description);
 
   const handleBookClick = () => navigate(bookPath(book), {
     state: { catalogReturn: ['/feed', '/printed-books'].includes(location.pathname) ? location.pathname + location.search : undefined },
   });
+
+  // The heart likes the book without opening it. Guests are sent to sign up and come back to the book.
+  const handleLikeClick = async event => {
+    event.stopPropagation();
+    if (!user) { requestRegistration({ action: 'like', bookId: id, returnTo: bookPath(book) }); return; }
+    const liked = book.likedByViewer === true;
+    const likes = stats?.likes || 0;
+    setLikeError(false);
+    try {
+      await likeBook({
+        variables: { bookId: id },
+        optimisticResponse: { likeBook: { __typename: 'Book', id, publicPath: book.publicPath || null, likedBy: null, likedByViewer: !liked, stats: { __typename: 'BookStats', likes: Math.max(0, likes + (liked ? -1 : 1)), views: stats?.views || 0 } } },
+      });
+    } catch { setLikeError(true); }
+  };
 
   const handleShareClick = (e) => {
     e.stopPropagation(); // kartın navigate'ini tetikleme
@@ -87,7 +112,8 @@ const BookCard = ({ book: bookProp, bookId, skeleton, reason }) => {
 
   return (
     <>
-      <div className="book-card" onClick={handleBookClick}>
+      <div className="book-card open-book-shell" onClick={handleBookClick}>
+        <button type="button" className="book-card-open" aria-label={`Kitabı aç: ${title}`} onClick={event => { event.stopPropagation(); handleBookClick(); }} />
 
         <div className="card-media">
           <img
@@ -99,64 +125,43 @@ const BookCard = ({ book: bookProp, bookId, skeleton, reason }) => {
             onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = '/images/book-placeholder.svg'; }}
           />
 
-          <div className="meta-overlay">
-            {pageCount && (
-              <Badge variant="neutral" className="shadow-sm">
-                <Pages style={{ fontSize: 12 }} />
-                {pageCount}s.
-              </Badge>
-            )}
-            {isTrending && (
-              <Badge variant="warning" className="shadow-sm badge-glow">
-                <TrendingUp style={{ fontSize: 12 }} />
-                Popüler
-              </Badge>
-            )}
-          </div>
-
-          {status === 'FUNDING' && (
-            <div className="status-badge funding">
-              <Star style={{ fontSize: 14 }} />
-              <span>Basım bilgileri</span>
-            </div>
-          )}
-          {status === 'PUBLISHED' && (
-            <div className="status-badge published">Yayımlandı</div>
-          )}
         </div>
 
         <div className="card-content">
-          <ClassificationSummary book={book} compact />
-          <Typography variant="h6" weight="bold" className="book-title" title={title}>
-            {title}
-          </Typography>
-
-          {reason && (
-            <div style={{ marginBottom: '4px' }}>
-              <ReasonBadge reason={reason} />
-            </div>
-          )}
-
-          <div className="book-author">
-            <Typography variant="caption" color="muted">Yazar:</Typography>
-            <Typography variant="caption" weight="medium" color="primary">
-              <UserProfileLink user={author}>{displayAuthor}</UserProfileLink>
+          {/* Sağ sayfa: künye, destek ve sayaçlar. Sayfa içerik kadar uzar, hiçbir bilgi kırpılmaz. */}
+          <div className="card-body">
+            {category && <span className="book-category">{category}</span>}
+            <Typography variant="h6" weight="bold" className="book-title" title={title}>
+              {title}
             </Typography>
-          </div>
 
-          <Typography variant="body" color="muted" className="book-excerpt">
-            {description
-              ? description.length > 120 ? description.substring(0, 120) + '...' : description
-              : 'Henüz açıklama eklenmemiş.'}
-          </Typography>
+            {reason && <div className="book-card-reason"><ReasonBadge reason={reason} /></div>}
 
-          {estimatedReadTime > 0 && (
-            <div className="reading-time">
-              <Typography variant="caption" color="muted">
-                ~{estimatedReadTime} dk okuma
+            <div className="book-author">
+              <Typography variant="caption" color="muted">Yazar:</Typography>
+              <Typography variant="caption" weight="medium" color="primary">
+                <UserProfileLink user={author}>{displayAuthor}</UserProfileLink>
               </Typography>
             </div>
-          )}
+
+            {pageCount > 0 && (
+              <p className="book-meta">
+                <Pages aria-hidden="true" />
+                <span>{pageCount} sayfa</span>
+                <span className="book-meta-sep" aria-hidden="true">·</span>
+                <span>~{readMinutes} dk okuma</span>
+              </p>
+            )}
+
+            {(statusStamp || popular) && (
+              <div className="book-stamps">
+                {statusStamp && <span className="stamp book-status-stamp">{statusStamp}</span>}
+                {popular && <span className="stamp book-popular-stamp"><TrendingUp aria-hidden="true" />Popüler</span>}
+              </div>
+            )}
+
+            {excerpt && <p className="book-excerpt">{excerpt}</p>}
+          </div>
 
           <BookFundingProgress funding={book.fundingSummary} />
 
@@ -169,10 +174,17 @@ const BookCard = ({ book: bookProp, bookId, skeleton, reason }) => {
               <CommentIcon className="stat-icon" />
               <CompactNumber value={commentCount} label="yorum" />
             </div>
-            <div className="stat-item" title="Beğeniler">
+            {status !== 'DRAFT' ? <button type="button" className={`stat-item book-card-like-btn${book.likedByViewer ? ' is-liked' : ''}`}
+              aria-pressed={book.likedByViewer === true} disabled={liking}
+              aria-label={`${title} kitabını ${book.likedByViewer ? 'beğenmekten vazgeç' : 'beğen'}`}
+              title={likeError ? 'Beğeni kaydedilemedi, tekrar deneyin' : book.likedByViewer ? 'Beğendin' : 'Beğen'}
+              onClick={handleLikeClick}>
+              {book.likedByViewer ? <Favorite className="stat-icon" /> : <FavoriteBorder className="stat-icon" />}
+              <CompactNumber value={stats?.likes} label="beğeni" />
+            </button> : <div className="stat-item" title="Beğeniler">
               <FavoriteBorder className="stat-icon" />
               <CompactNumber value={stats?.likes} label="beğeni" />
-            </div>
+            </div>}
 
             {/* Sosyal paylaşım ve mevcut Betik mesajlaşması */}
             {(status !== 'DRAFT' || user) && (

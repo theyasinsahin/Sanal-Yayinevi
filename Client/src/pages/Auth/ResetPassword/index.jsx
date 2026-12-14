@@ -8,11 +8,12 @@ import { MainLayout } from '../../../components/Layout/MainLayout';
 import { Container } from '../../../components/UI/Container';
 import { Typography } from '../../../components/UI/Typography';
 import { Button } from '../../../components/UI/Button';
-import { Input } from '../../../components/UI/Input';
+import { PasswordInput } from '../../../components/UI/PasswordInput';
 import '../AuthPages.css';
 
 import PasswordStrengthIndicator from '../../../components/UI/PasswordStrengthIndicator';
 import { validatePassword } from '../../../utils/PasswordValidation';
+import AuthQuotePanel from '../../../components/Auth/AuthQuotePanel';
 
 const ResetPasswordPage = () => {
   const { token } = useParams();
@@ -51,8 +52,9 @@ const ResetPasswordPage = () => {
   return (
     <MainLayout>
       <div className="auth-page-wrapper">
-        <Container maxWidth="lg">
-          <div className="auth-card">
+        <Container maxWidth="6xl" className="auth-stage open-book-shell">
+          <AuthQuotePanel variant="reset" />
+          <div className="auth-card ruled-paper">
             <div className="auth-header">
               <Typography variant="h3" weight="bold" className="text-center mb-2">
                 Yeni Şifre Belirle
@@ -72,10 +74,9 @@ const ResetPasswordPage = () => {
                     <Typography variant="small" color="danger">{error}</Typography>
                   </div>
                 )}
-                <Input
+                <PasswordInput
                   label="Yeni Şifre"
                   name="newPassword"
-                  type="password"
                   placeholder="••••••••"
                   value={newPassword}
                   onChange={(e) => setNewPassword(e.target.value)}
@@ -83,10 +84,9 @@ const ResetPasswordPage = () => {
                   required
                   disabled={loading}
                 />
-                <Input
+                <PasswordInput
                   label="Şifre Tekrar"
                   name="confirm"
-                  type="password"
                   placeholder="••••••••"
                   value={confirm}
                   onChange={(e) => setConfirm(e.target.value)}

@@ -51,8 +51,8 @@ export default function AdminSessionAccess() {
     skipPollAttempt: () => document.visibilityState === 'hidden',
   });
   const result = data?.sessionAccessRequests;
-  return <AdminLayout title="Oturum İzinleri">
-    <p>Oturum oluşturma ücretsizdir. Başvuruları inceleyin; onay verdiğiniz kullanıcılar oturum açabilir. Verilmiş bir izni kaldırmak mevcut oturumları kapatmaz.</p>
+  return <AdminLayout title="Oda İzinleri">
+    <p>Oda açmak ücretsizdir. Başvuruları inceleyin; onay verdiğiniz kullanıcılar oda açabilir. Verilmiş bir izni kaldırmak mevcut odaları kapatmaz.</p>
     <div className="printed-actions">
       <label>Başvuru durumu <select value={status} onChange={event => { setStatus(event.target.value); setPage(1); }}>
         <option value="PENDING">Onay bekleyenler</option><option value="APPROVED">İzin verilenler</option><option value="REJECTED">Reddedilen / izni kaldırılanlar</option>

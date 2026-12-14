@@ -8,7 +8,10 @@ const updateOne = jest.fn().mockResolvedValue({ modifiedCount: 1 });
 const updateVerification = jest.fn().mockResolvedValue({ modifiedCount: 1 });
 const deleteVerification = jest.fn().mockResolvedValue({ deletedCount: 1 });
 jest.unstable_mockModule('../src/config/smtp.js', () => ({ default: { sendMail } }));
-jest.unstable_mockModule('../src/models/user.js', () => ({ default: { findOne, updateOne } }));
+// Username availability reads users and held names; both are empty here.
+const emptyFind = () => ({ select: () => ({ lean: async () => [] }) });
+jest.unstable_mockModule('../src/models/user.js', () => ({ default: { findOne, updateOne, find: emptyFind } }));
+jest.unstable_mockModule('../src/models/usernameHold.js', () => ({ default: { find: emptyFind } }));
 jest.unstable_mockModule('../src/models/verification.js', () => ({ default: { findOneAndUpdate, updateOne: updateVerification, deleteOne: deleteVerification } }));
 jest.unstable_mockModule('../src/services/bookService.js', () => ({}));
 jest.unstable_mockModule('../src/services/sessionService.js', () => ({}));

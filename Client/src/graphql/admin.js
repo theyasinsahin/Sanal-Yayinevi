@@ -22,6 +22,12 @@ export const SAVE_ADMIN_RECORD = gql`
     saveAdminRecord(resource: $resource, id: $id, revision: $revision, changes: $changes, reason: $reason) { id title revision values }
   }
 `;
+export const GET_ADMIN_NETWORK_DIAGNOSTICS = gql`
+  query GetAdminNetworkDiagnostics {
+    getAdminNetworkDiagnostics { clientIp socketAddress forwardedFor trustMode trustedHops candidates { hops ip } }
+  }
+`;
+
 export const GET_ADMIN_OVERVIEW = gql`
   query GetAdminOverview {
     getAdminOverview {

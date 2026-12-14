@@ -9,6 +9,8 @@ const CommentSchema = new mongoose.Schema({
   likedBy: [{ type: mongoose.Schema.Types.ObjectId, ref: 'User' }],
   replies: { type: [mongoose.Schema.Types.Mixed], default: [] },
   parentId: { type: mongoose.Schema.Types.ObjectId, ref: 'Comment', default: null },
+  // Readers see a "show" button instead of the text until they choose to read it.
+  isSpoiler: { type: Boolean, default: false },
 
   // ── Soft-delete ──────────────────────────────────────────────────
   adminArchiveId: { type: mongoose.Schema.Types.ObjectId, ref: 'AdminAudit' },

@@ -1,3 +1,4 @@
+import { StarDisplay, formatRating } from '../../UI/StarRating';
 import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useMutation, useQuery } from '@apollo/client';
@@ -33,14 +34,14 @@ export default function PrintedReadingLibrary({ userId }) {
     {failure && <p role="alert">{failure}</p>}
     {shelf && !shelf.canView && <p>Bu kullanıcının kitaplığı gizli.</p>}
     {shelf?.canView && <>
-      <p>{shelf.total} basılı kitap okundu.</p>
-      {shelf.total === 0 && <p>{own ? 'Henüz okuduğunuz bir basılı kitap eklemediniz. Kitap detayından puan vererek kitaplığınıza ekleyebilirsiniz.' : 'Henüz okunan bir basılı kitap eklenmemiş.'} {own && <Link to="/printed-books" className="ui-text-link">Basılı kitapları keşfet</Link>}</p>}
+      {shelf.total > 0 && <p>{shelf.total} basılı kitap okundu.</p>}
+      {shelf.total === 0 && <p>{own ? 'Henüz okuduğun bir basılı kitabı okundu olarak işaretlemedin. Bir basılı kitabın sayfasında puan vererek buraya ekleyebilirsin.' : 'Okundu olarak işaretlenmiş bir basılı kitap yok.'} {own && <Link to="/printed-books" className="ui-text-link">Basılı kitapları keşfet</Link>}</p>}
       <div className="printed-reading-grid">{shelf.items.map(item => <article className="printed-reading-card" key={item.id}>
         <div className="printed-reading-book">
           {item.book.imageUrl && <img src={item.book.imageUrl} alt={`${item.book.title} kapağı`} loading="lazy" />}
           <div><h3><Link to={bookPath(item.book)} className="ui-text-link">{item.book.title}</Link></h3><p>{item.book.printedAuthor}</p><small>{item.book.publisher}</small></div>
         </div>
-        <p className="printed-reading-stars" aria-label={`${item.rating} / 5 puan`}><span aria-hidden="true">{'★'.repeat(item.rating)}{'☆'.repeat(5 - item.rating)}</span> · {item.rating} / 5</p>
+        <p className="printed-reading-stars"><StarDisplay value={item.rating} /> · {formatRating(item.rating)} / 5</p>
         <p className="printed-reading-review">{item.review || 'Bu kitap için henüz yorum yazılmamış.'}</p>
         <small>Okundu olarak eklendi: {new Date(item.readAt).toLocaleDateString('tr-TR')}</small>
         {own && <div className="printed-reading-actions"><Link to={bookPath(item.book)} className="ui-text-link">Değerlendirmeyi düzenle</Link><Button variant="ghost" onClick={() => discard(item.book.id)} disabled={Boolean(removingId)}>Kitaplığımdan kaldır</Button></div>}

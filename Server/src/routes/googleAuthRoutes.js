@@ -13,9 +13,30 @@
 import express from 'express';
 import * as UserService from '../services/userService.js';
 import { timingSafeEqual } from 'node:crypto';
+import { isIP } from 'node:net';
 import { consumeRate } from '../security/rateLimit.js';
 
 const router = express.Router();
+
+// Only these codes may reach the login page; anything else stays the generic failure.
+const REPORTED_FAILURES = new Set(['account_deleted', 'google_use_password']);
+const failureCode = error => {
+  if (error?.extensions?.code === 'RATE_LIMITED') return 'google_rate_limited';
+  return REPORTED_FAILURES.has(error?.googleCode) ? error.googleCode : 'google_auth_failed';
+};
+
+// A cookie is deleted only with the Domain and Path it was set with, so a stale g_csrf_token set on a parent
+// domain would survive a plain clearCookie and block every later attempt. Expire the host-only cookie and each
+// parent-domain variant (never the bare public suffix).
+export function expireCsrfCookies(req, res) {
+  res.clearCookie('g_csrf_token', { path: '/' });
+  const host = String(req.hostname || '').toLowerCase();
+  if (!host || host === 'localhost' || isIP(host)) return;
+  const labels = host.split('.');
+  for (let index = 0; index < labels.length - 1; index += 1) {
+    res.clearCookie('g_csrf_token', { path: '/', domain: labels.slice(index).join('.') });
+  }
+}
 
 router.post('/callback', async (req, res) => {
   res.set({ 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer' });
@@ -34,7 +55,7 @@ router.post('/callback', async (req, res) => {
       && Buffer.byteLength(cookies[0]) === Buffer.byteLength(csrf)
       && timingSafeEqual(Buffer.from(cookies[0]), Buffer.from(csrf));
     if (!csrfValid) {
-      res.clearCookie('g_csrf_token', { path: '/' });
+      expireCsrfCookies(req, res);
       return res.redirect(`${clientUrl}/login?error=google_csrf_failed`);
     }
     if (typeof credential !== 'string' || credential.length > 8192) return res.status(400).json({ error: 'BAD_REQUEST' });
@@ -59,7 +80,7 @@ router.post('/callback', async (req, res) => {
     return res.redirect(`${clientUrl}/auth/callback#token=${encodeURIComponent(token)}&user=${encodedUser}&nonce=${encodeURIComponent(loginNonce)}&newAccount=${isNewAccount === true}`);
   } catch (err) {
     console.error('GOOGLE_CALLBACK_FAILED');
-    return res.redirect(`${clientUrl}/login?error=google_auth_failed`);
+    return res.redirect(`${clientUrl}/login?error=${failureCode(err)}`);
   }
 });
 

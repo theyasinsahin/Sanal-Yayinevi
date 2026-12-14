@@ -5,7 +5,7 @@ import { InMemoryCache } from '@apollo/client';
 import { GET_BOOK_FEED } from '../graphql/queries/book';
 import { useBookFeed } from './useBookFeed';
 
-const card = id => ({ __typename: 'Book', format: null, genres: [], classificationTags: [], narrativeFeatures: [], targetAudience: null, contentWarnings: [], classificationStatus: 'NEEDS_REVIEW', id, publicPath: `/kitap/${id}`, title: id, description: '', imageUrl: '', pageCount: 0,
+const card = id => ({ __typename: 'Book', format: null, genres: [], classificationTags: [], narrativeFeatures: [], targetAudience: null, contentWarnings: [], classificationStatus: 'NEEDS_REVIEW', likedByViewer: false, id, publicPath: `/kitap/${id}`, title: id, description: '', imageUrl: '', pageCount: 0,
   publishDate: null, status: 'WRITING', kind: 'DIGITAL', printedAuthor: null, publisher: null,
   publicationYear: null, isbn: null, author: null, classification: null, stats: { __typename: 'BookStats', views: 0, likes: 0 },
   commentCount: 0, currentFunding: 0, fundingTarget: 0, backerCount: 0, fundingSummary: null });

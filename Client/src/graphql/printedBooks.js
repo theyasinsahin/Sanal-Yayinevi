@@ -16,8 +16,8 @@ export const PRINTED_BOOK_FIELDS = gql`
 `;
 export const GET_PRINTED_BOOKS = gql`
   ${WORK_CLASSIFICATION_FIELDS}
-  query GetPrintedBooks($page: Int, $search: String, $classification: ClassificationFilter) {
-    getPrintedBooks(page: $page, search: $search, classification: $classification) {
+  query GetPrintedBooks($page: Int, $search: String, $classification: ClassificationFilter, $pageSize: Int) {
+    getPrintedBooks(page: $page, search: $search, classification: $classification, pageSize: $pageSize) {
       total page totalPages
       books { ...WorkClassificationFields publicPath id title printedAuthor publisher publicationYear isbn imageUrl pageCount description }
     }

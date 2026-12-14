@@ -9,7 +9,7 @@ import RegisterPage from '../pages/Auth/Register';
 jest.mock('../context/AuthContext', () => ({ useAuth: () => ({ login: jest.fn(), user: null }) }));
 jest.mock('../components/Layout/MainLayout', () => ({ MainLayout: ({ children }) => <main>{children}</main> }));
 jest.mock('@mui/icons-material', () => Object.fromEntries(
-  ['Email', 'Lock', 'Login', 'Person', 'HowToReg', 'AlternateEmail', 'VpnKey', 'CheckCircle', 'Cancel'].map(name => [name, () => null]),
+  ['Email', 'Lock', 'Login', 'Person', 'HowToReg', 'AlternateEmail', 'VpnKey', 'CheckCircle', 'Cancel', 'Visibility', 'VisibilityOff'].map(name => [name, () => null]),
 ));
 jest.mock('@react-oauth/google', () => ({ GoogleLogin: ({ login_uri }) => <button data-testid="google-login" data-login-uri={login_uri}>Google</button> }));
 
@@ -52,7 +52,7 @@ test.each([undefined, 'https://sanal-yayinevi.onrender.com/auth/google/callback'
   });
 });
 
-test.each(['http://localhost:3000', 'capacitor://localhost', 'null', 'https://vercel.app.example.test'])('other runtimes retain their explicit callback (%s)', origin => {
+test.each(['http://localhost:3000', 'app://localhost', 'null', 'https://vercel.app.example.test'])('other runtimes retain their explicit callback (%s)', origin => {
   const explicit = 'https://custom.example.test/auth/google/callback';
   expect(createApiConfig('http://localhost:5000', undefined, explicit, origin).GOOGLE_LOGIN_URI).toBe(explicit);
 });

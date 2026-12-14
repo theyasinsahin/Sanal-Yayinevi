@@ -1,0 +1,15 @@
+.confirm-dialog-backdrop {
+  position: fixed; inset: 0; z-index: 1300;
+  display: flex; align-items: center; justify-content: center; padding: 1rem;
+  background: color-mix(in srgb, var(--ink-strong) 55%, transparent);
+}
+.confirm-dialog {
+  width: min(28rem, 100%); padding: 1.25rem 1.35rem 1.1rem;
+  border: 1px solid var(--paper-edge); border-top: 3px solid var(--accent); border-radius: var(--radius-md);
+  background: var(--paper-raised); box-shadow: var(--shadow-lg);
+}
+.confirm-dialog--danger { border-top-color: var(--danger); }
+.confirm-dialog h2 { margin: 0 0 0.5rem; font-family: var(--font-display); font-size: 1.25rem; color: var(--ink-strong); }
+.confirm-dialog p { margin: 0 0 1.1rem; line-height: 1.55; color: var(--ink); }
+.confirm-dialog__actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0.5rem; }
+@media (max-width: 420px) { .confirm-dialog__actions > * { flex: 1; } }

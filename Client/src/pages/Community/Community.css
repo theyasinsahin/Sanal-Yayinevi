@@ -1,28 +1,101 @@
 .community-page { max-width: 1120px; margin: 0 auto; padding: calc(var(--navbar-height) + 3rem) 1.5rem 5rem; min-height: 65vh; }
 .community-page header { max-width: 760px; margin-bottom: 3rem; }
-.community-page h1 { font-size: clamp(2rem, 5vw, 3.5rem); line-height: 1.25; margin: .75rem 0 1.5rem; }
+.community-page h1 { font-size: clamp(1.8rem, 4vw, 2.6rem); line-height: 1.25; margin: .75rem 0 1.5rem; }
 .community-page h2 { font-size: 1.4rem; margin-bottom: .75rem; }
 .community-page p { margin-bottom: 1rem; overflow-wrap: anywhere; }
-.community-eyebrow { font-family: var(--font-sans); text-transform: uppercase; letter-spacing: .15em; color: var(--text-muted); }
+.community-eyebrow { font-family: var(--font-ui); text-transform: uppercase; letter-spacing: .15em; color: var(--ink-soft); }
 .community-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); gap: 1.5rem; }
-.community-card, .community-empty, .community-document section, .community-contact { background: var(--bg-surface); border: var(--border-medium); border-radius: var(--radius-lg); padding: 2rem; box-shadow: var(--shadow-paper); }
-.community-card { color: var(--text-main); text-decoration: none; overflow: hidden; }
+.community-card, .community-empty, .community-document section, .community-contact { background: var(--paper-light); border: var(--border-medium); border-radius: var(--radius-lg); padding: 2rem; box-shadow: var(--shadow-paper); }
+.community-card { color: var(--ink); text-decoration: none; overflow: hidden; }
 .community-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-lg); }
-.community-avatar { width: 72px; height: 72px; border-radius: 50%; object-fit: cover; background: var(--bg-elevated); margin-bottom: 1rem; }
+.community-avatar { width: 72px; height: 72px; border-radius: 50%; object-fit: cover; background: var(--paper-deep); margin-bottom: 1rem; }
 .community-bio { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 .community-empty { text-align: center; padding: 3rem 1.5rem; }
-.community-empty > svg { font-size: 4rem; margin-bottom: 1.5rem; color: var(--text-muted); }
+.community-empty > svg { font-size: 4rem; margin-bottom: 1.5rem; color: var(--ink-soft); }
 .community-cta, .community-pagination { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; margin-top: 2rem; }
-.community-cta a { display: inline-block; background: var(--primary); color: var(--bg-surface); padding: .8rem 1.3rem; border-radius: var(--radius-md); text-decoration: none; }
+.community-cta a { display: inline-block; background: var(--ember); color: var(--paper-light); padding: .8rem 1.3rem; border-radius: var(--radius-md); text-decoration: none; }
 .community-document { max-width: 820px; }
 .community-document section { margin: 1.5rem 0; scroll-margin-top: 100px; }
 .community-document nav { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; }
 .community-contact { display: grid; grid-template-columns: 2fr 1fr; gap: 3rem; }
 .community-form { display: grid; gap: 1.25rem; }
 .community-form label { display: grid; gap: .4rem; }
-.community-form input, .community-form textarea { width: 100%; padding: .8rem; color: var(--text-main); background: var(--bg-app); border: var(--border-medium); border-radius: var(--radius-sm); font: inherit; }
+.community-form input, .community-form textarea { width: 100%; padding: .8rem; color: var(--ink); background: var(--paper); border: var(--border-medium); border-radius: var(--radius-sm); font: inherit; }
 .community-form textarea { min-height: 180px; resize: vertical; }
-.community-page :focus-visible, .footer :focus-visible { outline: 3px solid var(--text-main); outline-offset: 4px; }
+.community-page :focus-visible { outline: 2px solid var(--ember-deep); outline-offset: 4px; }
 .newsletter-consent { font-size: .85rem; line-height: 1.6; }
 @media (max-width: 640px) { .community-contact { grid-template-columns: 1fr; padding: 1.25rem; gap: 2rem; } .community-page { padding-left: 1rem; padding-right: 1rem; } }
 @media (prefers-reduced-motion: reduce) { .community-card:hover { transform: none; } }
+
+/* Tasarım katmanı: topluluk sayfaları dergi içeriği gibi */
+.community-page header { position: relative; padding-bottom: 1.5rem; }
+.community-page header::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 4px; border-top: 1px solid var(--wine); border-bottom: 1px solid var(--rule); }
+.community-page h1 { font-size: clamp(2rem, 4.5vw, 3rem); line-height: 1; letter-spacing: -0.035em; }
+.community-eyebrow { font-family: var(--font-ui); font-size: var(--fs-caption); font-weight: 600; letter-spacing: var(--tracking-eyebrow); color: var(--ember-deep); }
+.community-page header p:not(.community-eyebrow) { font-family: var(--font-display); font-size: var(--fs-lead); font-style: italic; color: var(--ink); }
+.community-card, .community-empty, .community-document section, .community-contact { border: 1px solid var(--rule); border-radius: var(--radius-lg); background: var(--paper-light); box-shadow: var(--shadow-sm); }
+.community-card { border-top: 3px solid var(--ember); border-radius: 0 0 var(--radius-lg) var(--radius-lg); transition: transform var(--dur-base) var(--ease-cinema), box-shadow var(--dur-base) var(--ease-out); }
+.community-card h2 { color: var(--wine); }
+.community-avatar { box-shadow: 0 0 0 2px var(--paper-light), 0 0 0 3px var(--wine); }
+.community-cta a { border-radius: var(--radius-full); background: var(--ember); color: var(--on-ember); font-weight: 600; }
+.community-cta a:hover { background: var(--ember-deep); color: var(--on-ember); }
+.community-document section h2 { font-size: var(--fs-h3); }
+.community-document nav a { font-weight: 600; }
+.community-form input, .community-form textarea { border: 1px solid var(--rule-strong); border-radius: var(--radius-md); background: var(--paper-light); }
+.community-form input:focus, .community-form textarea:focus { outline: none; border-color: var(--ember-deep); box-shadow: 0 0 0 3px var(--ember-focus); }
+
+/* ── Okuma salonu panosu: iğnelenmiş notlar (yalnızca sunum) ──
+   Raptiye kartın dışına taştığı için kart kırpmaz (biyografi kendi satır sınırını tutar).
+   Hukuki metinler döndürülmez; taslak uyarısı belirgin kalır. */
+.community-page h1, .community-page h2 { font-family: var(--font-display); letter-spacing: 0; }
+/* "Topluluğumuzdaki" gibi uzun tek kelimeler dar ekranda satıra sığsın */
+.community-page h1 { font-size: clamp(1.6rem, 6vw, 3rem); line-height: 1.05; overflow-wrap: break-word; }
+.community-page header::after { border-top-color: var(--ink); border-bottom-color: var(--paper-edge); }
+.community-eyebrow { color: var(--accent-strong); }
+.community-grid { gap: 2rem 1.75rem; padding: 1.5rem; background: var(--paper-deep); border: 1px solid var(--paper-edge); box-shadow: var(--shadow-inset); }
+.community-card {
+  position: relative;
+  overflow: visible;
+  border: 1px solid var(--paper-edge); border-top: 1px solid var(--paper-edge); border-radius: var(--radius-sm);
+  background-color: var(--paper-raised);
+  background-image: repeating-linear-gradient(to bottom, transparent 0 1.75rem, var(--ruled-line) 1.75rem calc(1.75rem + 1px));
+  background-position: 0 5.5rem;
+  box-shadow: var(--shadow-paper);
+  --tilt: -0.7deg;
+  transform: rotate(var(--tilt));
+}
+.community-grid > .community-card:nth-child(3n+2) { --tilt: 0.8deg; }
+.community-grid > .community-card:nth-child(3n) { --tilt: -0.2deg; }
+/* Yalnızca bağlantı olan kartlar (yazarlar) kalkar; Hakkında notları yerinde kalır */
+.community-card:hover { transform: rotate(var(--tilt)); box-shadow: var(--shadow-paper); }
+a.community-card:hover, a.community-card:focus-visible { transform: translateY(-3px); box-shadow: var(--shadow-lg); }
+.community-card::before {
+  content: ""; position: absolute; top: -7px; left: 50%; width: 14px; height: 14px; margin-left: -7px;
+  border-radius: 50%; background: var(--accent); box-shadow: 0 2px 3px var(--ink-shadow);
+}
+.community-card h2 { color: var(--ink); }
+.community-avatar { border-radius: var(--radius-sm); box-shadow: 0 0 0 4px var(--paper), var(--shadow-md); transform: rotate(-3deg); }
+.community-bio { font-family: var(--font-body); font-style: italic; }
+.community-cta a { border-radius: var(--radius-sm); background: transparent; color: var(--accent-strong); border: 2px solid var(--accent-strong); text-transform: uppercase; letter-spacing: 0.14em; font-family: var(--font-ui); }
+.community-cta a:hover { background: var(--accent-soft); color: var(--accent-strong); }
+
+/* Hukuki metinler: düz, okunaklı sayfalar ve taslak damgası */
+.community-document section { border-left: 3px solid var(--accent-soft); transform: none; }
+.community-draft-stamp { margin: 0 0 1rem; transform: none; }
+.community-document .ui-notice--warning { border: 2px dashed currentColor; font-weight: 600; }
+
+.community-form input, .community-form textarea { border: 0; border-bottom: 1px solid var(--ink-muted); border-radius: 0; background: transparent; }
+.community-form input:focus, .community-form textarea:focus { border-bottom-color: var(--accent); box-shadow: 0 2px 0 var(--accent-ring); }
+@media (max-width: 640px) {
+  .community-grid { padding: 1rem; }
+  .community-grid > .community-card:nth-child(n) { --tilt: 0deg; }
+  .community-avatar { transform: none; }
+  .community-document section { padding: 1.25rem 1rem; }
+}
+@media (prefers-reduced-motion: reduce) { a.community-card:hover, a.community-card:focus-visible { transform: rotate(var(--tilt)); } }
+
+.community-suggest { margin-top: 3rem; padding-top: 2rem; border-top: 1px solid var(--rule); scroll-margin-top: 5rem; }
+.community-suggest h2 { margin: 0 0 0.5rem; }
+.community-suggest > p { margin: 0 0 1.25rem; color: var(--ink-muted); }
+.community-suggest select { width: 100%; padding: 0.8rem; border: 1px solid var(--rule-strong); border-radius: var(--radius-md); background: var(--paper-light); color: var(--ink); font: inherit; }
+.community-suggest textarea { min-height: 140px; }

@@ -29,6 +29,7 @@ export const classificationSeed = {
     ['kisisel-gelisim', 'Kişisel Gelişim'], ['saglik', 'Sağlık'], ['spor', 'Spor'], ['gezi', 'Gezi'],
     ['yemek-gastronomi', 'Yemek ve Gastronomi'], ['sanat', 'Sanat'], ['doga-cevre', 'Doğa ve Çevre'],
     ['el-sanatlari', 'El Sanatları'], ['kultur', 'Kültür'], ['arastirma-inceleme', 'Araştırma ve İnceleme'],
+    ['tarif', 'Tarif'],
   ],
   FEATURE: [
     ['seri-kurgu', 'Seri Kurgu'], ['alternatif-evren', 'Alternatif Evren'],
@@ -55,10 +56,18 @@ export const classificationSeed = {
     ['okura-hitap', 'Okura Hitap'], ['sesli-ogeler', 'Sesli Öğeler'],
     ['hareketli-sayfalar', 'Hareketli Sayfalar'], ['isikli-ogeler', 'Işıklı Öğeler'],
   ],
-  AUDIENCE: [['cocuk', 'Çocuk'], ['genc', 'Genç'], ['yetiskin', 'Yetişkin'], ['genel-okur', 'Genel Okur']],
+  // One value per book. The slug `genel-okur` is kept so books already marked with it now read "Herkes".
+  AUDIENCE: [['cocuk', 'Çocuk'], ['cocuk-genc', 'Çocuk–Genç'], ['genc', 'Genç'], ['genc-yetiskin', 'Genç Yetişkin'], ['yetiskin', 'Yetişkin'], ['genel-okur', 'Herkes']],
   WARNING: [
     ['siddet', 'Şiddet'], ['korkutucu-icerik', 'Korkutucu İçerik'], ['cinsel-icerik', 'Cinsel İçerik'],
     ['kendine-zarar', 'Kendine Zarar Verme'], ['bagimlilik', 'Bağımlılık'],
     ['ayrimcilik', 'Ayrımcılık'], ['agir-dil', 'Ağır Dil'],
   ],
 };
+
+// Starter tags so the tag field has suggestions on a new database. Authors' own tags join them as they are used;
+// these are motifs, not genres (genres are chosen separately).
+export const starterTags = [
+  'İlk Aşk', 'Zaman Yolculuğu', 'İstanbul', 'Aile', 'Dostluk', 'Yalnızlık', 'Göç', 'Savaş',
+  'Ejderhalar', 'Sırlar', 'Yol Hikâyesi', 'Okul', 'Köy Hayatı', 'İntikam', 'Yapay Zekâ', 'Anılar',
+];

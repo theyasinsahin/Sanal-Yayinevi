@@ -19,7 +19,7 @@ jest.mock('../../components/Books/BookCard', () => ({ book, skeleton }) => skele
 
 const book = (id, title) => ({
   __typename: 'Book', format: null, genres: [], classificationTags: [], narrativeFeatures: [], targetAudience: null, contentWarnings: [], classificationStatus: 'NEEDS_REVIEW', id, publicPath: `/kitap/${id}`, title, description: '', imageUrl: '', pageCount: 10,
-  status: 'WRITING', kind: 'DIGITAL', publishDate: null, printedAuthor: null, publisher: null,
+  status: 'WRITING', kind: 'DIGITAL', likedByViewer: false, publishDate: null, printedAuthor: null, publisher: null,
   publicationYear: null, isbn: null, author: null, classification: null,
   stats: { __typename: 'BookStats', likes: 0, views: 0 }, commentCount: 0, currentFunding: 0, fundingTarget: 0, backerCount: 0, fundingSummary: null,
 });
@@ -35,14 +35,15 @@ const response = (variables, books) => ({
 beforeEach(() => { window.scrollTo = jest.fn(); });
 
 test.each([
-  ['homepage', LandingPage, 10, 'POPULAR'],
-  ['discovery', FeedPage, 24, 'NEWEST'],
-])('%s searches quote text through the book catalog and displays only books', async (_, Page, limit, sort) => {
+  // Ana sayfada popüler vitrin 6 kitaplık (2 satır), arama sonuçları 10'ar kitaplık sayfalardır.
+  ['homepage', LandingPage, 6, 10, 'POPULAR'],
+  ['discovery', FeedPage, 24, 24, 'NEWEST'],
+])('%s searches quote text through the book catalog and displays only books', async (_, Page, limit, searchLimit, sort) => {
   const variables = { limit, sort, classification: null, search: null };
   render(
     <MockedProvider mocks={[
       response(variables, [quotedBook, otherBook]),
-      response({ ...variables, search: term }, [quotedBook]),
+      response({ ...variables, limit: searchLimit, search: term }, [quotedBook]),
       { request: { query: GET_ALL_GENRES }, result: { data: { getAllGenres: [] } } },
     ]}>
       <MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>

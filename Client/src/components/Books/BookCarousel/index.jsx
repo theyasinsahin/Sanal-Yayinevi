@@ -3,7 +3,7 @@ import { ChevronLeft, ChevronRight } from '@mui/icons-material';
 import BookCard from '../BookCard';
 import './BookCarousel.css';
 
-const BookCarousel = ({ books, loading, skeletonCount = 3 }) => {
+const BookCarousel = ({ books, loading, skeletonCount = 3, emptyText = 'Burada henüz kitap yok.', renderAction }) => {
   const trackRef = useRef(null);
 
   // En son güncellenen kitaplar önce
@@ -44,7 +44,7 @@ const BookCarousel = ({ books, loading, skeletonCount = 3 }) => {
   if (!books || books.length === 0) {
     return (
       <div className="carousel-empty">
-        Henüz yayınlanmış kitap yok.
+        {emptyText}
       </div>
     );
   }
@@ -54,8 +54,8 @@ const BookCarousel = ({ books, loading, skeletonCount = 3 }) => {
   return (
     <div className="book-carousel">
       {books.length > 4 && (
-        <button className="carousel-btn prev" onClick={() => scroll('prev')}>
-          <ChevronLeft />
+        <button type="button" className="carousel-btn prev" onClick={() => scroll('prev')} aria-label="Önceki kitaplar">
+          <ChevronLeft aria-hidden="true" />
         </button>
       )}
 
@@ -63,13 +63,14 @@ const BookCarousel = ({ books, loading, skeletonCount = 3 }) => {
         {sorted.map(book => (
           <div key={book.id || book._id} className="carousel-item">
             <BookCard book={book} />
+            {renderAction?.(book)}
           </div>
         ))}
       </div>
 
       {books.length > 4 && (
-        <button className="carousel-btn next" onClick={() => scroll('next')}>
-          <ChevronRight />
+        <button type="button" className="carousel-btn next" onClick={() => scroll('next')} aria-label="Sonraki kitaplar">
+          <ChevronRight aria-hidden="true" />
         </button>
       )}
     </div>

@@ -49,7 +49,7 @@ beforeEach(async () => {
 
 test.each([null, 'USER', 'forged'])('admin API rejects unauthenticated, ordinary and forged role contexts: %s', async kind => {
   const user = kind === null ? null : kind === 'USER' ? member : { _id: member._id, role: 'ADMIN' };
-  for (const [name, variables] of [['GET_ADMIN_RESOURCES', {}], ['GET_ADMIN_OVERVIEW', {}], ['GET_ADMIN_RECORDS', { resource: 'User' }], ['GET_ADMIN_RECORD', { resource: 'User', id: admin.id }], ['SAVE_ADMIN_RECORD', { resource: 'Genre', changes: { group: 'FICTION', name: 'Yeni' }, reason: 'Test oluşturma.' }]]) {
+  for (const [name, variables] of [['GET_ADMIN_RESOURCES', {}], ['GET_ADMIN_OVERVIEW', {}], ['GET_ADMIN_NETWORK_DIAGNOSTICS', {}], ['GET_ADMIN_RECORDS', { resource: 'User' }], ['GET_ADMIN_RECORD', { resource: 'User', id: admin.id }], ['SAVE_ADMIN_RECORD', { resource: 'Genre', changes: { group: 'FICTION', name: 'Yeni' }, reason: 'Test oluşturma.' }]]) {
     const result = await run(name, variables, user);
     expect(result.errors?.[0].extensions.code).toBe('FORBIDDEN');
   }
@@ -63,6 +63,17 @@ test('all application models, schema fields, references and indexes are availabl
   expect(result.data.getAdminResources.find(item => item.name === 'Book').indexes.length).toBeGreaterThan(0);
   await User.updateOne({ _id: admin._id }, { role: 'USER' });
   expect((await run('GET_ADMIN_RESOURCES')).errors[0].extensions.code).toBe('FORBIDDEN');
+});
+
+test('network diagnostics need a current admin and an HTTP request', async () => {
+  const express = (await import('express')).default;
+  const { configureHttpSecurity } = await import('../src/security/httpSecurity.js');
+  const app = express(); configureHttpSecurity(app, {});
+  const req = Object.assign(Object.create(app.request), { app, socket: { remoteAddress: '198.51.100.7' }, connection: { remoteAddress: '198.51.100.7' }, headers: {} });
+  const response = await api.executeOperation({ query: document('GET_ADMIN_NETWORK_DIAGNOSTICS') }, { contextValue: { user: admin, req } });
+  expect(response.body.singleResult.errors).toBeUndefined();
+  expect(response.body.singleResult.data.getAdminNetworkDiagnostics).toEqual({ clientIp: '198.51.100.7', socketAddress: '198.51.100.7', forwardedFor: [], trustMode: 'NONE', trustedHops: null, candidates: [] });
+  expect((await run('GET_ADMIN_NETWORK_DIAGNOSTICS')).errors[0].extensions.code).toBe('BAD_USER_INPUT');
 });
 
 test('list and detail responses exclude passwords, codes and tokens even inside JSON', async () => {

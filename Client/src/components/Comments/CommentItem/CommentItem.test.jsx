@@ -60,3 +60,15 @@ test('profile navigation inside a clickable card does not trigger the card actio
   fireEvent.click(screen.getByRole('link', { name: 'Okur' }));
   expect(openBook).not.toHaveBeenCalled();
 });
+
+test('a spoiler book comment starts hidden for everyone, opens on click, hides again and shows no tag', () => {
+  const spoiler = { ...comment, id: 'spoiler', content: 'Katil uşak', isSpoiler: true, replies: [] };
+  render(<MockedProvider mocks={[]}><MemoryRouter><CommentItem comment={spoiler} currentUserId="reader" bookId="book" /></MemoryRouter></MockedProvider>);
+  expect(screen.queryByText('Katil uşak')).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'Sürprizbozan içerik. Göstermek için tıkla.' }));
+  expect(screen.getByText('Katil uşak')).toBeInTheDocument();
+  expect(screen.queryByText('Sürprizbozan')).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'Sürprizbozanı gizle' }));
+  expect(screen.queryByText('Katil uşak')).not.toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Sürprizbozan içerik. Göstermek için tıkla.' })).toBeInTheDocument();
+});

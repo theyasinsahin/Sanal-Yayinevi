@@ -20,7 +20,7 @@ Taslak/silinmiş kitaplar, onay bekleyen basılı kitaplar, gizli alıntılar ve
 
 ## Ortam ayarları
 
-Web tarayıcısında mevcut origin kullanılır; localhost'ta çalışma otomatik olarak canlı siteye yönlenmez. Native/Capacitor origin'i için `REACT_APP_PUBLIC_WEB_URL` kullanılabilir; yoksa sunucunun `CLIENT_URL` değeri kullanılır. Sunucudaki `CLIENT_URL`, gerçek web adresiyle eşleşmelidir. Üretimde bu origin dışında yönlendirme kabul edilmez. `SHARE_ALLOWED_WEB_ORIGINS` yalnızca geliştirmede ilave yerel önizleme adreslerini izin listesine ekler.
+Web tarayıcısında mevcut origin kullanılır; localhost'ta çalışma otomatik olarak canlı siteye yönlenmez. Port içermeyen localhost veya web dışı origin'i için `REACT_APP_PUBLIC_WEB_URL` kullanılabilir; yoksa sunucunun `CLIENT_URL` değeri kullanılır. Sunucudaki `CLIENT_URL`, gerçek web adresiyle eşleşmelidir. Üretimde bu origin dışında yönlendirme kabul edilmez. `SHARE_ALLOWED_WEB_ORIGINS` yalnızca geliştirmede ilave yerel önizleme adreslerini izin listesine ekler.
 
 API sunucusundaki `/share/*` GET yolu GraphQL middleware'inden önce kaydedilmiştir. Dağıtımın bu yolu Express uygulamasına ulaştırması, web dağıtımının da `/quotes/:quoteId` gibi SPA yollarını ve `public/social-share` dosyalarını sunması gerekir. Yerel bağlantıların internetten erişilebilir olmaması doğaldır; gerçek mesajlaşma önizlemeleri için web ve API adreslerinin herkese açık olması gerekir.
 

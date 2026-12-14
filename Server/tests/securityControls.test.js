@@ -14,7 +14,7 @@ import { connect, clearDatabase, closeDatabase } from './db.js';
 import schema from '../src/graphql/schema.js';
 import models from '../src/models/index.js';
 import { checkDocument, checkInputs, queryBudgetRule, graphqlSecurityPlugin } from '../src/security/graphqlSecurity.js';
-import { configureHttpSecurity, requestShield, httpError, allowedOrigins, websocketAddress } from '../src/security/httpSecurity.js';
+import { configureHttpSecurity, requestShield, httpError, allowedOrigins, websocketAddress, proxyTrust, networkDiagnostics } from '../src/security/httpSecurity.js';
 import { websocketOptions } from '../src/security/websocketSecurity.js';
 import { consumeRate } from '../src/security/rateLimit.js';
 import SecurityRateBucket from '../src/models/securityRateBucket.js';
@@ -150,6 +150,27 @@ test('WebSocket upgrades use the HTTP proxy trust policy and preserve distinct c
   expect(websocketAddress(app, request())).toBe('127.0.0.1');
   configureHttpSecurity(app, { TRUSTED_PROXY_CIDRS: '127.0.0.1/32' });
   expect(websocketAddress(app, request())).toBe('198.51.100.10');
+});
+
+test('proxy hop count trusts only the measured number of appended X-Forwarded-For entries', () => {
+  const app = express(); configureHttpSecurity(app, { TRUSTED_PROXY_HOPS: '2' });
+  const request = forwarded => ({ socket: { remoteAddress: '10.0.0.2' }, connection: { remoteAddress: '10.0.0.2' }, headers: { 'x-forwarded-for': forwarded } });
+  expect(websocketAddress(app, request('198.51.100.10, 10.0.0.1'))).toBe('198.51.100.10');
+  // A client-supplied prefix cannot replace the address the proxies appended.
+  expect(websocketAddress(app, request('203.0.113.66, 198.51.100.10, 10.0.0.1'))).toBe('198.51.100.10');
+  expect(proxyTrust({})).toEqual({ mode: 'NONE', value: false, hops: null });
+  expect(proxyTrust({ TRUSTED_PROXY_CIDRS: '10.0.0.0/8, 127.0.0.1/32' })).toEqual({ mode: 'CIDRS', value: ['10.0.0.0/8', '127.0.0.1/32'], hops: null });
+  for (const value of ['0', '6', '1.5', '-1', 'abc', 'true']) expect(() => proxyTrust({ TRUSTED_PROXY_HOPS: value })).toThrow();
+  expect(() => proxyTrust({ TRUSTED_PROXY_HOPS: '1', TRUSTED_PROXY_CIDRS: '10.0.0.0/8' })).toThrow();
+});
+
+test('network diagnostics show the derived client address and each hop candidate', () => {
+  const app = express(); configureHttpSecurity(app, { TRUSTED_PROXY_HOPS: '1' });
+  const req = Object.assign(Object.create(app.request), { app, socket: { remoteAddress: '10.0.0.2' }, connection: { remoteAddress: '10.0.0.2' }, headers: { 'x-forwarded-for': '203.0.113.66, 198.51.100.10, 10.0.0.1' } });
+  expect(networkDiagnostics(req)).toEqual({
+    clientIp: '10.0.0.1', socketAddress: '10.0.0.2', forwardedFor: ['203.0.113.66', '198.51.100.10', '10.0.0.1'], trustMode: 'HOPS', trustedHops: 1,
+    candidates: [{ hops: 1, ip: '10.0.0.1' }, { hops: 2, ip: '198.51.100.10' }, { hops: 3, ip: '203.0.113.66' }],
+  });
 });
 
 test.each([

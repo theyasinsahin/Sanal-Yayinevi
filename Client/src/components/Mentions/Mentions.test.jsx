@@ -74,3 +74,13 @@ test('rapidly replacing the query only shows results for the current token', asy
   expect(await screen.findByRole('option', { name: /@reader-two/ })).toBeInTheDocument();
   expect(screen.queryByRole('option', { name: /@reader.test/ })).not.toBeInTheDocument();
 });
+
+test('the suggestion list is drawn on the page body so no card or footer can cover it', async () => {
+  const { container } = show([suggestions('rea')]);
+  fireEvent.change(screen.getByRole('textbox', { name: 'İleti' }), { target: { value: 'Hello @rea' } });
+  const list = await screen.findByRole('listbox');
+  expect(container).not.toContainElement(list);
+  expect(document.body).toContainElement(list);
+  expect(list.style.left).not.toBe('');
+  expect(list.style.top !== '' || list.style.bottom !== '').toBe(true);
+});

@@ -14,6 +14,7 @@ import * as ScoreService from './scoreService.js';
 import { publicQuoteFilter, quoteVisibilityFilter, requireQuote } from '../utils/quoteAccess.js';
 import { literalSearch } from '../security/search.js';
 import { canReadBook } from '../utils/bookAccess.js';
+import mongoose from 'mongoose';
 
 async function readableQuoteBooks(quotes, viewer) {
   const ids = [...new Set(quotes.map(quote => String(quote.bookId?._id || quote.bookId?.id || quote.bookId)).filter(id => /^[a-f0-9]{24}$/i.test(id)))];
@@ -156,6 +157,32 @@ export const getQuotesByBook = async (bookId, viewer) => {
   return readableQuoteBooks(quotes, viewer);
 };
 
+
+// Public quotes of one book, most liked first (or newest), in pages. The book page shows the
+// top three without spoilers and links to the full list.
+export const BOOK_QUOTES_MAX = 50;
+export const getBookQuotes = async (bookId, viewer, { limit = 20, offset = 0, sortBy = 'popular', excludeSpoilers = false } = {}) => {
+  const empty = { items: [], total: 0 };
+  if (!mongoose.isObjectIdOrHexString(bookId)) return empty;
+  const [book, inactive] = await Promise.all([Book.findById(bookId).lean(), inactiveUserIds()]);
+  if (!book || !canReadBook(book, viewer) || inactive.some(id => String(id) === String(book.authorId))) return empty;
+  const match = { bookId: book._id, chapterId: { $nin: await hiddenChapterIds() }, isRepost: false, isDeleted: { $ne: true },
+    userId: { $nin: inactive }, ...publicQuoteFilter(), ...(excludeSpoilers ? { isSpoiler: { $ne: true } } : {}) };
+  const size = Math.min(BOOK_QUOTES_MAX, Math.max(0, Number.parseInt(limit, 10) || 0));
+  const skip = Math.max(0, Number.parseInt(offset, 10) || 0);
+  const total = await Quote.countDocuments(match);
+  if (!size || skip >= total) return { items: [], total };
+  const ordered = await Quote.aggregate([
+    { $match: match },
+    { $addFields: { likesCount: { $size: { $ifNull: ['$likedBy', []] } } } },
+    { $sort: sortBy === 'newest' ? { createdAt: -1, _id: -1 } : { likesCount: -1, createdAt: -1, _id: -1 } },
+    { $skip: skip }, { $limit: size }, { $project: { _id: 1 } },
+  ]);
+  const ids = ordered.map(entry => String(entry._id));
+  const quotes = await populateQuote(Quote.find({ _id: { $in: ids } }));
+  const byId = new Map(quotes.map(quote => [String(quote._id), quote]));
+  return { items: ids.map(id => byId.get(id)).filter(Boolean), total };
+};
 
 export const getQuotesFeed = async (limit = 20, offset = 0, sortBy = 'popular') => {
   const sortOption = sortBy === 'popular'

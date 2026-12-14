@@ -1,8 +1,11 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import CommentItem from '../CommentItem';
 import { Typography } from '../../UI/Typography';
+import ShowMore, { SHOW_MORE_STEP } from '../../UI/ShowMore';
+import { orderComments } from '../../../utils/commentOrder';
 
 const CommentList = ({ comments, currentUserId, bookId }) => {
+  const [visible, setVisible] = useState(SHOW_MORE_STEP);
 
   // --- FLAT LIST -> TREE CONVERSION ---
   const rootComments = useMemo(() => {
@@ -34,8 +37,8 @@ const CommentList = ({ comments, currentUserId, bookId }) => {
       }
     });
 
-    // 3. Ana yorumları tarihe göre sırala (Yeniden eskiye)
-    return roots.sort((a, b) => new Date(b.date) - new Date(a.date));
+    // 3. Son 10 dakikadaki yorumlar önde, kalanlar beğeniye göre (bkz. commentOrder).
+    return orderComments(roots);
 
   }, [comments]);
 
@@ -49,7 +52,7 @@ const CommentList = ({ comments, currentUserId, bookId }) => {
            </Typography>
         </div>
       ) : (
-        rootComments.map(comment => (
+        rootComments.slice(0, visible).map(comment => (
           <CommentItem 
             key={comment.id} 
             comment={comment} // Artık içinde replies dolu olan objeyi gönderiyoruz
@@ -59,6 +62,7 @@ const CommentList = ({ comments, currentUserId, bookId }) => {
           />
         ))
       )}
+      <ShowMore remaining={rootComments.length - visible} onClick={() => setVisible(count => count + SHOW_MORE_STEP)} />
     </div>
   );
 };

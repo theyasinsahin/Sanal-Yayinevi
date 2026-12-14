@@ -43,6 +43,12 @@ async function mockCatalog(page) {
   return { calls, unexpected };
 }
 
+// Telefonda filtreler kapalı açılır; seçeneklere ulaşmak için bölümü aç.
+async function openFilters(page) {
+  const summary = page.locator('.feed-filters-disclosure > summary');
+  if (await summary.isVisible()) await summary.click();
+}
+
 test('discovery cards show support amounts and the closest/funded lists remain separate', async ({ page }, testInfo) => {
   const app = await mockCatalog(page);
   await page.goto('/feed');
@@ -52,6 +58,7 @@ test('discovery cards show support amounts and the closest/funded lists remain s
   await expect(nearCard.getByText('90,00 TL', { exact: true })).toBeVisible();
   await expect(nearCard.getByText(/100,00 TL hedef/)).toBeVisible();
   await expect(nearCard.getByText('Tamamlanma: %90')).toBeVisible();
+  await openFilters(page);
   await page.getByRole('radio', { name: 'Hedefe en yakın', exact: true }).check();
   await expect(page.getByRole('heading', { name: 'Hedefe en yakın kitaplar' })).toBeVisible();
   await expect.poll(() => app.calls.at(-1).sort).toBe('CLOSEST_TO_TARGET');
@@ -73,6 +80,7 @@ test('funded discovery supports search and a useful empty result', async ({ page
   const app = await mockCatalog(page);
   await page.goto('/feed');
   await page.getByText('Hedefe Yakın Roman', { exact: true }).waitFor();
+  await openFilters(page);
   await page.getByRole('radio', { name: 'Hedefini tamamlayan kitaplar', exact: true }).check();
   await page.getByText('Tamamlanan Roman', { exact: true }).waitFor();
   await page.getByRole('searchbox', { name: 'Kitap, yazar veya alıntı ara', exact: true }).fill('Bulunmayan');

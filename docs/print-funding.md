@@ -148,7 +148,7 @@ GraphQL mevcut kök endpointte; tam input/output sözleşmesi `Server/src/graphq
 | Giriş yapan okur | setPrintInterest, startPrintCheckout, simulatePrintPayment (yalnız sandbox kendi işlemi), cancelPrintPayment, myFundingPayment(s), myPrintOrders |
 | Güncel ADMIN | adminPrintApplications, reviewPrintApplication, createPrintTariff, open/closeFundingCampaign, adminFundingCampaigns, adminFundingPayments/Refunds, adminPrintOrders, request/retryPrintRefund, updatePrintProduction/Order, printCampaignAudit, runPrintMaintenance |
 
-Listeler 20'li sayfalıdır; tarih + _id ile kararlı sıralanır. Uygulama sürümleri/geçmişi ve kampanya güncellemeleri özel detay sorgularındadır. İstekler GraphQL inputları, uzunluk/adet/para kontrolleri ve sunucuya ait kimliklerle doğrulanır. Sorgu derinliği/bütçesi ve çoklu instance API hız sınırı mevcut GraphQL sunucusuna ayrıca eklenmelidir; canlı ön koşuludur.
+Listeler 20'li sayfalıdır; tarih + _id ile kararlı sıralanır. Uygulama sürümleri/geçmişi ve kampanya güncellemeleri özel detay sorgularındadır. İstekler GraphQL inputları, uzunluk/adet/para kontrolleri ve sunucuya ait kimliklerle doğrulanır. Sorgu derinliği/maliyet bütçesi (`Server/src/security/graphqlSecurity.js`) ve MongoDB üzerinde paylaşılan, çoklu instance hız sınırı (`Server/src/security/rateLimit.js`) uygulanmıştır. Canlıdan önce proxy arkasındaki gerçek istemci IP'si `docs/security/SECURITY_OPERATIONS_TR.md` içindeki ölçümle doğrulanmalıdır; aksi hâlde kullanıcılar aynı IP sayacını paylaşır.
 
 | HTTP | Davranış |
 | --- | --- |

@@ -3,6 +3,7 @@ import React, { useState } from 'react';
 import { useMutation } from '@apollo/client';
 import { Save } from '@mui/icons-material';
 import { Button } from '../../UI/Button';
+import AuthorBellList from '../../Follow/AuthorBell/AuthorBellList';
 import { UPDATE_NOTIFICATION_SETTINGS_MUTATION } from '../../../graphql/mutations/user';
 
 // Gruplar ve satırlar
@@ -12,7 +13,7 @@ const NOTIFICATION_GROUPS = [
     label: 'Sosyal',
     rows: [
       { key: 'newFollower',     label: 'Yeni Takipçi',          sub: 'Onayladığınız takip isteği sonrası bilgi bildirimi. Onay bekleyen istekler her zaman gösterilir.' },
-      { key: 'mentionInSession',label: 'Oturumda Bahsedilme', sub: 'Bir oturumda etiketlendiğinizde.' },
+      { key: 'mentionInSession',label: 'Odada Bahsedilme', sub: 'Bir odada etiketlendiğinizde.' },
       { key: 'mentionInComment',label: 'Yorum ve Alıntıda Etiketlenme', sub: 'Kitap veya paragraf yorumunda, alıntı notunda ya da yanıtında etiketlendiğinizde.' },
     ],
   },
@@ -23,7 +24,7 @@ const NOTIFICATION_GROUPS = [
       { key: 'bookComment',  label: 'Kitaba Yorum',      sub: 'Kitabınıza birisi yorum yaptığında.' },
       { key: 'bookLike',     label: 'Kitaba Beğeni',     sub: 'Kitabınız beğenildiğinde.' },
       { key: 'quoteLike',    label: 'Alıntıya Beğeni',   sub: 'Bir alıntınız beğenildiğinde.' },
-      { key: 'sessionReply', label: 'Oturumda Yeni İleti', sub: 'Katıldığınız veya oluşturduğunuz oturuma yeni bir ileti eklendiğinde.' },
+      { key: 'sessionReply', label: 'Odada Yeni İleti', sub: 'Katıldığınız veya açtığınız odaya yeni bir ileti eklendiğinde.' },
     ],
   },
 
@@ -90,6 +91,8 @@ const NotificationSettings = ({ profile, onUpdate, showToast }) => {
           ))}
         </div>
       ))}
+
+      <AuthorBellList showToast={showToast} />
 
       {dirty && (
         <div className="settings-actions">

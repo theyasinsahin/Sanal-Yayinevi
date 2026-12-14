@@ -1,0 +1,20 @@
+"""
+Remote switches for the Android/iOS apps. Public and cacheable: it holds no
+user data, only release gates the operator controls through the environment.
+"""
+type MobileAppConfig {
+  "Oldest app version the server still supports (x.y.z). Older apps must update."
+  minimumVersion: String!
+  "Newest published version (x.y.z). Used for a soft 'update available' hint."
+  latestVersion: String!
+  "False hides payment and pre-order actions (store review builds)."
+  fundingEnabled: Boolean!
+  "Google Play listing, empty until the app is published."
+  androidStoreUrl: String!
+  "App Store listing, empty until the app is published."
+  iosStoreUrl: String!
+}
+
+extend type Query {
+  mobileAppConfig: MobileAppConfig!
+}

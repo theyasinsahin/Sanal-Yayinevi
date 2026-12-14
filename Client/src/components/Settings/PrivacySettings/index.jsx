@@ -4,6 +4,8 @@ import { useMutation } from '@apollo/client';
 import { Save } from '@mui/icons-material';
 import { Button } from '../../UI/Button';
 import { UPDATE_PRIVACY_SETTINGS_MUTATION } from '../../../graphql/mutations/user';
+import MutedSendersList from '../../SharedHighlight/MutedSendersList';
+import BlockedUsersList from '../../Block/BlockedUsersList';
 
 const MESSAGE_OPTIONS = [
   { value: 'everyone',   label: 'Herkes',          sub: 'Tüm kullanıcılar size mesaj gönderebilir.' },
@@ -20,6 +22,8 @@ const PrivacySettings = ({ profile, onUpdate, showToast }) => {
     isFollowListPublic:   settings.isFollowListPublic   ?? true,
     allowMessages:        settings.allowMessages        ?? 'everyone',
     showInSearchEngines:  settings.showInSearchEngines  ?? true,
+    authorCanSeeReading:  settings.authorCanSeeReading  ?? true,
+    showFriendHighlights: settings.showFriendHighlights ?? true,
   });
   const [dirty, setDirty] = useState(false);
 
@@ -76,6 +80,25 @@ const PrivacySettings = ({ profile, onUpdate, showToast }) => {
         </div>
       </div>
 
+      {/* ── Okurken ── */}
+      <div className="settings-group">
+        <span className="settings-group-label">Okurken</span>
+        <div className="settings-row">
+          <div className="settings-row-info">
+            <span className="settings-row-label">Arkadaş çizgilerini göster</span>
+            <span className="settings-row-sublabel">
+              Takip ettiklerinin senin için altını çizdiği satırlar kitapta görünür. Kapatırsan yalnız kendi çizdiklerini görürsün.
+            </span>
+          </div>
+          <div className="settings-row-control">
+            <label className="settings-toggle">
+              <input type="checkbox" aria-label="Arkadaş çizgilerini göster" checked={form.showFriendHighlights} onChange={e => set('showFriendHighlights', e.target.checked)} />
+              <span className="toggle-track" />
+            </label>
+          </div>
+        </div>
+      </div>
+
       {/* ── İçerik Görünürlüğü ── */}
       <div className="settings-group">
         <span className="settings-group-label">İçerik</span>
@@ -105,6 +128,21 @@ const PrivacySettings = ({ profile, onUpdate, showToast }) => {
           <div className="settings-row-control">
             <label className="settings-toggle">
               <input type="checkbox" aria-label="Takip Listesini Göster" checked={form.isFollowListPublic} onChange={e => set('isFollowListPublic', e.target.checked)} />
+              <span className="toggle-track" />
+            </label>
+          </div>
+        </div>
+
+        <div className="settings-row">
+          <div className="settings-row-info">
+            <span className="settings-row-label">Yazar Beni Görebilsin</span>
+            <span className="settings-row-sublabel">
+              Bir kitabı okuduğunuzda yazarı adınızı görebilir. Kapalıysa okuyucu sayısına yine dahilsiniz, ama yazara "Gizli okur" olarak görünürsünüz.
+            </span>
+          </div>
+          <div className="settings-row-control">
+            <label className="settings-toggle">
+              <input type="checkbox" aria-label="Yazar Beni Görebilsin" checked={form.authorCanSeeReading} onChange={e => set('authorCanSeeReading', e.target.checked)} />
               <span className="toggle-track" />
             </label>
           </div>
@@ -139,6 +177,9 @@ const PrivacySettings = ({ profile, onUpdate, showToast }) => {
           ))}
         </div>
       </div>
+
+      <MutedSendersList showToast={showToast} />
+      <BlockedUsersList showToast={showToast} />
 
       {dirty && (
         <div className="settings-actions">

@@ -11,6 +11,7 @@ import { Typography } from '../../../components/UI/Typography';
 import { Button } from '../../../components/UI/Button';
 import { Input } from '../../../components/UI/Input';
 import '../AuthPages.css';
+import AuthQuotePanel from '../../../components/Auth/AuthQuotePanel';
 
 const ForgotPasswordPage = () => {
   const { search } = useLocation();
@@ -34,8 +35,9 @@ const ForgotPasswordPage = () => {
   return (
     <MainLayout>
       <div className="auth-page-wrapper">
-        <Container maxWidth="lg">
-          <div className="auth-card">
+        <Container maxWidth="6xl" className="auth-stage open-book-shell">
+          <AuthQuotePanel variant="forgot" />
+          <div className="auth-card ruled-paper">
             <div className="auth-header">
               <Typography variant="h3" weight="bold" className="text-center mb-2">
                 Şifremi Unuttum

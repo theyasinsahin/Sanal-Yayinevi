@@ -95,7 +95,7 @@ test('Google form callback stays logged in with real HTTP, WebSocket and ephemer
   await page.reload();
   await expect(page.getByRole('heading', { name: 'Google Tarayıcı Okuru', exact: true })).toBeVisible();
   await page.evaluate(() => window.dispatchEvent(new Event('focus')));
-  await page.getByRole('button', { name: 'Dijital Kitaplık' }).click();
+  await page.getByRole('tab', { name: 'Kitaplık' }).click();
   await expect.poll(() => operations.includes('GetProfileSavedBooks')).toBe(true);
   expect(operations).not.toContain('Logout');
   expect(failures).toEqual([]);

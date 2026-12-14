@@ -1,0 +1,7 @@
+.theme-switch { display: inline-flex; border: 1px solid var(--rule-strong); border-radius: var(--radius-full); overflow: hidden; background: var(--paper-raised); }
+.theme-switch__option { position: relative; display: inline-flex; align-items: center; justify-content: center; min-width: 4.5rem; min-height: 36px; padding: 0.25rem 0.9rem; cursor: pointer; font: 600 0.82rem var(--font-ui); color: var(--ink-muted); }
+.theme-switch__option + .theme-switch__option { border-left: 1px solid var(--rule); }
+.theme-switch__option input { position: absolute; inset: 0; opacity: 0; cursor: pointer; margin: 0; }
+.theme-switch__option.is-active { background: var(--ink); color: var(--paper); }
+.theme-switch__option:has(input:focus-visible) { outline: 2px solid var(--accent-strong); outline-offset: -3px; }
+@media (max-width: 768px) { .theme-switch__option { min-height: 44px; } }

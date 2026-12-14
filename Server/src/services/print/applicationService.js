@@ -5,12 +5,15 @@ import sanitizeHtml from 'sanitize-html';
 import User from '../../models/user.js';
 import { BookPrintVersion, PrintApplication, PrintTariff, PrintAsset, FundingCampaign, PrintInterest, PrintAudit } from '../../models/printFunding.js';
 import { actor, owner, fail, id, int, text, hash, transact, audit, notice, page, initializePrintTariffManagement, initializePrintApplicationManagement } from './common.js';
+import { notifyAuthorSubscribers } from '../authorSubscriptionService.js';
 
 export const digitalState = book => book.digitalStatus || (book.status === 'DRAFT' ? 'DRAFT' : 'PUBLISHED');
 export const writingState = book => book.writingStatus || (['COMPLETED', 'FUNDING', 'FUNDED', 'PUBLISHED'].includes(book.status) ? 'COMPLETED' : 'WRITING');
 export async function updateDigitalStatus(context, { bookId, status, fundingTarget, printConfig }) {
   if (fundingTarget != null || printConfig != null || !['DRAFT', 'WRITING', 'COMPLETED', 'PUBLISHED'].includes(status)) throw fail('Fon ve basım durumu yalnızca onaylı basım akışından yönetilir.');
-  return transact(async session => {
+  let firstPublication = false;
+  const updated = await transact(async session => {
+    firstPublication = false;
     const user = await actor(context, session);
     const book = await Book.findOne({ _id: id(bookId), isDeleted: false }).session(session);
     if (!book) throw fail('Dijital kitap bulunamadı.');
@@ -31,10 +34,19 @@ export async function updateDigitalStatus(context, { bookId, status, fundingTarg
     else book.digitalStatus = 'PUBLISHED';
     // Keep legacy readers working, without ever starting a campaign.
     book.status = book.digitalStatus === 'DRAFT' ? 'DRAFT' : book.writingStatus === 'COMPLETED' ? 'COMPLETED' : 'WRITING';
+    // Readers who rang the bell hear about a book when it first goes from draft to published.
+    firstPublication = from.startsWith('DRAFT/') && book.digitalStatus === 'PUBLISHED';
     await book.save({ session });
     await audit(session, user._id, book._id, 'DIGITAL_STATUS', from, `${book.digitalStatus}/${book.writingStatus}`);
     return book;
   });
+  if (firstPublication) {
+    const author = await User.findById(updated.authorId).select('username fullName').lean();
+    notifyAuthorSubscribers(updated.authorId, 'newBook', { subjectId: updated.id, bookId: updated.id, title: `${author?.fullName || author?.username || 'Bir yazar'} yeni bir kitap yayınladı`,
+      message: `"${updated.title}" artık okunabilir.`, meta: { bookTitle: updated.title } })
+      .catch(error => console.error('Yazar zili bildirimi gönderilemedi:', error.message));
+  }
+  return updated;
 }
 const plainText = value => String(value || '').replace(/<[^>]*>/g, ' ').replace(/&(?:nbsp|amp|lt|gt|quot|#\d+);/g, ' ');
 const sum = values => int(values.reduce((a, b) => a + b, 0), 'Toplam');

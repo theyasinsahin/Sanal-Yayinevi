@@ -206,5 +206,5 @@ test.each([false, undefined])('unverified Google email claims cannot authenticat
 test('third-party email ownership cannot silently link a different Google identity to an existing account', async () => {
   process.env.GOOGLE_CLIENT_ID = 'synthetic-google-client';
   const mock = jest.spyOn(OAuth2Client.prototype, 'verifyIdToken').mockResolvedValue({ getPayload: () => ({ sub: 'google-subject', email: owner.email, name: owner.fullName, email_verified: true }) });
-  try { await expect(users.authenticateWithGoogleCredential('synthetic')).rejects.toThrow('ayrıca doğrulanmalıdır'); } finally { mock.mockRestore(); }
+  try { await expect(users.authenticateWithGoogleCredential('synthetic')).rejects.toMatchObject({ message: expect.stringContaining('ayrıca doğrulanmalıdır'), googleCode: 'google_use_password' }); } finally { mock.mockRestore(); }
 });

@@ -1,21 +1,74 @@
+/* Classification — tür/etiket alanları, özet çipleri ve künye */
 .classification-fields { display: grid; gap: 1rem; min-width: 0; }
-.classification-group { border: 1px solid var(--fog, #ddd); border-radius: 8px; padding: 1rem; min-width: 0; margin: 0; }
-.classification-group legend { font-weight: 600; padding: 0 0.25rem; font-size: .9rem; }
-.classification-group h4 { font-size: .85rem; margin: .75rem 0 .5rem; }
-.classification-options { display: flex; flex-wrap: wrap; gap: .5rem 1rem; }
-.classification-options label { display: flex; align-items: center; gap: .4rem; font-size: .85rem; cursor: pointer; }
-.classification-options--scroll { max-height: 10rem; overflow-y: auto; padding: .25rem; }
-.classification-select, .classification-tag-input label { display: grid; gap: .4rem; font-size: .9rem; font-weight: 600; min-width: 0; }
-.classification-fields select, .classification-fields input:not([type=checkbox]) { width: 100%; min-width: 0; box-sizing: border-box; padding: .65rem; border: 1px solid var(--fog, #ddd); border-radius: 6px; font: inherit; background: var(--paper-white, #fff); color: var(--ink-black, #222); }
-.classification-fields :focus-visible { outline: 2px solid var(--ink-black, #222); outline-offset: 2px; }
-.classification-chips, .classification-summary, .classification-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .5rem; }
-.classification-chips button, .classification-summary span { border: 1px solid var(--fog, #ddd); background: var(--aged-paper, #f6f3ec); color: var(--ink-black, #222); border-radius: 1rem; padding: .3rem .65rem; font: inherit; font-size: .75rem; overflow-wrap: anywhere; }
+.classification-group { min-width: 0; margin: 0; padding: 1rem; border: 1px solid var(--rule); border-radius: var(--radius-md); background: var(--paper-light); }
+.classification-group legend { padding: 0 0.35rem; font-family: var(--font-display); font-size: 0.98rem; font-weight: 600; color: var(--wine); }
+.classification-group h4 { margin: 0.75rem 0 0.5rem; font-family: var(--font-ui); font-size: var(--fs-caption); letter-spacing: var(--tracking-eyebrow); text-transform: uppercase; color: var(--ink-soft); }
+.classification-options { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; }
+.classification-options label { display: flex; align-items: center; gap: 0.4rem; font-size: 0.875rem; color: var(--ink); cursor: pointer; }
+.classification-options input[type=checkbox] { width: 1rem; height: 1rem; accent-color: var(--ember); }
+/* Kaydırılabilir tür grupları: çerçeve + kaydırma gölgesi, devamı olduğu görünür olsun (testte fark edilmiyordu). */
+.classification-options--scroll {
+  max-height: 10rem; overflow-y: auto; padding: 0.6rem 0.75rem;
+  border: 1px solid var(--rule-strong); border-radius: var(--radius-sm);
+  scrollbar-gutter: stable;
+  background:
+    linear-gradient(var(--paper-light) 30%, transparent) center top,
+    linear-gradient(transparent, var(--paper-light) 70%) center bottom,
+    radial-gradient(farthest-side at 50% 0, color-mix(in srgb, var(--ink) 22%, transparent), transparent) center top,
+    radial-gradient(farthest-side at 50% 100%, color-mix(in srgb, var(--ink) 22%, transparent), transparent) center bottom;
+  background-color: var(--paper-light);
+  background-repeat: no-repeat;
+  background-size: 100% 2.5rem, 100% 2.5rem, 100% 0.9rem, 100% 0.9rem;
+  background-attachment: local, local, scroll, scroll;
+}
+.classification-limit { margin: 0 0 0.75rem; padding: 0.45rem 0.7rem; border-left: 3px solid var(--ember); background: var(--wine-soft); font-size: 0.875rem; color: var(--ink-strong); }
+.classification-limit strong { color: var(--wine); }
+.classification-notice { margin: 0.5rem 0 0; padding: 0.5rem 0.7rem; border: 1px solid var(--danger); border-radius: var(--radius-sm); background: var(--danger-soft); color: var(--danger); font-size: 0.85rem; font-weight: 600; }
+.classification-count { font-weight: 400; text-transform: none; letter-spacing: 0; }
+.classification-empty { margin: 0; font-size: 0.85rem; color: var(--ink-soft); }
+.classification-usage { font-weight: 400; opacity: 0.8; }
+.classification-select, .classification-tag-input label { display: grid; gap: 0.4rem; min-width: 0; font-size: 0.875rem; font-weight: 600; color: var(--ink-strong); }
+.classification-fields select, .classification-fields input:not([type=checkbox]) { width: 100%; min-width: 0; min-height: 42px; box-sizing: border-box; padding: 0.6rem 0.75rem; border: 1px solid var(--rule-strong); border-radius: var(--radius-md); background: var(--paper-light); color: var(--ink-strong); font: inherit; font-weight: 400; }
+.classification-fields select:hover, .classification-fields input:not([type=checkbox]):hover { border-color: var(--wine); }
+.classification-fields :focus-visible { outline: 2px solid var(--ember-deep); outline-offset: 2px; }
+.classification-chips, .classification-summary, .classification-actions { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.5rem; }
+.classification-chips button, .classification-summary span { padding: 0.25rem 0.65rem; border: 1px solid var(--rule); border-radius: var(--radius-full); background: var(--wine-soft); color: var(--wine); font: inherit; font-size: 0.75rem; font-weight: 600; overflow-wrap: anywhere; }
 .classification-chips button { cursor: pointer; }
-.classification-tag-input { display: flex; align-items: flex-end; gap: .5rem; }
+.classification-chips button:hover { border-color: var(--wine); }
+.classification-tag-input { display: flex; align-items: flex-end; gap: 0.5rem; }
 .classification-tag-input label { flex: 1; }
-.classification-hint { color: var(--graphite, #666); font-size: .8rem; line-height: 1.5; margin: .5rem 0; }
-.classification-detail, .classification-editor { padding: 1rem; margin: 1rem 0; border: 1px solid var(--fog, #ddd); border-radius: 8px; }
-.classification-detail dl { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: .5rem 1rem; font-size: .9rem; }
-.classification-detail dt { font-weight: 600; }
-.classification-detail dd { margin: 0; overflow-wrap: anywhere; }
-@media (max-width: 640px) { .classification-group { padding: .75rem; } .classification-options { gap: .65rem; } .classification-detail dl { grid-template-columns: 1fr; } .classification-detail dd { margin-bottom: .5rem; } }
+.classification-hint { margin: 0.5rem 0; font-size: 0.82rem; line-height: 1.5; color: var(--ink-soft); }
+.classification-hint--lead { margin: 0 0 0.75rem; }
+.classification-detail, .classification-editor { margin: 1rem 0; padding: 1.1rem; border: 1px solid var(--rule); border-radius: var(--radius-lg); background: var(--paper-light); }
+.classification-detail dl { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 0.5rem 1rem; font-size: 0.9rem; }
+.classification-detail dt { font-weight: 600; color: var(--wine); }
+.classification-detail dd { margin: 0; color: var(--ink); overflow-wrap: anywhere; }
+@media (max-width: 640px) { .classification-group { padding: 0.75rem; } .classification-options { gap: 0.65rem; } .classification-detail dl { grid-template-columns: 1fr; } .classification-detail dd { margin-bottom: 0.5rem; } }
+.classification-editor__head { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; margin: -1.1rem -1.1rem 1rem; padding: 0.75rem 1.1rem; border-bottom: 1px solid var(--rule); border-radius: var(--radius-lg) var(--radius-lg) 0 0; background: var(--paper-light); }
+.classification-editor__head strong { font-family: var(--font-display); color: var(--wine); }
+/* Dar alanda (yazı masasının daraltılmış paneli) başlık alta kayar, Kapat düğmesi hiçbir zaman kesilmez. */
+.classification-editor__head { flex-wrap: wrap; }
+.classification-editor__head strong { flex: 1 1 11rem; min-width: 0; overflow-wrap: break-word; }
+.classification-editor__head .btn { flex-shrink: 0; white-space: nowrap; }
+
+.genre-picker { position: relative; display: flex; flex-direction: column; gap: 0.6rem; }
+.genre-picker__toggle {
+  display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; width: 100%; min-height: 44px; padding: 0.55rem 0.85rem;
+  border: 1px solid var(--rule-strong); border-radius: var(--radius-md); background: var(--paper-light); color: var(--ink); font: inherit; cursor: pointer; text-align: left;
+}
+.genre-picker__toggle::after { content: '▾'; flex: none; color: var(--ink-muted); }
+.genre-picker__toggle[aria-expanded='true']::after { content: '▴'; }
+.genre-picker__toggle:hover:not(:disabled) { border-color: var(--wine); }
+.genre-picker__toggle:focus-visible, .genre-picker__chip:focus-visible { outline: 2px solid var(--wine); outline-offset: 2px; }
+.genre-picker__summary { margin-left: auto; color: var(--ink-muted); font-size: 0.85rem; }
+.genre-picker__chips { list-style: none; display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0; padding: 0; }
+.genre-picker__chip {
+  display: inline-flex; align-items: center; gap: 0.35rem; min-height: 32px; padding: 0.2rem 0.65rem; border: 1px solid var(--wine);
+  border-radius: var(--radius-full); background: var(--wine-soft); color: var(--wine); font: inherit; font-size: 0.85rem; cursor: pointer;
+}
+.genre-picker__panel {
+  display: flex; flex-direction: column; gap: 0.75rem; padding: 0.9rem; border: 1px solid var(--rule-strong); border-radius: var(--radius-md);
+  background: var(--paper-raised); box-shadow: var(--shadow-lg); max-height: min(28rem, 70vh); overflow-y: auto;
+}
+.genre-picker__empty { margin: 0; color: var(--ink-muted); font-size: 0.85rem; }
+@media (max-width: 768px) { .genre-picker__chip { min-height: 40px; } }

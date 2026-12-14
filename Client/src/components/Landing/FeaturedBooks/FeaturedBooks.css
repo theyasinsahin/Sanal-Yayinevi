@@ -1,83 +1,10 @@
-.featured-books-section {
-  padding: 1.75rem 0 3rem;
-  background-color: var(--paper-white);
-}
-
-.featured-books-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 1rem;
-  margin-bottom: 1.5rem;
-  padding-bottom: 1rem;
-  border-bottom: 2px solid var(--fog);
-}
-
-.featured-books-header h2 {
-  font-size: clamp(1.5rem, 2.5vw, 2rem);
-}
-
-.featured-books-description {
-  margin-top: 0.375rem;
-}
-
-.featured-books-all {
-  flex-shrink: 0;
-  color: var(--ink-black);
-  font-family: var(--font-sans);
-  font-size: 0.875rem;
-  font-weight: 600;
-  text-underline-offset: 4px;
-}
-
-.featured-books-grid {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 1.5rem;
-}
-
-.featured-books-message {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 1.25rem;
-  padding: 3rem 1rem;
-  text-align: center;
-}
-
-.featured-books-more {
-  margin-top: 2rem;
-  text-align: center;
-}
-
-@media (max-width: 960px) {
-  .featured-books-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 1rem;
-  }
-}
-
-@media (max-width: 640px) {
-  .featured-books-section {
-    padding-top: 1.25rem;
-  }
-
-  .featured-books-header {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 0.75rem;
-  }
-
-  .featured-books-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.85rem;
-  }
-}
-
-@media (max-width: 360px) {
-  .featured-books-grid {
-    grid-template-columns: minmax(0, 1fr);
-    max-width: 260px;
-    margin: 0 auto;
-  }
-}
+.featured-books-section { padding: 3.5rem 0 4.5rem; scroll-margin-top: var(--navbar-height); }
+/* Sütun sayısı utils/catalogRows.js'ten gelir (--featured-columns); kırılımlar tek yerde durur. */
+.featured-books-grid { display: grid; grid-template-columns: repeat(var(--featured-columns, 3), minmax(0, 1fr)); gap: 2rem 1.5rem; }
+.featured-book { position: relative; min-width: 0; }
+.featured-books-grid--ranked .featured-book { padding-top: 1.75rem; }
+.featured-book-rank { position: absolute; top: 0; font-family: var(--font-ui); font-size: .7rem; color: var(--ink-muted); }
+.featured-book-rank::after { content: ' /'; color: var(--accent-strong); }
+.featured-books-message { display: grid; justify-items: center; gap: 1rem; padding: 3rem 0; text-align: center; }
+.featured-books-more { margin-top: 2rem; text-align: center; }
+@media (max-width: 650px) { .featured-books-grid { gap: 1.75rem; } .featured-books-section { padding: 2rem 0 3rem; } }

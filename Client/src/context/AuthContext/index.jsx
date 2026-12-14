@@ -3,6 +3,7 @@ import { gql, useApolloClient } from '@apollo/client';
 import { ME_QUERY } from '../../graphql/queries/user';
 import { AUTH_SESSION_CHANGED, clearSession, invalidateSession, readSession, tokenExpiresAt, hasSessionCredentials, writeSession } from '../../utils/authSession';
 import { isAuthenticationError } from '../../utils/authLink';
+import { clearRegistrationIntent } from '../../utils/registrationIntent';
 
 const AuthContext = createContext();
 const LOGOUT = gql`mutation Logout { logout { code message } }`;
@@ -122,7 +123,7 @@ export const AuthProvider = ({ children }) => {
   const logout = async () => {
     try { await client.mutate?.({ mutation: LOGOUT }); }
     catch { /* Local sign-out remains available when the server is unreachable. */ }
-    finally { clearSession(); window.location.href = '/login'; }
+    finally { clearRegistrationIntent(); clearSession(); window.location.href = '/login'; }
   };
 
   const ensureSession = () => {

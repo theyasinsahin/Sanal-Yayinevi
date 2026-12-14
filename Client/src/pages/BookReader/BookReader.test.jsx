@@ -7,14 +7,15 @@ import { GET_BOOK_READER_DATA, GET_READING_CHAPTER } from '../../graphql/queries
 import { INCREMENT_BOOK_VIEW_MUTATION } from '../../graphql/mutations/book';
 import { useAuth } from '../../context/AuthContext';
 import { GET_BOOKMARK } from '../../graphql/queries/bookmark';
+import { GET_MY_COMMENTED_CHAPTERS } from '../../graphql/queries/paragraphComment';
 import { GET_READING_PROGRESS, SAVE_READING_PROGRESS } from '../../graphql/readingProgress';
 import { progressStorageKey } from '../../utils/readerProgress';
 import RegistrationPrompt from '../../components/Registration/RegistrationPrompt';
 
-jest.mock('@mui/icons-material', () => Object.fromEntries(['ArrowBack', 'Check', 'AutoStories', 'ChevronLeft', 'ChevronRight', 'MenuBook'].map(name => [name, () => null])));
+jest.mock('@mui/icons-material', () => Object.fromEntries(['ArrowBack', 'Check', 'AutoStories', 'ChevronLeft', 'ChevronRight', 'MenuBook', 'Bookmark', 'ChatBubbleOutline'].map(name => [name, () => null])));
 jest.mock('../../context/AuthContext', () => ({ useAuth: jest.fn() }));
 jest.mock('../../hooks/useReadingTracker', () => ({ useReadingTracker: () => {} }));
-jest.mock('../../components/ParagraphComment/ParagraphRenderer', () => ({ __esModule: true, default: ({ content, restoreParagraphIndex }) => <article data-restore-paragraph={restoreParagraphIndex}>{content}</article> }));
+jest.mock('../../components/ParagraphComment/ParagraphRenderer', () => ({ __esModule: true, default: ({ content, restoreParagraphIndex, jumpTo }) => <article data-restore-paragraph={restoreParagraphIndex} data-jump-paragraph={jumpTo?.paragraphIndex}>{content}</article> }));
 jest.mock('../../components/Quote/QuotePopup', () => ({ __esModule: true, default: () => null }));
 jest.mock('../../components/Sharing/SocialShareButton', () => ({ __esModule: true, default: ({ id }) => <button data-chapter={id}>Bölümü paylaş</button> }));
 jest.mock('../../utils/htmlPageSplitter', () => ({ parseContentToPages: content => [{ content }] }));
@@ -31,6 +32,7 @@ const show = (path, options = {}) => render(<MockedProvider mocks={[
   })),
   { request: { query: INCREMENT_BOOK_VIEW_MUTATION, variables: { id: 'book' } }, result: { data: { incrementBookViews: { id: 'book', stats: { views: 1 } } } } },
   { request: { query: GET_BOOKMARK, variables: { bookId: 'book' } }, delay: options.delay || 0, result: { data: { getBookmark: options.bookmark || null } } },
+  { request: { query: GET_MY_COMMENTED_CHAPTERS, variables: { bookId: 'book' } }, maxUsageCount: 5, result: { data: { myCommentedChapters: options.commented || [] } } },
   { request: { query: GET_READING_PROGRESS, variables: { bookId: 'book' } }, delay: options.delay || 0, result: { data: { getReadingProgress: options.progress || null } } },
   { request: { query: SAVE_READING_PROGRESS }, variableMatcher: () => true, maxUsageCount: 20,
     result: variables => ({ data: { saveReadingProgress: { id: 'progress', lastChapterId: variables.chapterId, completedChapters: variables.completedChapterIds, isCompleted: false, lastReadAt: new Date().toISOString() } } }) },
@@ -82,13 +84,30 @@ test('the reader uses chapter navigation without a book-view control', async () 
   expect(await screen.findByRole('article')).toHaveTextContent('İkinci bölümün metni.');
 });
 
-test('quote instructions explain touch selection and can be reopened after dismissal', async () => {
+test('quote instructions start closed, open under their button, explain touch selection and close again', async () => {
   show('/book-reader/book');
-  expect(await screen.findByRole('complementary', { name: 'Alıntı ekleme ipucu' })).toHaveTextContent('basılı tutup');
+  const toggle = await screen.findByRole('button', { name: 'Alıntı nasıl eklenir?' });
+  // Closed by default: the tip only opens when the reader asks for it.
+  expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  expect(screen.queryByRole('complementary', { name: 'Alıntı ekleme ipucu' })).not.toBeInTheDocument();
+  fireEvent.click(toggle);
+  const tip = screen.getByRole('complementary', { name: 'Alıntı ekleme ipucu' });
+  expect(tip).toHaveTextContent('basılı tutup');
+  // The tip belongs to its button in the toolbar (popover), not a block above the text.
+  expect(toggle).toHaveAttribute('aria-controls', tip.id);
+  expect(toggle).toHaveAttribute('aria-expanded', 'true');
   fireEvent.click(screen.getByRole('button', { name: 'Alıntı ipucunu kapat' }));
   expect(screen.queryByRole('complementary', { name: 'Alıntı ekleme ipucu' })).not.toBeInTheDocument();
-  fireEvent.click(screen.getByRole('button', { name: 'Alıntı nasıl eklenir?' }));
+  fireEvent.click(toggle);
   expect(screen.getByRole('complementary', { name: 'Alıntı ekleme ipucu' })).toBeInTheDocument();
+  fireEvent.keyDown(document, { key: 'Escape' });
+  expect(screen.queryByRole('complementary', { name: 'Alıntı ekleme ipucu' })).not.toBeInTheDocument();
+});
+
+test('the toolbar has no separate back arrow; the chapter list leads back to the book', async () => {
+  show('/book-reader/book');
+  await screen.findByRole('button', { name: 'Alıntı nasıl eklenir?' });
+  expect(screen.queryByTitle('Kitaba dön')).not.toBeInTheDocument();
 });
 
 test('a shared chapter takes precedence over saved reading progress and remains navigable', async () => {
@@ -246,4 +265,68 @@ describe('chapter music', () => {
     await screen.findByRole('article');
     expect(screen.queryByLabelText('Bölüm müziğini dinle')).not.toBeInTheDocument();
   });
+});
+
+test('the typeset page shows book and chapter in the running head and the printed page range as folio', async () => {
+  const paged = { ...book, chapters: [{ ...book.chapters[0], pageCount: 12 }, { ...book.chapters[1], pageCount: 30 }] };
+  show('/book-reader/book', { book: paged });
+  expect(await screen.findByRole('article')).toHaveTextContent('İlk bölümün metni.');
+  expect(screen.getByText('Kitap · İlk Bölüm')).toHaveAttribute('aria-hidden', 'true');
+  expect(screen.getByText('s. 1–12')).toHaveAttribute('aria-hidden', 'true');
+  fireEvent.click(screen.getByRole('button', { name: 'Tamamla ve Devam Et' }));
+  expect(await screen.findByText('s. 13–42')).toBeInTheDocument();
+  expect(screen.getByText('Kitap · İkinci Bölüm')).toBeInTheDocument();
+});
+
+test('without page counts the folio falls back to the chapter position', async () => {
+  show('/book-reader/book');
+  expect(await screen.findByRole('article')).toHaveTextContent('İlk bölümün metni.');
+  expect(screen.getByText('Bölüm 1 / 2', { selector: '.reader-folio' })).toBeInTheDocument();
+});
+
+describe('phone fullscreen reading', () => {
+  const phone = isPhone => { window.matchMedia = query => ({ matches: isPhone && query === '(max-width: 640px)', addEventListener: () => {}, removeEventListener: () => {} }); };
+  afterEach(() => { delete window.matchMedia; document.documentElement.className = ''; });
+
+  test('the toolbar offers fullscreen only at phone width and toggles the immersive layout', async () => {
+    phone(true);
+    show('/kitap/roman-deniz/oku');
+    // eslint-disable-next-line testing-library/no-node-access
+    const reader = (await screen.findByText('İlk bölümün metni.')).closest('.book-reader');
+    expect(reader).not.toHaveClass('is-immersive');
+    fireEvent.click(screen.getByRole('button', { name: 'Tam ekran' }));
+    expect(reader).toHaveClass('is-immersive');
+    expect(document.documentElement).toHaveClass('reader-immersive');
+    expect(screen.getByRole('button', { name: 'Tam ekrandan çık' })).toHaveAttribute('aria-pressed', 'true');
+    fireEvent.click(screen.getByRole('button', { name: 'Tam ekrandan çık' }));
+    expect(reader).not.toHaveClass('is-immersive');
+    expect(document.documentElement).not.toHaveClass('reader-immersive');
+  });
+
+  test('larger screens have no fullscreen button', async () => {
+    phone(false);
+    show('/kitap/roman-deniz/oku');
+    await screen.findByText('İlk bölümün metni.');
+    expect(screen.queryByRole('button', { name: /Tam ekran/ })).not.toBeInTheDocument();
+  });
+});
+
+test('the side panel shows where the bookmark is, jumps to it, marks commented chapters and sets the text size', async () => {
+  useAuth.mockReturnValue({ user: { id: 'reader' } });
+  localStorage.setItem(progressStorageKey('book', 'reader'), JSON.stringify({ lastChapterId: 'first', completedChapterIds: [], updatedAt: '2099-01-01T00:00:00Z' }));
+  show('/book-reader/book?chapter=first', {
+    bookmark: { id: 'bookmark', chapterId: 'second', chapterIndex: 1, paragraphIndex: 3, chapterTitle: 'İkinci Bölüm', updatedAt: '2026-01-02T00:00:00Z' },
+    commented: [{ chapterId: 'first', count: 2 }],
+  });
+  await screen.findByRole('heading', { name: 'İlk Bölüm' });
+  expect(await screen.findByText('2 yorumun var')).toBeInTheDocument();
+  expect(screen.getByText('Ayracın bu bölümde')).toBeInTheDocument();
+  expect(screen.getByText('Ayracın: Bölüm 2, 4. paragraf')).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'Ayraca git · Bölüm 2' }));
+  expect(await screen.findByRole('heading', { name: 'İkinci Bölüm' })).toBeInTheDocument();
+  expect(await screen.findByRole('article')).toHaveAttribute('data-jump-paragraph', '3');
+
+  const slider = screen.getByRole('slider', { name: 'Yazı boyutu' });
+  expect(slider).toHaveAttribute('min', '14');
+  expect(slider).toHaveAttribute('max', '32');
 });

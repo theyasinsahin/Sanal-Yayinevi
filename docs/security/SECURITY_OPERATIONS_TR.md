@@ -29,6 +29,7 @@ Tarih: 1 Kasım 2026. Bu dosyadaki production işlemleri bu çalışma sırasın
 | CLIENT_URL | Production'da tam HTTPS origin; path/query/credential içermez |
 | CORS_ALLOWED_ORIGINS | İsteğe bağlı, virgülle ayrılmış tam izinli origin'ler; production için HTTPS; wildcard eklemeyin |
 | TRUSTED_PROXY_CIDRS | Yalnız gerçek proxy IP/CIDR listesi; varsayılan güvenilmez. Tüm internete güvenen aralık kullanmayın. HTTP ve WS IP hesabında paylaşılır |
+| TRUSTED_PROXY_HOPS | 1–5 arası tam sayı; `TRUSTED_PROXY_CIDRS` ile birlikte kullanılamaz. Proxy adresleri yayımlanmayan barındırmalar (Render gibi) içindir. Değer tahmin edilmez, aşağıdaki ölçümle belirlenir. Fazla değer sahte `X-Forwarded-For` ile IP değiştirmeye, eksik değer bütün kullanıcıların tek IP kovasını paylaşmasına yol açar |
 | GOOGLE_CLIENT_ID | Doğru Google projesinin public client ID'si; SDK audience kontrolü için zorunlu |
 | PRINT_SYSTEM_ENABLED / PRINT_PAYMENTS_MODE | Canlı tahsilat yok. Gerekli test onayı yoksa açıkça kapalı tutun. `LIVE` desteklenmez |
 | IYZICO_BASE_URL / IYZICO_API_KEY / IYZICO_SECRET_KEY | Yalnız desteklenen iyzico sandbox origin'i ve ilgili sandbox hesabı; gerçek ödeme anahtarı eklemeyin |
@@ -98,3 +99,14 @@ Olayda önce yetki/erişim ve zaman aralığını sınırlandırın, kanıtları
 Her PR'da test/build ve `npm audit`; secret taramasında `npm.cmd --prefix Server run security:scan`; periyodik lockfile ve SBOM gözden geçirmesi uygulayın. Tarayıcı yalnız sınırlı kalıplar kullanır; kapsamlı SAST veya tüm Git geçmişi secret taraması yerine geçmez. Tam geçmiş taraması gerektiğinde güvenilir aracın redaction özelliğini açın ve çıktıyı kısıtlayın.
 
 Önerilen risk SLA'sı: P0 aynı gün sınırlama/rotasyon; P1 yayından önce veya sorumlu tarafından onaylanmış kısa bakım planı; P2 planlı sprint; P3 periyodik bakım. Bu hedefler operasyon taahhüdü değildir; sorumlu ve tarih atanmalıdır. AI/LLM eklenirse veri minimizasyonu, tenant/kullanıcı izolasyonu, güvenilmeyen metin/prompt ayrımı, araç allowlist'i ve maliyet kotası tasarım incelemesi zorunlu iş paketi olarak açılmalıdır.
+
+## Proxy arkasında istemci IP'sinin ölçülmesi
+
+Hız sınırları istemcileri IP adresiyle ayırır. Proxy güveni kapalıysa (`TRUSTED_PROXY_CIDRS` ve `TRUSTED_PROXY_HOPS` boş), sunucu proxy'nin adresini görür ve bütün kullanıcılar aynı sayaçları paylaşır. Tek bir kişi giriş limitini doldurarak herkesi kilitleyebilir.
+
+1. Yönetici hesabıyla `/admin` → **İstemci IP teşhisi** → **Bu isteği ölç**.
+2. Kendi genel IP adresini ayrı bir kaynaktan öğren (ör. modem arayüzü veya güvendiğin bir "IP adresim" sayfası).
+3. **Sunucunun gördüğü IP** kendi adresinse ayar doğrudur. Değilse **Hop sayısına göre IP** listesinde kendi adresinin karşısındaki `TRUSTED_PROXY_HOPS` değerini backend ortam değişkenine yaz ve yeniden deploy et.
+4. Ölçümü farklı bir ağdan (ör. mobil veri) tekrarla; iki ölçüm aynı hop sayısını vermelidir. Vermiyorsa değeri ayarlamadan önce barındırma sağlayıcısının proxy davranışını doğrula.
+
+Teşhis yalnız aktif yöneticiye açıktır ve yalnız o isteğin kendi adres zincirini gösterir; hiçbir şey saklamaz.

@@ -1,6 +1,7 @@
 import { profilePath } from '../../utils/publicPaths';
 import React, { useEffect, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useLocation, useSearchParams } from 'react-router-dom';
+import SuggestionForm from '../../components/Community/SuggestionForm';
 import Person from '@mui/icons-material/Person';
 import AutoStories from '@mui/icons-material/AutoStories';
 import EditNote from '@mui/icons-material/EditNote';
@@ -59,6 +60,8 @@ export function AboutPage() {
   </Page>;
 }
 export function ContactPage() {
+  const { hash } = useLocation();
+  useEffect(() => { if (hash === '#oner') window.document.getElementById('oner')?.scrollIntoView?.({ block: 'start' }); }, [hash]);
   const { data: configData } = useQuery(GET_COMMUNITY_CONFIG);
   const config = configData?.getCommunityConfig;
   const [sendContactMessage] = useMutation(SEND_CONTACT_MESSAGE);
@@ -71,7 +74,7 @@ export function ContactPage() {
     catch (error) { setResult({ error: true, message: error.message }); }
     finally { setBusy(false); }
   }
-  return <Page title="İletişim" description="Bir sorunuz, öneriniz veya eserlerle ilgili bir bildiriminiz mi var? Bize yazın."><div className="community-contact"><form className="community-form" onSubmit={submit}>
+  return <Page title="İletişim" description="Bir sorunuz veya eserlerle ilgili bir bildiriminiz mi var? Bize yazın."><div className="community-contact"><form className="community-form" onSubmit={submit}>
     <label>Ad Soyad<input name="name" autoComplete="name" required minLength={2} maxLength={100} /></label>
     <label>E-posta Adresi<input name="email" type="email" autoComplete="email" required maxLength={254} /></label>
     <label>Konu<input name="subject" required minLength={3} maxLength={150} /></label>
@@ -79,11 +82,11 @@ export function ContactPage() {
     <div hidden><label>Web sitesi<input name="website" autoComplete="off" tabIndex={-1} /></label></div>
     <p>Adınız, e-posta adresiniz ve mesajınız talebinizi yanıtlamak için e-posta hizmeti aracılığıyla iletilir. Lütfen mesajınıza hassas kişisel bilgi eklemeyin. <Link to="/privacy" className="ui-text-link">Gizlilik taslağını okuyun.</Link></p>
     <Button type="submit" isLoading={busy}>Mesajı gönder</Button>{result && <p className={`ui-notice ui-notice--${result.error ? 'error' : 'success'}`} role={result.error ? 'alert' : 'status'}>{result.message}</p>}
-  </form><aside><h2>Bize ulaşın</h2>{config?.email ? <p><a className="ui-text-link" href={`mailto:${config.email}`}>{config.email}</a></p> : <p>İletişim e-posta adresi henüz yayımlanmadı.</p>}{config?.phone ? <p><a className="ui-text-link" href={`tel:${config.phone.replace(/[^+\d]/g, '')}`}>{config.phone}</a></p> : <p>Telefon bilgisi henüz yayımlanmadı.</p>}<p>Doğrulanmış sosyal medya hesaplarımıza sayfanın altından ulaşabilirsiniz.</p></aside></div></Page>;
+  </form><aside><h2>Bize ulaşın</h2>{config?.email ? <p><a className="ui-text-link" href={`mailto:${config.email}`}>{config.email}</a></p> : <p>İletişim e-posta adresi henüz yayımlanmadı.</p>}{config?.phone ? <p><a className="ui-text-link" href={`tel:${config.phone.replace(/[^+\d]/g, '')}`}>{config.phone}</a></p> : <p>Telefon bilgisi henüz yayımlanmadı.</p>}<p>Doğrulanmış sosyal medya hesaplarımıza sayfanın altından ulaşabilirsiniz.</p></aside></div><SuggestionForm /></Page>;
 }
 export function LegalPage({ kind }) {
   const document = legalDocuments[kind];
-  return <Page document title={document.title} description="Hukuki incelemeye sunulacak başlangıç taslağı · 23 Ekim 2026"><p className="ui-notice ui-notice--warning">Bu metin taslaktır. Veri sorumlusu, başvuru kanalları ve işleyişe ilişkin eksik bilgiler tamamlanıp hukuki inceleme yapılmadan nihai politika olarak değerlendirilmemelidir.</p><nav aria-label="İçindekiler">{document.sections.map(([title], index) => <a className="ui-text-link" key={title} href={`#section-${index}`}>{title}</a>)}</nav>{document.sections.map(([title, body], index) => <section id={`section-${index}`} key={title}><h2>{title}</h2><p>{body}</p></section>)}<Link to="/contact" className="ui-text-link">İletişime geçin</Link></Page>;
+  return <Page document title={document.title} description="Hukuki incelemeye sunulacak başlangıç taslağı · 23 Ekim 2026"><p className="stamp community-draft-stamp" aria-hidden="true">Taslak · Hukuki inceleme bekliyor</p><p className="ui-notice ui-notice--warning">Bu metin taslaktır. Veri sorumlusu, başvuru kanalları ve işleyişe ilişkin eksik bilgiler tamamlanıp hukuki inceleme yapılmadan nihai politika olarak değerlendirilmemelidir.</p><nav aria-label="İçindekiler">{document.sections.map(([title], index) => <a className="ui-text-link" key={title} href={`#section-${index}`}>{title}</a>)}</nav>{document.sections.map(([title, body], index) => <section id={`section-${index}`} key={title}><h2>{title}</h2><p>{body}</p></section>)}<Link to="/contact" className="ui-text-link">İletişime geçin</Link></Page>;
 }
 export function NewsletterPage() {
   const [manageNewsletter] = useMutation(MANAGE_NEWSLETTER);

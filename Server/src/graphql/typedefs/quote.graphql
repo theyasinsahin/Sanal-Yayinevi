@@ -43,6 +43,12 @@ type Quote {
   createdAt: String
 }
 
+type BookQuotePage {
+  items: [Quote!]!
+  "All matching public quotes of the book, regardless of limit and offset."
+  total: Int!
+}
+
 type QuoteComment {
   id: ID!
   quoteId: ID!
@@ -54,6 +60,8 @@ type QuoteComment {
 
 extend type Query {
   getQuotesByBook(bookId: ID!): [Quote]
+  "Public quotes of a book; sortBy is popular (most liked) or newest; at most 50 per page."
+  getBookQuotes(bookId: ID!, limit: Int = 20, offset: Int = 0, sortBy: String = "popular", excludeSpoilers: Boolean = false): BookQuotePage!
   getQuotesByUser(userId: ID!): [Quote]
   getQuotesFeed(limit: Int, offset: Int, sortBy: String): [Quote]
   searchQuotes(query: String!, limit: Int, offset: Int): [Quote]

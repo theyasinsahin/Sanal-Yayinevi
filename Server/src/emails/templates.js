@@ -68,6 +68,20 @@ export function contactMessageEmail({ name, email, subject, message, baseUrl }) 
   });
 }
 
+export const suggestionCategories = { FEATURE: 'Bir özellik', BOOK: 'Bir kitap ya da yazar', PROBLEM: 'Bir sorun', OTHER: 'Diğer' };
+
+export function suggestionEmail({ category, message, sender, email, baseUrl }) {
+  const label = suggestionCategories[category] || suggestionCategories.OTHER;
+  const from = email ? `${sender} <${email}>` : `${sender} (yanıt adresi yok)`;
+  return layout({ subject: `Betik · Yeni öneri: ${label}`, preview: 'Betik’e yeni bir öneri geldi.', category: 'TOPLULUKTAN BİR SES', title: 'Bir okur Betik’e öneride bulundu.', baseUrl,
+    body: paragraph(email ? 'Bu e-postayı yanıtladığında yanıtın öneriyi gönderen kişinin adresine gider.' : 'Gönderen yanıt adresi bırakmadı; bu öneriye e-postayla yanıt verilemez.') +
+      `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#ebe8e0;border:1px solid #dcd7c8;border-radius:4px;"><tr><td style="padding:20px;font:14px/1.9 Arial,Helvetica,sans-serif;color:#4a4a4a;overflow-wrap:anywhere;word-break:break-word;"><strong>Gönderen:</strong> ${escapeHtml(from)}<br><strong>Konu:</strong> ${escapeHtml(label)}</td></tr></table>` +
+      `<div style="margin-top:24px;font:16px/1.9 Georgia,Times,serif;color:#4a4a4a;overflow-wrap:anywhere;word-break:break-word;">${lines(message)}</div>` +
+      note('Öneri metni kullanıcı içeriğidir; içindeki bağlantılara dikkat et.'),
+    text: `Yeni öneri.\nGönderen: ${from}\nKonu: ${label}\n\n${message}`,
+  });
+}
+
 export function newsletterConfirmationEmail({ confirmUrl, unsubscribeUrl, baseUrl }) {
   const confirm = safeUrl(confirmUrl); const unsubscribe = safeUrl(unsubscribeUrl);
   return layout({ subject: 'Betik · Bülten aboneliğini doğrula', preview: 'Betik’ten haber almak için son bir adım kaldı.', category: 'BETİK’TEN HABER VAR', title: 'Yeni hikâyelerden haberdar ol.', baseUrl,

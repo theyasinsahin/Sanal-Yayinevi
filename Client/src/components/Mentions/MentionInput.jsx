@@ -1,4 +1,5 @@
-import React, { forwardRef, useEffect, useId, useImperativeHandle, useRef, useState } from 'react';
+import React, { forwardRef, useCallback, useEffect, useId, useImperativeHandle, useLayoutEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useQuery } from '@apollo/client';
 import { SEARCH_MENTION_USERS } from '../../graphql/queries/mention';
 import './Mentions.css';
@@ -33,6 +34,29 @@ const MentionInput = forwardRef(function MentionInput({ as: Field = 'textarea', 
   });
   const users = currentToken && search === query ? data?.searchMentionUsers || [] : [];
   const open = Boolean(currentToken);
+  // The list is drawn on document.body with fixed coordinates, so no card, panel or footer
+  // stacking context can cover it. It opens upwards when there is more room above the field.
+  const [placement, setPlacement] = useState(null);
+  const place = useCallback(() => {
+    if (!root.current) return;
+    const box = root.current.getBoundingClientRect();
+    const below = window.innerHeight - box.bottom - 12;
+    const above = box.top - 12;
+    const up = below < 240 && above > below;
+    const room = Math.max(120, Math.min(280, up ? above : below));
+    const width = Math.min(box.width, 360);
+    const left = Math.max(8, Math.min(box.left, window.innerWidth - width - 8));
+    setPlacement(up
+      ? { left, width, bottom: window.innerHeight - box.top + 4, maxHeight: room }
+      : { left, width, top: box.bottom + 4, maxHeight: room });
+  }, []);
+  useLayoutEffect(() => {
+    if (!open) { setPlacement(null); return undefined; }
+    place();
+    window.addEventListener('scroll', place, true);
+    window.addEventListener('resize', place);
+    return () => { window.removeEventListener('scroll', place, true); window.removeEventListener('resize', place); };
+  }, [open, place]);
   const updateToken = event => {
     if (!dismissed.current) setToken(activeMention(event.target.value, event.target.selectionStart ?? event.target.value.length));
   };
@@ -69,7 +93,7 @@ const MentionInput = forwardRef(function MentionInput({ as: Field = 'textarea', 
         onKeyDown?.(event);
       }} />
     <small className="mention-hint" id={`${listId}-hint`}>Birini etiketlemek için @ yaz.</small>
-    {open && <div className="mention-options" id={listId} role="listbox" aria-label="Etiketlenecek kullanıcı">
+    {open && placement && createPortal(<div className="mention-options" style={placement} id={listId} role="listbox" aria-label="Etiketlenecek kullanıcı">
       <small>Herkese açık hesaplar ve takipçilerin</small>
       {users.map((user, index) => <button key={user.id} id={`${listId}-${index}`} type="button" role="option" aria-selected={index === selected}
         onMouseDown={event => event.preventDefault()} onClick={() => choose(user)}>
@@ -77,7 +101,7 @@ const MentionInput = forwardRef(function MentionInput({ as: Field = 'textarea', 
         <span><strong>@{user.username}</strong><span>{user.fullName}</span></span>
       </button>)}
       {!users.length && <p role="status">{error ? 'Kullanıcılar yüklenemedi. Tekrar @ yazarak deneyin.' : loading || search !== query ? 'Kullanıcılar aranıyor…' : 'Etiketleyebileceğin bir kullanıcı bulunamadı.'}</p>}
-    </div>}
+    </div>, document.body)}
   </div>;
 });
 

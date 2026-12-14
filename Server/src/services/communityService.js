@@ -1,4 +1,4 @@
-import { contactMessageEmail, newsletterConfirmationEmail } from '../emails/templates.js';
+import { contactMessageEmail, newsletterConfirmationEmail, suggestionEmail, suggestionCategories } from '../emails/templates.js';
 import { GraphQLError } from 'graphql';
 import { randomBytes, createHash } from 'node:crypto';
 import Book from '../models/book.js';
@@ -63,6 +63,20 @@ export async function sendContactMessage({ name, email, subject, message, websit
   const result = await mailer.sendMail({ from: { name: 'Betik', address: process.env.EMAIL_USER }, to: contactRecipient(), replyTo: email, ...contactMessageEmail({ name: name.trim(), email, subject: subject.trim(), message: message.trim() }) });
   if (!result.accepted?.length) throw new Error('E-posta gönderimi kabul edilmedi.');
   return { message: 'Mesajınız e-posta servisine iletildi.' };
+}
+export async function sendSuggestion({ category, message, email, website }, req, user = null) {
+  rateLimit(req);
+  const optionalEmail = typeof email === 'string' && email.trim() ? email.trim() : '';
+  if (website || !Object.hasOwn(suggestionCategories, category) || !text(message, 10, 2000) || (optionalEmail && !validEmail(optionalEmail))) {
+    throw new GraphQLError('Lütfen öneri alanlarını kontrol edin.', { extensions: { code: 'BAD_USER_INPUT' } });
+  }
+  requireMail();
+  // A signed-in sender is answered at the address of the account; a guest only if they left one.
+  const replyTo = user?.email || optionalEmail;
+  const sender = user ? `${user.fullName || user.username} (@${user.username})` : 'Misafir okur';
+  const result = await mailer.sendMail({ from: { name: 'Betik', address: process.env.EMAIL_USER }, to: contactRecipient(), ...(replyTo ? { replyTo } : {}), ...suggestionEmail({ category, message: message.trim(), sender, email: replyTo }) });
+  if (!result.accepted?.length) throw new Error('E-posta gönderimi kabul edilmedi.');
+  return { message: 'Önerin Betik ekibine iletildi. Teşekkürler!' };
 }
 export async function subscribeNewsletter({ email, consent, website }, req) {
   rateLimit(req);

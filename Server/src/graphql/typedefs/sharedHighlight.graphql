@@ -1,0 +1,52 @@
+# Arkadaşa özel altı çizili satırlar
+
+type HighlightPerson {
+  id: ID!
+  username: String!
+  fullName: String!
+  profilePicture: String!
+}
+
+type HighlightAnchor {
+  paragraphIndex: Int!
+  start: Int!
+  end: Int!
+  text: String!
+  prefix: String!
+  suffix: String!
+  chapterRevision: Float!
+}
+
+input HighlightAnchorInput {
+  paragraphIndex: Int!
+  start: Int!
+  end: Int!
+  text: String!
+  prefix: String
+  suffix: String
+}
+
+type SharedHighlight {
+  id: ID!
+  chapterId: ID!
+  anchor: HighlightAnchor!
+  "Çizgiyi çizen kişi. Kendi çizgilerinde de dolu gelir."
+  owner: HighlightPerson
+  mine: Boolean!
+  "Yalnızca çizgiyi çizen kişi kimlerle paylaştığını görür."
+  recipients: [HighlightPerson!]!
+  createdAt: String!
+}
+
+extend type Query {
+  getSharedHighlights(chapterId: ID!): [SharedHighlight!]!
+  getMutedHighlightSenders: [HighlightPerson!]!
+}
+
+extend type Mutation {
+  createSharedHighlight(chapterId: ID!, anchor: HighlightAnchorInput!, recipientIds: [ID!]!): SharedHighlight!
+  deleteSharedHighlight(id: ID!): Status!
+  hideSharedHighlight(id: ID!): Status!
+  muteHighlightSender(userId: ID!): Status!
+  unmuteHighlightSender(userId: ID!): Status!
+}

@@ -1,6 +1,7 @@
 /* src/components/ParagraphComment/ParagraphRenderer/ParagraphRenderer.css */
 
 .paragraph-renderer {
+  position: relative;
   width: 100%;
 }
 
@@ -14,18 +15,38 @@
 }
 
 .paragraph-block.has-bookmark {
-  border-left-color: #f59e0b;
+  border-left-color: var(--ember);
+  border-left-width: 3px;
+}
+
+/* The bookmark is marked by the left rule and the "Burada kaldın" line only; the paragraph keeps its own background. */
+
+.paragraph-block:focus-visible { outline: 2px solid var(--ember); outline-offset: 4px; }
+
+/* The label shows on the active bookmark and while hovering or focusing one, not under every paragraph. */
+.paragraph-bookmark-label { margin-left: 0.3rem; font-size: 0.75rem; font-weight: 600; }
+.paragraph-bookmark-btn:not(.active):not(:hover):not(:focus-visible) .paragraph-bookmark-label {
+  position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
 }
 
 .paragraph-bookmark-indicator {
   display: flex;
   align-items: center;
   gap: 5px;
-  font-size: 0.72rem;
-  color: #f59e0b;
-  font-weight: 600;
-  margin-bottom: 4px;
-  opacity: 0.85;
+  font-size: 0.78rem;
+  color: var(--ember-deep);
+  font-weight: 700;
+  margin-right: auto;
+}
+
+/* Bookmark sits at the start of the paragraph: indicator on the left, button on the right. */
+.paragraph-bookmark-row {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 4px;
+  min-height: 28px;
+  margin-bottom: 2px;
 }
 
 .paragraph-action-row {
@@ -43,19 +64,19 @@
   border: none;
   cursor: pointer;
   font-size: 0.95rem;
-  color: rgba(0, 0, 0, 0.6);
+  color: var(--ink-soft);
   padding: 4px 8px;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   transition: all 0.15s;
 }
 
 .paragraph-bookmark-btn:hover {
-  color: #f59e0b;
-  background: rgba(245,158,11,0.1);
+  color: var(--ember-deep);
+  background: var(--ember-soft);
 }
 
 .paragraph-bookmark-btn.active {
-  color: #f59e0b;
+  color: var(--ember-deep);
 }
 
 .paragraph-content {
@@ -67,6 +88,14 @@
   line-height: 1.8;
 }
 
+/* Reader text is justified like a printed page; Turkish hyphenation keeps the gaps small. */
+.book-reader .paragraph-content p {
+  text-align: justify;
+  text-justify: inter-word;
+  hyphens: auto;
+  -webkit-hyphens: auto;
+}
+
 .paragraph-comment-trigger {
   display: flex;
   align-items: center;
@@ -75,26 +104,26 @@
   border: none;
   cursor: pointer;
   font-size: 0.95rem;
-  color: rgba(0, 0, 0, 0.6);
+  color: var(--ink-soft);
   padding: 4px 8px;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   transition: all 0.15s;
   line-height: 1;
 }
 
 .paragraph-comment-trigger:hover,
 .paragraph-comment-trigger.active {
-  color: #2563eb;
-  background: rgba(37,99,235,0.1);
+  color: var(--wine);
+  background: var(--wine-soft);
 }
 
 .paragraph-comment-trigger.has-comments {
-  color: rgba(0, 0, 0, 0.7);
+  color: var(--ink);
 }
 
 .paragraph-comment-trigger.has-comments:hover,
 .paragraph-comment-trigger.has-comments.active {
-  color: #2563eb;
+  color: var(--wine);
 }
 
 .paragraph-comment-count {
@@ -126,3 +155,9 @@
     font-size: 0.78rem;
   }
 }
+
+.book-reader .paragraph-block { padding-left: 0.75rem; }
+.book-reader .paragraph-action-row { padding-block: 0.4rem 1.15rem; }
+.book-reader .paragraph-bookmark-btn, .book-reader .paragraph-comment-trigger { min-width: 36px; min-height: 36px; font-family: var(--font-ui); }
+.book-reader .paragraph-bookmark-indicator { font-family: var(--font-ui); }
+@media (max-width: 768px) { .book-reader .paragraph-bookmark-btn, .book-reader .paragraph-comment-trigger { min-width: 44px; min-height: 44px; } }

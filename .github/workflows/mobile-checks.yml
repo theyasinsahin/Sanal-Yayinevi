@@ -1,0 +1,76 @@
+name: Mobile checks
+
+on:
+  push:
+    branches: [main, develop]
+    paths: ['Client/mobile/**', '.github/workflows/mobile-checks.yml']
+  pull_request:
+    branches: [main, develop]
+    paths: ['Client/mobile/**', '.github/workflows/mobile-checks.yml']
+  workflow_dispatch:
+    inputs:
+      ios:
+        description: Also compile the iOS app without code signing (macOS runner, slower)
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mobile-checks-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+env:
+  # Keep in sync with Client/mobile/.flutter-version.
+  FLUTTER_VERSION: 3.50.0
+
+jobs:
+  android:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: Client/mobile
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+      - name: Dependencies
+        run: flutter pub get
+      - name: Formatting
+        run: dart format --output=none --set-exit-if-changed .
+      - name: Static analysis
+        run: flutter analyze
+      - name: Unit and widget tests
+        run: flutter test
+      - name: Debug app bundle
+        # No signing keys or production endpoints are used; this only proves the
+        # Android project compiles. Release builds are made in the release lane.
+        run: flutter build appbundle --debug
+
+  ios:
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.ios }}
+    runs-on: macos-15
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: Client/mobile
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+      - name: Dependencies
+        run: flutter pub get
+      - name: Compile without code signing
+        run: flutter build ios --no-codesign --debug

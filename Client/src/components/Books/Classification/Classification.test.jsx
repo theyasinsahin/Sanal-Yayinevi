@@ -6,7 +6,7 @@ import ClassificationFields, { emptyClassification } from './ClassificationField
 import ClassificationSummary from './ClassificationSummary';
 import ClassificationEditor from './ClassificationEditor';
 import CreateBookPage from '../../../pages/CreateBookPage';
-import { GET_CLASSIFICATION_OPTIONS, UPDATE_BOOK_CLASSIFICATION } from '../../../graphql/classification';
+import { GET_CLASSIFICATION_OPTIONS, SEARCH_CLASSIFICATION_TAGS, UPDATE_BOOK_CLASSIFICATION } from '../../../graphql/classification';
 import * as integrations from '../../../config/integrations';
 import { CREATE_BOOK_MUTATION } from '../../../graphql/mutations/book';
 
@@ -21,12 +21,49 @@ test('grouped genres enforce three selections and format is never selected autom
   render(<MockedProvider mocks={[mockOptions]}><Form /></MockedProvider>);
   await screen.findByText('Kurgu ve Hikâyeler');
   expect(screen.getByLabelText('Eser biçimi *')).toHaveValue('');
+  expect(screen.getByText('En fazla 3 seçim')).toBeInTheDocument();
   for (const name of ['Fantastik', 'Gizem', 'Korku']) fireEvent.click(screen.getByLabelText(name));
-  expect(screen.getByLabelText('Macera')).toBeDisabled();
-  fireEvent.click(screen.getByRole('button', { name: 'Gizem türünü kaldır' }));
+  // The fourth choice stays clickable and explains the limit instead of silently locking.
   expect(screen.getByLabelText('Macera')).not.toBeDisabled();
   fireEvent.click(screen.getByLabelText('Macera'));
+  expect(screen.getByRole('alert')).toHaveTextContent('En fazla 3 tür/konu seçebilirsin');
+  expect(screen.getByLabelText('Macera')).not.toBeChecked();
   expect(JSON.parse(screen.getByTestId('value').textContent).genreIds).toHaveLength(3);
+  fireEvent.click(screen.getByRole('button', { name: 'Gizem türünü kaldır' }));
+  expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  fireEvent.click(screen.getByLabelText('Macera'));
+  expect(JSON.parse(screen.getByTestId('value').textContent).genreIds).toEqual(['genre0', 'genre2', 'genre3']);
+});
+test('genre search is labelled as a list filter and Enter picks the first match without submitting', async () => {
+  const submit = jest.fn(event => event.preventDefault());
+  render(<MockedProvider mocks={[mockOptions]}><form onSubmit={submit}><Form /></form></MockedProvider>);
+  await screen.findByText('Kurgu ve Hikâyeler');
+  const search = screen.getByLabelText('Listede ara');
+  expect(screen.getByText(/Arama yalnızca aşağıdaki listeyi süzer/)).toBeInTheDocument();
+  fireEvent.change(search, { target: { value: 'giz' } });
+  expect(screen.queryByLabelText('Fantastik')).not.toBeInTheDocument();
+  fireEvent.keyDown(search, { key: 'Enter' });
+  expect(submit).not.toHaveBeenCalled();
+  expect(JSON.parse(screen.getByTestId('value').textContent).genreIds).toEqual(['genre1']);
+  expect(search).toHaveValue('');
+  fireEvent.change(search, { target: { value: 'yok' } });
+  expect(screen.getAllByText('Bu grupta “yok” ile eşleşen tür yok.')).toHaveLength(2);
+});
+test('tags and narrative features each explain themselves with an example', async () => {
+  render(<MockedProvider mocks={[mockOptions]}><Form /></MockedProvider>);
+  await screen.findByText('Kurgu ve Hikâyeler');
+  expect(screen.getByRole('group', { name: /Etiketler/ })).toHaveAccessibleDescription(/zaman yolculuğu/);
+  expect(screen.getByRole('group', { name: /Anlatım özellikleri/ })).toHaveAccessibleDescription(/Mektuplarla Anlatım/);
+});
+test('tag suggestions show how many books use them', async () => {
+  const tags = { request: { query: SEARCH_CLASSIFICATION_TAGS, variables: { search: 'bü' } }, result: { data: { searchClassificationTags: [
+    { ...term('buyu', 'Büyü'), usageCount: 12 }, { ...term('buyume', 'Büyüme'), usageCount: 0 },
+  ] } } };
+  render(<MockedProvider mocks={[mockOptions, tags]}><Form /></MockedProvider>);
+  await screen.findByText('Kurgu ve Hikâyeler');
+  fireEvent.change(screen.getByLabelText('Etiket ara veya yeni etiket yaz'), { target: { value: 'bü' } });
+  expect(await screen.findByRole('button', { name: 'Büyü etiketini ekle, 12 kitapta kullanılıyor' }, { timeout: 2000 })).toHaveTextContent('Büyü · 12 kitap +');
+  expect(screen.getByRole('button', { name: 'Büyüme etiketini ekle' })).toHaveTextContent(/^Büyüme \+$/);
 });
 test('tag chips reject Turkish case/space duplicates and enforce eight tags', async () => {
   render(<MockedProvider mocks={[mockOptions]}><Form /></MockedProvider>);
@@ -50,7 +87,7 @@ test('creation saves a draft with complete classification and opens the writing 
   render(<MockedProvider mocks={[mockOptions, { request: { query: CREATE_BOOK_MUTATION, variables: { title: 'Yeni Eser', description: 'Tanıtım', imageUrl: 'https://example.test/cover.jpg', classification } }, result }]}><MemoryRouter><Routes><Route path="/" element={<CreateBookPage />} /><Route path="/dashboard/new" element={<p>Yeni eser açıldı</p>} /></Routes></MemoryRouter></MockedProvider>);
   await screen.findByText('Kurgu ve Hikâyeler');
   fireEvent.change(screen.getByLabelText(/Kitap Başlığı/), { target: { value: 'Yeni Eser' } });
-  fireEvent.change(screen.getByLabelText('Açıklama'), { target: { value: 'Tanıtım' } });
+  fireEvent.change(screen.getByLabelText(/Açıklama/), { target: { value: 'Tanıtım' } });
   fireEvent.click(screen.getByText('Kapak seç'));
   fireEvent.change(screen.getByLabelText('Eser biçimi *'), { target: { value: 'roman' } });
   fireEvent.click(screen.getByLabelText('Fantastik'));
@@ -67,7 +104,8 @@ test('missing fields are highlighted and validation moves focus to the first mis
     await waitFor(() => expect(screen.getByRole('button', { name: 'Taslak Olarak Kaydet' })).toBeEnabled());
     fireEvent.click(screen.getByRole('button', { name: 'Taslak Olarak Kaydet' }));
     expect(screen.getByRole('alert')).toHaveTextContent('eksik alanları tamamlayın');
-    await waitFor(() => expect(screen.getByRole('button', { name: 'Kapak seç' })).toHaveFocus());
+    // The title is the first field on the sheet, so it receives focus first.
+    await waitFor(() => expect(screen.getByLabelText(/Kitap Başlığı/)).toHaveFocus());
     // The invalid style belongs to the non-interactive field wrapper.
     // eslint-disable-next-line testing-library/no-node-access
     expect(document.querySelector('[data-field="imageUrl"]')).toHaveClass('create-field-invalid');
@@ -163,7 +201,7 @@ test.each([false, true])('Docker creates a book with a local cover when Cloudina
     render(<MockedProvider mocks={[mockOptions, { request: { query: CREATE_BOOK_MUTATION, variables: { title: 'Yerel Kitap', description: 'Tanıtım', imageUrl, classification } }, result }]}><MemoryRouter><Routes><Route path="/" element={<CreateBookPage />} /><Route path="/dashboard/new" element={<p>Yerel kitap açıldı</p>} /></Routes></MemoryRouter></MockedProvider>);
     await screen.findByText('Kurgu ve Hikâyeler');
     fireEvent.change(screen.getByLabelText(/Kitap Başlığı/), { target: { value: 'Yerel Kitap' } });
-    fireEvent.change(screen.getByLabelText('Açıklama'), { target: { value: 'Tanıtım' } });
+    fireEvent.change(screen.getByLabelText(/Açıklama/), { target: { value: 'Tanıtım' } });
     fireEvent.change(screen.getByLabelText('Eser biçimi *'), { target: { value: 'roman' } });
     fireEvent.click(screen.getByLabelText('Fantastik'));
     // A local cover is an explicit choice; mandatory cover validation still runs.

@@ -3,9 +3,9 @@ import React, { useEffect, useRef } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { consumeGoogleLoginNonce } from '../../../utils/googleLoginNonce';
 import { useAuth } from '../../../context/AuthContext';
-import { Typography } from '../../../components/UI/Typography';
 import { MainLayout } from '../../../components/Layout/MainLayout';
 import { finishRegistrationIntent } from '../../../utils/registrationIntent';
+import './GoogleCallback.css';
 
 // Backend (/auth/google/callback) doğrulamayı bitirdikten sonra bizi
 // buraya ?token=...&user=... ile yönlendirir. Bu sayfanın tek işi:
@@ -29,8 +29,14 @@ const GoogleCallback = () => {
     // links cannot sign a victim into an attacker's account.
     const validNonce = consumeGoogleLoginNonce(searchParams.get('nonce'));
     window.history.replaceState(null, '', window.location.pathname);
-    if (!token || !userParam || !validNonce) {
+    if (!token || !userParam) {
       navigate('/login?error=google_auth_failed', { replace: true });
+      return;
+    }
+    // A valid sign-in whose starting tab is gone (opened in another tab or app, storage cleared, or too slow)
+    // gets its own message instead of the generic failure.
+    if (!validNonce) {
+      navigate('/login?error=google_session_lost', { replace: true });
       return;
     }
 
@@ -48,8 +54,8 @@ const GoogleCallback = () => {
 
   return (
     <MainLayout>
-      <div style={{ display: 'flex', justifyContent: 'center', padding: '4rem 0' }}>
-        <Typography variant="body" color="muted">Google ile giriş yapılıyor...</Typography>
+      <div className="google-callback-wait">
+        <p role="status" className="type-label"><span className="type-caret">Google ile giriş yapılıyor</span></p>
       </div>
     </MainLayout>
   );

@@ -1,0 +1,7 @@
+/* Google dönüş sayfası: daktilo imleçli bekleme. Metin gerçek öğede, imleç CSS ile. */
+.google-callback-wait {
+  display: flex; align-items: center; justify-content: center;
+  min-height: 50vh; padding: calc(var(--navbar-height) + 2rem) 1rem 4rem;
+}
+.google-callback-wait p { margin: 0; font-size: 1rem; letter-spacing: 0.08em; color: var(--ink); }
+@media (prefers-reduced-motion: reduce) { .google-callback-wait .type-caret::after { animation: none; } }

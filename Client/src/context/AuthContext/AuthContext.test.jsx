@@ -3,6 +3,7 @@ import { act, fireEvent, render, screen } from '@testing-library/react';
 import { ApolloError, useApolloClient } from '@apollo/client';
 import { AuthProvider, useAuth } from './index';
 import { clearSession } from '../../utils/authSession';
+import { readRegistrationIntent, saveRegistrationIntent } from '../../utils/registrationIntent';
 
 jest.mock('@apollo/client', () => ({ ...jest.requireActual('@apollo/client'), useApolloClient: jest.fn() }));
 
@@ -14,11 +15,12 @@ function store(value = token(), id = 'reader') {
   return value;
 }
 function Probe() {
-  const { user, loading, login, ensureSession } = useAuth();
+  const { user, loading, login, logout, ensureSession } = useAuth();
   return <><span>{loading ? 'checking' : user?.id || 'guest'}</span>
     <span data-testid="current-role">{user?.role || ''}</span>
     {user && <button>Kitap oluştur</button>}
     <button onClick={() => login(token(3600, 'other'), 'other')}>login other</button>
+    <button onClick={() => logout()}>sign out</button>
     <button onClick={() => ensureSession()}>check action</button></>;
 }
 let client;
@@ -149,4 +151,17 @@ test('a late rejection for the previous account does not remove a newly opened l
   expect(screen.getByText('other')).toBeInTheDocument();
   expect(localStorage.getItem('userId')).toBe('other');
   expect(localStorage.getItem('token')).not.toBeNull();
+});
+
+test('signing out forgets a pending registration destination so the next sign-in starts fresh', async () => {
+  sessionStorage.clear();
+  store(); client.mutate = jest.fn().mockResolvedValue({});
+  saveRegistrationIntent({ action: 'comment', returnTo: '/kitap/gece-treni#comments', draft: 'Yarım yorum' });
+  expect(readRegistrationIntent()).not.toBeNull();
+  show(); await flush();
+  fireEvent.click(screen.getByRole('button', { name: 'sign out' }));
+  await flush();
+  expect(client.mutate).toHaveBeenCalled();
+  expect(readRegistrationIntent()).toBeNull();
+  expect(localStorage.getItem('token')).toBeNull();
 });

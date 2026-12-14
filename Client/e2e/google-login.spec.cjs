@@ -4,7 +4,7 @@ const user = { id: '000000000000000000000001', username: 'google-reader', fullNa
 const profile = {
   __typename: 'User', ...user, followStatus: 'NONE', canViewProfile: true, canViewLibrary: true, canViewFollowList: true,
   canMessage: false, isSearchIndexable: true, weeklyWritingWords: 0, privacySettings: null, notificationSettings: null,
-  authorSettings: null, usersBooks: [], savedBooks: [], bio: '', profilePicture: '', followers: [], following: [],
+  authorSettings: null, usersBooks: [], savedBooks: [], bio: '', profilePicture: '', createdAt: '2026-11-01T12:00:00.000Z', followers: [], following: [],
 };
 const token = `fixture.${Buffer.from(JSON.stringify({ exp: Math.floor(Date.now() / 1000) + 3600, userId: user.id })).toString('base64url')}.fixture`;
 
@@ -78,7 +78,7 @@ test('Google callback keeps the session through profile loading, focus and a ful
   await page.reload();
   await expect(page.getByRole('heading', { name: user.fullName, exact: true })).toBeVisible();
   await expect(page).toHaveURL(/\/profile$/);
-  await page.getByRole('button', { name: 'Dijital Kitaplık' }).click();
+  await page.getByRole('tab', { name: 'Kitaplık' }).click();
   await expect.poll(() => app.calls.includes('GetProfileSavedBooks')).toBe(true);
   expect(app.calls).not.toContain('Logout');
   expect(app.unexpected).toEqual([]);

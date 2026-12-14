@@ -1,7 +1,7 @@
 import { API_URL } from '../config/api';
 
 export function publicWebOrigin(serverOrigin, browserOrigin = window.location.origin, configured = process.env.REACT_APP_PUBLIC_WEB_URL) {
-  // Capacitor's localhost origin is not the public website. A development web
+  // A portless localhost origin is not the public website. A development web
   // server with a port stays local instead of silently switching to production.
   let browser;
   try { browser = new URL(browserOrigin); } catch { return new URL(configured || serverOrigin).origin; }

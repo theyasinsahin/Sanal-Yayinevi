@@ -15,19 +15,19 @@
   grid-template-columns: 300px 1fr;
   gap: 0;
   height: calc(100vh - var(--navbar-height) - 4rem);
-  border: 0.5px solid var(--color-border-tertiary);
-  border-radius: var(--border-radius-xl);
+  border: 0.5px solid var(--rule);
+  border-radius: var(--radius-xl);
   overflow: hidden;
-  background: var(--color-background-primary);
+  background: var(--paper-light);
 }
 
 /* --- SIDEBAR --- */
 .messages-sidebar {
-  border-right: 0.5px solid var(--color-border-tertiary);
+  border-right: 0.5px solid var(--rule);
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  background: var(--color-background-primary);
+  background: var(--paper-light);
 }
 
 /* --- MAIN --- */
@@ -35,7 +35,7 @@
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  background: var(--color-background-primary);
+  background: var(--paper-light);
 }
 
 .messages-main--empty {
@@ -102,3 +102,9 @@
     display: flex;
   }
 }
+/* ── Mektuplaşma masası: kenar çubuğu zarf yığını, sohbet yazı kâğıdı (yalnızca sunum) ── */
+.messages-layout { border: 1px solid var(--paper-edge); border-radius: var(--radius-sm); background: var(--paper-raised); box-shadow: var(--shadow-paper); overflow: hidden; }
+.messages-sidebar { border-right: 1px solid var(--paper-edge); background: var(--paper); }
+.messages-main { background-color: var(--paper-raised); background-image: var(--grain); }
+.messages-empty-state { font-family: var(--font-body); font-style: italic; color: var(--ink-muted); }
+.messages-empty-icon { color: var(--accent); }

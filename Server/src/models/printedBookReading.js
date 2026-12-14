@@ -3,7 +3,8 @@ import mongoose from 'mongoose';
 const schema = new mongoose.Schema({
   userId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
   bookId: { type: mongoose.Schema.Types.ObjectId, ref: 'Book', required: true },
-  rating: { type: Number, required: true, min: 1, max: 5, validate: Number.isInteger },
+  // Half stars are allowed: 0.5, 1, 1.5 … 5.
+  rating: { type: Number, required: true, min: 0.5, max: 5, validate: value => Number.isInteger(value * 2) },
   review: { type: String, default: '', maxlength: 3000 },
   readAt: { type: Date, required: true, default: Date.now },
   isDeleted: { type: Boolean, default: false },

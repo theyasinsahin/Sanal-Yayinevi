@@ -3,7 +3,7 @@ import React, { useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useMutation } from '@apollo/client';
 import { 
-  Add, Subject, Title
+  Subject, Title
 } from '@mui/icons-material';
 
 // --- DATA & GRAPHQL ---
@@ -11,6 +11,7 @@ import { CREATE_BOOK_MUTATION } from '../../graphql/mutations/book';
 
 // --- UI KIT IMPORTS ---
 import { MainLayout } from '../../components/Layout/MainLayout';
+import { PageMasthead } from '../../components/UI/PageMasthead';
 import { Container } from '../../components/UI/Container';
 import { Typography } from '../../components/UI/Typography';
 import { Button } from '../../components/UI/Button';
@@ -20,6 +21,9 @@ import ImageUpload from '../../components/ImageUpload';
 
 import { DOCKER_DEV, IMAGE_UPLOAD_ENABLED } from '../../config/integrations';
 import './CreateBook.css';
+
+// Visual order of the form; errors are listed and focused in the same order.
+const FIELD_ORDER = ['title', 'imageUrl', 'classification', 'description'];
 
 const CreateBookPage = () => {
   const navigate = useNavigate();
@@ -75,7 +79,7 @@ const CreateBookPage = () => {
     if (invalid) newErrors.classification = invalid;
     if (Object.keys(newErrors).length > 0) {
       setErrors(newErrors);
-      requestAnimationFrame(() => focusField(['imageUrl', 'title', 'classification', 'description'].find(name => newErrors[name])));
+      requestAnimationFrame(() => focusField(FIELD_ORDER.find(name => newErrors[name])));
       return;
     }
 
@@ -101,40 +105,60 @@ const CreateBookPage = () => {
       <div className="create-book-page">
         <Container maxWidth="4xl">
           
-          <div className="page-header">
-            <Typography variant="h4" weight="bold" className="flex items-center gap-2">
-              <Add fontSize="large" style={{ color: '#2563EB' }} /> 
-              Yeni Kitap Oluştur
-            </Typography>
-            <Typography variant="body" color="muted">
-              Kitabınızı taslak olarak kaydedin, bölümlerinizi yazın ve hazır olduğunuzda yayınlayın.
-            </Typography>
-          </div>
-
+          <PageMasthead
+            eyebrow="Yeni kitap"
+            title={<>Yeni bir <em>hikâye</em> başlat</>}
+            description="Kitabınızı taslak olarak kaydedin, bölümlerinizi yazın ve hazır olduğunuzda yayınlayın."
+          />
           <div className="create-book-card">
+            <div className="manuscript-head">
+              <p className="type-label manuscript-head__label" aria-hidden="true">Elyazması · Kapak sayfası</p>
+              <p className="stamp create-book-stamp" aria-hidden="true">Taslak · Yeni elyazması</p>
+            </div>
             <form ref={formRef} onSubmit={handleSubmit} className="book-form-grid" noValidate aria-busy={creating}>
               {Object.keys(errors).some(name => name !== 'submit' && errors[name]) && (
                 <div className="create-book-errors" role="alert">
                   <strong>Taslağı kaydetmek için eksik alanları tamamlayın.</strong>
-                  <ul>{['imageUrl', 'title', 'classification', 'description'].filter(name => errors[name]).map(name => (
+                  <ul>{FIELD_ORDER.filter(name => errors[name]).map(name => (
                     <li key={name}><button type="button" onClick={() => focusField(name)}>{errors[name]}</button></li>
                   ))}</ul>
                 </div>
               )}
-              
+
+              {/* Başlık en üstte ve tam genişlikte: testte kapak sütununun yanında gözden kaçıyordu. */}
+              <div data-field="title" className={`create-book-title-field ${errors.title ? 'create-field-invalid' : ''}`}>
+                <Input
+                  label="Kitap Başlığı"
+                  name="title"
+                  placeholder="Kitabının adını yaz, ör. Sefiller"
+                  value={bookData.title}
+                  onChange={handleInputChange}
+                  icon={<Title fontSize="small" />}
+                  error={errors.title}
+                  aria-invalid={Boolean(errors.title)}
+                  disabled={creating}
+                  required
+                />
+              </div>
+              <p className="create-book-required-note"><span aria-hidden="true">*</span> işaretli alanlar zorunludur.</p>
+
               {/* --- SOL KOLON: GÖRSEL --- */}
               <div className={`form-left-col ${errors.imageUrl ? 'create-field-invalid' : ''}`} data-field="imageUrl" tabIndex={-1} aria-describedby={errors.imageUrl ? 'cover-error' : undefined}>
-                <Typography variant="h6" className="section-title">Kapak Görseli</Typography>
+                <Typography variant="h6" className="section-title">Kapak Görseli <span className="required-mark" aria-hidden="true">*</span></Typography>
                 
-                <div className="cover-upload-wrapper">
-                  <ImageUpload 
-                      disabled={creating}
-                      onLoadingChange={setUploading}
-                      onError={message => setErrors(prev => ({ ...prev, imageUrl: message }))}
-                      onUploadSuccess={handleImageSuccess} 
-                      label="Kapak Yükle"
-                      currentImage={bookData.imageUrl}
-                  />
+                <div className="cover-sheet">
+                  <span className="cover-clip" aria-hidden="true" />
+                  <div className="cover-upload-wrapper">
+                    <ImageUpload
+                        disabled={creating}
+                        onLoadingChange={setUploading}
+                        onError={message => setErrors(prev => ({ ...prev, imageUrl: message }))}
+                        onUploadSuccess={handleImageSuccess}
+                        label="Kapak Yükle"
+                        chooseCrop
+                        currentImage={bookData.imageUrl}
+                    />
+                  </div>
                 </div>
                 {DOCKER_DEV && <Button type="button" variant="outline" disabled={creating || uploading} onClick={() => handleImageSuccess(new URL('/images/development-book-cover.svg', window.location.origin).href)}>Yerel örnek kapağı kullan</Button>}
                 {!IMAGE_UPLOAD_ENABLED && !bookData.imageUrl && <p role="alert">{DOCKER_DEV ? 'Kapak yükleme bu ortamda devre dışı. Devam etmek için yerel örnek kapağı seçebilirsiniz.' : 'Kapak yükleme bu ortamda devre dışı. Kitap oluşturmak için kapak zorunludur; yöneticinin görsel yükleme entegrasyonunu etkinleştirmesi gerekiyor.'}</p>}
@@ -151,21 +175,6 @@ const CreateBookPage = () => {
 
               {/* --- SAĞ KOLON: BİLGİLER --- */}
               <div className="form-right-col">
-                
-                <div data-field="title" className={errors.title ? 'create-field-invalid' : ''}>
-                <Input
-                  label="Kitap Başlığı"
-                  name="title"
-                  placeholder="Örn: Sefiller"
-                  value={bookData.title}
-                  onChange={handleInputChange}
-                  icon={<Title fontSize="small" />}
-                  error={errors.title}
-                  aria-invalid={Boolean(errors.title)}
-                  disabled={creating}
-                  required
-                />
-                </div>
 
                 <div data-field="classification" tabIndex={-1} className={errors.classification ? 'create-field-invalid' : ''} aria-describedby={errors.classification ? 'classification-error' : undefined}>
                 <ClassificationFields onReadyChange={setClassificationReady} value={classification} onChange={value => {
@@ -187,6 +196,7 @@ const CreateBookPage = () => {
                     error={errors.description}
                     aria-invalid={Boolean(errors.description)}
                     disabled={creating}
+                    required
                 />
                 </div>
 

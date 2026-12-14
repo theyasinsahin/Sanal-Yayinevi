@@ -1,5 +1,5 @@
 import React from 'react';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MockedProvider } from '@apollo/client/testing';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import Login from './Login';
@@ -19,7 +19,12 @@ const fields = { fullName: 'Reader Name', username: 'reader', email: 'reader@tes
 const change = (label, value) => fireEvent.change(screen.getByLabelText(label), { target: { value } });
 const fillRegistration = (password = fields.password) => {
   change(/^Tam Adınız/, fields.fullName); change(/^Kullanıcı Adı/, fields.username); change(/^E-Posta/, fields.email); change(/^Şifre/, password);
+  acceptTerms();
+};
+// Ticking the box opens the terms; acceptance happens in the dialog (jsdom has no layout, so the text counts as read).
+const acceptTerms = () => {
   fireEvent.click(screen.getByRole('checkbox'));
+  fireEvent.click(within(screen.getByRole('dialog', { name: 'Kullanım Koşulları' })).getByRole('button', { name: 'Okudum, kabul ediyorum' }));
 };
 const codeMock = (code = 200, message = 'Code sent') => ({ request: { query: SEND_REGISTRATION_CODE, variables: { email: fields.email, username: fields.username } }, result: { data: { sendRegistrationCode: { __typename: 'Status', code, message } } } });
 
@@ -29,6 +34,26 @@ test('successful login forwards the server token and public user to the auth con
   change(/^E-Posta/, fields.email); change(/^Şifre/, fields.password);
   fireEvent.click(screen.getByRole('button', { name: 'Giriş Yap' }));
   await waitFor(() => expect(mockLogin).toHaveBeenCalledWith('token', 'reader', expect.objectContaining({ id: 'reader', username: 'reader' })));
+});
+test('signing in first discards a leftover stored session', async () => {
+  jest.spyOn(console, 'error').mockImplementation(() => {});
+  localStorage.setItem('token', 'stale-token'); localStorage.setItem('userId', 'old'); localStorage.setItem('user', JSON.stringify({ id: 'old' }));
+  localStorage.setItem('reader-theme', 'dark');
+  show(<Login />, [{ request: { query: LOGIN, variables: { email: fields.email, password: 'wrong' } }, error: new Error('x') }]);
+  change(/^E-Posta/, fields.email); change(/^Şifre/, 'wrong');
+  fireEvent.click(screen.getByRole('button', { name: 'Giriş Yap' }));
+  expect(localStorage.getItem('token')).toBeNull();
+  expect(localStorage.getItem('user')).toBeNull();
+  expect(localStorage.getItem('reader-theme')).toBe('dark');
+  await screen.findByRole('alert');
+  localStorage.removeItem('reader-theme');
+});
+test('an email typed with stray spaces is trimmed before it is sent to login', async () => {
+  const user = { __typename: 'User', id: 'reader', username: 'reader', fullName: 'Reader Name', email: fields.email, role: 'USER' };
+  show(<Login />, [{ request: { query: LOGIN, variables: { email: fields.email, password: fields.password } }, result: { data: { login: { __typename: 'AuthPayload', token: 'token', user } } } }]);
+  change(/^E-Posta/, `  ${fields.email}  `); change(/^Şifre/, fields.password);
+  fireEvent.click(screen.getByRole('button', { name: 'Giriş Yap' }));
+  await waitFor(() => expect(mockLogin).toHaveBeenCalled());
 });
 test('login failures show a generic hint and never create a session', async () => {
   jest.spyOn(console, 'error').mockImplementation(() => {});
@@ -49,6 +74,25 @@ test('Google redirect failures are displayed on the login form', () => {
 test('stale Google CSRF cookies are explained and can be retried from login', () => {
   show(<Login />, [], '/auth?error=google_csrf_failed');
   expect(screen.getByRole('alert')).toHaveTextContent('oturum doğrulaması yenilendi');
+});
+test.each([
+  ['google_session_lost', 'başladığın sekmeye geri dönemedi'],
+  ['google_use_password', 'şifreyle kayıt olunmuş'],
+  ['google_rate_limited', 'Çok fazla deneme'],
+  ['account_deleted', 'hesap silinmiş'],
+  ['google_no_credential', 'giriş bilgisi alınamadı'],
+])('the Google failure %s is explained on the login page', (code, text) => {
+  show(<Login />, [], `/auth?error=${code}`);
+  expect(screen.getByRole('alert')).toHaveTextContent(text);
+});
+test('a stale intent from an abandoned attempt does not steer a plain login, but a Google retry keeps it', async () => {
+  const { saveRegistrationIntent, readRegistrationIntent } = require('../../utils/registrationIntent');
+  saveRegistrationIntent({ action: 'comment', returnTo: '/book-reader/book', bookId: 'book', draft: 'draft' });
+  const view = show(<Login />, [], '/auth?error=google_csrf_failed');
+  expect(readRegistrationIntent()?.returnTo).toBe('/book-reader/book');
+  view.unmount();
+  show(<Login />, [], '/auth');
+  await waitFor(() => expect(readRegistrationIntent()).toBeNull());
 });
 test('registration validates password rules before sending an email code', () => {
   show(<Register />); fillRegistration('weak');
@@ -115,7 +159,84 @@ test('blocked browser storage leaves email registration usable and explains why 
   jest.spyOn(Storage.prototype, 'getItem').mockImplementation(() => { throw new Error('Storage blocked'); });
   jest.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw new Error('Storage blocked'); });
   show(<Register />, [codeMock()], '/auth?returnTo=%2Fbook-reader%2Fbook');
-  expect(screen.getByRole('status')).toHaveTextContent('E-posta ile devam edebilirsiniz.');
+  expect(screen.getByText(/Tarayıcı oturum depolaması kapalı/)).toHaveAttribute('role', 'status');
   fillRegistration(); fireEvent.click(screen.getByRole('button', { name: 'Doğrulama Kodu Gönder' }));
   expect(await screen.findByLabelText(/^Doğrulama Kodu/)).toBeInTheDocument();
+});
+
+test('the terms checkbox cannot be ticked without opening the text', () => {
+  show(<Register />);
+  const checkbox = screen.getByRole('checkbox');
+  fireEvent.click(checkbox);
+  expect(screen.getByRole('dialog', { name: 'Kullanım Koşulları' })).toHaveTextContent('Platformun kapsamı');
+  expect(checkbox).not.toBeChecked();
+  fireEvent.click(screen.getByRole('button', { name: 'Vazgeç' }));
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  expect(checkbox).not.toBeChecked();
+  fireEvent.click(screen.getByRole('button', { name: 'Metni oku' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Okudum, kabul ediyorum' }));
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  expect(checkbox).toBeChecked();
+  // Withdrawing acceptance needs no dialog.
+  fireEvent.click(checkbox);
+  expect(checkbox).not.toBeChecked();
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+});
+test('acceptance unlocks only after the terms are scrolled to the end', () => {
+  const sizes = { scrollHeight: 2000, clientHeight: 400 };
+  const restore = Object.keys(sizes).map(key => [key, Object.getOwnPropertyDescriptor(HTMLElement.prototype, key)]);
+  for (const [key, value] of Object.entries(sizes)) Object.defineProperty(HTMLElement.prototype, key, { configurable: true, get: () => value });
+  try {
+    show(<Register />);
+    fireEvent.click(screen.getByRole('checkbox'));
+    const accept = screen.getByRole('button', { name: 'Okudum, kabul ediyorum' });
+    expect(accept).toBeDisabled();
+    expect(screen.getByText('Kabul etmek için metni sonuna kadar kaydır.')).toBeInTheDocument();
+    // The scrollable body is the focusable region described by the scroll hint.
+    const body = screen.getByRole('dialog').querySelector('.terms-dialog__body'); // eslint-disable-line testing-library/no-node-access
+    body.scrollTop = 800; fireEvent.scroll(body);
+    expect(accept).toBeDisabled();
+    body.scrollTop = 1600; fireEvent.scroll(body);
+    expect(accept).toBeEnabled();
+    fireEvent.click(accept);
+    expect(screen.getByRole('checkbox')).toBeChecked();
+  } finally {
+    for (const [key, descriptor] of restore) descriptor ? Object.defineProperty(HTMLElement.prototype, key, descriptor) : delete HTMLElement.prototype[key];
+  }
+});
+test('an incomplete registration lists every problem and focuses the first field', async () => {
+  show(<Register />);
+  change(/^E-Posta/, 'not-an-email');
+  fireEvent.click(screen.getByRole('button', { name: 'Doğrulama Kodu Gönder' }));
+  const summary = screen.getByRole('alert');
+  for (const text of ['Tam adını yaz.', 'En az 3 karakterlik', 'Geçerli bir e-posta', 'Şifreniz gereken koşulları sağlamıyor', 'kullanım koşullarını okuyup kabul et']) expect(summary).toHaveTextContent(text);
+  await waitFor(() => expect(screen.getByLabelText(/^Tam Adınız/)).toHaveFocus());
+  expect(screen.getByLabelText(/^E-Posta/)).toHaveAttribute('aria-invalid', 'true');
+  fireEvent.click(within(summary).getByRole('button', { name: /Geçerli bir e-posta/ }));
+  expect(screen.getByLabelText(/^E-Posta/)).toHaveFocus();
+  expect(screen.getByText(/işaretli alanlar zorunludur/)).toBeInTheDocument();
+});
+test('a server rejection moves focus to the message', async () => {
+  show(<Register />, [codeMock(400, 'Username is taken')]); fillRegistration();
+  fireEvent.click(screen.getByRole('button', { name: 'Doğrulama Kodu Gönder' }));
+  const notice = await screen.findByRole('alert');
+  await waitFor(() => expect(notice).toHaveFocus());
+});
+test.each([['login', () => <Login />, /^Şifre/], ['registration', () => <Register />, /^Şifre/]])('the %s password can be shown and hidden', (_, element, label) => {
+  show(element());
+  const input = screen.getByLabelText(label);
+  expect(input).toHaveAttribute('type', 'password');
+  fireEvent.click(screen.getByRole('button', { name: 'Şifreyi göster' }));
+  expect(input).toHaveAttribute('type', 'text');
+  expect(screen.getByRole('button', { name: 'Şifreyi gizle' })).toHaveAttribute('aria-pressed', 'true');
+  fireEvent.click(screen.getByRole('button', { name: 'Şifreyi gizle' }));
+  expect(input).toHaveAttribute('type', 'password');
+});
+
+test('registration sends the email without stray spaces', async () => {
+  show(<Register />, [codeMock()]);
+  fillRegistration();
+  change(/^E-Posta/, `  ${fields.email}  `);
+  fireEvent.click(screen.getByRole('button', { name: 'Doğrulama Kodu Gönder' }));
+  expect(await screen.findByText(/adresine gönderilen kodu girin/)).toHaveTextContent(`${fields.email} adresine`);
 });

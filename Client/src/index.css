@@ -1,387 +1,677 @@
+/* Fonts (self-hosted via @fontsource, font-display: swap; latin + latin-ext cover Turkish).
+   The whole site is set in Courier Prime (regular, italic, bold, bold italic; OFL). The lira sign (U+20BA) is not
+   in the font and falls back to Courier New. Chapter text keeps the reader's own choice (Literata or typewriter). */
+@import '@fontsource/courier-prime/400.css';
+@import '@fontsource/courier-prime/700.css';
+@import '@fontsource/courier-prime/400-italic.css';
+@import '@fontsource/courier-prime/700-italic.css';
+/* Okuma fontu (kitap serif, OFL). Dosyalar yalnızca bölüm metni çizilirken indirilir. */
+@import '@fontsource/literata/400.css';
+@import '@fontsource/literata/400-italic.css';
+@import '@fontsource/literata/700.css';
+@import '@fontsource/literata/700-italic.css';
+
+/* To try a new accent, change --accent-base only below.
+   All component accents derive from it. Paper/ink base tokens can be overridden for a future night theme. */
 :root {
+  color-scheme: light;
+
+  /* --- ACCENT SOURCE: stamp vermilion (#FF4A1C) --- */
+  --accent-base: #FF4A1C;
+  --accent: var(--accent-base);
+  --accent-hover: color-mix(in srgb, var(--accent) 88%, var(--paper)); /* koyu metinle ≥5.5:1 */
+  --accent-strong: color-mix(in srgb, var(--accent) 62%, var(--ink));
+  --accent-soft: color-mix(in srgb, var(--accent) 14%, var(--paper));
+  --accent-ring: color-mix(in srgb, var(--accent) 55%, transparent);
+  --accent-ink: var(--accent-strong);
+  --accent-contrast: var(--ink);
+
+  /* --- BASE PALETTE: paper & ink (override these for a dark theme) --- */
+  --paper: #f7f3ea;          /* page background */
+  --paper-raised: #fbf8f2;   /* cards, sheets */
+  --paper-deep: #efe9dc;     /* inset areas */
+  --paper-inset: #e7e0d0;    /* wells, tracks */
+  --paper-edge: #d9cfbb;     /* page edges, stacked sheets */
+  --ink: #1f1b16;            /* main text (soft ink, not black) */
+  --ink-soft: #3a342c;
+  --ink-muted: #5e574d;      /* secondary text, 6.4:1 on paper */
+  --ink-faint: #9a9184;      /* decorative only, not for text */
+  --rule: color-mix(in srgb, var(--ink) 14%, transparent);
+  --rule-strong: color-mix(in srgb, var(--ink) 28%, transparent);
+  --ruled-line: color-mix(in srgb, var(--info) 22%, transparent);
+  --margin-line: color-mix(in srgb, var(--accent) 45%, transparent);
+  --gutter-shadow: color-mix(in srgb, var(--ink) 22%, transparent);
+  --ink-shadow: color-mix(in srgb, var(--ink) 12%, transparent);
+
+  /* --- STATUS --- */
+  --success: #2f6b3a;
+  --warning: #93560a;
+  --danger: #a3261b;
+  --info: #2d4f7c;
+  --success-soft: color-mix(in srgb, var(--success) 12%, var(--paper));
+  --warning-soft: color-mix(in srgb, var(--warning) 12%, var(--paper));
+  --danger-soft: color-mix(in srgb, var(--danger) 10%, var(--paper));
+  --info-soft: color-mix(in srgb, var(--info) 10%, var(--paper));
+
+  /* --- TYPOGRAPHY --- */
+  /* Her yerde Courier Prime; başlıklar gerçek Bold (700) ile çizilir, sahte kalın üretilmez. */
+  --font-display: 'Courier Prime', 'Courier New', monospace;
+  --font-display-weight: 700;
+  --font-body: 'Courier Prime', 'Courier New', monospace;
+  --font-ui: 'Courier Prime', 'Courier New', monospace;
+  --font-mono: var(--font-ui);
+  --leading-body: 1.65;
+  --tracking-body: 0;
+  --tracking-label: 0;
+
+  /* --- SHAPE & DEPTH --- */
   --navbar-height: 80px;
-
-  --skeleton-base: #e2e8f0; /* light mode */
-
-  /* === VINTAGE LITERARY COLOR PALETTE === */
-  /* Blacks & Grays - Ink & Charcoal */
-  --ink-black: #1a1a1a;
-  --charcoal: #2d2d2d;
-  --graphite: #4a4a4a;
-  --ash-gray: #6b6b6b;
-  --silver-gray: #8e8e8e;
-  --light-smoke: #b8b8b8;
-  --fog: #d4d4d4;
-  
-  /* Whites & Creams - Paper Tones */
-  --paper-white: #fafaf8;
-  --cream: #f5f4f0;
-  --aged-paper: #ebe8e0;
-  --parchment: #e8e4d8;
-  --vintage-beige: #dcd7c8;
-  
-  /* Accent - Subtle sepia warmth for highlights only */
-  --sepia-light: #f4f1e8;
-  --sepia-medium: #d9d3c5;
-  --sepia-dark: #a89f8f;
-  
-  /* Primary palette - Pure B&W with paper warmth */
-  --primary: var(--ink-black);
-  --primary-hover: var(--charcoal);
-  --secondary: var(--graphite);
-  --accent: var(--ash-gray);
-  
-  /* Backgrounds */
-  --bg-app: var(--cream);
-  --bg-surface: var(--paper-white);
-  --bg-elevated: var(--aged-paper);
-  --text-main: var(--ink-black);
-  --text-muted: var(--ash-gray);
-  --text-subtle: var(--light-smoke);
-  
-  /* Borders - Vintage ink lines */
-  --border-light: 1px solid rgba(26, 26, 26, 0.08);
-  --border-medium: 1px solid rgba(26, 26, 26, 0.15);
-  --border-heavy: 2px solid rgba(26, 26, 26, 0.25);
-  --border-dashed: 2px dashed rgba(26, 26, 26, 0.2);
-  
-  /* Shadows - Soft, paper-like */
-  --shadow-sm: 0 2px 4px rgba(26, 26, 26, 0.06);
-  --shadow-md: 0 4px 8px rgba(26, 26, 26, 0.1);
-  --shadow-lg: 0 8px 16px rgba(26, 26, 26, 0.12);
-  --shadow-xl: 0 12px 24px rgba(26, 26, 26, 0.15);
-  --shadow-paper: 2px 4px 8px rgba(26, 26, 26, 0.08);
-  --shadow-inset: inset 0 2px 4px rgba(26, 26, 26, 0.06);
-  
-  /* Text shadows - Subtle ink bleed */
-  --text-shadow-subtle: 0 1px 2px rgba(26, 26, 26, 0.1);
-  --text-shadow-heading: 1px 1px 2px rgba(26, 26, 26, 0.08);
-  
-  /* Radius - Organic, hand-drawn feel */
-  --radius-sm: 4px;
-  --radius-md: 8px;
-  --radius-lg: 12px;
-  --radius-xl: 16px;
+  --radius-sm: 2px;
+  --radius-md: 4px;
+  --radius-lg: 6px;
+  --radius-xl: 8px;
   --radius-full: 9999px;
-  
-  /* Fonts - Literary & Classic */
-  --font-serif: 'Libre Baskerville', 'Crimson Text', 'Georgia', serif;
-  --font-sans: 'Inter', 'Helvetica Neue', system-ui, sans-serif;
-  --font-mono: 'Courier Prime', 'Courier New', monospace;
-  --font-handwriting: 'Caveat', 'Dancing Script', cursive;
-  
-  /* Transitions */
+  --surface-scrim: color-mix(in srgb, var(--ink) 40%, transparent);
+  --danger-ring: color-mix(in srgb, var(--danger) 30%, transparent);
+  --field-lines: repeating-linear-gradient(180deg, transparent 0, transparent calc(2rem - 1px), var(--ruled-line) calc(2rem - 1px), var(--ruled-line) 2rem);
+  --space-field: 0.75rem;
+  --space-section: 2rem;
+  --shadow-sm: 0 1px 2px var(--ink-shadow);
+  --shadow-md: 0 3px 8px var(--ink-shadow);
+  --shadow-lg: 0 10px 24px var(--ink-shadow);
+  --shadow-xl: 0 18px 40px var(--ink-shadow);
+  --shadow-paper: 0 1px 0 var(--paper-edge), 0 6px 18px var(--ink-shadow);
+  --shadow-inset: inset 0 1px 3px var(--ink-shadow);
   --transition-fast: 0.15s ease;
   --transition-base: 0.3s ease;
   --transition-slow: 0.5s ease;
-  
-  /* Paper texture opacity */
-  --texture-opacity: 0.15;
-  --texture-opacity-light: 0.08;
-  --texture-opacity-heavy: 0.25;
+  --texture-opacity: 0.35;
+  --texture-opacity-light: 0.5;
+  --texture-opacity-heavy: 0.6;
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .2 0 0 0 0 .17 0 0 0 0 .12 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
 
-   /* === Semantic: Badge / Button / Input durumları === */
-  --color-success-bg:      #f0f7f0;
-  --color-success-text:    #2d5016;
-  --color-success-border:  #2d5016;
- 
-  --color-warning-bg:      var(--sepia-light);
-  --color-warning-text:    #8b4513;
-  --color-warning-border:  #8b4513;
- 
-  --color-danger-bg:       var(--paper-white);
-  --color-danger-text:     #8b0000;
-  --color-danger-border:   #8b0000;
- 
-  /* === PasswordStrengthIndicator === */
-  --color-strength-very-weak: #ef4444;
-  --color-strength-weak:      #f97316;
-  --color-strength-medium:    #ca8a04;
-  --color-strength-good:      #16a34a;
-  --color-strength-strong:    #15803d;
-  --color-strength-track:     #e5e7eb;
-  --color-strength-text-muted:#6b7280;
-  --color-strength-rule-fail: #9ca3af;
-  --color-rule-pass-icon:     #16a34a;
-  --color-rule-fail-icon:     #d1d5db;
- 
-  /* === ProgressBar === */
-  --color-progress-track-bg: linear-gradient(135deg, #E2E8F0 0%, #F1F5F9 100%);
-  --color-progress-label:    #64748B;
- 
-  /* === Toast === */
-  --color-toast-success:     #059669;
-  --color-toast-success-end: #065f46;
-  --color-toast-error:       #dc2626;
-  --color-toast-error-end:   #991b1b;
-  --color-toast-info:        #2563eb;
-  --color-toast-info-end:    #1d4ed8;
-  --color-toast-warning:     #d97706;
-  --color-toast-warning-end: #b45309;
-  --color-toast-warning-fg:  #1a1a1a;
- 
-  /* === accent-start (ayraç rengi — UserProfile & UserSettings kullanıyor) === */
-  --accent-start: rgba(26, 26, 26, 0.12);
+  /* === LEGACY ALIASES: older names used across the codebase === */
+  --ink-black: var(--ink);
+  --charcoal: var(--ink-soft);
+  --graphite: var(--ink-soft);
+  --ash-gray: var(--ink-muted);
+  --silver-gray: var(--ink-faint);
+  --light-smoke: var(--ink-faint);
+  --fog: var(--paper-edge);
+  --paper-white: var(--paper-raised);
+  --cream: var(--paper);
+  --aged-paper: var(--paper-deep);
+  --parchment: var(--paper-inset);
+  --vintage-beige: var(--paper-edge);
+  --sepia-light: var(--paper-deep);
+  --sepia-medium: var(--paper-edge);
+  --sepia-dark: var(--ink-faint);
+  --skeleton-base: var(--paper-inset);
+  --primary: var(--ink);
+  --primary-hover: var(--ink-soft);
+  --secondary: var(--ink-soft);
+  --bg-app: var(--paper);
+  --bg-surface: var(--paper-raised);
+  --bg-elevated: var(--paper-deep);
+  --text-main: var(--ink);
+  --text-muted: var(--ink-muted);
+  --text-subtle: var(--ink-faint);
+  --border-light: 1px solid var(--rule);
+  --border-medium: 1px solid var(--rule-strong);
+  --border-heavy: 2px solid var(--rule-strong);
+  --border-dashed: 2px dashed var(--rule-strong);
+  --text-shadow-subtle: 0 0 1px var(--ink-shadow);
+  --text-shadow-heading: 0.4px 0.3px 0 var(--ink-shadow);
+  --font-serif: var(--font-body);
+  --font-sans: var(--font-ui);
+  --font-handwriting: var(--font-display);
+  --accent-start: var(--rule);
+
+  /* Semantic: Badge / Button / Input */
+  --color-success-bg: var(--success-soft);
+  --color-success-text: var(--success);
+  --color-success-border: var(--success);
+  --color-warning-bg: var(--warning-soft);
+  --color-warning-text: var(--warning);
+  --color-warning-border: var(--warning);
+  --color-danger-bg: var(--danger-soft);
+  --color-danger-text: var(--danger);
+  --color-danger-border: var(--danger);
+
+  /* PasswordStrengthIndicator */
+  --color-strength-very-weak: var(--danger);
+  --color-strength-weak: color-mix(in srgb, var(--danger) 45%, var(--warning));
+  --color-strength-medium: var(--warning);
+  --color-strength-good: color-mix(in srgb, var(--success) 92%, var(--paper));
+  --color-strength-strong: var(--success);
+  --color-strength-track: var(--paper-inset);
+  --color-strength-text-muted: var(--ink-muted);
+  --color-strength-rule-fail: var(--ink-muted);
+  --color-rule-pass-icon: var(--success);
+  --color-rule-fail-icon: var(--paper-edge);
+
+  /* ProgressBar */
+  --color-progress-track-bg: var(--paper-inset);
+  --color-progress-label: var(--ink-muted);
+
+  /* Toast */
+  --color-toast-success: var(--success);
+  --color-toast-success-end: color-mix(in srgb, var(--success) 78%, var(--ink));
+  --color-toast-error: var(--danger);
+  --color-toast-error-end: color-mix(in srgb, var(--danger) 78%, var(--ink));
+  --color-toast-info: var(--info);
+  --color-toast-info-end: color-mix(in srgb, var(--info) 78%, var(--ink));
+  --color-toast-warning: color-mix(in srgb, var(--warning) 50%, var(--paper));
+  --color-toast-warning-end: color-mix(in srgb, var(--warning) 68%, var(--paper));
+  --color-toast-warning-fg: var(--ink);
+
+  /* Current-source compatibility aliases. */
+  --ember: var(--accent);
+  --ember-deep: var(--accent-strong);
+  --ember-soft: var(--accent-soft);
+  --wine: var(--ink);
+  --wine-deep: var(--ink);
+  --wine-soft: var(--paper-deep);
+  --ink-strong: var(--ink);
+  --paper-light: var(--paper-raised);
+  --on-ember: var(--accent-contrast);
+  --on-wine: var(--paper-raised);
+  --on-wine-strong: color-mix(in srgb, var(--paper-raised) 82%, transparent);
+  --on-wine-muted: color-mix(in srgb, var(--paper-raised) 65%, transparent);
+  --on-wine-line: color-mix(in srgb, var(--paper-raised) 18%, transparent);
+  --on-wine-border: color-mix(in srgb, var(--paper-raised) 30%, transparent);
+  --on-wine-hover: color-mix(in srgb, var(--paper-raised) 55%, transparent);
+  --on-wine-fill: color-mix(in srgb, var(--paper-raised) 8%, transparent);
+  --on-wine-fill-strong: color-mix(in srgb, var(--paper-raised) 14%, transparent);
+  --ember-ring: var(--accent-ring);
+  --ember-glow: var(--accent-soft);
+  --ember-glow-soft: var(--accent-soft);
+  --ember-focus: var(--accent-soft);
+  --wine-glow: var(--ink-shadow);
+  --wine-glow-soft: var(--ink-shadow);
+  --wine-scrim: color-mix(in srgb, var(--ink) 45%, transparent);
+  --paper-glass: color-mix(in srgb, var(--paper) 94%, transparent);
+  --shadow-panel: var(--shadow-lg);
+  --shadow-book: var(--shadow-paper);
+  --shadow-book-lift: var(--shadow-lg);
+  --shadow-book-feature: var(--shadow-lg);
+  --book-sheen: linear-gradient(90deg, var(--gutter-shadow), transparent 8%);
+  --font-reading: var(--font-body);
+  /* Okuyucudaki bölüm metni: varsayılan kitap serif, Ayarlar'dan daktilo seçilebilir. */
+  --font-book: 'Literata', Georgia, 'Times New Roman', serif;
+  --font-reader: var(--font-book);
+  --fs-display: 3.5rem;
+  --fs-h1: 2.25rem;
+  --fs-h2: 1.875rem;
+  --fs-h3: 1.375rem;
+  --fs-h4: 1.125rem;
+  --fs-lead: 1.1rem;
+  --fs-body: 1rem;
+  --fs-small: 0.875rem;
+  --fs-caption: 0.8rem;
+  --tracking-eyebrow: 0;
+  --focus-ring: 0 0 0 2px var(--paper-raised), 0 0 0 4px var(--accent-strong);
+  --ease-cinema: cubic-bezier(0.2, 0.7, 0.1, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur-fast: 160ms;
+  --dur-base: 320ms;
+  --dur-slow: 700ms;
+  --dur-cinema: 1100ms;
+  --paper-grain: var(--grain);
+}
+/* Okuma fontu tercihi: ReadingPreferencesContext <html data-reading-font> yazar. */
+:root[data-reading-font="typewriter"] { --font-reader: var(--font-body); }
+
+/* === KOYU TEMA ===
+   ThemeContext <html data-theme="dark"> yazar (ilk boyamadan önce public/index.html de yazar). Yalnızca taban paleti, durum
+   renkleri ve gölgeler değişir; türetilmiş tokenlar (kurallar, yumuşak zeminler, gölgeler) kendiliğinden uyar.
+   Kontrast (WCAG): ink/paper 14.6, ink-muted/paper 7.2, durum renkleri/paper 8.3–9.8, accent-contrast/accent 5.1.
+   src/utils/darkTokens.test.js bu çiftleri her çalıştırmada ölçer. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --paper: #17140f;
+  --paper-raised: #211d17;   /* kartlar, paneller: zeminden açık */
+  --paper-deep: #120f0b;     /* içe gömülü alanlar */
+  --paper-inset: #0e0c09;    /* kuyular, izler */
+  --paper-edge: #3b352b;     /* sayfa kenarları, ince çizgiler */
+  --ink: #ece5d6;
+  --ink-soft: #cfc7b6;
+  --ink-muted: #a9a191;
+  --ink-faint: #6b6356;      /* yalnızca süs, metin için değil */
+
+  --success: #7fcf8f;
+  --warning: #e4a653;
+  --danger: #ff8f80;
+  --info: #93b6ea;
+
+  /* Vurgu üstündeki yazı koyu kalır (açık mürekkep turuncu üstünde okunmaz). */
+  --accent-contrast: #1f1b16;
+  --accent-hover: color-mix(in srgb, var(--accent) 88%, white);
+
+  /* Gölgeler ve perdeler koyu zeminde açık değil, siyah olmalı. */
+  --ink-shadow: color-mix(in srgb, black 55%, transparent);
+  --gutter-shadow: color-mix(in srgb, black 60%, transparent);
+  --surface-scrim: color-mix(in srgb, black 62%, transparent);
+  --wine-scrim: color-mix(in srgb, black 62%, transparent);
+
+  /* Kağıt grenini koyu zeminde zayıflat. */
+  --texture-opacity: 0.1;
+  --texture-opacity-light: 0.14;
+  --texture-opacity-heavy: 0.2;
 }
 
-*, *::before, *::after {
-  transition:
-    background-color 0.3s ease,
-    border-color     0.2s ease,
-    color            0.2s ease,
-    box-shadow       0.3s ease;
+/* Fotoğraflar (kapak, avatar) koyu zeminde göz almasın; çizim ve logolar (svg) olduğu gibi kalır. */
+:root[data-theme="dark"] img:not([src$=".svg"]):not([src^="data:image/svg"]) {
+  filter: brightness(0.9) contrast(1.03);
 }
 
-/* === GLOBAL STYLES === */
-* {
+/* Mühür kâğıda "multiply" ile basılır; koyu zeminde multiply açık mürekkebi karartır ve mühür kaybolur. */
+:root[data-theme="dark"] .stamp { mix-blend-mode: normal; }
+
+
+/* === TEMEL === */
+*,
+*::before,
+*::after {
   margin: 0;
   padding: 0;
   box-sizing: border-box;
 }
 
+html {
+  /* Courier Prime is wider than the faces the sizes were first set for: a 15px root scales every rem size down about 6%. */
+  font-size: 93.75%;
+  font-synthesis-weight: none;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scroll-padding-top: calc(var(--navbar-height) + 1rem);
+}
+
 body {
   margin: 0;
-  font-family: var(--font-serif);
+  font-family: var(--font-body);
+  font-size: var(--fs-body);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  background-color: var(--bg-app);
-  color: var(--text-main);
-  line-height: 1.7;
+  background-color: var(--paper);
+  color: var(--ink);
+  line-height: 1.65;
   position: relative;
   overflow-x: hidden;
 }
 
-/* Paper texture overlay on body */
+/* Kağıt greni: tüm sayfada çok ince, tıklamaları engellemez */
 body::before {
   content: '';
   position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
+  inset: 0;
   pointer-events: none;
   z-index: 9999;
   opacity: var(--texture-opacity-light);
-  background-image: 
-    repeating-linear-gradient(
-      0deg,
-      rgba(26, 26, 26, 0.03) 0px,
-      transparent 1px,
-      transparent 2px,
-      rgba(26, 26, 26, 0.03) 3px
-    ),
-    repeating-linear-gradient(
-      90deg,
-      rgba(26, 26, 26, 0.03) 0px,
-      transparent 1px,
-      transparent 2px,
-      rgba(26, 26, 26, 0.03) 3px
-    );
-  background-size: 3px 3px;
+  background-image: var(--paper-grain);
+  background-size: 160px 160px;
 }
 
-/* Subtle vignette effect */
-body::after {
-  content: '';
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-  z-index: 9998;
-  background: radial-gradient(
-    circle at center,
-    transparent 0%,
-    transparent 60%,
-    rgba(26, 26, 26, 0.03) 100%
-  );
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-display);
+  color: var(--wine);
+  font-weight: var(--font-display-weight);
+  line-height: 1.12;
+  letter-spacing: 0;
+  font-optical-sizing: auto;
+  text-wrap: balance;
+}
+
+h5,
+h6 {
+  font-family: var(--font-ui);
+  color: var(--ink-strong);
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+a {
+  color: var(--wine);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+a:hover {
+  color: var(--ember-deep);
+}
+
+img,
+svg,
+video,
+canvas {
+  max-width: 100%;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--ember-deep);
+  outline-offset: 3px;
+  border-radius: 2px;
 }
 
 code {
   font-family: var(--font-mono);
-  background-color: var(--aged-paper);
-  padding: 0.2em 0.4em;
+  background-color: var(--paper-deep);
+  padding: 0.15em 0.4em;
   border-radius: var(--radius-sm);
   font-size: 0.9em;
   border: var(--border-light);
 }
 
-/* === UTILITY CLASSES === */
+/* === YARDIMCI SINIFLAR === */
 
-/* Paper texture backgrounds */
-.paper-texture {
-  position: relative;
-  background-color: var(--paper-white);
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
 
-.paper-texture::before {
+/* Küçük yardımcılar (birkaç sayfada kullanılıyor; önceden yalnızca
+   BookDetail.css içinde tanımlıydı ve o sayfa açılmadan çalışmıyordu) */
+.mb-4 {
+  margin-bottom: 1rem;
+}
+
+.mt-2 {
+  margin-top: 0.5rem;
+}
+
+.flex {
+  display: flex;
+}
+
+.justify-end {
+  justify-content: flex-end;
+}
+
+.no-underline {
+  text-decoration: none;
+}
+
+.leading-relaxed {
+  line-height: 1.8;
+}
+
+.capitalize {
+  text-transform: capitalize;
+}
+
+/* Dergi etiketi: "01 / NASIL ÇALIŞIR" */
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6em;
+  font-family: var(--font-ui);
+  font-size: var(--fs-caption);
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: uppercase;
+  color: var(--wine);
+}
+
+.eyebrow::before {
   content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-  opacity: var(--texture-opacity);
-  background-image: 
-    url("data:image/svg+xml,%3Csvg width='100' height='100' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' /%3E%3C/filter%3E%3Crect width='100' height='100' filter='url(%23noise)' opacity='0.4'/%3E%3C/svg%3E");
+  width: 1.75rem;
+  height: 1px;
+  background: currentColor;
 }
 
-/* Aged paper effect */
-.aged-paper {
-  background: linear-gradient(
-    135deg,
-    var(--aged-paper) 0%,
-    var(--parchment) 50%,
-    var(--aged-paper) 100%
-  );
-  box-shadow: var(--shadow-paper);
+/* Turuncu italik vurgu: "Fikriniz <em class='accent-italic'>kitaplaşsın.</em>" */
+.accent-italic {
+  font-style: italic;
+  font-weight: 500;
+  color: var(--ember);
 }
 
-/* Torn paper edge effect */
-.torn-edge-top {
-  position: relative;
+/* İnce dergi ayracı */
+.rule {
+  border: 0;
+  height: 1px;
+  background: var(--rule-strong);
 }
 
-.torn-edge-top::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 8px;
-  background-image: url("data:image/svg+xml,%3Csvg width='100' height='8' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0,4 Q2,0 4,4 T8,4 T12,4 T16,4 T20,4 T24,4 T28,4 T32,4 T36,4 T40,4 T44,4 T48,4 T52,4 T56,4 T60,4 T64,4 T68,4 T72,4 T76,4 T80,4 T84,4 T88,4 T92,4 T96,4 T100,4' fill='%23fafaf8' stroke='none'/%3E%3C/svg%3E");
-  background-repeat: repeat-x;
-  background-size: 100px 8px;
+.rule-double {
+  border: 0;
+  height: 4px;
+  border-top: 1px solid var(--wine);
+  border-bottom: 1px solid var(--wine);
 }
 
-/* Ink splatter decoration */
-.ink-splatter {
-  position: relative;
+/* Kaydırınca beliren içerik (hooks/useReveal.js) */
+.reveal {
+  opacity: 0;
+  transform: translate3d(0, 28px, 0);
+  transition:
+    opacity var(--dur-slow) var(--ease-cinema),
+    transform var(--dur-cinema) var(--ease-cinema);
+  transition-delay: var(--reveal-delay, 0ms);
 }
 
-.ink-splatter::after {
-  content: '•';
-  position: absolute;
-  font-size: 0.5rem;
-  color: var(--ink-black);
-  opacity: 0.2;
+.reveal.is-revealed {
+  opacity: 1;
+  transform: none;
 }
 
-/* Underline - hand-drawn style */
-.hand-underline {
-  position: relative;
-  display: inline-block;
-}
-
-.hand-underline::after {
-  content: '';
-  position: absolute;
-  bottom: -4px;
-  left: 0;
-  width: 100%;
-  height: 2px;
-  background-image: repeating-linear-gradient(
-    90deg,
-    var(--ink-black) 0px,
-    var(--ink-black) 4px,
-    transparent 4px,
-    transparent 8px
-  );
-  opacity: 0.6;
-}
-
-/* Corner ornament */
-.corner-ornament {
-  position: relative;
-}
-
-.corner-ornament::before,
-.corner-ornament::after {
-  content: '❦';
-  position: absolute;
-  font-size: 1rem;
-  color: var(--ash-gray);
-  opacity: 0.3;
-  font-family: serif;
-}
-
-.corner-ornament::before {
-  top: 0.5rem;
-  left: 0.5rem;
-}
-
-.corner-ornament::after {
-  bottom: 0.5rem;
-  right: 0.5rem;
-  transform: rotate(180deg);
-}
-
-/* Bookmarks */
-.bookmark-ribbon {
-  position: absolute;
-  top: 0;
-  right: 2rem;
-  width: 3px;
-  height: 100px;
-  background: linear-gradient(
-    to bottom,
-    var(--graphite) 0%,
-    var(--graphite) 80%,
-    transparent 100%
-  );
-  opacity: 0.3;
-}
-
-/* Text styles - Vintage typography */
-.drop-cap::first-letter {
-  float: left;
-  font-size: 4em;
-  line-height: 0.85;
-  margin: 0.1em 0.1em 0 0;
-  font-weight: bold;
-  font-family: var(--font-serif);
-}
-
-/* Selection style */
 ::selection {
-  background-color: var(--ink-black);
-  color: var(--paper-white);
+  background-color: var(--ember-soft);
+  color: var(--wine-deep);
 }
 
-::-moz-selection {
-  background-color: var(--ink-black);
-  color: var(--paper-white);
-}
-
-/* Scrollbar - Minimal, vintage style */
+/* Kaydırma çubuğu */
 ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 10px;
+  height: 10px;
 }
 
 ::-webkit-scrollbar-track {
-  background: var(--aged-paper);
+  background: var(--paper);
 }
 
 ::-webkit-scrollbar-thumb {
-  background: var(--ash-gray);
-  border-radius: var(--radius-sm);
+  background: var(--ink-faint);
+  border: 2px solid var(--paper);
+  border-radius: var(--radius-full);
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--graphite);
+  background: var(--wine);
 }
 
-/* Print-like styling for important sections */
+/* Hareket hassasiyeti: tüm animasyonları kapat */
+@media (prefers-reduced-motion: reduce) {
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .reveal {
+    opacity: 1;
+    transform: none;
+  }
+}
+
 @media print {
   body {
     background: white;
   }
-  
+
   body::before,
   body::after {
     display: none;
   }
+}/* ==========================================================================
+   TYPEWRITER UTILITIES (reusable across pages)
+   ========================================================================== */
+
+/* Accessible focus ring in the accent */
+:focus-visible {
+  outline: 2px solid var(--accent-ring);
+  outline-offset: 2px;
 }
+
+/* Display face with a faint, uneven ink edge */
+.type-display {
+  font-family: var(--font-display);
+  font-weight: var(--font-display-weight);
+  letter-spacing: 0;
+  text-shadow: 0.35px 0.2px 0 var(--ink-shadow), -0.25px 0 0 var(--ink-shadow);
+}
+
+/* Small uppercase typed label ("— BÖLÜM 01") */
+.type-label {
+  font-family: var(--font-ui);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+/* Blinking caret after a heading or input-like line */
+.type-caret::after {
+  content: '';
+  display: inline-block;
+  width: 0.55ch;
+  height: 0.95em;
+  margin-left: 0.12em;
+  vertical-align: -0.08em;
+  background: var(--accent);
+  animation: type-caret-blink 1.05s steps(1) infinite;
+}
+@keyframes type-caret-blink { 50% { opacity: 0; } }
+
+/* Underline that looks typed with underscores */
+.type-underline {
+  text-decoration: underline;
+  text-decoration-style: dashed;
+  text-decoration-color: var(--rule-strong);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.28em;
+}
+
+/* Highlighter swipe behind text */
+.type-highlight {
+  background: linear-gradient(transparent 55%, var(--accent-soft) 55%, var(--accent-soft) 92%, transparent 92%);
+  padding: 0 0.1em;
+}
+
+/* Struck-through, like a typed correction */
+.type-strike {
+  text-decoration: line-through;
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: 2px;
+}
+
+/* Rubber stamp badge */
+.stamp {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
+  padding: 0.2em 0.55em 0.15em;
+  border: 2px solid currentColor;
+  border-radius: var(--radius-sm);
+  color: var(--accent-strong);
+  font-family: var(--font-display);
+  font-size: 0.78rem;
+  letter-spacing: 0;
+  text-transform: uppercase;
+  line-height: 1.2;
+  transform: rotate(-4deg);
+  mix-blend-mode: multiply;
+  opacity: 0.92;
+}
+
+/* Notebook-ruled paper. Reusable for any form area (login / register later).
+   Tune per use with --ruled-gap (line spacing) and --ruled-margin (0 hides the margin line). */
+.ruled-paper {
+  --ruled-gap: 2rem;
+  --ruled-margin: 3rem;
+  position: relative;
+  background-color: var(--paper-raised);
+  background-image:
+    linear-gradient(90deg, transparent calc(var(--ruled-margin) - 1px), var(--margin-line) calc(var(--ruled-margin) - 1px), var(--margin-line) var(--ruled-margin), transparent var(--ruled-margin)),
+    repeating-linear-gradient(180deg, transparent 0, transparent calc(var(--ruled-gap) - 1px), var(--ruled-line) calc(var(--ruled-gap) - 1px), var(--ruled-line) var(--ruled-gap));
+  background-position: 0 0, 0 0.4rem;
+  line-height: var(--ruled-gap);
+  padding-left: calc(var(--ruled-margin) + 1rem);
+}
+.ruled-paper--no-margin { --ruled-margin: 0px; padding-left: 1.25rem; }
+
+/* Inputs that sit on a ruled line */
+.ruled-input {
+  width: 100%;
+  border: 0;
+  border-bottom: 1px solid var(--rule-strong);
+  background: transparent;
+  font: inherit;
+  font-family: var(--font-body);
+  color: var(--ink);
+  padding: 0.35rem 0;
+}
+.ruled-input:focus { outline: none; border-bottom-color: var(--accent); }
+
+/* Primary/secondary call-to-action links (typed button look) */
+.cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding: 0.7rem 1.25rem;
+  border: 2px solid var(--ink);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-ui);
+  font-size: 0.9rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-decoration: none;
+  color: var(--ink);
+  background: var(--paper-raised);
+  box-shadow: 3px 3px 0 var(--ink);
+  transition: transform var(--transition-fast), box-shadow var(--transition-fast), background-color var(--transition-fast);
+}
+.cta:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--ink); }
+.cta:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
+.cta--accent { background: var(--accent); color: var(--accent-contrast); }
+.cta--accent:hover { background: var(--accent-hover); }
+
+
+/* align-items ve justify-items: stretch açıkça verilir: aspect-ratio taşıyan ızgara öğeleri "normal" hizada uzamaz; iki sayfa eşit boy kalsın, sayfa sütun genişliğini aşmasın. */
+.open-book-shell { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; justify-items: stretch; background: var(--paper-raised); box-shadow: var(--shadow-paper); }
+.open-book-shell > :last-child { background-image: linear-gradient(90deg, var(--gutter-shadow), transparent 8%), var(--grain); }
+.btn { letter-spacing: 0; }
+.btn-primary { box-shadow: var(--shadow-sm); }
+.btn-primary:hover:not(:disabled) { background: var(--accent-hover); border-color: var(--accent-hover); color: var(--accent-contrast); box-shadow: var(--shadow-md); }
+.btn-primary:active:not(:disabled) { box-shadow: var(--shadow-sm); }

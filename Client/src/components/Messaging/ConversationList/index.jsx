@@ -167,7 +167,7 @@ const ConversationList = ({ activeConversationId, onSelect }) => {
                 </div>
                 <div className="conv-item-bottom">
                   <span className={`conv-item-preview${hasUnread ? ' conv-item-preview--unread' : ''}`}>
-                    {preview || <span style={{ opacity: 0.4 }}>Henüz mesaj yok</span>}
+                    {preview || <span className="conv-item-preview-empty">Henüz mesaj yok</span>}
                   </span>
                   {hasUnread && (
                     <span className="conv-item-badge">

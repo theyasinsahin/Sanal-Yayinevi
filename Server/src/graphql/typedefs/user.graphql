@@ -22,6 +22,8 @@ type PrivacySettings {
   isFollowListPublic: Boolean!
   allowMessages: String!
   showInSearchEngines: Boolean!
+  authorCanSeeReading: Boolean!
+  showFriendHighlights: Boolean!
 }
 
 type NotificationSettings {
@@ -55,6 +57,8 @@ input PrivacySettingsInput {
   isFollowListPublic: Boolean
   allowMessages: String
   showInSearchEngines: Boolean
+  authorCanSeeReading: Boolean
+  showFriendHighlights: Boolean
 }
 
 input NotificationSettingsInput {
@@ -89,6 +93,8 @@ type User {
   canMessage: Boolean!
   isSearchIndexable: Boolean!
   weeklyWritingWords: Int
+  "Only for the signed-in user: when the username may be changed again (null when it may now)."
+  usernameChangeAvailableAt: String
   id: ID!
   username: String!
   fullName: String!
@@ -167,6 +173,8 @@ extend type Mutation {
 extend type Query {
   getUserById(id: ID!): User
   getUserByUsername(username: String!): User
+  "Live username check for registration and profile forms (rate limited)."
+  checkUsernameAvailability(username: String!, fullName: String): UsernameAvailability!
   getUserByEmail(email: String!): User
   getAllUsers(limit: Int, offset: Int): [User!]
   me: User
@@ -174,4 +182,12 @@ extend type Query {
   getFollowersByUserId(id: ID!): [User]
   getSavedBooksByUserId(id: ID!): [Book]
   getUsersBooksByUserId(id: ID!): [Book]
+}
+
+type UsernameAvailability {
+  "The name as it would be saved (trimmed, lower case, Turkish letters converted)."
+  username: String!
+  available: Boolean!
+  reason: String
+  suggestions: [String!]!
 }

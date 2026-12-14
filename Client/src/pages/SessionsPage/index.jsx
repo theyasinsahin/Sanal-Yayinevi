@@ -6,6 +6,7 @@ import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { MainLayout } from '../../components/Layout/MainLayout';
+import { PageMasthead } from '../../components/UI/PageMasthead';
 import { Container } from '../../components/UI/Container';
 import { Typography } from '../../components/UI/Typography';
 import { Button } from '../../components/UI/Button';
@@ -18,6 +19,7 @@ import SessionCover from '../../components/Sessions/SessionCover';
 import SessionCoverField from '../../components/Sessions/SessionCoverField';
 import SocialShareButton from '../../components/Sharing/SocialShareButton';
 import SessionAccessRequest from '../../components/Sessions/SessionAccessRequest';
+import FollowersOnlyNotice from '../../components/Sessions/FollowersOnlyNotice';
 import useSessionCreationAccess from '../../hooks/useSessionCreationAccess';
 
 const SESSION_TYPE_LABEL = {
@@ -95,8 +97,8 @@ export const CreateSessionModal = ({ onClose, onCreate, creating = false }) => {
       <div className="sessions-modal" role="dialog" aria-modal="true" aria-labelledby="create-session-title" onClick={(e) => e.stopPropagation()}>
 
         <div className="sessions-modal-header">
-          <Typography variant="h5" weight="bold" id="create-session-title">Yeni Oturum Aç</Typography>
-          <button className="sessions-modal-close" disabled={creating} onClick={onClose}>✕</button>
+          <Typography variant="h5" weight="bold" id="create-session-title">Yeni Oda Aç</Typography>
+          <button type="button" className="sessions-modal-close" disabled={creating} onClick={onClose} aria-label="Kapat">✕</button>
         </div>
 
         <div className="sessions-modal-body">
@@ -104,7 +106,7 @@ export const CreateSessionModal = ({ onClose, onCreate, creating = false }) => {
           <Input
             label="Başlık"
             name="title"
-            placeholder="Oturum konusu..."
+            placeholder="Oda konusu..."
             value={form.title}
             onChange={handleChange}
             error={errors.title}
@@ -122,7 +124,7 @@ export const CreateSessionModal = ({ onClose, onCreate, creating = false }) => {
           </div>
 
           <div className="sessions-field">
-            <label className="sessions-label">Oturum Tipi</label>
+            <label className="sessions-label">Oda Tipi</label>
             <div className="sessions-type-selector">
               {['OPEN', 'FOLLOWERS_ONLY', 'PRIVATE'].map((type) => (
                 <button
@@ -183,7 +185,7 @@ export const CreateSessionModal = ({ onClose, onCreate, creating = false }) => {
         <div className="sessions-modal-footer">
           {errors.submit && <p className="ui-notice" role="alert">{errors.submit}</p>}
           <Button variant="ghost" disabled={creating} onClick={onClose}>İptal</Button>
-          <Button variant="primary" disabled={uploading} isLoading={creating} onClick={handleSubmit}>Oturum Oluştur</Button>
+          <Button variant="primary" disabled={uploading} isLoading={creating} onClick={handleSubmit}>Oda Aç</Button>
         </div>
 
       </div>
@@ -191,9 +193,31 @@ export const CreateSessionModal = ({ onClose, onCreate, creating = false }) => {
   );
 };
 
-export const SessionCard = ({ session }) => (
-  <article className="session-card">
-    <Link className="session-card-main" to={sessionPath(session)}>
+// Shown once per browser on the first visit: testers did not know what a "room" is for.
+const ROOMS_INTRO_KEY = 'betik:rooms-intro-seen';
+const introSeen = () => { try { return localStorage.getItem(ROOMS_INTRO_KEY) === '1'; } catch { return true; } };
+function RoomsIntro() {
+  const [visible, setVisible] = useState(() => !introSeen());
+  if (!visible) return null;
+  const dismiss = () => { try { localStorage.setItem(ROOMS_INTRO_KEY, '1'); } catch { /* storage blocked */ } setVisible(false); };
+  return (
+    <aside className="rooms-intro" aria-label="Odalar nedir?">
+      <p><strong>Odalar nedir?</strong> Bir konu ya da kitap etrafında okurların ve yazarların birlikte yazıştığı ortak sayfalardır; bir odaya gir, düşünceni yaz, başkalarının yazdıklarını beğen.</p>
+      <Button variant="outline" size="small" onClick={dismiss}>Anladım</Button>
+    </aside>
+  );
+}
+
+export const SessionCard = ({ session }) => {
+  const { user } = useAuth();
+  // O5: a followers-only room the viewer may not enter shows a warning instead of opening.
+  const locked = session.type === 'FOLLOWERS_ONLY' && session.viewerCanEnter === false;
+  const [showLock, setShowLock] = useState(false);
+  const noticeId = `session-lock-${session.id}`;
+  return (
+  <article className={`session-card${locked ? ' is-locked' : ''}`}>
+    <Link className="session-card-main" to={sessionPath(session)} aria-describedby={showLock ? noticeId : undefined}
+      onClick={event => { if (!locked) return; event.preventDefault(); setShowLock(true); }}>
       <SessionCover src={session.coverImageUrl} title={session.title} className="session-card-cover" />
       <div className="session-card-body">
         <div className="session-card-header">
@@ -252,10 +276,12 @@ export const SessionCard = ({ session }) => (
           <CompactNumber value={session.participantCount} /> katılımcı
         </Typography>
       </div>
-      {session.type === 'OPEN' && session.isActive && <div className="session-card-actions"><SocialShareButton type="SESSION" id={session.id} label="Oturumu paylaş" /></div>}
+      {session.type === 'OPEN' && session.isActive && <div className="session-card-actions"><SocialShareButton type="SESSION" id={session.id} label="Odayı paylaş" /></div>}
     </div>
+    {showLock && <div className="session-card-lock"><FollowersOnlyNotice id={noticeId} creator={session.createdBy} requiresLogin={!user} onClose={() => setShowLock(false)} /></div>}
   </article>
-);
+  );
+};
 
 const SessionsPage = () => {
   const { user } = useAuth();
@@ -283,21 +309,21 @@ const SessionsPage = () => {
       <div className="sessions-page">
         <Container maxWidth="4xl">
 
-          <div className="sessions-page-header">
-            <div>
-              <Typography variant="h3" weight="bold">Yazı Oturumları</Typography>
-              <Typography variant="body" color="muted">
-                Bir konuya katıl, düşüncelerini paylaş.
-              </Typography>
-            </div>
+          <PageMasthead
+            eyebrow="Odalar"
+            title={<>Yazı <em>odaları</em></>}
+            description="Bir konuya katıl, düşüncelerini paylaş."
+          >
             {canCreate ? (
               <Button variant="primary" onClick={() => setShowModal(true)}>
-                + Oturum Aç
+                + Oda Aç
               </Button>
             ) : (
               <SessionAccessRequest key={user?.id || 'guest'} user={user} {...accessState} />
             )}
-          </div>
+          </PageMasthead>
+
+          <RoomsIntro />
 
           <div className="sessions-search-wrapper">
             <Input
@@ -318,17 +344,17 @@ const SessionsPage = () => {
 
           {error && (
             <Typography variant="body" color="muted">
-              Oturumlar yüklenemedi.
+              Odalar yüklenemedi.
             </Typography>
           )}
 
           {!loading && filtered.length === 0 && (
             <div className="sessions-empty">
-              <Typography variant="h5" color="muted">Henüz oturum yok</Typography>
+              <Typography variant="h5" color="muted">Henüz oda yok</Typography>
               <Typography variant="body" color="muted">
                 {search.trim()
-                  ? 'Aramanıza uygun oturum bulunamadı.'
-                  : 'İlk oturumu sen aç!'}
+                  ? 'Aramanıza uygun oda bulunamadı.'
+                  : 'İlk odayı sen aç!'}
               </Typography>
             </div>
           )}

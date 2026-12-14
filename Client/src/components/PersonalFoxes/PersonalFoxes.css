@@ -20,7 +20,7 @@
   height: 100%;
   object-fit: contain;
   transform: rotate(-5deg);
-  filter: drop-shadow(0 2px 1px rgb(84 48 22 / 9%));
+  filter: drop-shadow(0 2px 1px color-mix(in srgb, var(--ink) 9%, transparent));
 }
 .personal-fox-slot--plane { width: 64px; height: 48px; }
 .personal-fox-slot--plane .personal-fox-image { transform: rotate(-9deg); }

@@ -5,10 +5,22 @@ import { actor, owner, fail, id, int, text, transact, audit, notice, page, initi
 import { sandboxEnabled } from './paymentProvider.js';
 import { digitalState, writingState } from './applicationService.js';
 import { releaseReservation, queueRefund } from './paymentService.js';
+import { notifyAuthorSubscribers } from '../authorSubscriptionService.js';
 
 export async function openCampaign(context, { applicationId, revision, days }) {
   await actor(context, null, true);
   await initializePrintCampaignManagement();
+  const campaign = await openCampaignRecord(context, { applicationId, revision, days });
+  // Readers who rang the bell for this author hear that a print campaign has started.
+  Promise.all([User.findById(campaign.authorId).select('username fullName').lean(), Book.findById(campaign.bookId).select('title').lean()])
+    .then(([author, book]) => notifyAuthorSubscribers(campaign.authorId, 'campaign', { subjectId: campaign.id, bookId: campaign.bookId,
+      title: `${author?.fullName || author?.username || 'Bir yazar'} bir basım kampanyası başlattı`,
+      message: `"${book?.title || campaign.title}" için destek kampanyası açıldı.`, meta: { campaignId: String(campaign.id) } }))
+    .catch(error => console.error('Yazar zili bildirimi gönderilemedi:', error.message));
+  return campaign;
+}
+
+async function openCampaignRecord(context, { applicationId, revision, days }) {
   try { return await transact(async session => {
     const user = await actor(context, session, true), application = await PrintApplication.findById(id(applicationId)).session(session);
     if (!application || application.state !== 'APPROVED' || application.revision !== revision || !application.verifiedQuote) throw fail('Yalnızca güncel, onaylı başvurudan kampanya açılabilir.');

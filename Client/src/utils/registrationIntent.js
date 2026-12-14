@@ -3,13 +3,16 @@ import { progressStorageKey } from './readerProgress';
 const KEY = 'betik:registration-intent';
 export const REGISTRATION_PROMPT = 'betik:registration-prompt';
 const TTL = 30 * 60 * 1000;
-const actions = new Set(['read', 'save', 'follow', 'like', 'comment-like', 'comment', 'reply', 'paragraph-comment', 'quote', 'quote-comment', 'repost', 'bookmark', 'recommendations', 'printed-reading']);
+// After sign-in the destination page has to pick the intent up quickly; an unclaimed one must not
+// send the same browser tab somewhere else on a later sign-in.
+const READY_TTL = 5 * 60 * 1000;
+const actions = new Set(['read', 'save', 'follow', 'like', 'comment-like', 'comment', 'reply', 'paragraph-comment', 'quote', 'quote-comment', 'repost', 'bookmark', 'recommendations', 'printed-reading', 'bell']);
 
 export function safeReturnTo(value) {
   if (typeof value !== 'string' || value.length > 2048 || !value.startsWith('/') || /[\\\s]/.test(value) || [...value].some(char => char.charCodeAt(0) < 32) || value.startsWith('//')) return null;
   const pathname = value.split(/[?#]/)[0];
   if (/^\/(?:login|register|auth|reset-password|sifremi-unuttum|forgot-password)(?:\/|$)/.test(pathname)) return null;
-  if (!/^\/(?:$|(?:feed|kitap|book-reader|book-detail|quotes|profile|yazar|user|sessions|oturum|printed-books|messages|settings|create-book|dashboard|donate|print|funding-history|publisher|leaderboard|authors)(?:\/|$))/.test(pathname)) return null;
+  if (!/^\/(?:$|(?:feed|kitap|book-reader|book-detail|quotes|profile|yazar|user|odalar|sessions|oturum|printed-books|messages|settings|create-book|dashboard|donate|print|funding-history|publisher|leaderboard|authors)(?:\/|$))/.test(pathname)) return null;
   return value;
 }
 
@@ -31,7 +34,8 @@ export function readRegistrationIntent() {
     const intent = JSON.parse(sessionStorage.getItem(KEY));
     if (!intent || !actions.has(intent.action) || !safeReturnTo(intent.returnTo) || !validDraft(intent.draft) || !validSelection(intent.selection) ||
       (intent.paragraphIndex !== undefined && (!Number.isInteger(intent.paragraphIndex) || intent.paragraphIndex < 0)) ||
-      !Number.isFinite(intent.createdAt) || intent.createdAt > Date.now() || Date.now() - intent.createdAt >= TTL) {
+      !Number.isFinite(intent.createdAt) || intent.createdAt > Date.now() || Date.now() - intent.createdAt >= TTL ||
+      (intent.ready && !(Date.now() - intent.readyAt < READY_TTL))) {
       sessionStorage.removeItem(KEY);
       return null;
     }
@@ -40,6 +44,10 @@ export function readRegistrationIntent() {
     try { sessionStorage.removeItem(KEY); } catch { /* Storage may be unavailable. */ }
     return null;
   }
+}
+
+export function clearRegistrationIntent() {
+  try { sessionStorage.removeItem(KEY); } catch { /* Storage may be unavailable. */ }
 }
 
 export function saveRegistrationIntent(intent) {
@@ -63,8 +71,16 @@ export function authReturnTo(search = '') {
 }
 
 export function rememberAuthReturnTo(search = '') {
-  const target = safeReturnTo(new URLSearchParams(search).get('returnTo'));
-  if (target && readRegistrationIntent()?.returnTo !== target) saveRegistrationIntent({ action: 'read', returnTo: target });
+  const params = new URLSearchParams(search);
+  const target = safeReturnTo(params.get('returnTo'));
+  if (target) {
+    if (readRegistrationIntent()?.returnTo !== target) saveRegistrationIntent({ action: 'read', returnTo: target });
+    return;
+  }
+  // Opening the sign-in or sign-up page without a destination is a fresh start: a leftover intent from an
+  // earlier, abandoned attempt must not decide where this login ends up. A failed Google attempt comes
+  // back with ?error=..., and keeps the destination so the retry still lands in the right place.
+  if (!params.get('error')) clearRegistrationIntent();
 }
 
 export function finishRegistrationIntent({ userId, isNewAccount = false, search = '' } = {}) {
@@ -82,7 +98,7 @@ export function finishRegistrationIntent({ userId, isNewAccount = false, search 
         if (guest && !localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify({ ...guest, pending: true, updatedAt: new Date().toISOString() }));
       } catch { /* Progress transfer is optional; it never blocks authentication. */ }
     }
-    try { sessionStorage.setItem(KEY, JSON.stringify({ ...intent, ready: true, ownerId: userId })); } catch { /* Continue to the destination. */ }
+    try { sessionStorage.setItem(KEY, JSON.stringify({ ...intent, ready: true, readyAt: Date.now(), ownerId: userId })); } catch { /* Continue to the destination. */ }
   }
   return target;
 }

@@ -56,6 +56,7 @@ export async function reportReadingTime(user, { sessionId, sequence, seconds, ch
       score = await awardPoints(user._id, minutes, 'readMinute', {
         stat: 'minutesRead', amount: minutes, sourceId: `${sessionId}:${sequence}`,
         message: `${minutes} dakika okudun, puan kazandın.`, meta: { minutes }, session,
+        group: { key: 'readMinute', message: total => `Toplam ${total.minutes} dakika okudun, puan kazandın.` },
       });
     }
     return { sequence, acceptedSeconds: seconds, earnedPoints: minutes, score };

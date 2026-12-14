@@ -63,6 +63,10 @@ async function mockReader(page, { draft = false, username = user.username, parag
       SaveReadingProgress: { saveReadingProgress: { id: 'progress', lastChapterId: variables.chapterId, completedChapters: variables.completedChapterIds, isCompleted: false, lastReadAt: new Date().toISOString() } },
       GetParagraphCommentCounts: { getParagraphCommentCounts: [] }, CheckQuoteExists: { checkQuoteExists: { exists: false, quote: null } },
       GetParagraphComments: { getParagraphComments: paragraphMention ? [{ __typename: 'ParagraphComment', id: 'target-comment', content: 'Merhaba @okur', paragraphIndex: 0, likedBy: [], createdAt: String(Date.now()), user: { __typename: 'User', ...sessionUser, profilePicture: '' } }] : [] },
+      ChapterMusicAvailable: { chapterMusicAvailable: false },
+      GetBookReaders: { getBookReaders: { __typename: 'BookReaderPage', total: 0, finished: 0, page: 1, totalPages: 0, items: [] } },
+      MyCommentedChapters: { myCommentedChapters: [] }, GetSharedHighlights: { getSharedHighlights: [] },
+      GetBookTopQuotes: { top: { __typename: 'QuotePage', total: 0, items: [] }, all: { __typename: 'QuotePage', total: 0 } },
       GetUnreadNotificationCount: { getUnreadNotificationCount: 0 }, GetUnreadMessageCount: { getUnreadMessageCount: 0 },
       StartReadingSession: { startReadingSession: { sessionId: 'synthetic-session' } },
       ReportReadingTime: { reportReadingTime: { earnedPoints: 0, totalReadingMinutes: 0 } },
@@ -108,7 +112,10 @@ test('a direct locked chapter returns to that chapter after verified registratio
   await page.getByLabel('Kullanıcı Adı').fill('okur');
   await page.getByLabel(/^E-Posta/).fill('reader@example.test');
   await page.getByLabel(/^Şifre/).fill('Correct!123');
-  await page.getByRole('checkbox', { name: /Kullanım Koşulları/ }).check();
+  await page.getByRole('checkbox', { name: /Kullanım Koşulları/ }).click();
+  const terms = page.getByRole('dialog');
+  await terms.getByRole('region', { name: 'Kullanım koşulları metni' }).evaluate(body => { body.scrollTop = body.scrollHeight; });
+  await terms.getByRole('button', { name: 'Okudum, kabul ediyorum' }).click();
   await page.getByRole('button', { name: 'Doğrulama Kodu Gönder' }).click();
   await page.getByLabel(/^Doğrulama Kodu/).fill('123456');
   await page.getByRole('button', { name: 'Kayıt İşlemini Tamamla' }).click();
@@ -143,6 +150,7 @@ test('reader fits the viewport, explains quotes and saves touch-selected text', 
   const app = await mockReader(page);
   await page.goto('/kitap/test-kitabi/oku');
   await expect(page.getByRole('heading', { name: 'Birinci bölüm', exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Alıntı nasıl eklenir?' }).click();
   await expect(page.getByRole('complementary', { name: 'Alıntı ekleme ipucu' })).toContainText('basılı tutup');
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   const content = await page.locator('.paragraph-renderer').boundingBox();
@@ -173,25 +181,25 @@ test('reader fits the viewport, explains quotes and saves touch-selected text', 
   expect(app.unexpected).toEqual([]);
 });
 
-test('draft publication is visible in the editor and author detail actions fit side by side', async ({ page }, testInfo) => {
+test('draft publication is visible in the editor and on the book page, where delete stays apart', async ({ page }, testInfo) => {
   const app = await mockReader(page, { draft: true });
   await page.goto('/dashboard/book');
   await expect(page.locator('.dashboard-publish-bar').getByRole('button', { name: 'Yayınla (Görünür Yap)' })).toBeVisible();
   await page.goto('/kitap/test-kitabi');
-  const publish = page.getByRole('button', { name: 'Yayınla (Görünür Yap)' });
+  const publication = page.getByRole('region', { name: 'Yayın yönetimi' });
+  const publish = publication.getByRole('button', { name: 'Yayınla (Görünür Yap)' });
   await expect(publish).toBeVisible();
-  const actions = page.locator('.admin-actions');
-  await actions.scrollIntoViewIfNeeded();
-  const buttons = await actions.locator('button').all();
-  const bounds = await Promise.all(buttons.map(button => button.boundingBox()));
-  expect(bounds).toHaveLength(3);
-  expect(Math.max(...bounds.map(box => box.y)) - Math.min(...bounds.map(box => box.y))).toBeLessThan(12);
+  const remove = page.locator('.admin-actions').getByRole('button', { name: 'Sil' });
+  await remove.scrollIntoViewIfNeeded();
+  await expect(remove).toBeVisible();
+  // Yazmaya devam etmek açılış ekranındadır.
+  await expect(page.getByRole('region', { name: 'Kitabın başlık sayfası' }).getByRole('link', { name: 'Yazmaya Devam Et' })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   await page.screenshot({ path: testInfo.outputPath('author-detail-actions.png'), fullPage: true });
-  page.once('dialog', dialog => dialog.accept());
   await publish.click();
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Evet, yayınla' }).click();
   await expect(page.getByText('Kitabınız yayınlandı ve okuyuculara açıldı.')).toBeVisible();
-  await expect(publish).toHaveCount(0);
+  await expect(publication.getByRole('button', { name: 'Yayınla (Görünür Yap)' })).toHaveCount(0);
   expect(app.unexpected).toEqual([]);
 });
 
@@ -216,24 +224,28 @@ test('chapter reading remains navigable and records quotes for the current chapt
   expect(app.unexpected).toEqual([]);
 });
 
-test('publication controls stay visible through publishing, completion and returning to draft', async ({ page }, testInfo) => {
+test('publication controls stay visible through publishing, the funding hand-off and returning to draft', async ({ page }, testInfo) => {
   const app = await mockReader(page, { draft: true });
   await page.goto('/dashboard/book');
-  page.once('dialog', dialog => dialog.accept());
   await page.getByRole('button', { name: 'Yayınla (Görünür Yap)' }).click();
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Evet, yayınla' }).click();
   const controls = page.getByRole('region', { name: 'Yayın yönetimi' });
   await expect(controls.getByRole('button', { name: 'Taslağa Çek' })).toBeVisible();
-  await expect(controls.getByRole('button', { name: 'Yazımı Tamamla' })).toBeVisible();
-  page.once('dialog', dialog => dialog.accept());
-  await controls.getByRole('button', { name: 'Yazımı Tamamla' }).click();
-  await expect(controls.getByRole('button', { name: /Destek Fonu İçin Başvur/ })).toBeVisible();
+  const funding = controls.getByRole('button', { name: /Destek Fonu İçin Başvur/ });
+  await expect(funding).toBeVisible();
+  // Applying marks the book complete, so it asks first and can be cancelled without changing anything.
+  await funding.click();
+  const confirm = page.getByRole('alertdialog');
+  await expect(confirm.getByText('Destek fonuna başvur')).toBeVisible();
+  await confirm.getByRole('button', { name: 'Vazgeç' }).click();
+  await expect(confirm).toHaveCount(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   await page.screenshot({ path: testInfo.outputPath('dashboard-publication-controls.png'), fullPage: true });
   await page.goto('/kitap/test-kitabi');
-  await expect(controls.getByRole('link', { name: /Destek Fonu İçin Başvur/ })).toBeVisible();
-  page.once('dialog', dialog => dialog.accept());
+  await expect(controls.getByRole('button', { name: 'Destek Fonu İçin Başvur' })).toBeVisible();
   await controls.getByRole('button', { name: 'Taslağa Çek' }).click();
-  await expect(page.getByRole('button', { name: 'Yayınla (Görünür Yap)' })).toBeVisible();
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Evet, taslağa çek' }).click();
+  await expect(controls.getByRole('button', { name: 'Yayınla (Görünür Yap)' })).toBeVisible();
   expect(app.unexpected).toEqual([]);
 });
 
@@ -253,12 +265,12 @@ test('the editor reserves most of the viewport for text and keeps secondary acti
   });
   expect(availableText).toBeGreaterThan(.6);
   const editorTop = (await page.locator('.quill-wrapper').boundingBox()).y;
-  await expect(page.getByRole('button', { name: 'Okuyuculardan gizle' })).toBeHidden();
+  await expect(page.getByRole('button', { name: 'Okuyuculardan gizle', exact: true })).toBeHidden();
   await page.getByLabel('Bölüm işlemleri').click();
-  await expect(page.getByRole('button', { name: 'Okuyuculardan gizle' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Okuyuculardan gizle', exact: true })).toBeVisible();
   expect((await page.locator('.quill-wrapper').boundingBox()).y).toBe(editorTop);
   await page.keyboard.press('Escape');
-  await expect(page.getByRole('button', { name: 'Okuyuculardan gizle' })).toBeHidden();
+  await expect(page.getByRole('button', { name: 'Okuyuculardan gizle', exact: true })).toBeHidden();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   await page.screenshot({ path: testInfo.outputPath('compact-writing-layout.png'), fullPage: true });
   if (testInfo.project.name === 'mobile') {
@@ -278,7 +290,7 @@ test('personal foxes follow kolelkaa across pages without obstructing writing or
   for (const path of ['/about', '/privacy', '/contact', '/dashboard/book', '/kitap/test-kitabi', '/kitap/test-kitabi/oku', '/not-a-page']) {
     await page.goto(path);
     const fox = page.locator('.personal-fox-anchor:not(.personal-fox-anchor--farewell) .personal-fox-image');
-    await expect(fox).toBeVisible();
+    await expect(fox, `fox on ${path}`).toBeVisible();
     await expect.poll(() => fox.evaluate(image => image.complete && image.naturalWidth > 0)).toBe(true);
     expect(await fox.evaluate(image => getComputedStyle(image.parentElement).pointerEvents)).toBe('none');
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
@@ -297,7 +309,7 @@ test('personal foxes follow kolelkaa across pages without obstructing writing or
       expect(image.y + image.height).toBeLessThanOrEqual(editor.y);
       expect(image.height).toBeLessThanOrEqual(38); // 34px artwork plus its small decorative rotation.
       await page.getByLabel('Bölüm işlemleri').click();
-      await expect(page.getByRole('button', { name: 'Okuyuculardan gizle' })).toBeVisible();
+      await expect(page.getByRole('button', { name: 'Okuyuculardan gizle', exact: true })).toBeVisible();
     }
   }
   await page.evaluate(() => { localStorage.clear(); window.dispatchEvent(new Event('betik:auth-session-changed')); });
@@ -319,3 +331,42 @@ for (const username of ['okur', 'Kolelkaa']) {
     expect(foxRequests).toEqual([]);
   });
 }
+
+test('phone fullscreen reading hides the app chrome until the text is tapped and remembers the choice', async ({ page }, testInfo) => {
+  const app = await mockReader(page);
+  await page.goto('/book-reader/book');
+  const title = page.getByRole('heading', { name: 'Birinci bölüm', exact: true });
+  const toggle = page.getByRole('button', { name: 'Tam ekran', exact: true });
+  const navigation = page.getByRole('navigation', { name: 'Ana gezinme' });
+  const controls = page.locator('.reader-controls');
+  await expect(title).toBeVisible();
+  if (testInfo.project.name === 'desktop') {
+    await expect(toggle).toHaveCount(0);
+    return;
+  }
+  await expect(navigation).toBeVisible();
+  await toggle.click();
+  await expect(page.locator('html')).toHaveClass(/reader-immersive/);
+  await expect(navigation).toBeHidden();
+  await expect(controls).toBeHidden();
+  await expect(title).toBeInViewport();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+
+  await title.tap();
+  await expect(controls).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Tam ekrandan çık' })).toBeVisible();
+  await title.tap();
+  await expect(controls).toBeHidden();
+
+  // The choice survives a reload, and leaving the mode brings the app chrome back.
+  await page.reload();
+  await expect(title).toBeVisible();
+  await expect(page.locator('html')).toHaveClass(/reader-immersive/);
+  await expect(navigation).toBeHidden();
+  await title.tap();
+  await page.getByRole('button', { name: 'Tam ekrandan çık' }).click();
+  await expect(page.locator('html')).not.toHaveClass(/reader-immersive/);
+  await expect(navigation).toBeVisible();
+  await expect(controls).toBeVisible();
+  expect(app.unexpected).toEqual([]);
+});
