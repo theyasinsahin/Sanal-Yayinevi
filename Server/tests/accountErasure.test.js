@@ -9,6 +9,7 @@ const { default: ReadingProgress } = await import('../src/models/readingProgress
 const { default: SharedHighlight } = await import('../src/models/sharedHighlight.js');
 const { default: HighlightMute } = await import('../src/models/highlightMute.js');
 const { default: UserBlock } = await import('../src/models/userBlock.js');
+const { default: AuthorSubscription } = await import('../src/models/authorSubscription.js');
 const users = await import('../src/services/userService.js');
 
 jest.setTimeout(30000);
@@ -59,4 +60,14 @@ test('erasure can safely run again and touches nobody else', async () => {
   await users.eraseLinkedRecords(leaving._id);
   expect(await ReadingProgress.countDocuments()).toBe(1);
   expect((await SharedHighlight.findById(kept.id).lean()).recipients.map(String)).toEqual([String(other._id)]);
+});
+
+test('deleting an account removes the bell subscriptions it made and the ones pointed at it', async () => {
+  await AuthorSubscription.create([
+    { subscriberId: leaving.id, authorId: other.id },
+    { subscriberId: friend.id, authorId: leaving.id },
+    { subscriberId: friend.id, authorId: other.id },
+  ]);
+  await users.deleteAccountCompletely(leaving.id);
+  expect(await AuthorSubscription.find().lean()).toEqual([expect.objectContaining({ subscriberId: friend._id, authorId: other._id })]);
 });

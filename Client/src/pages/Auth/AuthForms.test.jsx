@@ -48,6 +48,13 @@ test('signing in first discards a leftover stored session', async () => {
   await screen.findByRole('alert');
   localStorage.removeItem('reader-theme');
 });
+test('an email typed with stray spaces is trimmed before it is sent to login', async () => {
+  const user = { __typename: 'User', id: 'reader', username: 'reader', fullName: 'Reader Name', email: fields.email, role: 'USER' };
+  show(<Login />, [{ request: { query: LOGIN, variables: { email: fields.email, password: fields.password } }, result: { data: { login: { __typename: 'AuthPayload', token: 'token', user } } } }]);
+  change(/^E-Posta/, `  ${fields.email}  `); change(/^Şifre/, fields.password);
+  fireEvent.click(screen.getByRole('button', { name: 'Giriş Yap' }));
+  await waitFor(() => expect(mockLogin).toHaveBeenCalled());
+});
 test('login failures show a generic hint and never create a session', async () => {
   jest.spyOn(console, 'error').mockImplementation(() => {});
   show(<Login />, [{ request: { query: LOGIN, variables: { email: fields.email, password: 'wrong' } }, error: new Error('Bad password details') }]);
@@ -224,4 +231,12 @@ test.each([['login', () => <Login />, /^Şifre/], ['registration', () => <Regist
   expect(screen.getByRole('button', { name: 'Şifreyi gizle' })).toHaveAttribute('aria-pressed', 'true');
   fireEvent.click(screen.getByRole('button', { name: 'Şifreyi gizle' }));
   expect(input).toHaveAttribute('type', 'password');
+});
+
+test('registration sends the email without stray spaces', async () => {
+  show(<Register />, [codeMock()]);
+  fillRegistration();
+  change(/^E-Posta/, `  ${fields.email}  `);
+  fireEvent.click(screen.getByRole('button', { name: 'Doğrulama Kodu Gönder' }));
+  expect(await screen.findByText(/adresine gönderilen kodu girin/)).toHaveTextContent(`${fields.email} adresine`);
 });

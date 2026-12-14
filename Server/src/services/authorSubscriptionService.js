@@ -114,11 +114,14 @@ export async function notifyAuthorSubscribers(authorId, event, { subjectId, book
     dedupKey: `bell:${event}:${subjectId}:${_id}`,
   }));
   if (!notices.length) return 0;
+  let inserted = notices.length;
   try { await Notification.insertMany(notices, { ordered: false }); } catch (error) {
     // A repeat of the same event (for example publishing twice) must not duplicate the notice.
     if (!error.writeErrors?.every(item => item.err?.code === 11000) && error.code !== 11000) throw error;
+    // Only what was really written counts: skipped duplicates were never delivered.
+    inserted = error.writeErrors ? Math.max(0, notices.length - error.writeErrors.length) : 0;
   }
-  return notices.length;
+  return inserted;
 }
 
 export const authorName = author => author?.fullName || author?.username || 'Bir yazar';

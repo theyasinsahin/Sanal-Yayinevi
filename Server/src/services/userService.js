@@ -15,6 +15,7 @@ import Comment from '../models/comment.js';
 import ParagraphComment from '../models/paragraphComment.js';
 import QuoteComment from '../models/quoteComment.js';
 import Message from '../models/message.js';
+import AuthorSubscription from '../models/authorSubscription.js';
 import ReadingProgress from '../models/readingProgress.js';
 import SharedHighlight from '../models/sharedHighlight.js';
 import HighlightMute from '../models/highlightMute.js';
@@ -229,6 +230,7 @@ export const deactivateAccount = async (userId) => {
  */
 export async function eraseLinkedRecords(objectId) {
   await Promise.all([
+    AuthorSubscription.deleteMany({ $or: [{ subscriberId: objectId }, { authorId: objectId }] }),
     ReadingProgress.deleteMany({ userId: objectId }),
     SharedHighlight.deleteMany({ ownerId: objectId }),
     HighlightMute.deleteMany({ $or: [{ userId: objectId }, { mutedUserId: objectId }] }),

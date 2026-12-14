@@ -23,6 +23,14 @@ export const normalizeUsername = value => transliterate(String(value ?? '').trim
 // Uniqueness key; also covers legacy names with capitals or Turkish letters.
 export const usernameKey = value => normalizeUsername(value);
 
+// A legacy name that has no usernameKey yet (before the backfill) cannot be found by its key, and a plain
+// case-insensitive match misses "Şükrü" for the key "sukru". Each letter of the key therefore matches every
+// spelling that usernameKey() folds into it, so the new name cannot be claimed while the old one exists.
+const FOLDED = { a: 'aAâÂ', c: 'cCçÇ', g: 'gGğĞ', i: 'iIıİîÎ', o: 'oOöÖ', s: 'sSşŞ', u: 'uUüÜûÛ' };
+export const legacyUsernamePattern = key => Array.from(String(key)).map(char => (
+  FOLDED[char] ? `[${FOLDED[char]}]` : char.replace(/[.*+?^${}()|[\]\\]/gu, '\\$&')
+)).join('');
+
 const reservedKey = name => name.replace(/[._]/gu, '');
 
 /** Returns a Turkish error for an invalid (already normalized) name, or null when the format is allowed. */

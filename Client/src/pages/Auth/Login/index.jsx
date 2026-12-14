@@ -78,7 +78,7 @@ const LoginPage = () => {
     setCustomError('');
     discardStoredSession(); // never send an old bearer token along with a sign-in
     try {
-      const { data } = await loginMutation({ variables: { ...formData } });
+      const { data } = await loginMutation({ variables: { ...formData, email: formData.email.trim() } });
       if (data?.login) {
         const { token, user } = data.login;
         login(token, user.id, user); // navigate yok

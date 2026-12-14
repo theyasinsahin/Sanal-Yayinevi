@@ -3,7 +3,7 @@ import mongoose from 'mongoose';
 import { GraphQLError } from 'graphql';
 import User from '../models/user.js';
 import UsernameHold from '../models/usernameHold.js';
-import { normalizeUsername, usernameError, usernameKey, usernameCandidates, USERNAME_CHANGE_DAYS, USERNAME_HOLD_DAYS } from '../utils/usernamePolicy.js';
+import { normalizeUsername, usernameError, usernameKey, usernameCandidates, legacyUsernamePattern, USERNAME_CHANGE_DAYS, USERNAME_HOLD_DAYS } from '../utils/usernamePolicy.js';
 
 const DAY = 86400000;
 const escape = value => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -24,7 +24,7 @@ async function unavailableKeys(keys, excludeUserId) {
   if (!keys.length) return new Set();
   const others = excludeUserId ? { _id: { $ne: excludeUserId } } : {};
   const [users, holds] = await Promise.all([
-    User.find({ ...others, $or: [{ usernameKey: { $in: keys } }, { username: { $in: keys.map(key => new RegExp(`^${escape(key)}$`, 'i')) } }] })
+    User.find({ ...others, $or: [{ usernameKey: { $in: keys } }, { username: { $in: keys.map(key => new RegExp(`^${legacyUsernamePattern(key)}$`, 'i')) } }] })
       .select('username usernameKey').lean(),
     UsernameHold.find({ usernameKey: { $in: keys }, expiresAt: { $gt: new Date() }, ...(excludeUserId ? { userId: { $ne: excludeUserId } } : {}) })
       .select('usernameKey').lean(),

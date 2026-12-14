@@ -5,7 +5,7 @@ import schema from '../src/graphql/schema.js';
 import models from '../src/models/index.js';
 import User from '../src/models/user.js';
 import UsernameHold from '../src/models/usernameHold.js';
-import { normalizeUsername, usernameError, usernameCandidates, usernameKey } from '../src/utils/usernamePolicy.js';
+import { normalizeUsername, usernameError, usernameCandidates, usernameKey, legacyUsernamePattern } from '../src/utils/usernamePolicy.js';
 import { checkUsernameAvailability, changeUsername, generateAvailableUsername, requireNewUsername } from '../src/services/usernameService.js';
 import { updateProfile } from '../src/services/userService.js';
 import { planUsernameKeys } from '../src/scripts/backfillUsernameKeys.js';
@@ -112,4 +112,22 @@ test('the backfill plans keys for legacy accounts and reports collisions instead
   ]);
   expect(plan.updates).toEqual([{ id: 'c', key: 'sule' }]);
   expect(plan.collisions).toEqual([{ key: 'deniz', accounts: [{ id: 'a', username: 'Deniz', hasKey: false }, { id: 'b', username: 'deniz', hasKey: false }] }]);
+});
+
+test('a legacy name with Turkish letters and no key blocks its normalized form', async () => {
+  await User.collection.insertOne({ username: 'Şükrü', fullName: 'Şükrü', email: 'sukru@example.test', password: 'x' });
+  await User.collection.insertOne({ username: 'IŞIK.Okur', fullName: 'Işık', email: 'isik@example.test', password: 'x' });
+  expect((await checkUsernameAvailability('sukru')).available).toBe(false);
+  expect((await checkUsernameAvailability('isik.okur')).available).toBe(false);
+  expect((await checkUsernameAvailability('sukru2')).available).toBe(true);
+});
+
+test('the legacy pattern matches every spelling that folds into the key and escapes the rest', () => {
+  const match = (key, name) => new RegExp(`^${legacyUsernamePattern(key)}$`, 'i').test(name);
+  expect(match('sukru', 'Şükrü')).toBe(true);
+  expect(match('isik', 'IŞIK')).toBe(true);
+  expect(match('isik', 'ışık')).toBe(true);
+  expect(match('sukru', 'sukruX')).toBe(false);
+  expect(match('a.b', 'aXb')).toBe(false);
+  expect(match('a.b', 'A.b')).toBe(true);
 });

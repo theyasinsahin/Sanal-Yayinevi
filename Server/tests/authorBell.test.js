@@ -113,7 +113,18 @@ test('readers who are deactivated or removed are skipped and an event never noti
   await User.updateOne({ _id: stranger.id }, { isActive: false });
   const args = { subjectId: 'event-1', title: 'T', message: 'M' };
   expect(await notifyAuthorSubscribers(author.id, 'campaign', args)).toBe(1);
-  expect(await notifyAuthorSubscribers(author.id, 'campaign', args)).toBe(1);
+  // The repeat is skipped by the unique key, so nobody was notified and the count must say so.
+  expect(await notifyAuthorSubscribers(author.id, 'campaign', args)).toBe(0);
   expect(await notices('AUTHOR_CAMPAIGN')).toHaveLength(1);
   expect(await notices('AUTHOR_CAMPAIGN', stranger)).toHaveLength(0);
+});
+
+test('the count only includes readers who really received the notice when part of a batch repeats', async () => {
+  await ring();
+  const args = { subjectId: 'event-2', title: 'T', message: 'M' };
+  expect(await notifyAuthorSubscribers(author.id, 'campaign', args)).toBe(1);
+  await ring(stranger);
+  expect(await notifyAuthorSubscribers(author.id, 'campaign', args)).toBe(1);
+  expect(await notices('AUTHOR_CAMPAIGN')).toHaveLength(1);
+  expect(await notices('AUTHOR_CAMPAIGN', stranger)).toHaveLength(1);
 });

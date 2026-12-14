@@ -133,7 +133,7 @@ const RegisterPage = () => {
 
     try {
       const res = await sendCode({ 
-        variables: { email: formData.email, username: normalizeUsername(formData.username) } 
+        variables: { email: formData.email.trim(), username: normalizeUsername(formData.username) } 
       });
       
       const result = res.data.sendRegistrationCode;
@@ -159,7 +159,7 @@ const RegisterPage = () => {
 
     try {
       const res = await register({ 
-        variables: { ...formData, username: normalizeUsername(formData.username), code: verificationCode } 
+        variables: { ...formData, fullName: formData.fullName.trim(), email: formData.email.trim(), username: normalizeUsername(formData.username), code: verificationCode } 
       });
       
       const result = res.data.registerAndLogin;
@@ -183,7 +183,7 @@ const RegisterPage = () => {
   const resendCode = async () => {
     setCustomError('');
     try {
-      const { data } = await sendCode({ variables: { email: formData.email, username: normalizeUsername(formData.username) } });
+      const { data } = await sendCode({ variables: { email: formData.email.trim(), username: normalizeUsername(formData.username) } });
       if (data?.sendRegistrationCode?.code !== 200) throw new Error(data?.sendRegistrationCode?.message || 'Kod gönderilemedi.');
       setVerificationCode('');
       setResendCooldown(60);
@@ -207,7 +207,7 @@ const RegisterPage = () => {
               <Typography variant="body" color="muted" className="text-center">
                 {step === 1 
                   ? "Betik ailesine katılmak için bilgilerinizi girin" 
-                  : `${formData.email} adresine gönderilen kodu girin.`}
+                  : `${formData.email.trim()} adresine gönderilen kodu girin.`}
               </Typography>
             </div>
 
