@@ -174,14 +174,14 @@
     transform var(--dur-base) var(--ease-out);
 }
 
-/* Redesign öncesi hover: kutu hafif yükselip çapraz döner, mürekkep siyahına döner, ikon kağıt rengine.
+/* Redesign öncesi hover: kutu hafif yükselip sağa doğru çapraz döner, mürekkep siyahına döner, ikon kağıt rengine.
    Koyu temada --ink açık, --paper koyu olduğu için renkler kendiliğinden ters döner. */
 .footer .social-icon:hover,
 .footer .social-icon:focus-visible {
   border-color: var(--ink);
   background: var(--ink);
   color: var(--paper);
-  transform: translateY(-3px) rotate(-5deg);
+  transform: translateY(-3px) rotate(5deg);
   box-shadow: var(--shadow-md);
 }
 
