@@ -45,7 +45,7 @@
 }
 
 .feed-header .typography.body {
-  font-family: var(--font-display);
+  font-family: var(--font-body);
   font-style: italic;
 }
 
@@ -68,7 +68,7 @@
   min-height: 40px;
   padding: 0.5rem 1.15rem;
   border: 0;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-md);
   background: transparent;
   color: var(--ink);
   font-size: 0.9rem;
@@ -155,7 +155,7 @@
   min-height: 48px;
   padding: 0.75rem 2rem;
   border: 0;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-md);
   background: var(--ember);
   color: var(--on-ember);
   font-size: 0.95rem;
@@ -190,7 +190,7 @@
 
 .no-results-box .typography.body,
 .feed-error .typography.body {
-  font-family: var(--font-display);
+  font-family: var(--font-body);
   font-style: italic;
 }
 
@@ -284,7 +284,7 @@
 .feed-tab { border: 1px solid var(--rule); border-bottom: 2px solid transparent; border-radius: var(--radius-sm) var(--radius-sm) 0 0; font-family: var(--font-ui); }
 .preference-genre-tag { color: var(--ink); border-color: var(--rule-strong); background: var(--paper-deep); }
 .feed-main-content .book-grid { gap: 2.5rem 2rem; padding-block: 0.5rem 1.5rem; }
-.no-results-box, .feed-error { border-radius: var(--radius-sm); background-image: var(--paper-grain); box-shadow: var(--shadow-paper); }
+.no-results-box, .feed-error { border-radius: var(--radius-lg); background-image: var(--paper-grain); box-shadow: var(--shadow-paper); }
 @media (max-width: 768px) { .feed-main-content .book-grid { gap: 1.75rem; } }
 
 /* Courier is wider than the old face: keep the whole search hint visible in the 280px sidebar. */

@@ -223,7 +223,7 @@ min-height: calc(100vh - var(--navbar-height));
 
 .sessions-modal {
   background: var(--paper-light);
-  border-radius: var(--radius-lg, 12px);
+  border-radius: var(--radius-lg);
   width: 100%;
   max-width: 500px;
   max-height: 85vh;
@@ -302,7 +302,7 @@ min-height: calc(100vh - var(--navbar-height));
 .sessions-textarea {
   font-size: 14px;
   padding: 10px 12px;
-  border-radius: var(--radius-md, 8px);
+  border-radius: var(--radius-md);
   border: 1px solid var(--rule);
   color: var(--ink-strong);
   resize: vertical;
@@ -323,14 +323,14 @@ min-height: calc(100vh - var(--navbar-height));
   gap: 4px;
   background: var(--paper-deep);
   padding: 4px;
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   border: 1px solid var(--rule);
 }
 
 .sessions-type-btn {
   flex: 1;
   padding: 8px 12px;
-  border-radius: 6px;
+  border-radius: var(--radius-md);
   border: none;
   background: transparent;
   color: var(--ink-soft);
@@ -378,7 +378,7 @@ min-height: calc(100vh - var(--navbar-height));
   padding: 4px 10px;
   font-size: 12px;
   font-weight: 500;
-  border-radius: 6px;
+  border-radius: var(--radius-md);
 }
 
 .sessions-tag-remove {
@@ -495,7 +495,7 @@ min-height: calc(100vh - var(--navbar-height));
 
 .session-card {
   border: 1px solid var(--paper-edge);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-lg);
   background-color: var(--paper-raised);
   background-image: var(--grain);
   box-shadow: var(--shadow-paper);
@@ -519,9 +519,9 @@ min-height: calc(100vh - var(--navbar-height));
 .session-card-tag { border-bottom: 1px dashed var(--ink-faint); border-radius: 0; background: none; color: var(--accent-strong); font-family: var(--font-ui); font-weight: 600; }
 .session-card-footer { border-top: 1px dashed var(--ink-faint); background: transparent; }
 
-.sessions-modal { border-top: 4px solid var(--accent); border-radius: var(--radius-sm); background: var(--paper-raised); box-shadow: var(--shadow-xl); }
+.sessions-modal { border-top: 4px solid var(--accent); border-radius: var(--radius-lg); background: var(--paper-raised); box-shadow: var(--shadow-xl); }
 .sessions-modal-overlay { background: var(--wine-scrim); }
-.sessions-empty { border: 2px dashed var(--ink-faint); border-radius: var(--radius-sm); background: var(--paper-raised); font-family: var(--font-body); font-style: italic; }
+.sessions-empty { border: 2px dashed var(--ink-faint); border-radius: var(--radius-lg); background: var(--paper-raised); font-family: var(--font-body); font-style: italic; }
 
 /* Odalar: ilk ziyaret açıklaması ve takipçiye özel oda uyarısı */
 .rooms-intro {

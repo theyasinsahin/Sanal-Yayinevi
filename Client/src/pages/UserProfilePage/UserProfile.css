@@ -30,7 +30,7 @@
   background: var(--paper-raised);
   border: 1px solid var(--rule-strong);
   border-top: 3px solid var(--accent);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-lg);
   box-shadow: var(--shadow-sm);
 }
 
@@ -321,7 +321,7 @@
   max-height: min(80vh, 36rem);
   background: var(--paper-raised);
   border: 1px solid var(--ink);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-lg);
   box-shadow: var(--shadow-xl);
 }
 .follow-dialog-header { display: flex; align-items: center; justify-content: space-between; padding: 1rem 1.25rem; border-bottom: 1px solid var(--rule-strong); }

@@ -31,7 +31,7 @@
   justify-content: center;
   gap: 4px;
   cursor: pointer;
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   background: var(--ember-soft);
   border: 1px dashed var(--ember);
   transition: background 0.2s;
@@ -102,7 +102,7 @@
   gap: 10px;
   text-decoration: none;
   padding: 8px;
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   background: var(--paper-deep);
   transition: background 0.15s;
 }
@@ -205,7 +205,7 @@
   color: var(--ink-soft);
   font-size: 0.82rem;
   padding: 4px 8px;
-  border-radius: 6px;
+  border-radius: var(--radius-md);
   transition: all 0.15s;
 }
 
@@ -265,7 +265,7 @@
   color: var(--ink-soft);
   font-size: 0.82rem;
   padding: 4px 8px;
-  border-radius: 6px;
+  border-radius: var(--radius-md);
   transition: all 0.15s;
 }
 
@@ -283,7 +283,7 @@
 .quote-card-textarea {
   width: 100%;
   border: 1px solid var(--rule);
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   padding: 8px 10px;
   font-size: 0.85rem;
   resize: none;
@@ -303,7 +303,7 @@
 .quote-card-cancel-btn {
   padding: 6px 14px;
   border: 1px solid var(--rule);
-  border-radius: 6px;
+  border-radius: var(--radius-md);
   background: none;
   cursor: pointer;
   font-size: 0.82rem;
@@ -318,7 +318,7 @@
   background: var(--success);
   color: var(--paper-light);
   border: none;
-  border-radius: 6px;
+  border-radius: var(--radius-md);
   cursor: pointer;
   font-size: 0.82rem;
   font-weight: 600;
@@ -404,7 +404,7 @@
   gap: 4px;
   padding: 10px 12px;
   background: var(--paper-deep);
-  border-radius: 10px;
+  border-radius: var(--radius-lg);
 }
 
 .quote-card-comment-header {
@@ -459,7 +459,7 @@
   display: flex;
   align-items: center;
   padding: 2px;
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
   font-size: 14px;
   transition: color 0.15s;
 }

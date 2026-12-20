@@ -16,7 +16,7 @@
 .hero-search-field > svg { flex-shrink: 0; }
 .hero-search-field button { width: 40px; height: 40px; display: grid; place-items: center; border: 0; background: transparent; cursor: pointer; }
 .hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1.25rem; margin-top: 1.5rem; }
-.hero-actions .btn { border-radius: var(--radius-sm); font-size: .82rem; min-height: 48px; padding: .8rem 1rem; }
+.hero-actions .btn { border-radius: var(--radius-md); font-size: .82rem; min-height: 48px; padding: .8rem 1rem; }
 .hero-secondary-link { font-family: var(--font-ui); font-size: .75rem; text-underline-offset: .3rem; }
 .hero-visual { position: absolute; right: 0; top: -1rem; width: 44%; z-index: 1; }
 @media (max-width: 1000px) { .hero-brand { font-size: 5rem; } .hero-title { font-size: 2rem; } .hero-content { width: 54%; } }

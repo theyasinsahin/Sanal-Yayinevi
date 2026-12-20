@@ -1,7 +1,7 @@
 .admin-table-container {
   overflow-x: auto;
   background: var(--paper-light);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-lg);
   border: 1px solid var(--rule);
   box-shadow: var(--shadow-sm);
 }
@@ -36,7 +36,7 @@
   background-color: var(--paper);
 }
 /* Arşiv tablosu: başlıklar daktilo etiketi, sayılar hizalı; okunabilirlik önce */
-.admin-table-container { background: var(--paper-raised); border: 1px solid var(--paper-edge); border-radius: var(--radius-sm); box-shadow: var(--shadow-paper); }
+.admin-table-container { background: var(--paper-raised); border: 1px solid var(--paper-edge); border-radius: var(--radius-lg); box-shadow: var(--shadow-paper); }
 .admin-table th {
   font-family: var(--font-type);
   font-size: var(--fs-caption);

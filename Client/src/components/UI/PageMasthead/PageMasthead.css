@@ -30,6 +30,7 @@
 .page-masthead__text { min-width: 0; max-width: 48rem; }
 
 .page-masthead__eyebrow {
+  font-family: var(--font-type);
   display: inline-flex;
   align-items: center;
   gap: 0.75rem;
@@ -40,6 +41,7 @@
   text-transform: uppercase;
   color: var(--ember-deep);
 }
+
 
 .page-masthead__eyebrow::after {
   content: '';

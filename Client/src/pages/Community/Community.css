@@ -20,7 +20,7 @@
 .community-contact { display: grid; grid-template-columns: 2fr 1fr; gap: 3rem; }
 .community-form { display: grid; gap: 1.25rem; }
 .community-form label { display: grid; gap: .4rem; }
-.community-form input, .community-form textarea { width: 100%; padding: .8rem; color: var(--ink); background: var(--paper); border: var(--border-medium); border-radius: var(--radius-sm); font: inherit; }
+.community-form input, .community-form textarea { width: 100%; padding: .8rem; color: var(--ink); background: var(--paper); border: var(--border-medium); border-radius: var(--radius-md); font: inherit; }
 .community-form textarea { min-height: 180px; resize: vertical; }
 .community-page :focus-visible { outline: 2px solid var(--ember-deep); outline-offset: 4px; }
 .newsletter-consent { font-size: .85rem; line-height: 1.6; }
@@ -32,7 +32,7 @@
 .community-page header::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 4px; border-top: 1px solid var(--wine); border-bottom: 1px solid var(--rule); }
 .community-page h1 { font-size: clamp(2rem, 4.5vw, 3rem); line-height: 1; letter-spacing: -0.035em; }
 .community-eyebrow { font-family: var(--font-ui); font-size: var(--fs-caption); font-weight: 600; letter-spacing: var(--tracking-eyebrow); color: var(--ember-deep); }
-.community-page header p:not(.community-eyebrow) { font-family: var(--font-display); font-size: var(--fs-lead); font-style: italic; color: var(--ink); }
+.community-page header p:not(.community-eyebrow) { font-family: var(--font-body); font-size: var(--fs-lead); font-style: italic; color: var(--ink); }
 .community-card, .community-empty, .community-document section, .community-contact { border: 1px solid var(--rule); border-radius: var(--radius-lg); background: var(--paper-light); box-shadow: var(--shadow-sm); }
 .community-card { border-top: 3px solid var(--ember); border-radius: 0 0 var(--radius-lg) var(--radius-lg); transition: transform var(--dur-base) var(--ease-cinema), box-shadow var(--dur-base) var(--ease-out); }
 .community-card h2 { color: var(--wine); }
@@ -56,7 +56,7 @@
 .community-card {
   position: relative;
   overflow: visible;
-  border: 1px solid var(--paper-edge); border-top: 1px solid var(--paper-edge); border-radius: var(--radius-sm);
+  border: 1px solid var(--paper-edge); border-top: 1px solid var(--paper-edge); border-radius: var(--radius-lg);
   background-color: var(--paper-raised);
   background-image: repeating-linear-gradient(to bottom, transparent 0 1.75rem, var(--ruled-line) 1.75rem calc(1.75rem + 1px));
   background-position: 0 5.5rem;

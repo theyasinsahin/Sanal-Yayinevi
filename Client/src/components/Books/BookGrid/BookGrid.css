@@ -15,7 +15,7 @@
   background-color: var(--paper-light);
   border-radius: var(--radius-lg);
   border: 1px dashed var(--rule-strong);
-  font-family: var(--font-display);
+  font-family: var(--font-body);
   font-style: italic;
 }
 

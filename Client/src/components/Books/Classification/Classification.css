@@ -23,7 +23,7 @@
 }
 .classification-limit { margin: 0 0 0.75rem; padding: 0.45rem 0.7rem; border-left: 3px solid var(--ember); background: var(--wine-soft); font-size: 0.875rem; color: var(--ink-strong); }
 .classification-limit strong { color: var(--wine); }
-.classification-notice { margin: 0.5rem 0 0; padding: 0.5rem 0.7rem; border: 1px solid var(--danger); border-radius: var(--radius-sm); background: var(--danger-soft); color: var(--danger); font-size: 0.85rem; font-weight: 600; }
+.classification-notice { margin: 0.5rem 0 0; padding: 0.5rem 0.7rem; border: 1px solid var(--danger); border-radius: var(--radius-lg); background: var(--danger-soft); color: var(--danger); font-size: 0.85rem; font-weight: 600; }
 .classification-count { font-weight: 400; text-transform: none; letter-spacing: 0; }
 .classification-empty { margin: 0; font-size: 0.85rem; color: var(--ink-soft); }
 .classification-usage { font-weight: 400; opacity: 0.8; }

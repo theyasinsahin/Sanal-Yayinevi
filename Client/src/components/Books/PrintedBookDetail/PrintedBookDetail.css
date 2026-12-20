@@ -71,12 +71,14 @@
 }
 
 .printed-metadata dt {
+  font-family: var(--font-type);
   font-size: var(--fs-caption);
   font-weight: 600;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--ink-soft);
 }
+
 
 .printed-metadata dd {
   font-size: 0.95rem;
