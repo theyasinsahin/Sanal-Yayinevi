@@ -19,6 +19,8 @@ import { invalidateQuoteLists } from '../../../utils/quoteCache';
 import { useAuth } from '../../../context/AuthContext';
 import { GET_QUOTES_BY_BOOK } from '../../../graphql/queries/quote';
 import { CREATE_PRINTED_QUOTE, REQUEST_BOOK_CLAIM } from '../../../graphql/printedBooks';
+// Paneller (.printed-panel) katalog sayfasının CSS'inde; doğrudan açılan detay sayfasında da yüklensin.
+import '../../../pages/PrintedBooks/PrintedBooks.css';
 import './PrintedBookDetail.css';
 import BookShareButton from '../BookShareButton';
 import CatalogBackLink from '../CatalogBackLink';
