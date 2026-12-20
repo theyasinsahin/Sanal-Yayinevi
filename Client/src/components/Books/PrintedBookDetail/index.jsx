@@ -97,7 +97,7 @@ export default function PrintedBookDetail({ book, comments, commentsLoading, cur
     {approved && user && !book.authorId && <ClaimForm book={book} refresh={refresh} />}
     {approved && <>
       <section id="comments" className="printed-panel"><h2>Okur yorumları</h2>{<form onSubmit={event => { event.preventDefault(); onCommentSubmit(); }}><MentionInput as={Textarea} label="Yorumunuz" name="printed-comment" value={commentText} onChange={onCommentChange} required maxLength={5000} disabled={commentSending} /><Button type="submit" isLoading={commentSending}>Yorum gönder</Button></form>}{commentsLoading ? <p role="status">Yorumlar yükleniyor…</p> : <CommentList comments={comments} currentUserId={currentUserId} bookId={book.id} />}</section>
-      <section className="printed-panel"><h2>Kitaptan alıntılar</h2>{<details open={restored ? true : undefined} className="printed-quote-form"><summary>Alıntı paylaş</summary><form onSubmit={shareQuote}>
+      <section className="printed-panel printed-panel--quotes"><span className="quote-mark-deco" aria-hidden="true">“</span><h2>Kitaptan alıntılar</h2>{<details open={restored ? true : undefined} className="printed-quote-form"><summary>Alıntı paylaş</summary><form onSubmit={shareQuote}>
         <Textarea label="Kısa alıntı" name="printed-quote" value={text} onChange={event => setText(event.target.value)} required minLength={10} maxLength={1000} disabled={quoting} />
         <Input label="Basılı kitaptaki sayfa numarası" name="printed-page-number" type="number" value={page} onChange={event => setPage(event.target.value)} required min={1} max={book.pageCount} disabled={quoting} />
         <MentionInput as={Textarea} label="Notunuz (isteğe bağlı)" name="printed-quote-note" value={note} onChange={event => setNote(event.target.value)} maxLength={1000} disabled={quoting} />
@@ -107,7 +107,7 @@ export default function PrintedBookDetail({ book, comments, commentsLoading, cur
       </form></details>}
       {quoteError && <p className="ui-notice ui-notice--error" role="alert">{quoteError}</p>}{quoteSent && <p className="ui-notice ui-notice--success" role="status">{visibility === 'PRIVATE' ? 'Alıntınız yalnızca sizin görebileceğiniz şekilde kaydedildi.' : 'Alıntınız paylaşıldı.'}</p>}
       {loading && <p role="status">Alıntılar yükleniyor…</p>}{error && <p className="ui-notice ui-notice--error" role="alert">Alıntılar yüklenemedi. {error.message}</p>}
-      <div className="printed-quotes">{data?.getQuotesByBook?.map(item => <QuoteCard key={item.id} quote={item} />)}{!loading && !error && data?.getQuotesByBook?.length === 0 && <p>Bu kitaptan henüz bir alıntı paylaşılmadı.</p>}</div>
+      <div className="printed-quotes">{data?.getQuotesByBook?.map(item => <QuoteCard key={item.id} quote={item} />)}{!loading && !error && data?.getQuotesByBook?.length === 0 && <p className="printed-quotes__empty">Bu kitaptan henüz bir alıntı paylaşılmadı.</p>}</div>
       </section>
     </>}
   </Container></div></MainLayout>;

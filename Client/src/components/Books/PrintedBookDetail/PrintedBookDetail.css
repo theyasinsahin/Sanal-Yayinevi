@@ -100,7 +100,7 @@
   overflow-wrap: anywhere;
 }
 
-.printed-quote-form { margin: 1rem 0 2rem; }
+.printed-quote-form { margin: 0.75rem 0 1rem; }
 
 .printed-quote-form summary,
 .printed-panel > summary {
@@ -120,7 +120,25 @@
 
 .printed-check input { width: 18px; height: 18px; accent-color: var(--ember); }
 
-.printed-quotes { display: grid; gap: 1.5rem; margin-top: 1.5rem; }
+.printed-quotes { display: grid; gap: 1.5rem; margin-top: 0.5rem; }
+.printed-quotes__empty { margin: 0; color: var(--ink-muted); }
+
+/* Alıntı paneli: sağ üstte büyük, soluk, dekoratif tırnak işareti (ekran okuyuculardan gizli). */
+.printed-panel--quotes { position: relative; overflow: hidden; }
+.printed-panel--quotes > h2 { padding-right: 4.5rem; }
+.printed-panel--quotes .printed-quote-form summary { margin-bottom: 0; }
+.quote-mark-deco {
+  position: absolute;
+  top: clamp(0.25rem, 1.5vw, 0.75rem);
+  right: clamp(1rem, 3vw, 1.75rem);
+  font-family: var(--font-book);
+  font-size: clamp(5rem, 12vw, 7.5rem);
+  font-weight: 700;
+  line-height: 1;
+  color: color-mix(in srgb, var(--accent-strong) 28%, transparent);
+  pointer-events: none;
+  user-select: none;
+}
 
 @media (max-width: 640px) {
   .printed-detail-layout { grid-template-columns: minmax(0, 1fr); gap: 2rem; }
