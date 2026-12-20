@@ -46,6 +46,13 @@
   --gutter-shadow: color-mix(in srgb, var(--ink) 22%, transparent);
   --ink-shadow: color-mix(in srgb, var(--ink) 12%, transparent);
 
+  /* --- SAGE: ana işin ikincil butonları (Kitabı paylaş, Okuduklarıma ekle…) için soluk adaçayı yeşili.
+     Turuncu ana CTA'nın yanında ikinci sırada durur; yazı mürekkep rengi kalır (AA üstü kontrast). --- */
+  --sage: #5f7a55;
+  --sage-soft: color-mix(in srgb, var(--sage) 22%, var(--paper));
+  --sage-hover: color-mix(in srgb, var(--sage) 36%, var(--paper));
+  --sage-border: color-mix(in srgb, var(--sage) 80%, var(--paper));
+
   /* --- STATUS --- */
   --success: #2f6b3a;
   --warning: #93560a;
@@ -251,6 +258,7 @@
 
   --success: #7fcf8f;
   --warning: #e4a653;
+  --sage: #9cb68f;
   --danger: #ff8f80;
   --info: #93b6ea;
 
@@ -673,6 +681,8 @@ code {
 }
 .cta:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--ink); }
 .cta:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
+.cta:not(.cta--accent) { background: var(--sage-soft); border-color: var(--sage-border); }
+.cta:not(.cta--accent):hover { background: var(--sage-hover); }
 .cta--accent { background: var(--accent); color: var(--accent-contrast); }
 .cta--accent:hover { background: var(--accent-hover); }
 
