@@ -1,6 +1,6 @@
 .section-heading { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 1rem 2rem; margin-bottom: 2rem; padding-bottom: 1.25rem; border-bottom: 1px solid var(--rule-strong); }
 .section-heading__text { min-width: 0; max-width: 46rem; }
-.section-heading__eyebrow { display: flex; align-items: center; gap: .75rem; margin-bottom: .75rem; font-family: var(--font-ui); font-size: .65rem; text-transform: uppercase; color: var(--ink-muted); }
+.section-heading__eyebrow { display: flex; align-items: center; gap: .75rem; margin-bottom: .75rem; font-family: var(--font-type); font-size: .65rem; text-transform: uppercase; color: var(--ink-muted); }
 .section-heading__number { color: var(--accent-strong); }
 .section-heading__number::after { content: ' /'; }
 .section-heading__title { font-size: 2rem; font-family: var(--font-display); font-weight: var(--font-display-weight); line-height: 1.2; letter-spacing: 0; }

@@ -82,7 +82,7 @@
 .print-form input[type=checkbox] { accent-color: var(--accent); }
 .print-form fieldset { border: 1px dashed var(--rule-strong); border-radius: var(--radius-sm); }
 .print-form legend {
-  font-family: var(--font-ui);
+  font-family: var(--font-type);
   font-size: var(--fs-caption);
   font-weight: 600;
   letter-spacing: 0.12em;
@@ -95,7 +95,7 @@
 .print-stats { gap: 0; border: 1px solid var(--paper-edge); border-radius: var(--radius-sm); background: var(--paper-raised); }
 .print-stats div { padding: 0.85rem 1rem; border: 0; border-bottom: 1px dashed var(--rule-strong); border-radius: 0; background: transparent; }
 .print-stats dt {
-  font-family: var(--font-ui);
+  font-family: var(--font-type);
   font-size: var(--fs-caption);
   letter-spacing: 0.08em;
   text-transform: uppercase;

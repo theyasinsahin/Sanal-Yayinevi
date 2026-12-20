@@ -3,7 +3,7 @@
 .community-page h1 { font-size: clamp(1.8rem, 4vw, 2.6rem); line-height: 1.25; margin: .75rem 0 1.5rem; }
 .community-page h2 { font-size: 1.4rem; margin-bottom: .75rem; }
 .community-page p { margin-bottom: 1rem; overflow-wrap: anywhere; }
-.community-eyebrow { font-family: var(--font-ui); text-transform: uppercase; letter-spacing: .15em; color: var(--ink-soft); }
+.community-eyebrow { font-family: var(--font-type); text-transform: uppercase; letter-spacing: .15em; color: var(--ink-soft); }
 .community-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); gap: 1.5rem; }
 .community-card, .community-empty, .community-document section, .community-contact { background: var(--paper-light); border: var(--border-medium); border-radius: var(--radius-lg); padding: 2rem; box-shadow: var(--shadow-paper); }
 .community-card { color: var(--ink); text-decoration: none; overflow: hidden; }
@@ -76,7 +76,7 @@ a.community-card:hover, a.community-card:focus-visible { transform: translateY(-
 .community-card h2 { color: var(--ink); }
 .community-avatar { border-radius: var(--radius-sm); box-shadow: 0 0 0 4px var(--paper), var(--shadow-md); transform: rotate(-3deg); }
 .community-bio { font-family: var(--font-body); font-style: italic; }
-.community-cta a { border-radius: var(--radius-sm); background: transparent; color: var(--accent-strong); border: 2px solid var(--accent-strong); text-transform: uppercase; letter-spacing: 0.14em; font-family: var(--font-ui); }
+.community-cta a { border-radius: var(--radius-sm); background: transparent; color: var(--accent-strong); border: 2px solid var(--accent-strong); text-transform: uppercase; letter-spacing: 0.14em; font-family: var(--font-type); }
 .community-cta a:hover { background: var(--accent-soft); color: var(--accent-strong); }
 
 /* Hukuki metinler: düz, okunaklı sayfalar ve taslak damgası */

@@ -38,7 +38,7 @@
 /* Arşiv tablosu: başlıklar daktilo etiketi, sayılar hizalı; okunabilirlik önce */
 .admin-table-container { background: var(--paper-raised); border: 1px solid var(--paper-edge); border-radius: var(--radius-sm); box-shadow: var(--shadow-paper); }
 .admin-table th {
-  font-family: var(--font-ui);
+  font-family: var(--font-type);
   font-size: var(--fs-caption);
   letter-spacing: 0.08em;
   text-transform: uppercase;

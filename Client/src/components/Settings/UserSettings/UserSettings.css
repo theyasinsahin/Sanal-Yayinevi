@@ -25,7 +25,7 @@
 }
 
 .settings-sidebar-title {
-  font-family: var(--font-ui);
+  font-family: var(--font-type);
   font-size: 0.65rem;
   font-weight: 800;
   text-transform: uppercase;
@@ -43,7 +43,7 @@
   background: transparent;
   border: none;
   border-left: 3px solid transparent;
-  font-family: sans-serif;
+  font-family: var(--font-ui);
   font-size: 0.82rem;
   font-weight: 600;
   color: var(--ink-soft);
@@ -137,7 +137,7 @@
 }
 
 .settings-section-desc {
-  font-family: sans-serif;
+  font-family: var(--font-ui);
   font-size: 0.85rem;
   color: var(--ink-soft);
   margin: 0;
@@ -160,7 +160,7 @@
 }
 
 .settings-group-label {
-  font-family: sans-serif;
+  font-family: var(--font-ui);
   font-size: 0.65rem;
   font-weight: 800;
   text-transform: uppercase;
@@ -210,14 +210,14 @@
 }
 
 .settings-row-label {
-  font-family: sans-serif;
+  font-family: var(--font-ui);
   font-size: 0.875rem;
   font-weight: 600;
   color: var(--ink);
 }
 
 .settings-row-sublabel {
-  font-family: sans-serif;
+  font-family: var(--font-ui);
   font-size: 0.78rem;
   color: var(--ink-soft);
   line-height: 1.45;
@@ -243,7 +243,7 @@
 }
 
 .settings-field-label {
-  font-family: sans-serif;
+  font-family: var(--font-ui);
   font-size: 0.78rem;
   font-weight: 700;
   color: var(--ink);
@@ -252,7 +252,7 @@
 }
 
 .settings-field-hint {
-  font-family: sans-serif;
+  font-family: var(--font-ui);
   font-size: 0.75rem;
   color: var(--ink-soft);
   margin-top: 0.25rem;
@@ -320,7 +320,7 @@
 }
 
 .toggle-label-text {
-  font-family: sans-serif;
+  font-family: var(--font-ui);
   font-size: 0.82rem;
   color: var(--ink-soft);
   font-weight: 500;
@@ -373,7 +373,7 @@
 }
 
 .settings-radio-label {
-  font-family: sans-serif;
+  font-family: var(--font-ui);
   font-size: 0.82rem;
   font-weight: 600;
   color: var(--ink);
@@ -396,7 +396,7 @@
   border: 2px solid var(--ink);
   border-radius: 4px;
   padding: 0.5rem 2.25rem 0.5rem 0.75rem;
-  font-family: sans-serif;
+  font-family: var(--font-ui);
   font-size: 0.82rem;
   font-weight: 600;
   color: var(--ink);
@@ -427,7 +427,7 @@
 }
 
 .settings-save-hint {
-  font-family: sans-serif;
+  font-family: var(--font-ui);
   font-size: 0.75rem;
   color: var(--ink-soft);
   font-style: italic;
@@ -477,14 +477,14 @@
 }
 
 .danger-action-title {
-  font-family: sans-serif;
+  font-family: var(--font-ui);
   font-size: 0.875rem;
   font-weight: 700;
   color: var(--danger);
 }
 
 .danger-action-desc {
-  font-family: sans-serif;
+  font-family: var(--font-ui);
   font-size: 0.78rem;
   color: var(--ink-soft);
   line-height: 1.45;
@@ -531,7 +531,7 @@
 }
 
 .settings-confirm-box p {
-  font-family: sans-serif;
+  font-family: var(--font-ui);
   font-size: 0.85rem;
   color: var(--ink);
   margin: 0;
@@ -631,6 +631,6 @@
 .settings-nav-btn.active { background: var(--wine-soft); color: var(--wine); box-shadow: inset 3px 0 0 var(--ember); }
 .settings-content { border: 1px solid var(--rule); border-radius: var(--radius-lg); background: var(--paper-light); box-shadow: var(--shadow-sm); }
 .settings-section-title { font-family: var(--font-display); color: var(--wine); }
-.settings-section-desc { font-family: var(--font-display); font-style: italic; color: var(--ink); }
+.settings-section-desc { font-family: var(--font-body); font-style: italic; color: var(--ink); }
 .settings-group-label { color: var(--ember-deep); }
 .settings-radio-option.selected { border-color: var(--ember); background: var(--ember-soft); color: var(--ember-deep); }

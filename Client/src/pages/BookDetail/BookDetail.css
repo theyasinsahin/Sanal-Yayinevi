@@ -263,7 +263,7 @@
   display: flex;
   align-items: center;
   gap: 0.75rem;
-  font-family: var(--font-ui);
+  font-family: var(--font-type);
   font-size: var(--fs-caption);
   font-weight: 600;
   letter-spacing: var(--tracking-eyebrow);
