@@ -41,7 +41,7 @@
 .story-caption {
   margin-top: .75rem;
   padding-inline: 5%; /* masa çizgisiyle aynı hizada (32 / 640) */
-  font-family: var(--font-ui);
+  font-family: var(--font-type);
   font-size: .7rem;
   letter-spacing: .08em;
   text-transform: uppercase;

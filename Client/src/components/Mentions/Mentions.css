@@ -1,9 +1,9 @@
 .mention-input { position: relative; flex: 1; min-width: 0; width: 100%; }
 .mention-input > textarea, .mention-input > input { box-sizing: border-box; width: 100%; }
 .mention-hint { display: block; margin: 4px 0; font-size: 11px; color: var(--ink-soft); }
-.mention-options { position: fixed; z-index: 12500; box-sizing: border-box; max-height: 280px; overflow-y: auto; border: 1px solid var(--rule); border-radius: 12px; background: var(--paper-light); color: var(--ink); box-shadow: 0 8px 28px var(--rule); padding: 6px; }
+.mention-options { position: fixed; z-index: 12500; box-sizing: border-box; max-height: 280px; overflow-y: auto; border: 1px solid var(--rule); border-radius: var(--radius-lg); background: var(--paper-light); color: var(--ink); box-shadow: 0 8px 28px var(--rule); padding: 6px; }
 .mention-options > small, .mention-options > p { display: block; padding: 8px; margin: 0; font-size: 12px; }
-.mention-options > button { display: flex; align-items: center; gap: 10px; width: 100%; border: 0; border-radius: 8px; padding: 10px; color: inherit; background: transparent; text-align: left; cursor: pointer; font: inherit; }
+.mention-options > button { display: flex; align-items: center; gap: 10px; width: 100%; border: 0; border-radius: var(--radius-md); padding: 10px; color: inherit; background: transparent; text-align: left; cursor: pointer; font: inherit; }
 .mention-options > button[aria-selected="true"], .mention-options > button:hover { background: var(--paper-deep); }
 .mention-options img { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; }
 .mention-options button span span { display: block; font-size: 12px; }

@@ -13,5 +13,5 @@ export default function SocialShareButton({ type, id, label = 'Paylaş', beforeO
     catch { setError('Değişiklikler kaydedilemedi. Paylaşmadan önce kaydı yeniden deneyin.'); }
     finally { setPreparing(false); }
   }
-  return <><Button variant={variant} size={size} className={className} icon={<IosShare fontSize="small" />} onClick={show} disabled={disabled || !id || preparing} aria-label={label}>{label}</Button>{error && <span className="social-share-inline-error" role="alert">{error}</span>}{open && <SocialShareDialog target={{ type, id }} onClose={() => setOpen(false)} onSendInBetik={onSendInBetik} />}</>;
+  return <><Button variant={variant} size={size} className={`btn-share ${className}`.trim()} icon={<IosShare fontSize="small" />} onClick={show} disabled={disabled || !id || preparing} aria-label={label}>{label}</Button>{error && <span className="social-share-inline-error" role="alert">{error}</span>}{open && <SocialShareDialog target={{ type, id }} onClose={() => setOpen(false)} onSendInBetik={onSendInBetik} />}</>;
 }

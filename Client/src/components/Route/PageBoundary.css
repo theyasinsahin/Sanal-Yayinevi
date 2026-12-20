@@ -16,7 +16,7 @@
 
 .page-boundary__text {
   max-width: 36ch;
-  font-family: var(--font-display);
+  font-family: var(--font-body);
   font-size: 1.05rem;
   font-style: italic;
   color: var(--ink-soft);

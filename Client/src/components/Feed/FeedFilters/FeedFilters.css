@@ -23,7 +23,7 @@
 .feed-filters .filter-title {
   display: block;
   margin-bottom: 0.85rem;
-  font-family: var(--font-ui);
+  font-family: var(--font-type);
   font-size: var(--fs-caption);
   font-weight: 600;
   letter-spacing: var(--tracking-eyebrow);
@@ -94,7 +94,7 @@
 
 .funding-sort-hint {
   margin-top: 0.75rem;
-  font-family: var(--font-display);
+  font-family: var(--font-body);
   font-size: 0.85rem;
   font-style: italic;
   line-height: 1.5;

@@ -4,3 +4,11 @@
 .detail-quotes__all { font-family: var(--font-ui); font-weight: 600; }
 .detail-quotes__list { display: grid; gap: 1rem; }
 .detail-quotes__status { margin: 0; color: var(--ink-soft); line-height: 1.6; }
+.detail-quotes__mark {
+  font-family: var(--font-book);
+  font-size: 2.4em;
+  font-weight: 700;
+  line-height: 0.6;
+  transform: translateY(0.2em);
+  color: color-mix(in srgb, var(--accent-strong) 55%, transparent);
+}

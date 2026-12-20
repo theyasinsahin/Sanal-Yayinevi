@@ -1,5 +1,5 @@
 /* Button — sinematik edebi dergi dili.
-   primary: turuncu CTA · secondary: kağıt · outline: bordo çizgi
+   primary: turuncu CTA · secondary: kağıt · outline: bordo çizgi · share: soluk yeşil paylaş
    ghost: sessiz · danger: hata · link: bordo metin bağlantısı */
 
 .btn {
@@ -92,6 +92,21 @@
   box-shadow: var(--shadow-md);
 }
 
+/* === PAYLAŞ: soluk adaçayı yeşili — yalnızca paylaş butonları (Kitabı paylaş, Bölümü paylaş, Profili paylaş…) === */
+.btn.btn-share {
+  background-color: var(--sage-soft);
+  color: var(--ink);
+  border-color: var(--sage-border);
+}
+
+.btn.btn-share:hover:not(:disabled) {
+  background-color: var(--sage-hover);
+  border-color: var(--sage);
+  color: var(--ink);
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-md);
+}
+
 /* === GHOST === */
 .btn-ghost {
   background-color: transparent;
@@ -133,9 +148,9 @@
 }
 
 /* === BOYUTLAR (dokunma hedefi ≥ 40px) === */
-.btn-small  { min-height: 36px; padding: 0.45rem 0.95rem; font-size: 0.8125rem; border-radius: var(--radius-sm); }
-.btn-medium { min-height: 44px; padding: 0.7rem 1.4rem;   font-size: 0.9375rem; border-radius: var(--radius-sm); }
-.btn-large  { min-height: 52px; padding: 0.9rem 1.9rem;   font-size: 1.0625rem; border-radius: var(--radius-sm); }
+.btn-small  { min-height: 36px; padding: 0.45rem 0.95rem; font-size: 0.8125rem; border-radius: var(--radius-md); }
+.btn-medium { min-height: 44px; padding: 0.7rem 1.4rem;   font-size: 0.9375rem; border-radius: var(--radius-md); }
+.btn-large  { min-height: 52px; padding: 0.9rem 1.9rem;   font-size: 1.0625rem; border-radius: var(--radius-md); }
 
 /* Yükleniyor */
 .btn .spinner {

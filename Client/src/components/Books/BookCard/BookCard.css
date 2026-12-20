@@ -1,5 +1,5 @@
 /* Equal 13.5 × 21 pages: width always determines height. */
-.book-card { position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; height: auto; aspect-ratio: 270 / 210; min-width: 0; border-radius: var(--radius-sm); cursor: pointer; box-shadow: var(--shadow-paper); transition: transform var(--transition-base), box-shadow var(--transition-base); container-type: inline-size; container-name: book-card; }
+.book-card { position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; height: auto; aspect-ratio: 270 / 210; min-width: 0; border-radius: var(--radius-lg); cursor: pointer; box-shadow: var(--shadow-paper); transition: transform var(--transition-base), box-shadow var(--transition-base); container-type: inline-size; container-name: book-card; }
 .book-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-lg); }
 .book-card::after { content: ''; position: absolute; inset: auto 3px -5px; height: 4px; border: 1px solid var(--paper-edge); background: var(--paper-raised); z-index: -1; }
 .book-card .card-media { position: relative; aspect-ratio: 135 / 210; min-width: 0; min-height: 0; overflow: hidden; border-radius: var(--radius-sm) 0 0 var(--radius-sm); background: var(--paper-deep); }

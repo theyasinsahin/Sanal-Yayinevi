@@ -1,7 +1,7 @@
 .book-readers { margin: 0.75rem 0; font-family: var(--font-ui); font-size: 0.85rem; }
 .book-readers__toggle {
   display: flex; flex-direction: column; align-items: flex-start; gap: 0.1rem; width: 100%; min-height: 44px; padding: 0.5rem 0.75rem;
-  border: 1px solid var(--rule-strong); border-radius: var(--radius-sm); background: var(--paper-raised); color: var(--ink-strong); cursor: pointer; text-align: left;
+  border: 1px solid var(--rule-strong); border-radius: var(--radius-md); background: var(--paper-raised); color: var(--ink-strong); cursor: pointer; text-align: left;
 }
 .book-readers__toggle > span:first-child { font-weight: 600; }
 .book-readers__toggle:hover { border-color: var(--wine); }

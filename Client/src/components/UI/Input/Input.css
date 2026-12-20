@@ -132,7 +132,7 @@ textarea.form-input {
 .password-toggle {
   display: inline-flex; align-items: center; justify-content: center;
   width: 2.25rem; height: 2.25rem; padding: 0;
-  border: 0; border-radius: var(--radius-sm); background: transparent;
+  border: 0; border-radius: var(--radius-md); background: transparent;
   color: var(--ink-soft); cursor: pointer;
 }
 .password-toggle:hover:not(:disabled) { color: var(--wine); background: var(--wine-soft); }

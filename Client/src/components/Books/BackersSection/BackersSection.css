@@ -86,7 +86,7 @@
 
 .backers-modal {
   background: var(--paper-light);
-  border-radius: var(--radius-lg, 12px);
+  border-radius: var(--radius-lg);
   width: 100%;
   max-width: 400px;
   max-height: 70vh;
@@ -117,7 +117,7 @@
   cursor: pointer;
   color: var(--ink-soft);
   padding: 4px 8px;
-  border-radius: var(--radius-md, 6px);
+  border-radius: var(--radius-md);
   line-height: 1;
   transition: background 0.15s;
 }

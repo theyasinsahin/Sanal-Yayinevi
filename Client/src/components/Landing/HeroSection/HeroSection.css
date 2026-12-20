@@ -1,7 +1,7 @@
 .hero-section { position: relative; padding: calc(var(--navbar-height) + 3rem) 0 3rem; border-bottom: 1px solid var(--rule-strong); isolation: isolate; }
 .hero-wrapper { position: relative; min-height: 510px; }
 .hero-content { position: relative; z-index: 2; width: 52%; max-width: 40rem; }
-.hero-masthead { display: flex; flex-wrap: wrap; gap: .65rem; font-family: var(--font-ui); font-size: .68rem; color: var(--ink-muted); text-transform: uppercase; border-bottom: 1px solid var(--rule-strong); padding-bottom: .75rem; margin-bottom: 1.5rem; }
+.hero-masthead { display: flex; flex-wrap: wrap; gap: .65rem; font-family: var(--font-type); font-size: .68rem; color: var(--ink-muted); text-transform: uppercase; border-bottom: 1px solid var(--rule-strong); padding-bottom: .75rem; margin-bottom: 1.5rem; }
 .hero-brand { font-family: var(--font-display); font-size: 5.25rem; line-height: 1.1; color: var(--ink); }
 .hero-title { font-family: var(--font-display); font-size: 2.1rem; line-height: 1.2; font-weight: var(--font-display-weight); margin-top: .8rem; letter-spacing: 0; }
 .hero-title em { font-style: normal; color: var(--accent-strong); text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: .17em; }
@@ -16,7 +16,7 @@
 .hero-search-field > svg { flex-shrink: 0; }
 .hero-search-field button { width: 40px; height: 40px; display: grid; place-items: center; border: 0; background: transparent; cursor: pointer; }
 .hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1.25rem; margin-top: 1.5rem; }
-.hero-actions .btn { border-radius: var(--radius-sm); font-size: .82rem; min-height: 48px; padding: .8rem 1rem; }
+.hero-actions .btn { border-radius: var(--radius-md); font-size: .82rem; min-height: 48px; padding: .8rem 1rem; }
 .hero-secondary-link { font-family: var(--font-ui); font-size: .75rem; text-underline-offset: .3rem; }
 .hero-visual { position: absolute; right: 0; top: -1rem; width: 44%; z-index: 1; }
 @media (max-width: 1000px) { .hero-brand { font-size: 5rem; } .hero-title { font-size: 2rem; } .hero-content { width: 54%; } }

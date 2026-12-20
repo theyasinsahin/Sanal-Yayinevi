@@ -26,7 +26,7 @@
   margin-top: 16px;
   background: var(--paper-deep);
   padding: 4px;
-  border-radius: 12px;
+  border-radius: var(--radius-lg);
 }
 
 .sort-tab {
@@ -36,7 +36,7 @@
   padding: 8px 20px;
   border: none;
   background: none;
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   cursor: pointer;
   font-size: 0.88rem;
   font-weight: 500;
@@ -201,7 +201,7 @@
 /* ── Alıntılar: ataşlı kâğıtlar (yalnızca sunum) ──
    Izgara satır sırasını korur: sonsuz kaydırmada yeni kartlar sona eklenir,
    mevcut kartlar sütun değiştirmez (CSS columns'ta yeniden dağılırdı). */
-.quotes-sort-tabs { font-family: var(--font-ui); text-transform: uppercase; letter-spacing: 0.1em; }
+.quotes-sort-tabs { font-family: var(--font-type); text-transform: uppercase; letter-spacing: 0.1em; }
 .quotes-list {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 21rem), 1fr));
@@ -213,7 +213,7 @@
   position: relative;
   background: var(--paper-raised);
   border: 1px solid var(--paper-edge);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-lg);
   box-shadow: var(--shadow-paper);
   padding-top: 2.25rem;
   transform: rotate(-0.5deg);
