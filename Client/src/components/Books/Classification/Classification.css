@@ -39,7 +39,8 @@
 .classification-tag-input label { flex: 1; }
 .classification-hint { margin: 0.5rem 0; font-size: 0.82rem; line-height: 1.5; color: var(--ink-soft); }
 .classification-hint--lead { margin: 0 0 0.75rem; }
-.classification-detail, .classification-editor { margin: 1rem 0; padding: 1.1rem; border: 1px solid var(--rule); border-radius: var(--radius-lg); background: var(--paper-light); }
+.classification-detail, .classification-editor { margin: 1rem 0; padding: clamp(1.25rem, 3vw, 1.75rem); border: 1px solid var(--rule); border-radius: var(--radius-lg); background: var(--paper-light); }
+.classification-detail > h3 { margin: 0 0 0.85rem; }
 .classification-detail dl { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 0.5rem 1rem; font-size: 0.9rem; }
 .classification-detail dt { font-weight: 600; color: var(--wine); }
 .classification-detail dd { margin: 0; color: var(--ink); overflow-wrap: anywhere; }

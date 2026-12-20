@@ -47,7 +47,7 @@
   border-radius: 50%;
   flex-shrink: 0;
 }
-.toast-message { flex: 1; line-height: 1.6; overflow-wrap: anywhere; }
+.toast-message { flex: 1; line-height: 1.45; overflow-wrap: anywhere; }
 
 .toast-close-btn {
   background: transparent;

@@ -48,8 +48,8 @@
 
   /* --- SAGE: ana işin ikincil butonları (Kitabı paylaş, Okuduklarıma ekle…) için soluk adaçayı yeşili.
      Turuncu ana CTA'nın yanında ikinci sırada durur; yazı mürekkep rengi kalır (AA üstü kontrast). --- */
-  --sage: #5f7a55;
-  --sage-soft: color-mix(in srgb, var(--sage) 22%, var(--paper));
+  --sage: #5a8a4e;
+  --sage-soft: color-mix(in srgb, var(--sage) 24%, var(--paper));
   --sage-hover: color-mix(in srgb, var(--sage) 36%, var(--paper));
   --sage-border: color-mix(in srgb, var(--sage) 80%, var(--paper));
 
@@ -313,7 +313,7 @@ body {
   -moz-osx-font-smoothing: grayscale;
   background-color: var(--paper);
   color: var(--ink);
-  line-height: 1.65;
+  line-height: 1.5;
   position: relative;
   overflow-x: hidden;
 }

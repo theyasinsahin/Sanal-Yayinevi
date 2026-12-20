@@ -4,7 +4,7 @@
 .admin-toolbar select { max-width: 350px; }
 .admin-search { flex: 1; min-width: 200px; }
 .admin-description, .admin-result-count, .admin-form-field small { color: var(--ink-soft); }
-.admin-description { line-height: 1.7; }
+.admin-description { line-height: 1.5; }
 .admin-view-tabs { display: flex; gap: .4rem; }
 .admin-view-tabs button { border: 1px solid var(--rule); border-radius: var(--radius-md); padding: .65rem 1rem; cursor: pointer; background: var(--paper-light); color: inherit; font: inherit; }
 .admin-view-tabs button.active { color: var(--accent-strong); border-color: currentColor; font-weight: 600; }
