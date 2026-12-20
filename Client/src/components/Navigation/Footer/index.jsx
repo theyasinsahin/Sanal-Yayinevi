@@ -16,6 +16,7 @@ const COLUMNS = [
       { to: '/create-book', label: 'Kitap Yaz' },
       { to: '/authors', label: 'Yazarlar' },
       { to: '/printed-books', label: 'Basılı Kitaplar' },
+      { to: '/odalar', label: 'Yazı Odaları' },
     ],
   },
   {

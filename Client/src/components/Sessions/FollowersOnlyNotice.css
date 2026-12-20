@@ -1,6 +1,6 @@
 .followers-only-notice {
   display: grid; gap: 0.35rem; padding: 0.85rem 1rem;
-  border: 1px solid var(--rule-strong); border-left: 4px solid var(--accent); border-radius: var(--radius-sm);
+  border: 1px solid var(--rule-strong); border-left: 4px solid var(--accent); border-radius: var(--radius-lg);
   background: var(--paper-raised); color: var(--ink);
 }
 .followers-only-notice strong { color: var(--ink-strong); }

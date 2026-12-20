@@ -32,7 +32,7 @@
 }
 
 /* Kitap detayında öne çıkan hâli: okuma eylemlerinin altında, daha büyük ve çerçeveli */
-.book-follow-btn--prominent { min-height: 44px; padding: 0.55rem 1.1rem; border-width: 2px; border-color: var(--wine); border-radius: var(--radius-sm); font-size: 0.95rem; }
+.book-follow-btn--prominent { min-height: 44px; padding: 0.55rem 1.1rem; border-width: 2px; border-color: var(--wine); border-radius: var(--radius-md); font-size: 0.95rem; }
 .book-follow-btn--prominent:not(.following) { background: var(--wine-soft); }
 .book-follow-btn--prominent:not(.following):hover { background: var(--wine); color: var(--on-wine); }
 .book-follow-btn:focus-visible { outline: 2px solid var(--ember-deep); outline-offset: 2px; }

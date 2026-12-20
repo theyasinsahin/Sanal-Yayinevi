@@ -41,6 +41,7 @@
 }
 
 .printed-heading .typography.caption {
+  font-family: var(--font-type);
   display: inline-flex;
   align-items: center;
   gap: 0.75rem;
@@ -49,6 +50,7 @@
   letter-spacing: var(--tracking-eyebrow);
   color: var(--ember-deep);
 }
+
 
 .printed-heading .typography.caption::after {
   content: '';
@@ -66,7 +68,7 @@
 
 .printed-heading .typography.body {
   max-width: 56ch;
-  font-family: var(--font-display);
+  font-family: var(--font-body);
   font-size: var(--fs-lead);
   font-style: italic;
   line-height: 1.5;
@@ -106,7 +108,7 @@
 
 .printed-count {
   margin-bottom: 1.25rem;
-  font-family: var(--font-display);
+  font-family: var(--font-body);
   font-style: italic;
   color: var(--ink-soft);
 }
@@ -239,7 +241,7 @@
 }
 
 .printed-empty p {
-  font-family: var(--font-display);
+  font-family: var(--font-body);
   font-style: italic;
   color: var(--ink-soft);
 }
@@ -261,7 +263,7 @@
 }
 
 /* ── Katalog çekmecesi: paneller kâğıt fiş (yalnızca sunum) ── */
-.printed-panel { border: 1px solid var(--paper-edge); border-radius: var(--radius-sm); background-color: var(--paper-raised); box-shadow: var(--shadow-paper); }
+.printed-panel { border: 1px solid var(--paper-edge); border-radius: var(--radius-lg); background-color: var(--paper-raised); box-shadow: var(--shadow-paper); }
 .printed-panel h2 { font-family: var(--font-display); font-weight: var(--font-display-weight); }
 .printed-panel summary { font-family: var(--font-ui); letter-spacing: 0.04em; color: var(--ink); }
 .printed-panel summary:hover { color: var(--accent-strong); }

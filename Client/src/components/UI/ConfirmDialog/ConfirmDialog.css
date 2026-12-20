@@ -5,7 +5,7 @@
 }
 .confirm-dialog {
   width: min(28rem, 100%); padding: 1.25rem 1.35rem 1.1rem;
-  border: 1px solid var(--paper-edge); border-top: 3px solid var(--accent); border-radius: var(--radius-md);
+  border: 1px solid var(--paper-edge); border-top: 3px solid var(--accent); border-radius: var(--radius-lg);
   background: var(--paper-raised); box-shadow: var(--shadow-lg);
 }
 .confirm-dialog--danger { border-top-color: var(--danger); }
