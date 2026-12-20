@@ -76,8 +76,8 @@ a.community-card:hover, a.community-card:focus-visible { transform: translateY(-
 .community-card h2 { color: var(--ink); }
 .community-avatar { border-radius: var(--radius-sm); box-shadow: 0 0 0 4px var(--paper), var(--shadow-md); transform: rotate(-3deg); }
 .community-bio { font-family: var(--font-body); font-style: italic; }
-.community-cta a { border-radius: var(--radius-md); background: var(--sage-soft); color: var(--ink); border: 1px solid var(--sage-border); font-family: var(--font-ui); font-weight: 600; }
-.community-cta a:hover { background: var(--sage-hover); border-color: var(--sage); color: var(--ink); }
+.community-cta a { border-radius: var(--radius-md); background: transparent; color: var(--accent-strong); border: 2px solid var(--accent-strong); text-transform: uppercase; letter-spacing: 0.14em; font-family: var(--font-type); }
+.community-cta a:hover { background: var(--accent-soft); color: var(--accent-strong); }
 /* Defter kartında metin satırları çizgilere otursun (çizgi aralığı 1.75rem). */
 .community-grid .community-card p { line-height: 1.75rem; }
 

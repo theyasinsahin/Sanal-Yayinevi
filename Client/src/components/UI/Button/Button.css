@@ -1,5 +1,5 @@
 /* Button — sinematik edebi dergi dili.
-   primary: turuncu CTA · secondary: kağıt · outline: soluk yeşil
+   primary: turuncu CTA · secondary: kağıt · outline: bordo çizgi · share: soluk yeşil paylaş
    ghost: sessiz · danger: hata · link: bordo metin bağlantısı */
 
 .btn {
@@ -78,14 +78,28 @@
   box-shadow: var(--shadow-md);
 }
 
-/* === OUTLINE: soluk adaçayı yeşili — ana işin ikincil butonu (Kitabı paylaş, Okuduklarıma ekle) === */
+/* === OUTLINE: bordo çizgi === */
 .btn-outline {
+  background-color: transparent;
+  color: var(--wine);
+  border-color: var(--wine);
+}
+
+.btn-outline:hover:not(:disabled) {
+  background-color: var(--wine);
+  color: var(--on-wine);
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-md);
+}
+
+/* === PAYLAŞ: soluk adaçayı yeşili — yalnızca paylaş butonları (Kitabı paylaş, Bölümü paylaş, Profili paylaş…) === */
+.btn.btn-share {
   background-color: var(--sage-soft);
   color: var(--ink);
   border-color: var(--sage-border);
 }
 
-.btn-outline:hover:not(:disabled) {
+.btn.btn-share:hover:not(:disabled) {
   background-color: var(--sage-hover);
   border-color: var(--sage);
   color: var(--ink);
