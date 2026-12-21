@@ -2,8 +2,8 @@
 .social-share-dialog { width: min(100%, 640px); max-height: calc(100dvh - 2rem); overflow-y: auto; padding: 1.5rem; background: var(--paper-light); color: var(--ink); border: var(--border-medium); border-radius: var(--radius-lg); box-shadow: var(--shadow-xl); }
 .social-share-header { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 1.25rem; }
 .social-share-header h2 { font-size: 1.5rem; }
-.social-share-preview { display: flex; align-items: flex-start; gap: 1rem; padding: 1rem; background: var(--paper); border: var(--border-light); border-radius: var(--radius-md); }
-.social-share-image { flex: 0 0 auto; width: clamp(120px, 38%, 220px); background: var(--paper-edge); border-radius: var(--radius-sm); overflow: hidden; }
+.social-share-preview { display: flex; align-items: flex-start; gap: 1rem; padding: 1rem; background: var(--paper); border: var(--border-light); border-radius: var(--radius-lg); }
+.social-share-image { flex: 0 0 auto; width: clamp(120px, 38%, 220px); background: var(--paper-edge); border-radius: var(--radius-cover); overflow: hidden; }
 .social-share-image img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .social-share-options { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; margin: 1rem 0 0; padding: 0; border: 0; }
 .social-share-options legend { padding: 0; font-family: var(--font-ui); font-size: .8rem; font-weight: 700; }
@@ -18,7 +18,7 @@
 .social-share-story { border-top: var(--border-medium); padding-top: 1.25rem; }
 .social-share-story h3 { margin-bottom: .5rem; font-size: 1.1rem; }
 .social-share-link-label { display: flex; flex-direction: column; gap: .5rem; font-family: var(--font-ui); font-size: .8rem; }
-.social-share-link-label input { width: 100%; min-width: 0; background: var(--paper); border: var(--border-medium); border-radius: var(--radius-sm); padding: .75rem; color: var(--ink); font: inherit; }
+.social-share-link-label input { width: 100%; min-width: 0; background: var(--paper); border: var(--border-medium); border-radius: var(--radius-md); padding: .75rem; color: var(--ink); font: inherit; }
 .social-share-dialog > .ui-notice { margin-top: 1rem; }
 .social-share-dialog :focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
 .social-share-inline-error { color: var(--color-danger-text); font-size: .8rem; }

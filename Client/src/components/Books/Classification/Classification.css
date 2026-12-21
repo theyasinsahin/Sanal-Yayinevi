@@ -2,7 +2,7 @@
 .classification-fields { display: grid; gap: 1rem; min-width: 0; }
 .classification-group { min-width: 0; margin: 0; padding: 1rem; border: 1px solid var(--rule); border-radius: var(--radius-md); background: var(--paper-light); }
 .classification-group legend { padding: 0 0.35rem; font-family: var(--font-display); font-size: 0.98rem; font-weight: 600; color: var(--wine); }
-.classification-group h4 { margin: 0.75rem 0 0.5rem; font-family: var(--font-ui); font-size: var(--fs-caption); letter-spacing: var(--tracking-eyebrow); text-transform: uppercase; color: var(--ink-soft); }
+.classification-group h4 { margin: 0.75rem 0 0.5rem; font-family: var(--font-type); font-size: var(--fs-caption); letter-spacing: var(--tracking-eyebrow); text-transform: uppercase; color: var(--ink-soft); }
 .classification-options { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; }
 .classification-options label { display: flex; align-items: center; gap: 0.4rem; font-size: 0.875rem; color: var(--ink); cursor: pointer; }
 .classification-options input[type=checkbox] { width: 1rem; height: 1rem; accent-color: var(--ember); }
@@ -23,7 +23,7 @@
 }
 .classification-limit { margin: 0 0 0.75rem; padding: 0.45rem 0.7rem; border-left: 3px solid var(--ember); background: var(--wine-soft); font-size: 0.875rem; color: var(--ink-strong); }
 .classification-limit strong { color: var(--wine); }
-.classification-notice { margin: 0.5rem 0 0; padding: 0.5rem 0.7rem; border: 1px solid var(--danger); border-radius: var(--radius-sm); background: var(--danger-soft); color: var(--danger); font-size: 0.85rem; font-weight: 600; }
+.classification-notice { margin: 0.5rem 0 0; padding: 0.5rem 0.7rem; border: 1px solid var(--danger); border-radius: var(--radius-lg); background: var(--danger-soft); color: var(--danger); font-size: 0.85rem; font-weight: 600; }
 .classification-count { font-weight: 400; text-transform: none; letter-spacing: 0; }
 .classification-empty { margin: 0; font-size: 0.85rem; color: var(--ink-soft); }
 .classification-usage { font-weight: 400; opacity: 0.8; }
@@ -39,7 +39,8 @@
 .classification-tag-input label { flex: 1; }
 .classification-hint { margin: 0.5rem 0; font-size: 0.82rem; line-height: 1.5; color: var(--ink-soft); }
 .classification-hint--lead { margin: 0 0 0.75rem; }
-.classification-detail, .classification-editor { margin: 1rem 0; padding: 1.1rem; border: 1px solid var(--rule); border-radius: var(--radius-lg); background: var(--paper-light); }
+.classification-detail, .classification-editor { margin: 1rem 0; padding: clamp(1.25rem, 3vw, 1.75rem); border: 1px solid var(--rule); border-radius: var(--radius-lg); background: var(--paper-light); }
+.classification-detail > h3 { margin: 0 0 0.85rem; }
 .classification-detail dl { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 0.5rem 1rem; font-size: 0.9rem; }
 .classification-detail dt { font-weight: 600; color: var(--wine); }
 .classification-detail dd { margin: 0; color: var(--ink); overflow-wrap: anywhere; }

@@ -83,12 +83,14 @@
 }
 
 .hero-book-eyebrow {
+  font-family: var(--font-type);
   font-size: var(--fs-caption);
   font-weight: 600;
   letter-spacing: var(--tracking-eyebrow);
   text-transform: uppercase;
   color: var(--ember-deep);
 }
+
 
 .hero-book-title {
   font-family: var(--font-display);

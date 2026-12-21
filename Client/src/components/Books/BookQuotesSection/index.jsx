@@ -18,7 +18,7 @@ export default function BookQuotesSection({ book }) {
   return (
     <section className="detail-quotes" aria-labelledby="detail-quotes-title">
       <div className="detail-quotes__head">
-        <Typography variant="h5" tag="h2" className="detail-section-title" id="detail-quotes-title">Alıntılar</Typography>
+        <Typography variant="h5" tag="h2" className="detail-section-title" id="detail-quotes-title"><span className="detail-quotes__mark" aria-hidden="true">“</span>Alıntılar</Typography>
         {total > 0 && <Link to={bookQuotesPath(book)} className="ui-text-link detail-quotes__all">Tümünü gör ({total.toLocaleString('tr-TR')})</Link>}
       </div>
       {loading && !data ? <p role="status" className="detail-quotes__status">Alıntılar yükleniyor…</p>

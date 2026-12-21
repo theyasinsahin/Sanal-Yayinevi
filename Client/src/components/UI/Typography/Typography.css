@@ -3,7 +3,7 @@
 .typography {
   margin: 0;
   font-family: var(--font-body);
-  line-height: 1.65;
+  line-height: 1.5;
   color: var(--ink);
   text-rendering: optimizeLegibility;
 }
@@ -67,7 +67,7 @@
 /* === GÖVDE === */
 .typography.body {
   font-size: var(--fs-body);
-  line-height: 1.7;
+  line-height: 1.55;
   text-wrap: pretty;
 }
 
@@ -113,7 +113,7 @@
   padding: 0.35rem 0.8rem;
   border: 1px solid var(--wine);
   border-radius: var(--radius-sm);
-  font-family: var(--font-ui);
+  font-family: var(--font-type);
   font-size: var(--fs-caption);
   font-weight: 600;
   letter-spacing: var(--tracking-eyebrow);

@@ -26,18 +26,18 @@
 /* Kâğıt ve yazı */
 .story-scene .scene-sheet { fill: var(--paper-raised); stroke: var(--paper-edge); stroke-width: 1.5; }
 .story-scene .scene-sheet-fill { fill: var(--paper-raised); }
-.story-scene .scene-typed { font-family: var(--font-body); fill: var(--ink); }
+.story-scene .scene-typed { font-family: var(--font-type); fill: var(--ink); }
 .story-scene .scene-caret { fill: var(--accent); }
 .story-scene .scene-bar { fill: color-mix(in srgb, var(--ink) 18%, transparent); }
 
 /* Kitap */
 .story-scene .scene-cover { fill: var(--paper-deep); }
 .story-scene .scene-title { font-family: var(--font-display); fill: var(--ink); }
-.story-scene .scene-label { font-family: var(--font-ui); fill: var(--ink-muted); }
+.story-scene .scene-label { font-family: var(--font-type); fill: var(--ink-muted); }
 
 /* Mühürler */
 .story-scene .scene-stamp { fill: var(--paper-raised); stroke: var(--accent-strong); stroke-width: 2.5; }
-.story-scene .scene-stamp-text { font-family: var(--font-ui); font-weight: 600; fill: var(--accent-strong); letter-spacing: 0.06em; }
+.story-scene .scene-stamp-text { font-family: var(--font-type); font-weight: 600; fill: var(--accent-strong); letter-spacing: 0.06em; }
 
 /* Fişler ve makbuz */
 .story-scene .scene-slip { fill: var(--paper-raised); stroke: var(--rule-strong); stroke-width: 1.5; }

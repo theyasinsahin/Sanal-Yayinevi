@@ -1,13 +1,16 @@
 /* Fonts (self-hosted via @fontsource, font-display: swap; latin + latin-ext cover Turkish).
-   The whole site is set in Courier Prime (regular, italic, bold, bold italic; OFL). The lira sign (U+20BA) is not
-   in the font and falls back to Courier New. Chapter text keeps the reader's own choice (Literata or typewriter). */
+   Courier Prime (typewriter, OFL) sets the logo, headings, labels and quotes; Literata (book serif, OFL) sets the
+   rest. The lira sign (U+20BA) is not in Courier Prime and falls back to Courier New. Chapter text keeps the reader's
+   own choice (Literata or typewriter). */
 @import '@fontsource/courier-prime/400.css';
 @import '@fontsource/courier-prime/700.css';
 @import '@fontsource/courier-prime/400-italic.css';
 @import '@fontsource/courier-prime/700-italic.css';
-/* Okuma fontu (kitap serif, OFL). Dosyalar yalnızca bölüm metni çizilirken indirilir. */
+/* Gövde ve arayüz fontu (kitap serif, OFL). */
 @import '@fontsource/literata/400.css';
 @import '@fontsource/literata/400-italic.css';
+@import '@fontsource/literata/500.css';
+@import '@fontsource/literata/600.css';
 @import '@fontsource/literata/700.css';
 @import '@fontsource/literata/700-italic.css';
 
@@ -43,6 +46,12 @@
   --gutter-shadow: color-mix(in srgb, var(--ink) 22%, transparent);
   --ink-shadow: color-mix(in srgb, var(--ink) 12%, transparent);
 
+  /* --- SAGE: paylaş butonları (.btn-share) için soluk adaçayı yeşili; yazı mürekkep rengi kalır (AA üstü kontrast). --- */
+  --sage: #5a8a4e;
+  --sage-soft: color-mix(in srgb, var(--sage) 24%, var(--paper));
+  --sage-hover: color-mix(in srgb, var(--sage) 36%, var(--paper));
+  --sage-border: color-mix(in srgb, var(--sage) 80%, var(--paper));
+
   /* --- STATUS --- */
   --success: #2f6b3a;
   --warning: #93560a;
@@ -54,22 +63,28 @@
   --info-soft: color-mix(in srgb, var(--info) 10%, var(--paper));
 
   /* --- TYPOGRAPHY --- */
-  /* Her yerde Courier Prime; başlıklar gerçek Bold (700) ile çizilir, sahte kalın üretilmez. */
-  --font-display: 'Courier Prime', 'Courier New', monospace;
+  /* Daktilo (Courier Prime) yalnızca önemli yerlerde: logo, başlıklar, üst etiketler, alıntılar.
+     Paragraf, buton, form ve menü metinleri göz yormayan kitap serifi Literata ile çizilir.
+     Başlıklar gerçek Bold (700) ile çizilir, sahte kalın üretilmez. */
+  --font-type: 'Courier Prime', 'Courier New', monospace;
+  --font-display: var(--font-type);
   --font-display-weight: 700;
-  --font-body: 'Courier Prime', 'Courier New', monospace;
-  --font-ui: 'Courier Prime', 'Courier New', monospace;
-  --font-mono: var(--font-ui);
+  --font-body: 'Literata', Georgia, 'Times New Roman', serif;
+  --font-ui: var(--font-body);
+  --font-mono: var(--font-type);
   --leading-body: 1.65;
   --tracking-body: 0;
   --tracking-label: 0;
 
   /* --- SHAPE & DEPTH --- */
   --navbar-height: 80px;
-  --radius-sm: 2px;
-  --radius-md: 4px;
-  --radius-lg: 6px;
-  --radius-xl: 8px;
+  /* Yumuşak köşeler: butonlar ve ikon kutuları md (10px), kartlar ve paneller lg (18px).
+     Kitap kapakları gerçek kitap gibi neredeyse keskin kalır (--radius-cover). */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 18px;
+  --radius-xl: 22px;
+  --radius-cover: 3px;
   --radius-full: 9999px;
   --surface-scrim: color-mix(in srgb, var(--ink) 40%, transparent);
   --danger-ring: color-mix(in srgb, var(--danger) 30%, transparent);
@@ -220,7 +235,7 @@
   --paper-grain: var(--grain);
 }
 /* Okuma fontu tercihi: ReadingPreferencesContext <html data-reading-font> yazar. */
-:root[data-reading-font="typewriter"] { --font-reader: var(--font-body); }
+:root[data-reading-font="typewriter"] { --font-reader: var(--font-type); }
 
 /* === KOYU TEMA ===
    ThemeContext <html data-theme="dark"> yazar (ilk boyamadan önce public/index.html de yazar). Yalnızca taban paleti, durum
@@ -242,6 +257,7 @@
 
   --success: #7fcf8f;
   --warning: #e4a653;
+  --sage: #9cb68f;
   --danger: #ff8f80;
   --info: #93b6ea;
 
@@ -296,7 +312,7 @@ body {
   -moz-osx-font-smoothing: grayscale;
   background-color: var(--paper);
   color: var(--ink);
-  line-height: 1.65;
+  line-height: 1.5;
   position: relative;
   overflow-x: hidden;
 }
@@ -428,7 +444,7 @@ code {
   display: inline-flex;
   align-items: center;
   gap: 0.6em;
-  font-family: var(--font-ui);
+  font-family: var(--font-type);
   font-size: var(--fs-caption);
   font-weight: 600;
   letter-spacing: 0;
@@ -551,7 +567,7 @@ code {
 
 /* Small uppercase typed label ("— BÖLÜM 01") */
 .type-label {
-  font-family: var(--font-ui);
+  font-family: var(--font-type);
   font-size: 0.75rem;
   font-weight: 500;
   letter-spacing: 0;
@@ -651,7 +667,7 @@ code {
   min-height: 44px;
   padding: 0.7rem 1.25rem;
   border: 2px solid var(--ink);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-md);
   font-family: var(--font-ui);
   font-size: 0.9rem;
   font-weight: 600;

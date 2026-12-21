@@ -80,7 +80,7 @@
 }
 
 .notfound-runhead {
-  font-family: var(--font-ui);
+  font-family: var(--font-type);
   font-size: 0.7rem;
   letter-spacing: 0.16em;
   text-transform: uppercase;

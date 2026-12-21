@@ -37,7 +37,7 @@
   grid-column: 1 / -1;
   padding: 1rem 1.25rem;
   border: 2px solid var(--danger);
-  border-radius: 10px;
+  border-radius: var(--radius-lg);
   background: var(--danger-soft);
   color: var(--danger);
 }
@@ -169,7 +169,7 @@
   background-color: var(--danger-soft);
   color: var(--danger);
   padding: 1rem;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-lg);
   border: 1px solid var(--danger);
   font-size: 0.9rem;
 }
@@ -225,7 +225,7 @@
 
   .create-book-card {
     padding: 1.25rem;
-    border-radius: 12px;
+    border-radius: var(--radius-lg);
   }
 
   .book-form-grid {
@@ -250,11 +250,13 @@
 }
 
 .create-book-page .section-title.typography {
+  font-family: var(--font-type);
   font-size: var(--fs-caption);
   letter-spacing: var(--tracking-eyebrow);
   text-transform: uppercase;
   color: var(--wine);
 }
+
 
 .cover-upload-wrapper {
   border: 1.5px dashed var(--rule-strong);
@@ -282,7 +284,7 @@
   background-image: var(--grain);
   border: 1px solid var(--paper-edge);
   border-top: 3px solid var(--accent);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-lg);
   box-shadow: 6px 6px 0 -1px var(--paper), 6px 6px 0 0 var(--paper-edge), 12px 12px 0 -1px var(--paper), 12px 12px 0 0 var(--paper-edge), var(--shadow-lg);
   animation: studio-sheet-in 480ms cubic-bezier(.2,.7,.2,1) both;
 }
@@ -324,7 +326,7 @@
 }
 .create-book-card .form-right-col .form-input:focus { border-bottom-color: var(--accent); box-shadow: 0 2px 0 0 var(--accent-ring); }
 .create-book-card .form-right-col .form-textarea {
-  border: 1px solid var(--rule); border-radius: var(--radius-sm);
+  border: 1px solid var(--rule); border-radius: var(--radius-md);
   background-color: var(--paper-raised);
   background-image: var(--field-lines);
   background-attachment: local;

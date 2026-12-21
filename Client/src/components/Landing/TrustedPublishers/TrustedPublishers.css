@@ -14,6 +14,7 @@
 .publishers-copy { max-width: 40rem; }
 
 .publishers-eyebrow {
+  font-family: var(--font-type);
   margin-bottom: 0.6rem;
   font-size: var(--fs-caption);
   font-weight: 600;
@@ -21,6 +22,7 @@
   text-transform: uppercase;
   color: var(--ember-deep);
 }
+
 
 .publishers-title {
   font-size: var(--fs-h3);
