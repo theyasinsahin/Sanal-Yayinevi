@@ -6,13 +6,26 @@ Kitap kartı/detayı, basılı kitap detayı, alıntı kartı, profil, bölüm e
 
 Paylaş penceresi; WhatsApp, Telegram, X, bağlantı kopyalama, metin+bağlantı kopyalama ve görsel indirme sunar. Tarayıcı destekliyorsa cihazın paylaşım menüsü ve görsel dosyasıyla paylaşım da görünür. Native paylaşım için görsel önceden yüklenir; paylaşım çağrısı doğrudan kullanıcı tıklamasında yapılır. İptal işlemi hata veya başarılı yayın olarak gösterilmez.
 
-Görseller statiktir; yeni fotoğraf oluşturulmaz ve canvas ile kompozisyon çizilmez. Şimdilik tüm dosyalar aynı stok fotoğraftır. Tasarımlar `Client/public/social-share/` klasöründe tür bazında değiştirilebilir. [Dosya ve boyut tablosu](../Client/public/social-share/README.md).
+Görsel tarayıcıda hazırlanır: `Client/src/utils/shareCard.js`, `Client/public/social-share/sahneler/` altındaki boş sahnenin üstüne kapağı ve yazıları canvas ile basar. Kullanıcı Story / Durum (1080 × 1920) veya Gönderi (1080 × 1350) seçer. Yazı alanları fotoğrafların üstünden ölçülmüştür; bir sahne değişirse ölçüleri de yenilenmelidir. Çizim yapılamazsa genel Betik görseli kullanılır ve pencerede bu söylenir. [Dosya ve boyut tablosu](../Client/public/social-share/README.md).
+
+Basılı kitapta kişi, o kitap için kendi okuma kaydı varsa puanını ve yorumunu ayrı ayrı ekleyebilir. İkisi de kapalı gelir ve bilginin görseli gören herkese açılacağı pencerede yazar. Puan ve yorum bağlantıya veya önizlemeye eklenmez.
+
+Görselde kullanılan bilgiler `getSocialShare` yanıtındaki `card` alanından gelir ve aynı gizlilik denetimlerinden geçer: spoiler alıntının metni, gizli profilin adı ve bölümün metni bu alana konmaz. `img.kitapyurdu.com` kapakları CORS izni vermediği için `/share/cover/:kitapId` üzerinden aktarılır; bu yol yalnızca paylaşıma açık kitaplar, yalnızca bu alan adı ve en çok 5 MB görseller için çalışır. Yayın sırası: önce sunucu, sonra web; yeni web sürümü `card` alanını bekler.
 
 Web Share API, paylaşım hedeflerini işletim sistemi/tarayıcıya bırakır. Belirli bir uygulamanın story ekranını veya Instagram bağlantı etiketini otomatik açma garantisi yoktur. Görsel indirme ve metin/bağlantı kopyalama bu durumlar için sunulur. [Web Share API](https://developer.mozilla.org/en-US/docs/Web/API/Navigator/share).
 
 ## Bağlantılar ve önizlemeler
 
-`getSocialShare(type, id)` sunucudan herkese açık paylaşım bilgilerini getirir. Dışarı giden bağlantılar API sunucusunda `/share/{book|chapter|quote|profile|session}/{adres}?webOrigin=…` adresine gider. Kitap, bölüm ve oturumlarda kalıcı okunabilir adres, profillerde kullanıcı adı kullanılır; alıntılarda ID korunur. Eski ID paylaşım bağlantıları da çalışır. Bu GET endpoint'i JavaScript çalıştırmayan mesajlaşma botlarına Open Graph ve Twitter meta etiketleri döndürür; normal tarayıcıyı ilgili web sayfasına yönlendirir. JavaScript kapalıysa aynı sayfada doğrudan bağlantı bulunur. Fotoğraflar web uygulamasında barındırılır; kaynak siteye hotlink yapılmaz.
+`getSocialShare(type, id)` sunucudan herkese açık paylaşım bilgilerini getirir. Dışarı giden bağlantılar API sunucusunda `/share/{book|chapter|quote|profile|session}/{adres}?webOrigin=…` adresine gider. Kitap, bölüm ve oturumlarda kalıcı okunabilir adres, profillerde kullanıcı adı kullanılır; alıntılarda ID korunur. Eski ID paylaşım bağlantıları da çalışır. Bu GET endpoint'i JavaScript çalıştırmayan mesajlaşma botlarına Open Graph ve Twitter meta etiketleri döndürür; normal tarayıcıyı ilgili web sayfasına yönlendirir. JavaScript kapalıysa aynı sayfada doğrudan bağlantı bulunur. 
+
+### İçeriğe özel önizleme görseli
+
+`og:image`, `/share/{tür}/{adres}/onizleme.jpg?v=…` adresini gösterir. Görseli (1200 × 630) sunucu, `@napi-rs/canvas` ile `Server/assets/share-preview/` altındaki boş sahnenin üstüne çizer. Çizim kodu tarayıcıdakiyle aynıdır (`shareCardPaint.js`, iki kopya; test farklılığı yakalar). Kendi kapak fotoğrafı olan odalarda önizleme o fotoğraf olarak kalır.
+
+- **Gizlilik:** Her istekte içerik yeniden denetlenir; gizlenen veya silinen içerik 404 döner. Uygulamaların daha önce sakladığı önizleme geri alınamaz.
+- **Güncelleme:** `v`, görselde görünen bilgilerden üretilir. Ad veya kapak değişince adres de değişir. Tasarım değişirse `sharePreviewService.js` içindeki `DESIGN` artırılmalıdır.
+- **Kapak kaynakları:** Sunucu yalnızca `res.cloudinary.com`, `img.kitapyurdu.com` ve Google profil fotoğrafı adreslerine istek atar. Başka adresteki kapak yerine kitabın adı basılır. En çok 5 MB ve 16 megapiksel kabul edilir.
+- **Yük:** Çizimler tek tek yapılır, son 40 görsel bellekte tutulur, en çok 12 görsel sırada bekler. Sıra doluysa veya çizim yapılamazsa genel `link-preview.jpg` görseline yönlenir.
 
 Bölüm bağlantısı `/kitap/:kitapAdresi/bolum/:bolumAdresi`, alıntı bağlantısı `/quotes/:quoteId` şeklindedir. Eski `/book-reader/:bookId?chapter=:chapterId` bağlantıları yeni adrese yönlenir. Bağlantıdaki bölüm, kayıtlı okuma ilerlemesinden önceliklidir. Silinmiş içerik bağlantılarında içerik bulunamadı sayfası gösterilir. Alıntı sayfası `getQuoteById` ile tek alıntıyı yükler. [Adres kuralları ve yayın sırası](readable-urls.md).
 
@@ -24,4 +37,4 @@ Web tarayıcısında mevcut origin kullanılır; localhost'ta çalışma otomati
 
 API sunucusundaki `/share/*` GET yolu GraphQL middleware'inden önce kaydedilmiştir. Dağıtımın bu yolu Express uygulamasına ulaştırması, web dağıtımının da `/quotes/:quoteId` gibi SPA yollarını ve `public/social-share` dosyalarını sunması gerekir. Yerel bağlantıların internetten erişilebilir olmaması doğaldır; gerçek mesajlaşma önizlemeleri için web ve API adreslerinin herkese açık olması gerekir.
 
-Doğrulama: `Server/tests/socialSharing.test.js`, `Client/src/utils/socialSharing.test.js`, `Client/src/components/Sharing/SocialShare.test.jsx` ve okuyucunun bölüm bağlantısı testleri. Gerçek cihazdaki hedef uygulama seçenekleri cihaz ve uygulama kurulumuna bağlıdır.
+Doğrulama: `Server/tests/socialSharing.test.js`, `Server/tests/sharePreview.test.js`, `Client/src/utils/shareCardPaint.test.js`, `Client/src/utils/socialSharing.test.js`, `Client/src/components/Sharing/SocialShare.test.jsx` ve okuyucunun bölüm bağlantısı testleri. Gerçek cihazdaki hedef uygulama seçenekleri cihaz ve uygulama kurulumuna bağlıdır.

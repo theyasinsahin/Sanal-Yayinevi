@@ -9,6 +9,8 @@ import Chapter from '../src/models/chapter.js';
 import Quote from '../src/models/quote.js';
 import User from '../src/models/user.js';
 import Session from '../src/models/session.js';
+import Genre from '../src/models/genre.js';
+import { jest } from '@jest/globals';
 
 let user, book, chapter, quote, api, httpServer, baseUrl;
 const originalClientUrl = process.env.CLIENT_URL;
@@ -109,7 +111,8 @@ test('WhatsApp preview HTML is server rendered, escaped and points at the correc
   expect(response.status).toBe(200);
   expect(html).toContain('property="og:title"');
   expect(html).toContain(`property="og:url" content="${baseUrl}/share/book/title-script-alert-1-script-writer?webOrigin=https%3A%2F%2Fbetik.example"`);
-  expect(html).toContain('https://betik.example/social-share/link-preview.jpg');
+  expect(html).toContain(`property="og:image" content="${baseUrl}/share/book/title-script-alert-1-script-writer/onizleme.jpg?v=`);
+  expect(html).toContain('property="og:image:width" content="1200"');
   expect(html).toContain('https://betik.example/kitap/title-script-alert-1-script-writer');
   expect(html).not.toContain('</title><script>alert(1)</script>');
   expect(response.headers.get('content-security-policy')).toContain("script-src 'nonce-");
@@ -144,4 +147,68 @@ test('readable preview URLs resolve books, chapters, profiles and sessions while
   }
   await User.updateOne({ _id: user.id }, { username: '0123456789abcdef01234567' });
   expect((await getSocialShare('PROFILE', '0123456789abcdef01234567')).id).toBe(user.id);
+});
+
+const cardOf = async (type, id) => (await getSocialShare(type, id)).card();
+
+test('share cards give the image its data for every type without exposing hidden content', async () => {
+  const genre = await Genre.create({ name: 'Polisiye', slug: 'polisiye' });
+  await Book.updateOne({ _id: book._id }, { genreIds: [genre._id], imageUrl: 'https://res.cloudinary.com/x/image/upload/a.jpg' });
+  expect(await cardOf('BOOK', book.id)).toEqual({ scene: 'kitap', heading: book.title, byline: 'Yazar Adı', detail: 'Polisiye · Yazılıyor', imageUrl: 'https://res.cloudinary.com/x/image/upload/a.jpg', pictureUrl: 'https://res.cloudinary.com/x/image/upload/a.jpg' });
+  const second = await Chapter.create({ bookId: book._id, authorId: user._id, title: 'İkinci', content: 'Gizli kalması gereken metin.' });
+  const chapterCard = await cardOf('CHAPTER', second.id);
+  expect(chapterCard).toEqual({ scene: 'bolum', heading: 'İkinci', detail: '2. bölüm', text: book.title, byline: 'Yazar Adı' });
+  expect(await cardOf('QUOTE', quote.id)).toMatchObject({ scene: 'alinti', heading: book.title, byline: 'Yazar Adı', text: quote.text, username: 'writer' });
+  await Quote.updateOne({ _id: quote._id }, { isSpoiler: true });
+  const spoiler = await cardOf('QUOTE', quote.id);
+  expect(spoiler).toEqual({ scene: 'spoiler', heading: book.title, byline: 'Yazar Adı' });
+  expect(await cardOf('PROFILE', user.id)).toMatchObject({ scene: 'profil', heading: 'Yazar Adı', username: 'writer', text: 'Herkese açık biyografi' });
+  await User.updateOne({ _id: user._id }, { 'privacySettings.isProfilePublic': false });
+  expect(await cardOf('PROFILE', user.id)).toEqual({ scene: 'gizli-profil', heading: 'Betik profili' });
+  const session = await Session.create({ title: 'Birlikte okuyalım', createdBy: user._id, type: 'OPEN', tags: ['roman', '#kis', 'a', 'b'] });
+  expect(await cardOf('SESSION', session.id)).toMatchObject({ scene: 'oda', heading: session.title, byline: 'Yazar Adı', detail: '#roman #kis #a' });
+});
+
+test('the share card is available through GraphQL', async () => {
+  const response = await api.executeOperation({ query: 'query($id:ID!){getSocialShare(type:BOOK,id:$id){card{scene heading byline detail text username imageUrl}}}', variables: { id: book.id } }, { contextValue: {} });
+  expect(response.body.singleResult.errors).toBeUndefined();
+  expect(response.body.singleResult.data.getSocialShare.card).toMatchObject({ scene: 'kitap', heading: book.title, text: null });
+});
+
+describe('cover relay', () => {
+  const realFetch = global.fetch;
+  const cover = 'https://img.kitapyurdu.com/v1/getImage/fn:1/wh:2';
+  let printed;
+  const upstream = (body, init) => jest.spyOn(global, 'fetch').mockImplementation((url, options) => (String(url).startsWith(baseUrl) ? realFetch(url, options) : Promise.resolve(new Response(body, init))));
+  const upstreamCalls = () => global.fetch.mock.calls.filter(([url]) => !String(url).startsWith(baseUrl));
+  beforeEach(async () => { printed = await Book.create({ title: 'Basılı', kind: 'PRINTED', status: 'PUBLISHED', publicationStatus: 'APPROVED', printedAuthor: 'Basılı Yazar', publisher: 'Yayınevi', publicationYear: 2019, imageUrl: cover }); });
+  afterEach(() => jest.restoreAllMocks());
+
+  test('serves an approved book cover from the known host only', async () => {
+    expect(await cardOf('BOOK', printed.id)).toEqual({ scene: 'basili', heading: 'Basılı', byline: 'Basılı Yazar', detail: 'Yayınevi, 2019', imageUrl: `/share/cover/${printed.id}`, pictureUrl: cover });
+    upstream('jpeg', { headers: { 'content-type': 'image/jpeg' } });
+    const response = await fetch(`${baseUrl}/share/cover/${printed.id}`);
+    expect(response.status).toBe(200);
+    expect(response.headers.get('content-type')).toBe('image/jpeg');
+    expect(await response.text()).toBe('jpeg');
+    expect(upstreamCalls()[0][1]).toMatchObject({ redirect: 'error' });
+    await Book.updateOne({ _id: printed._id }, { publicationStatus: 'PENDING' });
+    expect((await fetch(`${baseUrl}/share/cover/${printed.id}`)).status).toBe(404);
+    expect(upstreamCalls()).toHaveLength(1);
+  });
+
+  test.each(['http://img.kitapyurdu.com/a', 'https://img.kitapyurdu.com:8443/a', 'https://img.kitapyurdu.com.evil.example/a', 'https://x@img.kitapyurdu.com/a', 'http://169.254.169.254/latest'])('never requests %s', async imageUrl => {
+    await Book.updateOne({ _id: printed._id }, { imageUrl });
+    upstream('x', { headers: { 'content-type': 'image/jpeg' } });
+    expect((await fetch(`${baseUrl}/share/cover/${printed.id}`)).status).toBe(404);
+    expect(upstreamCalls()).toHaveLength(0);
+  });
+
+  test('refuses other content types and oversized files', async () => {
+    upstream('<script>', { headers: { 'content-type': 'text/html' } });
+    expect((await fetch(`${baseUrl}/share/cover/${printed.id}`)).status).toBe(404);
+    jest.restoreAllMocks();
+    upstream(new Uint8Array(5 * 1024 * 1024 + 1), { headers: { 'content-type': 'image/png' } });
+    expect((await fetch(`${baseUrl}/share/cover/${printed.id}`)).status).toBe(404);
+  });
 });

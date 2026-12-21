@@ -1,0 +1,28 @@
+import { clampLines, shareCardFor, wrapText } from './shareCardPaint';
+
+const measure = text => Array.from(text).length;
+
+test('wrapping keeps whole words and cuts only a word wider than the line', () => {
+  expect(wrapText(measure, 'bir iki  üç dört', 7)).toEqual({ lines: ['bir iki', 'üç dört'], broken: false });
+  const { lines, broken } = wrapText(measure, 'muvaffakiyet son', 5);
+  expect(broken).toBe(true);
+  expect(lines.join('').replace(/ /g, '')).toBe('muvaffakiyetson');
+  expect(lines.every(line => measure(line) <= 5)).toBe(true);
+  expect(wrapText(measure, '', 5).lines).toEqual([]);
+});
+
+test('text over the line limit ends at a whole word with an ellipsis and stays inside the width', () => {
+  const lines = ['bir iki', 'üç dört', 'beş'];
+  expect(clampLines(measure, lines, 3, 7)).toEqual(lines);
+  expect(clampLines(measure, lines, 2, 7)).toEqual(['bir iki', 'üç…']);
+  expect(clampLines(measure, ['bir,', 'iki'], 1, 7)).toEqual(['bir…']);
+});
+
+test('only a printed book with an own record can carry a rating or review', () => {
+  const printed = { scene: 'basili', heading: 'Kitap' }, reading = { rating: 3.5, review: '  Güzel\n bir kitap. ' };
+  expect(shareCardFor(printed, { reading })).toBe(printed);
+  expect(shareCardFor(printed, { addRating: true, addReview: true })).toBe(printed);
+  expect(shareCardFor({ scene: 'kitap' }, { reading, addRating: true })).toEqual({ scene: 'kitap' });
+  expect(shareCardFor(printed, { reading, addReview: true, username: 'okur' })).toMatchObject({ scene: 'basili-yorum', review: 'Güzel bir kitap.', rating: 0 });
+  expect(shareCardFor(printed, { reading: { rating: 2, review: '' }, addReview: true, addRating: true })).toMatchObject({ scene: 'basili', rating: 2 });
+});

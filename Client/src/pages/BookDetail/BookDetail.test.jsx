@@ -47,7 +47,7 @@ beforeEach(() => {
 
 const show = (path = '/book-detail/book-1') => render(<MockedProvider addTypename={false} mocks={[{
   request: { query: GET_SOCIAL_SHARE, variables: { type: 'BOOK', id: 'book-1' } },
-  result: { data: { getSocialShare: { type: 'BOOK', id: 'book-1', title: book.title, description: book.description, path: '/book-detail/book-1', imagePath: '/social-share/book.jpg', webOrigin: 'https://betik.example' } } },
+  result: { data: { getSocialShare: { type: 'BOOK', id: 'book-1', title: book.title, description: book.description, path: '/book-detail/book-1', imagePath: '/social-share/book.jpg', webOrigin: 'https://betik.example', card: { scene: 'kitap', heading: book.title, byline: 'Yazar', detail: '', text: '', username: null, imageUrl: null } } } },
 }]}><MemoryRouter initialEntries={[path]}><Routes><Route path="/book-detail/:id" element={<BookDetail />} /><Route path="/kitap/:slug" element={<BookDetail resolvedId="book-1" />} /></Routes></MemoryRouter></MockedProvider>);
 
 test('a readable book address queries comments and content with the resolved ID', () => {
