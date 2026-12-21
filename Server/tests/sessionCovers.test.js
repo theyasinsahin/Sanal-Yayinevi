@@ -104,6 +104,7 @@ test.each(['PRIVATE', 'FOLLOWERS_ONLY'])('%s sessions keep their existing sharin
 test('closing/deleting a session disables social previews and a missing cover uses the local fallback', async () => {
   const session = await sessions.createSession(owner.id, { title: 'Etkinlik', type: 'OPEN' });
   expect((await getSocialShare('SESSION', session.id)).imagePath).toBe(DEFAULT_SESSION_COVER);
+  expect(await (await fetch(`${origin}/share/session/${session.id}`)).text()).toContain('/onizleme.jpg?v=');
   await Session.updateOne({ _id: session.id }, { isActive: false });
   await expect(getSocialShare('SESSION', session.id)).rejects.toThrow();
   await Session.updateOne({ _id: session.id }, { isDeleted: true });

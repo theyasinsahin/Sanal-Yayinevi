@@ -1,4 +1,14 @@
 enum SocialShareType { BOOK CHAPTER QUOTE PROFILE SESSION }
+# What the share image shows. Empty fields are omitted from the image.
+type SocialShareCard {
+  scene: String!
+  heading: String!
+  byline: String
+  detail: String
+  text: String
+  username: String
+  imageUrl: String
+}
 type SocialShare {
   type: SocialShareType!
   id: ID!
@@ -7,6 +17,7 @@ type SocialShare {
   path: String!
   imagePath: String!
   webOrigin: String!
+  card: SocialShareCard!
 }
 extend type Query {
   getSocialShare(type: SocialShareType!, id: ID!): SocialShare!
