@@ -25,7 +25,7 @@ beforeEach(() => {
 });
 const show = () => render(<MockedProvider addTypename={false} mocks={[{
   request: { query: GET_SOCIAL_SHARE, variables: { type: 'SESSION', id: session.id } },
-  result: { data: { getSocialShare: { type: 'SESSION', id: session.id, title: session.title, description: session.description, path: session.publicPath, imagePath: DEFAULT_SESSION_COVER, webOrigin: 'https://betik.example' } } },
+  result: { data: { getSocialShare: { type: 'SESSION', id: session.id, title: session.title, description: session.description, path: session.publicPath, imagePath: DEFAULT_SESSION_COVER, webOrigin: 'https://betik.example', card: { scene: 'oda', heading: session.title, byline: 'Yazar', detail: '', text: '', username: null, imageUrl: null } } } },
 }]}><MemoryRouter initialEntries={['/sessions']}><SessionsPage /><Location /></MemoryRouter></MockedProvider>);
 
 test('sessions without a cover preserve their content and readable links without a placeholder photo', () => {
