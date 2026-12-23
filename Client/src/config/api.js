@@ -2,9 +2,10 @@ export function createApiConfig(apiUrl = 'http://localhost:5000', wsUrl, googleL
   const api = new URL(apiUrl);
   let website;
   try { website = new URL(websiteOrigin); } catch { /* Native/file origins have no public website URL. */ }
-  // GIS creates its CSRF cookie on the website. On Vercel the matching proxy
+  // GIS creates its CSRF cookie on the website. On the deployed hosts the matching proxy
   // must receive the form POST, even if an old build variable names Render.
-  const useWebsiteCallback = website?.protocol === 'https:' && website.hostname.endsWith('.vercel.app');
+  const useWebsiteCallback = website?.protocol === 'https:'
+    && (website.hostname === 'betik.digital' || website.hostname.endsWith('.vercel.app'));
   const websocket = new URL('/graphql', api);
   websocket.protocol = api.protocol === 'https:' ? 'wss:' : 'ws:';
   return {

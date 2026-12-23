@@ -119,6 +119,18 @@ test('WhatsApp preview HTML is server rendered, escaped and points at the correc
   expect(response.headers.get('cache-control')).toBe('no-store');
 });
 
+test('links shared from an earlier website address open on the current one', () => {
+  const previous = process.env.CORS_ALLOWED_ORIGINS;
+  process.env.CORS_ALLOWED_ORIGINS = 'https://betik.example, https://old.example';
+  try {
+    expect(shareWebOrigin('https://old.example')).toBe('https://betik.example');
+    expect(shareWebOrigin('https://betik.example')).toBe('https://betik.example');
+    expect(() => shareWebOrigin('https://evil.example')).toThrow();
+  } finally {
+    if (previous === undefined) delete process.env.CORS_ALLOWED_ORIGINS; else process.env.CORS_ALLOWED_ORIGINS = previous;
+  }
+});
+
 test('preview routes recheck privacy and never redirect to arbitrary origins', async () => {
   expect((await fetch(`${baseUrl}/share/book/${book.id}?webOrigin=https://evil.example`)).status).toBe(404);
   expect(() => shareWebOrigin('https://evil.example')).toThrow();

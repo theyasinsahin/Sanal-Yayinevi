@@ -6,7 +6,7 @@ const { chromium } = require('@playwright/test');
 // Exercise the real production bundle at the deployed website origin. Network
 // requests are fulfilled locally; no Google account, live API or database is used.
 const build = path.resolve(__dirname, '../build');
-const origin = 'https://sanal-yayinevi-pi.vercel.app';
+const origin = 'https://betik.digital';
 const expected = `${origin}/auth/google/callback`;
 const sdk = `window.google={accounts:{id:{initialize(options){window.__googleCallbackUnderTest=options.login_uri},renderButton(container){const frame=document.createElement('iframe');frame.src='https://accounts.google.com/gsi/button';container.append(frame)},cancel(){},disableAutoSelect(){}}}};`;
 
