@@ -61,7 +61,6 @@ const NavigationBar = () => {
 
           <Link to="/" className="nav-logo" onClick={goHome}>
             <Logo />
-            <span className="logo-text">Betik</span>
           </Link>
 
           <div className="desktop-menu">

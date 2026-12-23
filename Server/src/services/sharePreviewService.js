@@ -61,12 +61,12 @@ async function loadPicture(value) {
 async function draw(card, pictureBody) {
   const { createCanvas, loadImage, Path2D } = await loadLibrary();
   const asset = async name => loadImage(await readFile(new URL(name, ASSETS)));
-  const [scene, pencil, picture] = await Promise.all([
-    asset(`${card.scene}.jpg`), card.scene === 'alinti' ? asset('kalem-cizgisi.png') : null,
+  const [scene, picture] = await Promise.all([
+    asset(`${card.scene}.jpg`),
     pictureBody ? loadImage(pictureBody).catch(() => null) : null,
   ]);
   const canvas = createCanvas(PREVIEW_FORMAT.width, PREVIEW_FORMAT.height);
-  paintShareCard(canvas.getContext('2d'), card, PREVIEW_FORMAT, { scene, picture, pencil }, Path2D);
+  paintShareCard(canvas.getContext('2d'), card, PREVIEW_FORMAT, { scene, picture }, Path2D);
   return canvas.encode('jpeg', 86);
 }
 

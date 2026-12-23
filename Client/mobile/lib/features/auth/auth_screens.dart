@@ -103,7 +103,7 @@ class _AuthFrame extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('BETİK')),
+    appBar: AppBar(),
     body: SafeArea(
       child: Center(
         child: SingleChildScrollView(
@@ -116,7 +116,7 @@ class _AuthFrame extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Image.asset('assets/images/app_icon.png', height: 56),
+                    Image.asset('assets/images/betik_yazi.png', height: 64, semanticLabel: 'Betik'),
                     const SizedBox(height: 8),
                     Text(
                       title,
