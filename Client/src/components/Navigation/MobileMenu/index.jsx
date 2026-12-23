@@ -18,7 +18,7 @@ import { canAccessPublisherPortal } from '../../../utils/publisher';
 
 import './MobileMenu.css';
 
-// Masaüstü menüyle birebir aynı bölümler; dergi içindekiler sayfası gibi numaralı
+// Masaüstü menüyle birebir aynı bölümler
 const SECTIONS = [
   { to: '/feed', label: 'Keşfet' },
   { to: '/quotes', label: 'Alıntılar' },
@@ -72,9 +72,6 @@ const MobileMenu = ({ isOpen, onClose }) => {
                 onClick={onClose}
                 style={{ '--item-index': index }}
               >
-                <span className="mobile-section-number" aria-hidden="true">
-                  {String(index + 1).padStart(2, '0')}
-                </span>
                 <span className="mobile-section-label">{section.label}</span>
               </NavLink>
             ))}

@@ -199,7 +199,7 @@
 .quotes-list { gap: 1.5rem; }
 
 /* ── Alıntılar: ataşlı kâğıtlar (yalnızca sunum) ──
-   Izgara satır sırasını korur: sonsuz kaydırmada yeni kartlar sona eklenir,
+   Kartlar MasonryGrid ile sütunlara yerleşir: sonsuz kaydırmada yeni kartlar sona eklenir,
    mevcut kartlar sütun değiştirmez (CSS columns'ta yeniden dağılırdı). */
 .quotes-sort-tabs { font-family: var(--font-type); text-transform: uppercase; letter-spacing: 0.1em; }
 .quotes-list {

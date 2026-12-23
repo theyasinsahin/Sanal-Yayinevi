@@ -3,13 +3,14 @@ import express from 'express';
 import { connect, clearDatabase, closeDatabase } from './db.js';
 import schema from '../src/graphql/schema.js';
 import socialShareRoutes from '../src/routes/socialShareRoutes.js';
-import { getSocialShare, getPublicQuote, shareWebOrigin } from '../src/services/socialShareService.js';
+import { chapterOpening, getSocialShare, getPublicQuote, shareWebOrigin } from '../src/services/socialShareService.js';
 import Book from '../src/models/book.js';
 import Chapter from '../src/models/chapter.js';
 import Quote from '../src/models/quote.js';
 import User from '../src/models/user.js';
 import Session from '../src/models/session.js';
 import Genre from '../src/models/genre.js';
+import Comment from '../src/models/comment.js';
 import { jest } from '@jest/globals';
 
 let user, book, chapter, quote, api, httpServer, baseUrl;
@@ -166,10 +167,12 @@ const cardOf = async (type, id) => (await getSocialShare(type, id)).card();
 test('share cards give the image its data for every type without exposing hidden content', async () => {
   const genre = await Genre.create({ name: 'Polisiye', slug: 'polisiye' });
   await Book.updateOne({ _id: book._id }, { genreIds: [genre._id], imageUrl: 'https://res.cloudinary.com/x/image/upload/a.jpg' });
-  expect(await cardOf('BOOK', book.id)).toEqual({ scene: 'kitap', heading: book.title, byline: 'Yazar Adı', detail: 'Polisiye · Yazılıyor', imageUrl: 'https://res.cloudinary.com/x/image/upload/a.jpg', pictureUrl: 'https://res.cloudinary.com/x/image/upload/a.jpg' });
-  const second = await Chapter.create({ bookId: book._id, authorId: user._id, title: 'İkinci', content: 'Gizli kalması gereken metin.' });
-  const chapterCard = await cardOf('CHAPTER', second.id);
-  expect(chapterCard).toEqual({ scene: 'bolum', heading: 'İkinci', detail: '2. bölüm', text: book.title, byline: 'Yazar Adı' });
+  expect(await cardOf('BOOK', book.id)).toEqual({ scene: 'kitap', heading: book.title, byline: 'Yazar Adı', detail: 'Polisiye · Yazılıyor', imageUrl: 'https://res.cloudinary.com/x/image/upload/a.jpg', pictureUrl: 'https://res.cloudinary.com/x/image/upload/a.jpg',
+    stats: [{ value: 1, label: 'alıntı' }, { value: 1, label: 'bölüm' }] });
+  const second = await Chapter.create({ bookId: book._id, authorId: user._id, title: 'İkinci', content: '<p>İkinci</p><p>Sabah&nbsp;oldu.</p>' });
+  expect(await cardOf('CHAPTER', second.id)).toEqual({ scene: 'bolum', heading: 'İkinci', detail: book.title, text: 'Sabah oldu.', byline: 'Yazar Adı' });
+  await Book.updateOne({ _id: book._id }, { contentWarningIds: [genre._id] });
+  expect((await cardOf('CHAPTER', second.id)).text).toBe('');
   expect(await cardOf('QUOTE', quote.id)).toMatchObject({ scene: 'alinti', heading: book.title, byline: 'Yazar Adı', text: quote.text, username: 'writer' });
   await Quote.updateOne({ _id: quote._id }, { isSpoiler: true });
   const spoiler = await cardOf('QUOTE', quote.id);
@@ -181,8 +184,31 @@ test('share cards give the image its data for every type without exposing hidden
   expect(await cardOf('SESSION', session.id)).toMatchObject({ scene: 'oda', heading: session.title, byline: 'Yazar Adı', detail: '#roman #kis #a' });
 });
 
+test('a chapter opening is plain paragraphs and never the whole of a long chapter', () => {
+  expect(chapterOpening('<h2>Başlık</h2><p>Bir &amp; <b>iki</b> &#8220;üç&#8221;</p><p><br></p><ul><li>dört</li></ul>', 'BAŞLIK')).toBe('Bir & iki “üç”\ndört');
+  const long = chapterOpening(`<p>${'kelime '.repeat(1000)}</p>`);
+  expect(long.length).toBeLessThanOrEqual(1300); expect(long).toMatch(/kelime$/);
+  expect(chapterOpening(undefined)).toBe('');
+});
+
+test('book and profile counts include only public content and respect a hidden follow list', async () => {
+  const reader = await User.create({ username: 'reader', fullName: 'Okur', email: 'reader@example.test', password: 'x' });
+  const gone = await User.create({ username: 'gone', fullName: 'Giden', email: 'gone@example.test', password: 'x', isActive: false });
+  await Book.updateOne({ _id: book._id }, { 'stats.views': 1200, 'stats.likes': 7 });
+  await Book.create({ title: 'Taslak', authorId: user._id, status: 'DRAFT', stats: { views: 50, likes: 50 } });
+  await Comment.create([{ bookId: book._id, userId: reader._id, content: 'a' }, { bookId: book._id, userId: reader._id, content: 'b', isDeleted: true }, { bookId: book._id, userId: gone._id, content: 'c' }]);
+  await Chapter.create({ bookId: book._id, authorId: user._id, title: 'Gizli', content: 'x', isHidden: true });
+  await Quote.create({ bookId: book._id, userId: user._id, text: 'Özel', normalizedText: 'ozel', visibility: 'PRIVATE' });
+  await User.updateOne({ _id: user._id }, { followers: [reader._id, gone._id] });
+  const stats = async (type, id) => Object.fromEntries((await cardOf(type, id)).stats.map(({ label, value }) => [label, value]));
+  expect(await stats('BOOK', book.id)).toEqual({ görüntülenme: 1200, beğeni: 7, yorum: 1, alıntı: 1, bölüm: 1 });
+  expect(await stats('PROFILE', user.id)).toEqual({ takipçi: 1, okunma: 1200, beğeni: 7, kitap: 1, alıntı: 1 });
+  await User.updateOne({ _id: user._id }, { 'privacySettings.isFollowListPublic': false });
+  expect(await stats('PROFILE', user.id)).not.toHaveProperty('takipçi');
+});
+
 test('the share card is available through GraphQL', async () => {
-  const response = await api.executeOperation({ query: 'query($id:ID!){getSocialShare(type:BOOK,id:$id){card{scene heading byline detail text username imageUrl}}}', variables: { id: book.id } }, { contextValue: {} });
+  const response = await api.executeOperation({ query: 'query($id:ID!){getSocialShare(type:BOOK,id:$id){card{scene heading byline detail text username imageUrl stats{value label}}}}', variables: { id: book.id } }, { contextValue: {} });
   expect(response.body.singleResult.errors).toBeUndefined();
   expect(response.body.singleResult.data.getSocialShare.card).toMatchObject({ scene: 'kitap', heading: book.title, text: null });
 });
@@ -207,6 +233,13 @@ describe('cover relay', () => {
     await Book.updateOne({ _id: printed._id }, { publicationStatus: 'PENDING' });
     expect((await fetch(`${baseUrl}/share/cover/${printed.id}`)).status).toBe(404);
     expect(upstreamCalls()).toHaveLength(1);
+  });
+
+  test.each(['https://www.iskultur.com.tr/dosyalar/a.jpg', 'https://www.yapikrediyayinlari.com.tr/dosyalar/a.jpg', 'https://iletisim.com.tr/Images/a.jpg'])('relays the catalogue cover %s, which browsers may not read', async imageUrl => {
+    await Book.updateOne({ _id: printed._id }, { imageUrl });
+    expect((await cardOf('BOOK', printed.id)).imageUrl).toBe(`/share/cover/${printed.id}`);
+    upstream('jpeg', { headers: { 'content-type': 'image/jpeg' } });
+    expect((await fetch(`${baseUrl}/share/cover/${printed.id}`)).status).toBe(200);
   });
 
   test.each(['http://img.kitapyurdu.com/a', 'https://img.kitapyurdu.com:8443/a', 'https://img.kitapyurdu.com.evil.example/a', 'https://x@img.kitapyurdu.com/a', 'http://169.254.169.254/latest'])('never requests %s', async imageUrl => {

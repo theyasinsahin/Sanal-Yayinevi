@@ -1,4 +1,8 @@
 enum SocialShareType { BOOK CHAPTER QUOTE PROFILE SESSION }
+type SocialShareStat {
+  value: Int!
+  label: String!
+}
 # What the share image shows. Empty fields are omitted from the image.
 type SocialShareCard {
   scene: String!
@@ -8,6 +12,7 @@ type SocialShareCard {
   text: String
   username: String
   imageUrl: String
+  stats: [SocialShareStat!]
 }
 type SocialShare {
   type: SocialShareType!

@@ -18,6 +18,8 @@ export const SHARE_FORMATS = [
 const INK = '#1f1b16', SOFT = '#3a342c', MUTED = '#5e574d', PAPER = '#fbf8f2';
 // The server registers each weight and letter set under its own name; browsers skip those names.
 const fontOf = (weight, size) => `${weight} ${size}px "Betik ${weight}", "Betik ${weight} Ext", "Courier Prime", "Courier New", monospace`;
+// The chapter page is set in the reader's own serif, like a printed book.
+const bookFont = size => `400 ${size}px "Betik Literata", "Betik Literata Ext", Literata, Georgia, serif`;
 const MIN_REVIEW = 34;
 
 const heading = (text, sizes, lines = 3) => ({ text, sizes, lines, weight: 700, color: INK, leading: 1.12 });
@@ -26,48 +28,44 @@ const passage = (text, sizes) => ({ text, sizes, lines: Infinity, weight: 400, c
 const at = name => (name ? `@${name}` : '');
 
 // box: [x, y, width, height]. `valign` keeps a block at the bottom of its box.
-// `mark` places the logo by hand; otherwise it stands at the end of the last text.
+// `logo` is [x, y, height] of the emblem with the name beside it; stories keep it below the
+// strip that apps cover at the top. Where it has no room, `mark` places the emblem alone.
+// `stats` is { box, columns, size }: the counts stand at the bottom of that box.
 const SCENES = {
   kitap: {
-    story: { cover: [105, 392, 559, 903], radius: 14, text: [272, 1352, 728, 262], foot: [272, 1352, 728, 254] },
-    gonderi: { cover: [105, 116, 559, 891], radius: 14, text: [272, 1052, 728, 262], foot: [272, 1052, 728, 254] },
+    story: { cover: [105, 392, 559, 903], radius: 14, text: [272, 1352, 728, 262], logo: [105, 252, 112], stats: { box: [722, 392, 300, 903], columns: 1, size: 60 } },
+    gonderi: { cover: [105, 116, 559, 891], radius: 14, text: [272, 1052, 728, 262], logo: [722, 120, 96], stats: { box: [722, 300, 300, 707], columns: 1, size: 56 } },
     onizleme: { cover: [127, 70, 279, 431], radius: 7, text: [480, 70, 630, 431], valign: 'middle', lines: 4, mark: [1088, 505, 56] },
     blocks: (card, box) => [{ box: box.text, valign: box.valign, items: [heading(card.heading, [64, 56, 48, 42], box.lines), line(card.byline, 36), line(card.detail, 32, MUTED)] }],
-    mark: true, markInset: 80,
   },
   basili: {
-    story: { cover: [250, 391, 583, 904], text: [160, 1420, 760, 200] },
-    gonderi: { cover: [270, 169, 541, 821], text: [160, 1100, 760, 214] },
+    story: { cover: [250, 391, 583, 904], text: [160, 1420, 760, 200], logo: [250, 252, 112] },
+    gonderi: { cover: [270, 169, 541, 821], text: [160, 1100, 760, 214], logo: [270, 48, 92] },
     onizleme: { cover: [154, 62, 314, 462], text: [530, 150, 590, 336], align: 'left', valign: 'bottom', lines: 4, mark: [1088, 62, 56] },
     blocks: (card, box) => [{ box: box.text, align: box.align || 'center', valign: box.valign, items: [
       heading(card.heading, [56, 48, 42, 38], box.lines || 2), line(card.byline, 34),
       card.rating ? { rating: card.rating, size: 38, label: at(card.username) } : line(card.detail, 31, MUTED),
     ] }],
-    mark: true,
   },
   'basili-yorum': {
-    story: { cover: [142, 499, 282, 417], title: [480, 499, 500, 390], review: [100, 1010, 880, 530], foot: [100, 1562, 880, 50] },
-    gonderi: { cover: [142, 214, 282, 415], title: [480, 214, 500, 390], review: [100, 722, 880, 500], foot: [100, 1254, 880, 50] },
+    story: { cover: [142, 499, 282, 417], title: [480, 499, 500, 390], review: [100, 1010, 880, 530], foot: [100, 1562, 880, 50], logo: [142, 310, 112] },
+    gonderi: { cover: [142, 214, 282, 415], title: [480, 214, 500, 390], review: [100, 722, 880, 500], foot: [100, 1254, 880, 50], logo: [142, 72, 92] },
     blocks: (card, box) => [
       { box: box.title, valign: 'bottom', items: [heading(card.heading, [56, 48, 42, 36], 4), line(card.byline, 30, SOFT, 2)] },
       { box: box.review, items: [card.rating && { rating: card.rating, size: 54 }, passage(card.review, [52, 46, 40, 36, MIN_REVIEW])] },
       { box: box.foot, items: [line(at(card.username), 32)] },
     ],
-    mark: true,
   },
+  // `page`: the text column of the open page. `head` is the baseline of the running head,
+  // `title` the box of the chapter title, `bottom` the last baseline a line may stand on.
   bolum: {
-    story: { number: [262, 612, 480, 60], title: [262, 730, 580, 560], foot: [262, 1360, 500, 120] },
-    gonderi: { number: [262, 336, 480, 60], title: [262, 450, 580, 560], foot: [262, 1080, 500, 120] },
-    onizleme: { number: [430, 130, 450, 50], title: [430, 200, 465, 235], foot: [430, 446, 480, 146], mark: [958, 534, 56] },
-    blocks: (card, box) => [
-      { box: box.number, valign: 'middle', items: [line(card.detail, 36, MUTED)] },
-      { box: box.title, items: [heading(card.heading, [84, 72, 62, 54, 46, 40], 6)] },
-      { box: box.foot, valign: 'bottom', items: [{ ...line(card.text, 32, INK, 2), weight: 700 }, line(card.byline, 32)] },
-    ],
-    mark: true, markInset: 230,
+    story: { page: { left: 266, width: 572, head: 474, title: [286, 716, 532, 190], bottom: 1456, size: 23 }, logo: [203, 252, 112] },
+    gonderi: { page: { left: 266, width: 572, head: 198, title: [286, 440, 532, 190], bottom: 1180, size: 23 }, logo: [203, 1272, 62] },
+    onizleme: { page: { left: 424, width: 566, head: 142, title: [434, 178, 546, 100], titleSizes: [44, 38, 32], body: 400, bottom: 640, size: 23 }, mark: [1118, 526, 64] },
+    blocks: () => [],
   },
   alinti: {
-    story: { quote: [205, 480, 555, 790], foot: [205, 1290, 500, 190], lineX: 160 },
+    story: { quote: [205, 480, 555, 790], foot: [205, 1290, 500, 190], lineX: 160, logo: [118, 252, 112] },
     gonderi: { quote: [205, 215, 555, 750], foot: [205, 982, 500, 188], lineX: 160 },
     onizleme: { quote: [205, 112, 490, 460], foot: [862, 180, 300, 320], lines: 4, lineX: 160, mark: [862, 520, 56] },
     blocks: (card, box) => [
@@ -82,7 +80,7 @@ const SCENES = {
     mark: true, markInset: 320,
   },
   spoiler: {
-    story: { note: [205, 850, 560, 270], foot: [205, 1330, 490, 150] },
+    story: { note: [205, 850, 560, 270], foot: [205, 1330, 490, 150], logo: [118, 252, 112] },
     gonderi: { note: [205, 570, 560, 260], foot: [205, 1020, 490, 150] },
     onizleme: { note: [350, 345, 440, 190], foot: [882, 250, 290, 250], mark: [882, 520, 56] },
     blocks: (card, box) => [
@@ -92,11 +90,10 @@ const SCENES = {
     mark: true, markInset: 320,
   },
   profil: {
-    story: { avatar: [231, 514, 307, 312], text: [227, 890, 626, 520] },
-    gonderi: { avatar: [231, 238, 307, 311], text: [227, 612, 626, 510] },
+    story: { avatar: [231, 514, 307, 312], text: [227, 872, 626, 290], logo: [150, 292, 112], stats: { box: [227, 1180, 626, 236], columns: 3, size: 43 } },
+    gonderi: { avatar: [231, 238, 307, 311], text: [227, 594, 626, 290], logo: [150, 44, 92], stats: { box: [227, 902, 626, 236], columns: 3, size: 43 } },
     onizleme: { avatar: [259, 190, 249, 251], text: [560, 182, 400, 330], mark: [257, 484, 56] },
-    blocks: (card, box) => [{ box: box.text, items: [heading(card.heading, [66, 58, 50, 44, 38]), line(at(card.username), 34, MUTED), { ...line(card.text, 32, SOFT, 6), before: 28, leading: 1.4 }] }],
-    mark: true, markInset: 227,
+    blocks: (card, box) => [{ box: box.text, items: [heading(card.heading, [66, 58, 50, 44, 38]), line(at(card.username), 34, MUTED), { ...line(card.text, 32, SOFT, card.stats?.length ? 3 : 6), before: 24, leading: 1.4 }] }],
   },
   'gizli-profil': {
     story: { text: [260, 860, 560, 330] },
@@ -106,7 +103,7 @@ const SCENES = {
     centerMark: true,
   },
   oda: {
-    story: { text: [262, 740, 570, 640], foot: [262, 1425, 480, 145] },
+    story: { text: [262, 740, 570, 640], foot: [262, 1425, 480, 145], logo: [150, 252, 112] },
     gonderi: { text: [262, 640, 570, 460], foot: [262, 1145, 480, 145] },
     onizleme: { text: [80, 112, 690, 300], foot: [80, 446, 610, 99], mark: [739, 489, 56] },
     blocks: (card, box) => [
@@ -124,6 +121,20 @@ export function shareCardFor(card, { reading, addRating, addReview, username } =
   if (card.scene !== 'basili' || !reading || (!addRating && !addReview)) return card;
   const review = addReview ? (reading.review || '').replace(/\s+/g, ' ').trim() : '';
   return { ...card, scene: review ? 'basili-yorum' : 'basili', username, review, rating: addRating ? reading.rating : 0 };
+}
+
+/** Lines of one paragraph; the first may be indented. `last` marks the line that is not justified. */
+export function wrapParagraph(measure, text, width, indent = 0) {
+  const lines = [];
+  let words = [];
+  const room = () => width - (lines.length ? 0 : indent);
+  const close = last => { if (words.length) lines.push({ words, indent: lines.length ? 0 : indent, last }); words = []; };
+  for (const word of String(text).split(/\s+/).filter(Boolean).flatMap(value => (measure(value) > width - indent ? wrapText(measure, value, width - indent).lines : [value]))) {
+    if (words.length && measure([...words, word].join(' ')) > room()) close(false);
+    words.push(word);
+  }
+  close(true);
+  return lines;
 }
 
 const setFont = (ctx, item, size) => { ctx.font = fontOf(item.weight, size); };
@@ -247,6 +258,65 @@ function drawBlock(ctx, block, pencil) {
   return top;
 }
 
+function drawJustified(ctx, { words, indent, last }, x, y, width, size) {
+  const text = words.join(' '), left = x + indent, spare = width - indent - ctx.measureText(text).width;
+  const extra = words.length > 1 ? spare / (words.length - 1) : 0;
+  // A short line would be torn apart; a printed page leaves it ragged as well.
+  if (last || extra > size * 1.4) { ctx.fillText(text, left, y); return; }
+  let at = left;
+  for (const word of words) { ctx.fillText(word, at, y); at += ctx.measureText(`${word} `).width + extra; }
+}
+
+/** One page of a printed book: running head, chapter title and as much of the text as the page holds. */
+function drawBookPage(ctx, card, page) {
+  const { left, width, head, size } = page, measure = value => ctx.measureText(value).width;
+  ctx.textBaseline = 'alphabetic';
+  ctx.font = bookFont(22); ctx.fillStyle = MUTED;
+  // Author on the left, book on the right; a short author name leaves its room to the title.
+  const one = (value, room) => clampLines(measure, wrapText(measure, value || '', room).lines, 1, room)[0] || '';
+  const author = one(card.byline, width * 0.45);
+  ctx.textAlign = 'left'; ctx.fillText(author, left, head);
+  ctx.textAlign = 'right'; ctx.fillText(one(card.detail, width - measure(author) - 28), left + width, head);
+  ctx.fillRect(left, head + 15, width, 1);
+
+  const [tx, ty, tw, th] = page.title, sizes = page.titleSizes || [54, 46, 40, 34];
+  let lines, titleSize;
+  for (titleSize of sizes) {
+    ctx.font = bookFont(titleSize);
+    const wrapped = wrapText(measure, card.heading, tw);
+    lines = wrapped.lines;
+    if (!wrapped.broken && lines.length * titleSize * 1.22 <= th) break;
+  }
+  lines = clampLines(measure, lines, Math.floor(th / (titleSize * 1.22)), tw);
+  ctx.textAlign = 'center'; ctx.fillStyle = INK;
+  let y = ty + titleSize;
+  for (const text of lines) { ctx.fillText(text, tx + tw / 2, y); y += titleSize * 1.22; }
+
+  ctx.font = bookFont(size); ctx.textAlign = 'left'; ctx.fillStyle = SOFT;
+  const leading = size * 1.58;
+  y = page.body || y + size * 1.6;
+  const paragraphs = String(card.text || '').split('\n').filter(Boolean);
+  for (const [index, paragraph] of paragraphs.entries()) {
+    for (const row of wrapParagraph(measure, paragraph, width, index ? size * 1.3 : 0)) {
+      if (y > page.bottom) return;
+      drawJustified(ctx, row, left, y, width, size);
+      y += leading;
+    }
+  }
+}
+
+function drawStats(ctx, stats, { box: [x, y, width, height], columns, size }) {
+  const rows = Math.ceil(stats.length / columns), small = Math.round(size * 0.4 + 6), row = size * 2.05, cell = width / columns;
+  const top = y + height - rows * row + size * 0.45;
+  ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+  if (columns > 1) { ctx.fillStyle = '#d9cfbb'; ctx.fillRect(x, top - size * 0.75, width, 2); }
+  stats.forEach(({ value, label }, index) => {
+    const left = x + (index % columns) * cell, base = top + Math.floor(index / columns) * row + size * 0.75;
+    ctx.font = fontOf(700, size); ctx.fillStyle = INK; ctx.fillText(value, left, base);
+    ctx.font = fontOf(400, small); ctx.fillStyle = MUTED; ctx.fillText(label, left, base + small * 1.35);
+  });
+}
+
 // The shapes of public/images/betik.svg; an SVG image without a size cannot be drawn in every browser.
 const MARK_INK = 'M4777.53,3198.47l-7.04-1814.39-368.43-410.11H1475.51l312.86,486.61v3878.95l-312.86,493.56h2989.25l312.77-493.56v-1265.26l-312.77-347.5,312.77-528.3ZM3720.94,3198.47l-437.99,528.3,437.99,528.38v382.24l-437.99,472.81-437.99-472.81v-382.24l437.99-528.38-437.99-528.3v-1028.8l431.04-479.67,444.94,486.61v1021.86Z';
 const MARK_RIBBON = 'M2794.21,5768.17l-3.1,1031.27c-.1,19.61-24.55,29.42-39.18,15.77l-418.05-392.79c-8.83-8.27-22.98-8.36-31.92-.19l-432.96,394.62c-14.63,13.36-38.88,3.37-38.88-16.06v-1032.61h964.09Z';
@@ -258,6 +328,14 @@ export function drawMark(ctx, x, y, height, Path) {
   ctx.restore();
 }
 const markWidth = height => height * 3302 / 5850;
+/** The emblem with the name beside it, as in the site's navigation bar. */
+function drawLogo(ctx, x, y, height, Path) {
+  drawMark(ctx, x, y, height, Path);
+  const size = Math.round(height * 0.74);
+  ctx.font = fontOf(700, size); ctx.fillStyle = INK; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+  // Centred on the letter, not on the ribbon that hangs below it.
+  ctx.fillText('Betik', x + markWidth(height) + height * 0.2, y + height * 0.384 + size * 0.29);
+}
 
 function fillBox(ctx, image, [x, y, width, height]) {
   const scale = Math.max(width / image.width, height / image.height);
@@ -301,8 +379,11 @@ export function paintShareCard(ctx, card, format, images, Path) {
   if (box.avatar) drawAvatar(ctx, images.picture, box.avatar, card.heading);
   let bottom = 0;
   for (const block of scene.blocks(card, box)) bottom = drawBlock(ctx, block, images.pencil);
+  if (box.page) drawBookPage(ctx, card, box.page);
+  if (box.stats && card.stats?.length) drawStats(ctx, card.stats, box.stats);
   if (scene.centerMark) drawMark(ctx, (format.width - markWidth(96)) / 2, bottom + 36, 96, Path);
-  if (box.mark) drawMark(ctx, ...box.mark, Path);
+  if (box.logo) drawLogo(ctx, ...box.logo, Path);
+  else if (box.mark) drawMark(ctx, ...box.mark, Path);
   else if (scene.mark) {
     const foot = box.foot || box.text;
     drawMark(ctx, format.width - (scene.markInset || 100) - markWidth(56), foot[1] + foot[3] - 56, 56, Path);

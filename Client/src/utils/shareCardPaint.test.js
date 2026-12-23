@@ -1,4 +1,4 @@
-import { clampLines, shareCardFor, wrapText } from './shareCardPaint';
+import { clampLines, shareCardFor, wrapParagraph, wrapText } from './shareCardPaint';
 
 const measure = text => Array.from(text).length;
 
@@ -25,4 +25,11 @@ test('only a printed book with an own record can carry a rating or review', () =
   expect(shareCardFor({ scene: 'kitap' }, { reading, addRating: true })).toEqual({ scene: 'kitap' });
   expect(shareCardFor(printed, { reading, addReview: true, username: 'okur' })).toMatchObject({ scene: 'basili-yorum', review: 'Güzel bir kitap.', rating: 0 });
   expect(shareCardFor(printed, { reading: { rating: 2, review: '' }, addReview: true, addRating: true })).toMatchObject({ scene: 'basili', rating: 2 });
+});
+
+test('a book paragraph indents its first line and leaves only its last line unjustified', () => {
+  const lines = wrapParagraph(measure, 'bir iki üç dört beş', 8, 3);
+  expect(lines.map(({ words, indent, last }) => [words.join(' '), indent, last])).toEqual([['bir', 3, false], ['iki üç', 0, false], ['dört beş', 0, true]]);
+  expect(wrapParagraph(measure, 'muvaffakiyetsizleştirici', 8).every(({ words }) => measure(words.join(' ')) <= 8)).toBe(true);
+  expect(wrapParagraph(measure, '  ', 8)).toEqual([]);
 });

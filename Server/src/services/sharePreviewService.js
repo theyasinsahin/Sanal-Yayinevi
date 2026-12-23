@@ -3,25 +3,26 @@ import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { PREVIEW_FORMAT, isShareScene, paintShareCard } from './shareCardPaint.js';
 import { downloadImage, imageSize } from '../utils/remoteImage.js';
+import { relayedCover } from '../utils/coverHosts.js';
 
 // Raise it when the drawing or a scene changes, so that apps fetch the new image.
-const DESIGN = 1;
+const DESIGN = 2;
 const ASSETS = new URL('../../assets/share-preview/', import.meta.url);
 const CACHE_LIMIT = 40, WAITING_LIMIT = 12, MAX_PIXELS = 16_000_000, PICTURE_TIMEOUT = 4000;
 
 const finished = new Map(), running = new Map();
 let library, drawing = Promise.resolve();
 
-/** Changes with everything visible on the image; apps keep a preview per address. */
-export const previewVersion = card => createHash('sha256').update(JSON.stringify([DESIGN, card])).digest('hex').slice(0, 12);
+/** Changes with everything visible on the image; apps keep a preview per address. Counts are not drawn here: they would give every visit a new address. */
+export const previewVersion = ({ stats, ...card }) => createHash('sha256').update(JSON.stringify([DESIGN, card])).digest('hex').slice(0, 12);
 
 // Loaded on first use: a server where it cannot be loaded still starts and serves the general image.
 function loadLibrary() {
   library ||= import('@napi-rs/canvas').then(canvas => {
     // Under one shared name the library draws every weight as bold.
-    for (const weight of [400, 700]) {
-      for (const [set, family] of [['latin', `Betik ${weight}`], ['latin-ext', `Betik ${weight} Ext`]]) {
-        const path = fileURLToPath(new URL(`fonts/courier-prime-${set}-${weight}-normal.woff2`, ASSETS));
+    for (const [font, name, weight] of [['courier-prime', 'Betik 400', 400], ['courier-prime', 'Betik 700', 700], ['literata', 'Betik Literata', 400]]) {
+      for (const [set, family] of [['latin', name], ['latin-ext', `${name} Ext`]]) {
+        const path = fileURLToPath(new URL(`fonts/${font}-${set}-${weight}-normal.woff2`, ASSETS));
         if (!canvas.GlobalFonts.registerFromPath(path, family)) throw new Error('Önizleme yazı tipi yüklenemedi.');
       }
     }
@@ -39,7 +40,7 @@ export function previewPictureUrl(value) {
   let url;
   try { url = new URL(value); } catch { return null; }
   if (url.protocol !== 'https:' || url.port || url.username || url.password) return null;
-  if (url.hostname === 'img.kitapyurdu.com' || /^lh[3-6]\.googleusercontent\.com$/.test(url.hostname)) return url;
+  if (relayedCover(value) || /^lh[3-6]\.googleusercontent\.com$/.test(url.hostname)) return url;
   if (url.hostname !== 'res.cloudinary.com' || !url.pathname.includes('/image/upload/')) return null;
   // Large uploads are reduced by Cloudinary before they reach this server's memory.
   url.pathname = url.pathname.replace('/image/upload/', '/image/upload/c_limit,w_800,h_1200,f_jpg,q_85/');

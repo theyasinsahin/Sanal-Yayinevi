@@ -136,4 +136,14 @@ test('the version ignores nothing that is visible', () => {
   const card = { scene: 'kitap', heading: 'A', pictureUrl: 'https://img.kitapyurdu.com/1' };
   expect(previewVersion(card)).toBe(previewVersion({ ...card }));
   expect(previewVersion({ ...card, pictureUrl: 'https://img.kitapyurdu.com/2' })).not.toBe(previewVersion(card));
+  // Counts are not on the preview; a new visit must not give it a new address.
+  expect(previewVersion({ ...card, stats: [{ value: 5, label: 'beğeni' }] })).toBe(previewVersion(card));
+});
+
+test('a chapter preview is drawn with the opening of its text', async () => {
+  const chapter = { scene: 'bolum', heading: 'Bölüm', byline: 'Yazar', detail: 'Kitap' };
+  const { body: empty } = await renderSharePreview(chapter);
+  const { body: filled } = await renderSharePreview({ ...chapter, text: 'Sayfaya basılan cümle. '.repeat(40) });
+  expect(imageSize(filled)).toEqual({ width: 1200, height: 630 });
+  expect(filled.equals(empty)).toBe(false);
 });

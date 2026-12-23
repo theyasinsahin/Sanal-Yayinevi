@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Link, NavLink } from 'react-router-dom';
+import { Link, NavLink, useLocation } from 'react-router-dom';
 import { Menu, Close, Person } from '@mui/icons-material';
 import { FiMessageCircle } from 'react-icons/fi';
 
@@ -41,6 +41,15 @@ const NavigationBar = () => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const { user } = useAuth();
   const scrolled = useScrolled();
+  const { pathname } = useLocation();
+
+  // On the home page the link leads to the same address, so the router leaves the page where it is.
+  const goHome = () => {
+    setIsMobileMenuOpen(false);
+    if (pathname !== '/') return;
+    const calm = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' });
+  };
 
   // Okunmamış mesaj sayısı — sadece giriş yapılmışsa çalışır
   const unreadCount = useUnreadMessageCount();
@@ -50,7 +59,7 @@ const NavigationBar = () => {
       <Container maxWidth="7xl" className="h-full">
         <div className="nav-content">
 
-          <Link to="/" className="nav-logo">
+          <Link to="/" className="nav-logo" onClick={goHome}>
             <Logo />
             <span className="logo-text">Betik</span>
           </Link>

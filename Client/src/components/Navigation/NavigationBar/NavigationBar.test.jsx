@@ -97,3 +97,23 @@ test('a signed-out visitor can switch the theme from the navbar and the choice i
   expect(document.documentElement).toHaveAttribute('data-theme', 'light');
   expect(localStorage.getItem('app_theme')).toBe('light');
 });
+
+test('the logo scrolls to the top on the home page and only links there from other pages', async () => {
+  const scrollTo = jest.spyOn(window, 'scrollTo').mockImplementation(() => {});
+  const at = path => render(<MemoryRouter initialEntries={[path]}><AuthProvider><NavigationBar /></AuthProvider></MemoryRouter>);
+  const { unmount } = at('/'); await flush();
+  fireEvent.click(screen.getByRole('link', { name: /Betik/ }));
+  expect(scrollTo).toHaveBeenCalledWith({ top: 0, behavior: 'smooth' });
+  unmount(); scrollTo.mockClear();
+  at('/quotes'); await flush();
+  fireEvent.click(screen.getByRole('link', { name: /Betik/ }));
+  expect(scrollTo).not.toHaveBeenCalled();
+  scrollTo.mockRestore();
+});
+
+test('the mobile sections are plain names without numbers', async () => {
+  show(); await flush();
+  for (const name of ['Keşfet', 'Alıntılar', 'Basılı Kitaplar', 'Aktiflik Tablosu', 'Odalar']) {
+    for (const link of screen.getAllByRole('link', { name })) expect(link).toHaveTextContent(new RegExp(`^${name}$`));
+  }
+});
