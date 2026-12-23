@@ -1,5 +1,13 @@
 # Vercel / Render Google giriş düzeltmesi
 
+> **23 Aralık 2026:** Sitenin adresi artık `https://betik.digital`. Aşağıdaki kayıtta geçen
+> `sanal-yayinevi-pi.vercel.app` eski adrestir ve yenisine yönlenir. Güncel ayarlar:
+>
+> - DNS (Porkbun): `betik.digital` A kaydı `216.198.79.1`; `www` CNAME kaydı Vercel'in verdiği adres. `www`, `betik.digital`'e yönlenir.
+> - Google OAuth Web Client: origin `https://betik.digital`, redirect URI `https://betik.digital/auth/google/callback`.
+> - Render: `CLIENT_URL=https://betik.digital`; `CORS_ALLOWED_ORIGINS` eski adresi de içerir. Eski adresle paylaşılmış bağlantılar bu sayede yeni siteye açılır.
+> - `REACT_APP_API_URL` ve Render adresi değişmedi.
+
 `GOOGLE_CSRF_FAILED`, callback isteğinin `g_csrf_token` çerezi ile form alanının eşleşmediğini veya çerezin gelmediğini gösterir. Giriş sayfası `sanal-yayinevi-pi.vercel.app`, doğrudan callback ise `sanal-yayinevi.onrender.com` olduğunda farklı host çerezleri soruna yol açabilir.
 
 ## Canlıya alma adımları
