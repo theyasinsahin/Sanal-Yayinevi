@@ -45,10 +45,23 @@ Baskı kampanyasının ayrı bir paylaş düğmesi yok; kampanyadaki kitap, kita
 | Işık bütün karelerde sağ üstten geliyor | Bütün görsellerin tek seri gibi durması |
 | Metin bir dikey eksene, sola hizalı; basılı kitabın story ve gönderisinde ortalı | Hızlı okuma |
 | Yazılar Courier Prime ile basılır | Siteyle aynı ses |
-| Beğeni, takipçi, katılımcı ve bağış sayısı yok | Görsel donar, sayı eskir |
+| Dijital kitapta görüntülenme, beğeni, yorum, alıntı ve bölüm; profilde takipçi, okunma, beğeni, kitap, alıntı ve takip sayısı story ve gönderide yazar (Yasin'in kararı, 23 Aralık 2026). Sıfır olan sayı yazılmaz. Bağış tutarı yazılmaz. Bağlantı önizlemesinde sayı yoktur | Zengin kart; önizleme adresi her ziyarette değişmez |
 | Story'de üstte 250, altta 300 piksel boş kalır | Uygulama düğmelerinin altında veri kalmaması |
 
-Her görselde ayrıca Betik logosu ve site adresi bulunur. Story'de bağlantı tıklanmaz, adresin okunması gerekir. İkisi de şablonla basılır; şemalarda ayrı kutu olarak gösterilmeyen yerlerde alt sıradaki verinin sağına gelir.
+Her görselde ayrıca Betik logosu ve site adresi bulunur. Story'de bağlantı tıklanmaz, adresin okunması gerekir. İkisi de şablonla basılır. Logonun yeri aşağıdaki kurala bağlıdır.
+
+### Logo yerleşimi
+
+Yasin alıntı kartındaki yerleşimi beğendi (23 Aralık 2026); bütün kartlar aynı kuralı izler.
+
+- **Tek yer:** Tam BETİK logosu her story ve gönderide üstte, yatayda tam ortada, aynı boyda durur. Kartlar art arda görüldüğünde marka hep aynı noktada okunur.
+- **Boş alan:** Logo hiçbir nesneye yaslanmaz. Altında en az kendi harf yüksekliği kadar boşluk vardır. Bunun için fotoğraflardaki nesneler aşağı alındı ve gerektiğinde küçültüldü (kitap, basılı kitap, bölüm, spoiler, profil, oda, gizli profil).
+- **Eksen:** Bölüm sayfası ve spoiler sayfası logoyla aynı dikey eksene getirildi.
+- **Güvenli alan:** Story'de harfler uygulamanın üst şeridinin altında başlar.
+- **Karşıtlık:** Koyu zeminde harfler açık renktir. Logo kapağın veya fotoğraftaki nesnenin üstüne basılmaz.
+- **Bağlantı önizlemesi:** Küçük gösterildiği için yalnız amblem kullanılır ve sağ altta imza gibi durur. Basılı kitapta raf oradan geçtiği için sağ üsttedir.
+
+Ölçüler `shareCardPaint.js` içindeki `LOGO_STORY` ve `LOGO_POST` değerleridir. Yeni bir sahne eklenirken story'de üst 480, gönderide üst 260 piksel boş bırakılır. Aşağıdaki bölümlerde yazan yerleşim yüzdeleri fotoğrafların ilk üretimine aittir; geçerli ölçüler `SCENES` içindedir.
 
 Bej zemin, turuncu vurgu ve daktilo yazısı bugün yapay zekâ tasarımlarında da çok görülüyor. Betik'in renkleri bunlar olduğu için değişmedi. Farkı nesnelerin kitap dünyasına ait olması, renklerin HEX koduyla sabitlenmesi ve eskitilmiş kâğıt, altın ışık, dolma kalem, kahve fincanı gibi hazır dekorun dışarıda bırakılması yaratıyor.
 
@@ -147,7 +160,7 @@ Paylaşım penceresinde iki ayrı kutu bulunur: **Puanımı ekle** ve **Yorumumu
 - **Nesne:** Kapağı boş bir kitap ve kitaptan çıkan turuncu ayraç kurdelesi
 - **Neden bu nesne:** Kapak zaten kitabın kendi görseli, en büyük alanı o alır. Kurdele Betik logosundaki kurdeleyle aynı köşeden, aynı çatal kesimle iner ve gözü başlığa götürür. Story'de kitap adı ve yazar kurdelenin yanına dizilir.
 - **Turuncunun görevi:** Ayraç kurdelesi: kapaktan başlığa giden okuma yönü
-- **Kural:** Taslak kitap paylaşılamaz. Beğeni, okunma ve bağış tutarı yazılmaz: görsel paylaşıldığı an donar, sayı eskir.
+- **Kural:** Taslak kitap paylaşılamaz. Görüntülenme, beğeni, yorum, alıntı ve bölüm sayısı kapağın sağında durur; bağış tutarı yazılmaz.
 
 | Veri | Not |
 | --- | --- |
@@ -373,11 +386,9 @@ Avoid: aged or stained paper, sepia or golden light, vignette, background blur, 
 
 | Veri | Not |
 | --- | --- |
-| Bölüm sırası | Ör. "7. bölüm" |
-| Bölüm adı | En çok 3 satır |
-| İlk cümleler | İsteğe bağlı, en çok 220 karakter |
-| Kitap adı | Tek satır |
-| Yazar adı | fullName |
+| Yazar adı ve kitap adı | Sayfanın üst başlığında, küçük puntoyla; solda yazar, sağda kitap |
+| Bölüm adı | Ortada, en çok 3 satır. Bölüm sırası yazılmaz |
+| Bölümün başı | Kitap puntosunda (Literata), iki yana yaslı; sayfa dolana kadar, en çok 1300 karakter |
 
 **Story / Durum** (9:16 üret, 1080 × 1920). Dosya: `bolum-story.png`
 
@@ -443,7 +454,79 @@ Every sheet, cover and card is completely blank, evenly lit and even in tone, be
 Avoid: aged or stained paper, sepia or golden light, vignette, background blur, glow, gradients, extra props, hands.
 ```
 
-### 5.5 Alıntı
+### 5.5a Alıntı (kullanılan sahne)
+
+Yasin'in 23 Aralık 2026'da gönderdiği örnekteki yön: kitap sayfasının yakın çekimi, üstünde sarı fosforlu kalemle işaretlenmiş serif alıntı, altında "— Yazar". Aşağıdaki promptlarla üretilen boş kâğıtlar kullanımdadır: `alinti-story.jpg`, `alinti-gonderi.jpg` ve sunucudaki `alinti.jpg`. Fosforlu şerit, alıntı ve ad paylaşım anında kodla basılır (`drawHighlightedQuote`); şeritlerin boyu her alıntıda satırlara göre değiştiği için görselin içinde olamaz. Alıntı 76 puntodan 30'a kadar sığdığı en büyük boyda basılır, daha uzunu son tam kelimede … ile kesilir. Önceki sahne (5.5) artık kullanılmıyor.
+
+Her promptta örnek görsel "Image 1" olarak eklenir. Önce story üretilir; gönderi ve önizlemede onaylanan story görseli de eklenip prompta "Keep the paper of the approved version" yazılabilir.
+
+**Story / Durum** (1080 × 1920). Dosya: `alinti-story.png`
+
+```text
+Image 1 is a style reference only. Match its paper, its light and its mood. Do not copy its words, its yellow highlight or any readable letter.
+
+Generate a vertical 9:16 photograph.
+
+A close-up of one page of a real printed book, seen from straight above. The page fills the whole frame from edge to edge; no page edge, binding, table or other object is visible. The page is blank on this side.
+
+Paper: thick uncoated book stock in a warm grey-beige, about #CFC6B8, with a clearly visible fine grain and small irregular fibres. Very faint lines of print from the reverse side show through as soft, blurred horizontal grey bands at about 6% strength. They are never readable and read as texture, not as text.
+
+Light: soft daylight from the upper left, falling slightly across the paper so that the grain casts tiny shadows. The page is brightest in the upper centre and gently darker toward the right and bottom edges, like a phone photo of a page beside a window.
+
+Composition: The quote area is the middle of the frame, from 10% to 90% of the width and from 20% to 78% of the height. Keep this area the calmest and most even part of the paper, because a highlighted quote is set over it later.
+
+Everything is in sharp focus from edge to edge. Natural photographic grain, true colours, no filter look.
+
+The image contains no letters, words, numbers, logos, highlighter marks, lines, handwriting, stains, folds, hands or objects.
+
+Avoid: yellow or sepia cast, heavy vignette, crumpled or burnt vintage paper, glossy surface, background blur, 3D render look, digital noise pattern, repeating texture.
+```
+
+**Gönderi** (1080 × 1350). Dosya: `alinti-gonderi.png`
+
+```text
+Image 1 is a style reference only. Match its paper, its light and its mood. Do not copy its words, its yellow highlight or any readable letter.
+
+Generate a vertical 4:5 photograph.
+
+A close-up of one page of a real printed book, seen from straight above. The page fills the whole frame from edge to edge; no page edge, binding, table or other object is visible. The page is blank on this side.
+
+Paper: thick uncoated book stock in a warm grey-beige, about #CFC6B8, with a clearly visible fine grain and small irregular fibres. Very faint lines of print from the reverse side show through as soft, blurred horizontal grey bands at about 6% strength. They are never readable and read as texture, not as text.
+
+Light: soft daylight from the upper left, falling slightly across the paper so that the grain casts tiny shadows. The page is brightest in the upper centre and gently darker toward the right and bottom edges, like a phone photo of a page beside a window.
+
+Composition: The quote area is the middle of the frame, from 10% to 90% of the width and from 14% to 84% of the height. Keep this area the calmest and most even part of the paper, because a highlighted quote is set over it later.
+
+Everything is in sharp focus from edge to edge. Natural photographic grain, true colours, no filter look.
+
+The image contains no letters, words, numbers, logos, highlighter marks, lines, handwriting, stains, folds, hands or objects.
+
+Avoid: yellow or sepia cast, heavy vignette, crumpled or burnt vintage paper, glossy surface, background blur, 3D render look, digital noise pattern, repeating texture.
+```
+
+**Bağlantı önizlemesi** (1200 × 630). Dosya: `alinti-onizleme.png`
+
+```text
+Image 1 is a style reference only. Match its paper, its light and its mood. Do not copy its words, its yellow highlight or any readable letter.
+
+Generate a horizontal 16:9 photograph.
+
+A close-up of one page of a real printed book, seen from straight above. The page fills the whole frame from edge to edge; no page edge, binding, table or other object is visible. The page is blank on this side.
+
+Paper: thick uncoated book stock in a warm grey-beige, about #CFC6B8, with a clearly visible fine grain and small irregular fibres. Very faint lines of print from the reverse side show through as soft, blurred horizontal grey bands at about 6% strength. They are never readable and read as texture, not as text.
+
+Light: soft daylight from the upper left, falling slightly across the paper so that the grain casts tiny shadows. The page is brightest in the upper centre and gently darker toward the right and bottom edges, like a phone photo of a page beside a window.
+
+Composition: The quote area is the middle of the frame, from 8% to 92% of the width and from 16% to 82% of the height. Keep this area the calmest and most even part of the paper, because a highlighted quote is set over it later.
+
+Everything is in sharp focus from edge to edge. Natural photographic grain, true colours, no filter look.
+
+The image contains no letters, words, numbers, logos, highlighter marks, lines, handwriting, stains, folds, hands or objects.
+
+Avoid: yellow or sepia cast, heavy vignette, crumpled or burnt vintage paper, glossy surface, background blur, 3D render look, digital noise pattern, repeating texture.
+```
+
+### 5.5 Alıntı (eski sahne, kullanılmıyor)
 
 - **Paylaşım türü:** QUOTE
 - **Nesne:** Bölümdeki açık kitabın karşı sayfası; sağ sayfa kadrajdan taşıyor

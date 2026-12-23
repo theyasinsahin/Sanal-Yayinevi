@@ -7,18 +7,11 @@ import '../../core/auth/auth_controller.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/ui.dart';
 
-/// Logo + wordmark as in the website's top bar.
+/// The BETİK logo as in the website's top bar.
 class BetikWordmark extends StatelessWidget {
   const BetikWordmark({super.key});
   @override
-  Widget build(BuildContext context) => Row(
-    mainAxisSize: MainAxisSize.min,
-    children: [
-      Image.asset('assets/images/app_icon.png', height: 34),
-      const SizedBox(width: 6),
-      Text('BETİK', style: serif(size: 20, weight: FontWeight.w700, letterSpacing: 1)),
-    ],
-  );
+  Widget build(BuildContext context) => Image.asset('assets/images/betik_yazi.png', height: 40, semanticLabel: 'Betik');
 }
 
 class CountBadge extends StatelessWidget {

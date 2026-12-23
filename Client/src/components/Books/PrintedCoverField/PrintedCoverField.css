@@ -1,0 +1,5 @@
+.printed-cover-field { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 1rem 1.25rem; margin-bottom: 1rem; }
+.printed-cover-field__frame { flex: 0 0 120px; aspect-ratio: 2 / 3; }
+.printed-cover-field__text { flex: 1 1 16rem; min-width: 0; }
+.printed-cover-field__hint { margin: 0; color: var(--ink-muted); font-family: var(--font-ui); font-size: 0.82rem; }
+.printed-cover-field__hint[role='alert'] { color: var(--danger); }

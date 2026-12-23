@@ -44,23 +44,12 @@
 }
 
 .nav-logo .logo {
-  width: 38px;
-  height: 38px;
+  height: 54px;
   transition: transform var(--dur-slow) var(--ease-cinema);
 }
 
 .nav-logo:hover .logo {
-  transform: rotate(-6deg) scale(1.05);
-}
-
-.logo-text {
-  font-family: var(--font-display);
-  font-size: 1.9rem;
-  font-weight: 600;
-  line-height: 1;
-  padding-top: 0.06em; /* simgeyle optik ortalama */
-  letter-spacing: 0;
-  color: var(--wine);
+  transform: scale(1.04);
 }
 
 /* === MASAÜSTÜ MENÜ === */
@@ -222,5 +211,5 @@ button.nav-icon-btn { padding: 0; font: inherit; cursor: pointer; }
 }
 
 @media (max-width: 480px) {
-  .logo-text { font-size: 1.6rem; }
+  .nav-logo .logo { height: 48px; }
 }

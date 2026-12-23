@@ -11,6 +11,7 @@ import { Container } from '../../components/UI/Container';
 import { Typography } from '../../components/UI/Typography';
 import { Button } from '../../components/UI/Button';
 import { Input } from '../../components/UI/Input';
+import MasonryGrid from '../../components/UI/MasonryGrid';
 import { Badge } from '../../components/UI/Badge';
 import { Textarea } from '../../components/UI/Textarea';
 import { useGetSessions, useCreateSession } from '../../hooks/useSessions';
@@ -359,14 +360,14 @@ const SessionsPage = () => {
             </div>
           )}
 
-          <div className="sessions-grid">
+          <MasonryGrid className="sessions-grid">
             {filtered.map((session) => (
               <SessionCard
                 key={session.id}
                 session={session}
               />
             ))}
-          </div>
+          </MasonryGrid>
 
           {hasMore && (
             <div className="sessions-load-more">

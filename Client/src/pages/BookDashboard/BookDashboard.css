@@ -453,7 +453,7 @@
   font-family: var(--font-ui);
 }
 .dashboard-topnav__brand { display: inline-flex; align-items: center; }
-.dashboard-topnav__logo { width: 32px; height: 32px; }
+.dashboard-topnav__logo { height: 34px; }
 .dashboard-topnav__link {
   display: inline-flex; align-items: center; gap: 0.3rem; min-height: 40px; padding: 0 0.4rem;
   border-radius: var(--radius-sm); color: var(--ink-strong); font-size: 0.875rem; font-weight: 600; text-decoration: none;
@@ -515,7 +515,7 @@
   .dashboard-sidebar { width: min(88vw, 340px); }
   .dashboard-topnav { min-height: 44px; padding: 0.2rem 0.6rem; gap: 0.25rem 0.6rem; }
   .dashboard-topnav__book { display: none; }
-  .dashboard-topnav__logo { width: 28px; height: 28px; }
+  .dashboard-topnav__logo { height: 30px; }
   .editor-chapter-title { font-size: 1rem; }
   .quill-wrapper { padding: .5rem .75rem; }
 }

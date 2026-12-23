@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { bookPath } from '../../../utils/publicPaths';
+import MasonryGrid from '../../UI/MasonryGrid';
 import QuoteCard from '../QuoteCard';
 import './ProfileQuoteGroups.css';
 
@@ -19,7 +20,7 @@ export default function ProfileQuoteGroups({ quotes }) {
         <h3>{group.book ? <Link to={bookPath(group.book)}>{group.book.title}</Link> : 'Kitabı bulunamayan alıntılar'}</h3>
         <span>{group.quotes.length} alıntı</span>
       </header>
-      <div className="quotes-tab-grid">{group.quotes.map(quote => <QuoteCard key={quote.id} quote={quote} showBookSource={false} />)}</div>
+      <MasonryGrid className="quotes-tab-grid">{group.quotes.map(quote => <QuoteCard key={quote.id} quote={quote} showBookSource={false} />)}</MasonryGrid>
     </section>
   )}</div>;
 }

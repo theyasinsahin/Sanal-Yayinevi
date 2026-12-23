@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg id="katman_1" data-name="katman 1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 725.11 709.28">
+  <defs>
+    <style>
+      .cls-1 {
+        fill: #ff4f23;
+      }
+    </style>
+  </defs>
+  <path class="cls-1" d="M554.36,142.13l-1.31,434.5c-.04,8.26-10.34,12.4-16.51,6.64l-176.13-165.49c-3.72-3.48-9.68-3.52-13.45-.08l-182.42,166.26c-6.16,5.63-16.38,1.42-16.38-6.77V142.13h406.19Z"/>
+</svg>

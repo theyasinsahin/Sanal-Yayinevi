@@ -57,9 +57,9 @@ test('another tab changing the choice is picked up', () => {
 
 test('the logo turns white on the dark theme', () => {
   show();
-  expect(screen.getByRole('img', { name: 'Betik logosu' })).toHaveAttribute('src', '/images/betik.svg');
+  expect(screen.getByRole('img', { name: 'Betik logosu' })).toHaveAttribute('src', '/images/logo/betik-yazi.svg');
   fireEvent.click(screen.getByRole('radio', { name: 'Koyu' }));
-  expect(screen.getByRole('img', { name: 'Betik logosu' })).toHaveAttribute('src', '/images/betik_beyaz.svg');
+  expect(screen.getByRole('img', { name: 'Betik logosu' })).toHaveAttribute('src', '/images/logo/betik-yazi-beyaz.svg');
 });
 
 test('when storage is blocked the choice still applies for this visit', () => {
