@@ -48,7 +48,20 @@ Baskı kampanyasının ayrı bir paylaş düğmesi yok; kampanyadaki kitap, kita
 | Dijital kitapta görüntülenme, beğeni, yorum, alıntı ve bölüm; profilde takipçi, okunma, beğeni, kitap, alıntı ve takip sayısı story ve gönderide yazar (Yasin'in kararı, 23 Aralık 2026). Sıfır olan sayı yazılmaz. Bağış tutarı yazılmaz. Bağlantı önizlemesinde sayı yoktur | Zengin kart; önizleme adresi her ziyarette değişmez |
 | Story'de üstte 250, altta 300 piksel boş kalır | Uygulama düğmelerinin altında veri kalmaması |
 
-Her görselde ayrıca Betik logosu ve site adresi bulunur. Story'de bağlantı tıklanmaz, adresin okunması gerekir. İkisi de şablonla basılır. Story'de tam BETİK logosu (`docs/logo/`) büyük olarak ana nesnenin üstünde, sol kenarına hizalı durur: üstteki 250 piksel uygulamanın, alt taraf yanıt kutusunun altında kalır.
+Her görselde ayrıca Betik logosu ve site adresi bulunur. Story'de bağlantı tıklanmaz, adresin okunması gerekir. İkisi de şablonla basılır. Logonun yeri aşağıdaki kurala bağlıdır.
+
+### Logo yerleşimi
+
+Yasin alıntı kartındaki yerleşimi beğendi (23 Aralık 2026); bütün kartlar aynı kuralı izler.
+
+- **Tek yer:** Tam BETİK logosu her story ve gönderide üstte, yatayda tam ortada, aynı boyda durur. Kartlar art arda görüldüğünde marka hep aynı noktada okunur.
+- **Boş alan:** Logo hiçbir nesneye yaslanmaz. Altında en az kendi harf yüksekliği kadar boşluk vardır. Bunun için fotoğraflardaki nesneler aşağı alındı ve gerektiğinde küçültüldü (kitap, basılı kitap, bölüm, spoiler, profil, oda, gizli profil).
+- **Eksen:** Bölüm sayfası ve spoiler sayfası logoyla aynı dikey eksene getirildi.
+- **Güvenli alan:** Story'de harfler uygulamanın üst şeridinin altında başlar.
+- **Karşıtlık:** Koyu zeminde harfler açık renktir. Logo kapağın veya fotoğraftaki nesnenin üstüne basılmaz.
+- **Bağlantı önizlemesi:** Küçük gösterildiği için yalnız amblem kullanılır ve sağ altta imza gibi durur. Basılı kitapta raf oradan geçtiği için sağ üsttedir.
+
+Ölçüler `shareCardPaint.js` içindeki `LOGO_STORY` ve `LOGO_POST` değerleridir. Yeni bir sahne eklenirken story'de üst 480, gönderide üst 260 piksel boş bırakılır. Aşağıdaki bölümlerde yazan yerleşim yüzdeleri fotoğrafların ilk üretimine aittir; geçerli ölçüler `SCENES` içindedir.
 
 Bej zemin, turuncu vurgu ve daktilo yazısı bugün yapay zekâ tasarımlarında da çok görülüyor. Betik'in renkleri bunlar olduğu için değişmedi. Farkı nesnelerin kitap dünyasına ait olması, renklerin HEX koduyla sabitlenmesi ve eskitilmiş kâğıt, altın ışık, dolma kalem, kahve fincanı gibi hazır dekorun dışarıda bırakılması yaratıyor.
 

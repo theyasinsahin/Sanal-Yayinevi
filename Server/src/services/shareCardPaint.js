@@ -28,28 +28,30 @@ const passage = (text, sizes) => ({ text, sizes, lines: Infinity, weight: 400, c
 const at = name => (name ? `@${name}` : '');
 
 // box: [x, y, width, height]. `valign` keeps a block at the bottom of its box.
-// `logo` is [x, y, height] of the full BETİK logo; stories keep it below the
-// strip that apps cover at the top, and a dark scene adds the letter colour. Where it has no room, `mark` places the emblem alone.
+// Every tall image carries the full logo at the same place: centred, below the strip that story
+// apps cover, with at least the height of its letters free around it. The photos were laid out
+// for that; `mark`, the emblem alone, signs the link previews. `ink` is the letter colour on a dark photo.
 // `stats` is { box, columns, size }: the counts stand at the bottom of that box.
+const LOGO_STORY = [380, 234, 132], LOGO_POST = [405, 70, 112];
 const SCENES = {
   kitap: {
-    story: { cover: [105, 392, 559, 903], radius: 14, text: [272, 1352, 728, 262], logo: [105, 234, 132], stats: { box: [722, 392, 300, 903], columns: 1, size: 60 } },
-    gonderi: { cover: [105, 116, 559, 891], radius: 14, text: [272, 1052, 728, 262], logo: [722, 112, 116], stats: { box: [722, 300, 300, 707], columns: 1, size: 56 } },
-    onizleme: { cover: [127, 70, 279, 431], radius: 7, text: [480, 70, 630, 431], valign: 'middle', lines: 4, mark: [1088, 505, 56] },
+    story: { cover: [122, 482, 537, 867], radius: 14, text: [283, 1403, 699, 252], logo: LOGO_STORY, stats: { box: [715, 482, 292, 867], columns: 1, size: 58 } },
+    gonderi: { cover: [175, 265, 470, 748], radius: 12, text: [315, 1051, 612, 220], logo: LOGO_POST, stats: { box: [693, 265, 267, 748], columns: 1, size: 50 } },
+    onizleme: { cover: [127, 70, 279, 431], radius: 7, text: [480, 70, 630, 431], valign: 'middle', lines: 4, mark: [1100, 514, 64] },
     blocks: (card, box) => [{ box: box.text, valign: box.valign, items: [heading(card.heading, [64, 56, 48, 42], box.lines), line(card.byline, 36), line(card.detail, 32, MUTED)] }],
   },
   basili: {
-    story: { cover: [250, 391, 583, 904], text: [160, 1420, 760, 200], logo: [250, 234, 132] },
-    gonderi: { cover: [270, 169, 541, 821], text: [160, 1100, 760, 214], logo: [270, 28, 106] },
-    onizleme: { cover: [154, 62, 314, 462], text: [530, 150, 590, 336], align: 'left', valign: 'bottom', lines: 4, mark: [1088, 62, 56] },
+    story: { cover: [262, 481, 560, 868], text: [173, 1468, 734, 190], logo: LOGO_STORY },
+    gonderi: { cover: [300, 270, 481, 731], text: [160, 1108, 760, 206], logo: LOGO_POST },
+    onizleme: { cover: [154, 62, 314, 462], text: [530, 150, 590, 336], align: 'left', valign: 'bottom', lines: 4, mark: [1100, 52, 64] },
     blocks: (card, box) => [{ box: box.text, align: box.align || 'center', valign: box.valign, items: [
       heading(card.heading, [56, 48, 42, 38], box.lines || 2), line(card.byline, 34),
       card.rating ? { rating: card.rating, size: 38, label: at(card.username) } : line(card.detail, 31, MUTED),
     ] }],
   },
   'basili-yorum': {
-    story: { cover: [142, 499, 282, 417], title: [480, 499, 500, 390], review: [100, 1010, 880, 530], foot: [100, 1562, 880, 50], logo: [142, 330, 136] },
-    gonderi: { cover: [142, 214, 282, 415], title: [480, 214, 500, 390], review: [100, 722, 880, 500], foot: [100, 1254, 880, 50], logo: [142, 66, 112] },
+    story: { cover: [142, 499, 282, 417], title: [480, 499, 500, 390], review: [100, 1010, 880, 530], foot: [100, 1562, 880, 50], logo: LOGO_STORY },
+    gonderi: { cover: [142, 270, 282, 415], title: [480, 270, 500, 390], review: [100, 772, 880, 458], foot: [100, 1254, 880, 50], logo: LOGO_POST },
     blocks: (card, box) => [
       { box: box.title, valign: 'bottom', items: [heading(card.heading, [56, 48, 42, 36], 4), line(card.byline, 30, SOFT, 2)] },
       { box: box.review, items: [card.rating && { rating: card.rating, size: 54 }, passage(card.review, [52, 46, 40, 36, MIN_REVIEW])] },
@@ -59,52 +61,49 @@ const SCENES = {
   // `page`: the text column of the open page. `head` is the baseline of the running head,
   // `title` the box of the chapter title, `bottom` the last baseline a line may stand on.
   bolum: {
-    story: { page: { left: 266, width: 572, head: 474, title: [286, 716, 532, 190], bottom: 1456, size: 23 }, logo: [203, 234, 132] },
-    gonderi: { page: { left: 266, width: 572, head: 198, title: [286, 440, 532, 190], bottom: 1180, size: 23 }, logo: [203, 1262, 74] },
-    onizleme: { page: { left: 424, width: 566, head: 142, title: [434, 178, 546, 100], titleSizes: [44, 38, 32], body: 400, bottom: 640, size: 23 }, mark: [1118, 526, 64] },
+    story: { page: { left: 254, width: 572, head: 567, title: [274, 809, 532, 190], bottom: 1549, size: 23 }, logo: LOGO_STORY },
+    gonderi: { page: { left: 288, width: 503, head: 342, title: [306, 555, 468, 167], bottom: 1206, size: 22 }, logo: LOGO_POST },
+    onizleme: { page: { left: 424, width: 566, head: 142, title: [434, 178, 546, 100], titleSizes: [44, 38, 32], body: 400, bottom: 640, size: 23 }, mark: [1129, 514, 64] },
     blocks: () => [],
   },
   // `highlight`: the quote and its author stand in the middle of `box`, the source at the bottom of `foot`.
   alinti: {
-    story: { highlight: { box: [130, 430, 820, 1000], sizes: [76, 68, 60, 54, 48, 42, 37, 33, 30] }, foot: [130, 1450, 820, 130], logo: [380, 234, 132] },
-    gonderi: { highlight: { box: [130, 220, 820, 870], sizes: [72, 64, 57, 50, 44, 38, 33, 30] }, foot: [130, 1130, 820, 130], logo: [405, 70, 112] },
+    story: { highlight: { box: [130, 430, 820, 1000], sizes: [76, 68, 60, 54, 48, 42, 37, 33, 30] }, foot: [130, 1450, 820, 130], logo: LOGO_STORY },
+    gonderi: { highlight: { box: [130, 220, 820, 870], sizes: [72, 64, 57, 50, 44, 38, 33, 30] }, foot: [130, 1130, 820, 130], logo: LOGO_POST },
     onizleme: { highlight: { box: [110, 56, 980, 410], sizes: [56, 50, 44, 38, 33, 30] }, foot: [200, 486, 800, 92], mark: [1100, 514, 64] },
     blocks: (card, box) => [{ box: box.foot, align: 'center', valign: 'bottom', items: [
       line([card.heading, card.detail].filter(Boolean).join(', '), 30, SOFT, 2), line(at(card.username), 28),
     ].map(item => item.text && { ...item, serif: true }) }],
   },
   spoiler: {
-    story: { note: [205, 850, 560, 270], foot: [205, 1330, 490, 150], logo: [118, 234, 132, PAPER] },
-    gonderi: { note: [205, 570, 560, 260], foot: [205, 1020, 490, 150] },
-    onizleme: { note: [350, 345, 440, 190], foot: [882, 250, 290, 250], mark: [882, 520, 56] },
+    story: { note: [253, 946, 560, 270], foot: [253, 1426, 490, 150], logo: LOGO_STORY, ink: PAPER },
+    gonderi: { note: [287, 672, 493, 229], foot: [287, 1068, 460, 132], logo: LOGO_POST, ink: PAPER },
+    onizleme: { note: [350, 345, 440, 190], foot: [882, 210, 290, 250], mark: [1100, 514, 64] },
     blocks: (card, box) => [
       { box: box.note, valign: 'middle', items: [heading('Bu alıntı spoiler içeriyor', [60, 50])] },
       { box: box.foot, valign: 'bottom', items: [{ ...line(card.heading, 32, INK, 2), weight: 700 }, line(card.byline, 32)] },
     ],
-    mark: true, markInset: 320,
   },
   profil: {
-    story: { avatar: [231, 514, 307, 312], text: [227, 872, 626, 290], logo: [150, 276, 132], stats: { box: [227, 1180, 626, 236], columns: 3, size: 43 } },
-    gonderi: { avatar: [231, 238, 307, 311], text: [227, 594, 626, 290], logo: [150, 28, 106], stats: { box: [227, 902, 626, 236], columns: 3, size: 43 } },
-    onizleme: { avatar: [259, 190, 249, 251], text: [560, 182, 400, 330], mark: [257, 484, 56] },
+    story: { avatar: [231, 559, 307, 312], text: [227, 917, 626, 290], logo: LOGO_STORY, stats: { box: [227, 1225, 626, 236], columns: 3, size: 43 } },
+    gonderi: { avatar: [243, 337, 295, 299], text: [240, 679, 601, 278], logo: LOGO_POST, stats: { box: [240, 974, 601, 227], columns: 3, size: 41 } },
+    onizleme: { avatar: [259, 190, 249, 251], text: [560, 182, 400, 330], mark: [1100, 514, 64] },
     blocks: (card, box) => [{ box: box.text, items: [heading(card.heading, [66, 58, 50, 44, 38]), line(at(card.username), 34, MUTED), { ...line(card.text, 32, SOFT, card.stats?.length ? 3 : 6), before: 24, leading: 1.4 }] }],
   },
   'gizli-profil': {
-    story: { text: [260, 860, 560, 330] },
-    gonderi: { text: [260, 590, 560, 330] },
-    onizleme: { text: [250, 240, 700, 100] },
-    blocks: (card, box) => [{ box: box.text, align: 'center', items: [heading(card.heading, [64])] }],
-    centerMark: true,
+    story: { text: [260, 860, 560, 400], logo: LOGO_STORY, ink: PAPER },
+    gonderi: { text: [271, 640, 538, 380], logo: LOGO_POST, ink: PAPER },
+    onizleme: { text: [250, 210, 700, 250], mark: [1100, 514, 64], ink: PAPER },
+    blocks: (card, box) => [{ box: box.text, align: 'center', valign: 'middle', items: [heading(card.heading, [64])] }],
   },
   oda: {
-    story: { text: [262, 740, 570, 640], foot: [262, 1425, 480, 145], logo: [150, 234, 132] },
-    gonderi: { text: [262, 640, 570, 460], foot: [262, 1145, 480, 145] },
-    onizleme: { text: [80, 112, 690, 300], foot: [80, 446, 610, 99], mark: [739, 489, 56] },
+    story: { text: [312, 867, 467, 525], foot: [312, 1422, 420, 126], logo: LOGO_STORY },
+    gonderi: { text: [282, 691, 529, 427], foot: [282, 1160, 500, 135], logo: LOGO_POST },
+    onizleme: { text: [80, 112, 690, 300], foot: [80, 446, 610, 99], mark: [1100, 514, 64] },
     blocks: (card, box) => [
       { box: box.text, items: [heading(card.heading, [76, 66, 56, 48, 42], 5), { ...line(card.text, 34, SOFT, 6), before: 28, leading: 1.4 }] },
       { box: box.foot, valign: 'bottom', items: [{ ...line(card.byline, 32, INK), weight: 700 }, line(card.detail, 30, MUTED, 2)] },
     ],
-    mark: true, markInset: 248,
   },
 };
 
@@ -248,7 +247,6 @@ function drawBlock(ctx, block) {
     }
     top += row.height;
   }
-  return top;
 }
 
 function drawJustified(ctx, { words, indent, last }, x, y, width, size) {
@@ -361,13 +359,12 @@ function drawLogoShapes(ctx, x, y, scale, [left, top], letters, Path, color = IN
   ctx.restore();
 }
 const MARK_HEIGHT = 523.4, LOGO_HEIGHT = 636;
-const markWidth = height => height * 296 / MARK_HEIGHT;
 /** The emblem alone. */
-function drawMark(ctx, x, y, height, Path) {
-  drawLogoShapes(ctx, x, y, height / MARK_HEIGHT, [206, 209.5], [LOGO_B], Path);
+function drawMark(ctx, [x, y, height], Path, color) {
+  drawLogoShapes(ctx, x, y, height / MARK_HEIGHT, [206, 209.5], [LOGO_B], Path, color);
 }
 /** The full BETİK logo, as in the site's navigation bar; about 2.4 times as wide as it is high. */
-function drawLogo(ctx, [x, y, height, color], Path) {
+function drawLogo(ctx, [x, y, height], Path, color) {
   drawLogoShapes(ctx, x, y, height / LOGO_HEIGHT, [206, 97], [LOGO_B, LOGO_LETTERS], Path, color);
 }
 
@@ -411,16 +408,10 @@ export function paintShareCard(ctx, card, format, images, Path) {
   ctx.drawImage(images.scene, 0, 0, format.width, format.height);
   if (box.cover) drawCover(ctx, images.scene, images.picture, box.cover, box.radius, card);
   if (box.avatar) drawAvatar(ctx, images.picture, box.avatar, card.heading);
-  let bottom = 0;
-  for (const block of scene.blocks(card, box)) bottom = drawBlock(ctx, block);
+  for (const block of scene.blocks(card, box)) drawBlock(ctx, block);
   if (box.highlight) drawHighlightedQuote(ctx, card, box.highlight);
   if (box.page) drawBookPage(ctx, card, box.page);
   if (box.stats && card.stats?.length) drawStats(ctx, card.stats, box.stats);
-  if (scene.centerMark) drawMark(ctx, (format.width - markWidth(96)) / 2, bottom + 36, 96, Path);
-  if (box.logo) drawLogo(ctx, box.logo, Path);
-  else if (box.mark) drawMark(ctx, ...box.mark, Path);
-  else if (scene.mark) {
-    const foot = box.foot || box.text;
-    drawMark(ctx, format.width - (scene.markInset || 100) - markWidth(56), foot[1] + foot[3] - 56, 56, Path);
-  }
+  if (box.logo) drawLogo(ctx, box.logo, Path, box.ink);
+  else drawMark(ctx, box.mark, Path, box.ink);
 }
