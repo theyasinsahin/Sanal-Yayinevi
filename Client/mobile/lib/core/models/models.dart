@@ -591,11 +591,14 @@ class ChatMessage {
 }
 
 class Conversation {
-  const Conversation({required this.id, this.participants = const [], this.lastMessage, this.unreadCount = 0, this.updatedAt});
+  const Conversation({required this.id, this.participants = const [], this.lastMessage, this.unreadCount = 0, this.canReply = true, this.updatedAt});
   final String id;
   final List<UserSummary> participants;
   final ChatMessage? lastMessage;
   final int unreadCount;
+
+  /// False for Betik's own account, which only sends messages.
+  final bool canReply;
   final DateTime? updatedAt;
 
   UserSummary? other(String? myId) {
@@ -610,6 +613,7 @@ class Conversation {
     participants: _list(json['participants'], UserSummary.fromJson),
     lastMessage: _m(json['lastMessage']) == null ? null : ChatMessage.fromJson(_m(json['lastMessage'])!),
     unreadCount: _i(json['unreadCount']),
+    canReply: json['canReply'] != false,
     updatedAt: parseApiDate(json['updatedAt']),
   );
 }

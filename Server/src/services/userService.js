@@ -34,6 +34,7 @@ import '../config/environment.js';
 
 import { OAuth2Client } from 'google-auth-library';
 import { paginate } from '../security/pagination.js';
+import { sendPendingWelcome } from './betikAccountService.js';
 import { requireNewUsername, generateAvailableUsername, changeUsername, usernameTaken } from './usernameService.js';
 
 const emailPattern = email => new RegExp(`^${email.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i');
@@ -361,7 +362,8 @@ export const authenticateWithGoogleCredential = async (idToken, { requireNonce =
         password,
         googleSubject: payload.sub,
         isVerified: true,
-        profilePicture: highResPicture
+        profilePicture: highResPicture,
+        welcomePending: true,
       });
       try { await user.save(); break; } catch (failure) {
         const usernameClash = failure?.code === 11000 && (failure.keyPattern?.username || failure.keyPattern?.usernameKey);
@@ -375,6 +377,7 @@ export const authenticateWithGoogleCredential = async (idToken, { requireNonce =
   if (!user.googleSubject) user.googleSubject = payload.sub;
   if (!user.isActive) user.isActive = true;
   if (user.isModified()) await user.save();
+  await sendPendingWelcome(user);
 
   // 5. Kendi JWT token'ını üret
   const authToken = jwt.sign({ userId: user._id, version: user.authVersion ?? 0 }, process.env.JWT_SECRET, { expiresIn: '1d' });
@@ -467,11 +470,12 @@ export const registerUser = async ({ username, fullName, email, password, code }
   const consumed = await Verification.deleteOne({ _id: verification._id, code: verification.code, attempts: verification.attempts });
   if (!consumed.deletedCount) throw new Error('Geçersiz veya süresi dolmuş doğrulama kodu.');
   const hashedPassword = await bcrypt.hash(password, 12);
-  const user = new User({ username, fullName: fullName.trim(), email, password: hashedPassword, isVerified: true });
+  const user = new User({ username, fullName: fullName.trim(), email, password: hashedPassword, isVerified: true, welcomePending: true });
   try { await user.save(); } catch (failure) {
     if (failure?.code === 11000 && (failure.keyPattern?.username || failure.keyPattern?.usernameKey)) throw usernameTaken();
     throw failure;
   }
+  await sendPendingWelcome(user);
 
   if (startSession) {
     try {
@@ -498,6 +502,7 @@ export const loginUser = async (email, password) => {
     user.isActive = true;
     await user.save();
   }
+  await sendPendingWelcome(user);
 
   const token = jwt.sign({ userId: user._id, version: user.authVersion ?? 0 }, process.env.JWT_SECRET, { expiresIn: '1d' });
   return { token, user };

@@ -1,5 +1,6 @@
 import UserProfileLink from '../../UI/UserProfileLink';
 import React, { useState, useRef, useEffect, useLayoutEffect } from 'react';
+import { Link } from 'react-router-dom';
 import { useAuth } from '../../../context/AuthContext';
 import { Typography } from '../../UI/Typography';
 import MessageBubble from '../MessageBubble';
@@ -80,6 +81,14 @@ const ChatWindow = ({ conversationId, onBack }) => {
     prevMessageCountRef.current  = currentCount;
     prevConversationId.current   = conversationId;
   }, [messages, conversationId]);
+
+  // Betik's messages are long and one-way: open the newest one at its greeting, not at its end.
+  const readOnly = conversation?.canReply === false;
+  useEffect(() => {
+    const container = messagesContainerRef.current;
+    const newest = container?.lastElementChild;
+    if (readOnly && newest) container.scrollTop += newest.getBoundingClientRect().top - container.getBoundingClientRect().top - 16;
+  }, [readOnly, conversationId, loading]);
 
   // --- MESAJ GÖNDER ---
   const handleSend = async () => {
@@ -189,28 +198,32 @@ const ChatWindow = ({ conversationId, onBack }) => {
         ))}
       </div>
 
-      {sendError && <p role="alert">{sendError}</p>}
-      {/* INPUT */}
-      <div className="chat-input-area">
-        <textarea
-          ref={inputRef}
-          className="chat-input"
-          aria-label="Mesaj"
-          placeholder="Mesaj yaz..."
-          value={inputValue}
-          onChange={(e) => setInputValue(e.target.value)}
-          onKeyDown={handleKeyDown}
-          rows={1}
-        />
-        <button
-          className="chat-send-btn"
-          onClick={handleSend}
-          disabled={!inputValue.trim() || sending}
-          aria-label="Gönder"
-        >
-          ↑
-        </button>
-      </div>
+      {readOnly ? (
+        <p className="chat-no-reply">Bu hesap yalnızca mesaj gönderir. Bize <Link to="/contact" className="ui-text-link">İletişim</Link> sayfasından ulaşabilirsin.</p>
+      ) : <>
+        {sendError && <p role="alert">{sendError}</p>}
+        {/* INPUT */}
+        <div className="chat-input-area">
+          <textarea
+            ref={inputRef}
+            className="chat-input"
+            aria-label="Mesaj"
+            placeholder="Mesaj yaz..."
+            value={inputValue}
+            onChange={(e) => setInputValue(e.target.value)}
+            onKeyDown={handleKeyDown}
+            rows={1}
+          />
+          <button
+            className="chat-send-btn"
+            onClick={handleSend}
+            disabled={!inputValue.trim() || sending}
+            aria-label="Gönder"
+          >
+            ↑
+          </button>
+        </div>
+      </>}
 
     </div>
   );

@@ -17,7 +17,7 @@ export const canViewFollowList = (profile, viewer) => sameUser(profile, viewer) 
   (canViewProfile(profile, viewer) && profile.privacySettings?.isFollowListPublic !== false);
 
 export const canReceiveMessage = (recipient, senderId) => {
-  if (!recipient || recipient.isActive === false || recipient.isDeleted) return false;
+  if (!recipient || recipient.isActive === false || recipient.isDeleted || recipient.isOfficial) return false;
   const permission = recipient.privacySettings?.allowMessages ?? 'everyone';
   if (permission === 'none') return false;
   // "Sadece takipçiler": the recipient's followers may write to them.
