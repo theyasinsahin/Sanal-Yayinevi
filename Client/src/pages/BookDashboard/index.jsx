@@ -471,7 +471,7 @@ const BookDashboard = () => {
       {/* --- EDITOR AREA --- */}
       <main className="dashboard-main">
         <nav className="dashboard-topnav" aria-label="Yazı masası gezinmesi">
-          <Link to="/" className="dashboard-topnav__brand" aria-label="Betik ana sayfa"><Logo className="dashboard-topnav__logo" /></Link>
+          <Link to="/" className="dashboard-topnav__brand" aria-label="Betik ana sayfa"><Logo emblem className="dashboard-topnav__logo" /></Link>
           <Link to="/" className="dashboard-topnav__link" aria-label="Ana sayfa"><Home fontSize="small" aria-hidden="true" /><span className="dashboard-topnav__label">Ana sayfa</span></Link>
           <Link to={bookPath(book)} className="dashboard-topnav__link" aria-label="Kitabıma dön"><ArrowBack fontSize="small" aria-hidden="true" /><span className="dashboard-topnav__label">Kitabıma dön</span></Link>
           <span className="dashboard-topnav__book">{book?.title}</span>

@@ -6,6 +6,7 @@ import { MainLayout } from '../../components/Layout/MainLayout';
 import { PageMasthead } from '../../components/UI/PageMasthead';
 import { Container } from '../../components/UI/Container';
 import { Typography } from '../../components/UI/Typography';
+import MasonryGrid from '../../components/UI/MasonryGrid';
 import QuoteCard from '../../components/Quote/QuoteCard';
 import './QuotesPage.css';
 
@@ -156,12 +157,12 @@ const QuotesPage = () => {
             </div>
           </div>
 
-          {/* Tek Sütun Liste */}
-          <div className="quotes-list">
+          {/* Her sütun kendi içinde boşluksuz ilerler */}
+          <MasonryGrid className="quotes-list">
             {displayedQuotes.map(quote => (
               <QuoteCard key={quote.id} quote={quote} />
             ))}
-          </div>
+          </MasonryGrid>
 
           {/* Loading skeletons */}
           {loading && (

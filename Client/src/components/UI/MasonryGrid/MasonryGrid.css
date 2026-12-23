@@ -1,0 +1,3 @@
+.masonry-grid > * { align-self: start; }
+/* Satırlar 1px: her kart kendi boyu + sütun aralığı kadar satır kaplar (index.jsx hesaplar). */
+.masonry-grid.is-masonry { grid-auto-flow: row dense; grid-auto-rows: 1px; row-gap: 0; }

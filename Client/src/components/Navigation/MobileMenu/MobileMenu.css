@@ -77,7 +77,7 @@
   color: var(--ink-soft);
 }
 
-/* === NUMARALI BÖLÜMLER === */
+/* === BÖLÜMLER === */
 .mobile-sections {
   display: flex;
   flex-direction: column;
@@ -85,8 +85,6 @@
 
 .mobile-section-link {
   display: flex;
-  align-items: baseline;
-  gap: 1rem;
   padding: 0.6rem 0;
   border-bottom: 1px solid var(--rule);
   color: var(--wine);
@@ -103,15 +101,6 @@
 .mobile-menu-drawer.open .mobile-section-link {
   opacity: 1;
   transform: none;
-}
-
-.mobile-section-number {
-  min-width: 1.6rem;
-  font-family: var(--font-ui);
-  font-size: 0.75rem;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  color: var(--ember-deep);
 }
 
 .mobile-section-label {

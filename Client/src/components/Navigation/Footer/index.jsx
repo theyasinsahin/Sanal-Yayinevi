@@ -50,7 +50,6 @@ const Footer = () => (
         <div className="footer-brand">
           <Link to="/" className="footer-logo">
             <Logo />
-            <span className="footer-logo-text">Betik</span>
           </Link>
           <p className="brand-desc">
             Hayalinizdeki kitabı gerçeğe dönüştüren, yazarları ve okurları buluşturan yeni nesil dijital yayıncılık platformu.

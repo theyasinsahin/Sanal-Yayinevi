@@ -6,11 +6,14 @@ import Quote from '../models/quote.js';
 import User from '../models/user.js';
 import Session from '../models/session.js';
 import Genre from '../models/genre.js';
-import { canViewProfile } from '../utils/profileAccess.js';
+import Comment from '../models/comment.js';
+import { canViewFollowList, canViewProfile } from '../utils/profileAccess.js';
 import { bookPath, chapterPath, profilePath, sessionPath } from './publicUrlService.js';
 import { sessionCover, DEFAULT_SESSION_COVER } from '../utils/sessionCover.js';
 import { publicQuoteFilter } from '../utils/quoteAccess.js';
 import { downloadImage } from '../utils/remoteImage.js';
+import { relayedCover } from '../utils/coverHosts.js';
+import { inactiveUserIds } from '../utils/activeUsers.js';
 
 export const SHARE_TYPES = ['BOOK', 'CHAPTER', 'QUOTE', 'PROFILE', 'SESSION'];
 const publicStatuses = ['WRITING', 'COMPLETED', 'FUNDING', 'FUNDED', 'PUBLISHED'];
@@ -22,14 +25,6 @@ export const plainSummary = (text, limit = 240) => {
   return chars.length > limit ? chars.slice(0, limit - 1).join('') + '…' : value;
 };
 
-// Covers on this host are shown on the site but send no CORS header, so a
-// browser cannot draw them into a share image. Only this host is relayed.
-const RELAYED_COVER_HOST = 'img.kitapyurdu.com';
-function relayedCover(value) {
-  let url;
-  try { url = new URL(value); } catch { return null; }
-  return url.protocol === 'https:' && url.hostname === RELAYED_COVER_HOST && !url.port && !url.username && !url.password ? url : null;
-}
 const coverFor = book => relayedCover(book.imageUrl) ? `/share/cover/${book.id}` : book.imageUrl || '';
 
 export async function getRelayedCover(id) {
@@ -44,21 +39,61 @@ async function authorName(book) {
   return (await activeUser(book.authorId))?.fullName || '';
 }
 
+// A count of zero says nothing on an image, so only the others are given.
+const statList = entries => entries.filter(([value]) => value > 0).map(([value, label]) => ({ value, label }));
+
+async function bookStats(book) {
+  const [comments, chapters, quotes] = await Promise.all([
+    Comment.countDocuments({ bookId: book._id, isDeleted: false, userId: { $nin: await inactiveUserIds() } }),
+    Chapter.countDocuments({ bookId: book._id, isDeleted: false, isHidden: { $ne: true } }),
+    Quote.countDocuments({ bookId: book._id, isDeleted: false, isRepost: { $ne: true }, ...publicQuoteFilter() }),
+  ]);
+  return statList([[book.stats?.views, 'görüntülenme'], [book.stats?.likes, 'beğeni'], [comments, 'yorum'], [quotes, 'alıntı'], [chapters, 'bölüm']]);
+}
+
+async function profileStats(profile) {
+  const active = ids => User.countDocuments({ _id: { $in: ids || [] }, isDeleted: false, isActive: { $ne: false } });
+  const showFollows = canViewFollowList(profile, null);
+  const [followers, following, [books], quotes] = await Promise.all([
+    showFollows ? active(profile.followers) : 0, showFollows ? active(profile.following) : 0,
+    Book.aggregate([
+      { $match: { authorId: profile._id, isDeleted: false, kind: { $ne: 'PRINTED' }, status: { $in: publicStatuses } } },
+      { $group: { _id: null, count: { $sum: 1 }, views: { $sum: '$stats.views' }, likes: { $sum: '$stats.likes' } } },
+    ]).exec(),
+    Quote.countDocuments({ userId: profile._id, isDeleted: false, isRepost: { $ne: true }, ...publicQuoteFilter() }),
+  ]);
+  return statList([[followers, 'takipçi'], [books?.views, 'okunma'], [books?.likes, 'beğeni'], [books?.count, 'kitap'], [quotes, 'alıntı'], [following, 'takip']]);
+}
+
 async function bookCard(book) {
   const base = { heading: book.title, byline: await authorName(book), imageUrl: coverFor(book), pictureUrl: book.imageUrl || '' };
   if (book.kind === 'PRINTED') return { ...base, scene: 'basili', detail: [book.publisher, book.publicationYear].filter(Boolean).join(', ') };
   const genreId = book.genreIds?.[0] || book.genreId;
   const genre = genreId && await Genre.findById(genreId).select('name').lean().exec();
   const completed = (book.writingStatus || book.status) !== 'WRITING';
-  return { ...base, scene: 'kitap', detail: [genre?.name, completed ? 'Tamamlandı' : 'Yazılıyor'].filter(Boolean).join(' · ') };
+  return { ...base, scene: 'kitap', detail: [genre?.name, completed ? 'Tamamlandı' : 'Yazılıyor'].filter(Boolean).join(' · '), stats: await bookStats(book) };
 }
 
-// The manuscript itself never leaves the reader, so only the title is given.
+const ENTITIES = { nbsp: ' ', amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", rsquo: '’', lsquo: '‘', rdquo: '”', ldquo: '“', hellip: '…', ndash: '–', mdash: '—' };
+const decodeEntities = value => value.replace(/&(?:#(\d{1,7})|#x([\da-f]{1,6})|([a-z]+));/gi, (match, decimal, hex, name) => {
+  if (name) return ENTITIES[name.toLowerCase()] ?? match;
+  const code = parseInt(decimal || hex, decimal ? 10 : 16);
+  return code > 31 && code <= 0x10ffff ? String.fromCodePoint(code) : ' ';
+});
+
+/** The opening of a chapter as plain paragraphs, one per line; about as much as one printed page holds. */
+export function chapterOpening(content, title = '', limit = 1300) {
+  const paragraphs = decodeEntities(String(content || '').replace(/<\/(?:p|h[1-6]|li|blockquote|div)>|<br\s*\/?>/gi, '\n').replace(/<[^>]*>/g, ''))
+    .split('\n').map(value => value.replace(/\s+/g, ' ').trim()).filter(Boolean);
+  if (paragraphs[0]?.toLocaleLowerCase('tr-TR') === title.trim().toLocaleLowerCase('tr-TR')) paragraphs.shift();
+  const text = paragraphs.join('\n');
+  return text.length > limit ? text.slice(0, limit).replace(/\s+\S*$/, '') : text;
+}
+
+// Only the opening page leaves the reader, and not for a book with a content warning.
 async function chapterCard(chapter, book) {
-  const order = await Chapter.countDocuments({ bookId: book._id, isDeleted: false, $or: [
-    { createdAt: { $lt: chapter.createdAt } }, { createdAt: chapter.createdAt, _id: { $lte: chapter._id } },
-  ] });
-  return { scene: 'bolum', heading: chapter.title, detail: `${order}. bölüm`, text: book.title, byline: await authorName(book) };
+  return { scene: 'bolum', heading: chapter.title, detail: book.title, byline: await authorName(book),
+    text: book.contentWarningIds?.length ? '' : chapterOpening(chapter.content, chapter.title) };
 }
 
 async function quoteCard(quote) {
@@ -149,8 +184,8 @@ export async function getSocialShare(type, id) {
     title = publicProfile ? `${profile.fullName || profile.username} — Betik` : 'Betik profil bağlantısı';
     description = publicProfile ? plainSummary(profile.bio) || 'Yazarın kitaplarını ve paylaşımlarını Betik’te keşfet.' : 'Bu profilin paylaşımları, sahibinin gizlilik tercihlerine göre görüntülenir.';
     path = profilePath(profile);
-    card = () => publicProfile
-      ? { scene: 'profil', heading: profile.fullName || profile.username, username: profile.username, text: plainSummary(profile.bio, 160), imageUrl: profile.profilePicture || '', pictureUrl: profile.profilePicture || '' }
+    card = async () => publicProfile
+      ? { scene: 'profil', stats: await profileStats(profile), heading: profile.fullName || profile.username, username: profile.username, text: plainSummary(profile.bio, 160), imageUrl: profile.profilePicture || '', pictureUrl: profile.profilePicture || '' }
       : { scene: 'gizli-profil', heading: 'Betik profili' };
   } else {
     const session = await Session.findOne({ _id: id, isDeleted: false, isActive: true, type: 'OPEN' });

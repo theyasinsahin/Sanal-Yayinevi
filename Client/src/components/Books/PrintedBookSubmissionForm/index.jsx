@@ -1,6 +1,7 @@
 import ClassificationFields, { emptyClassification, classificationInput, classificationError } from '../Classification/ClassificationFields';
 import React, { useState } from 'react';
 import { useLazyQuery, useMutation } from '@apollo/client';
+import PrintedCoverField from '../PrintedCoverField';
 import { Input } from '../../UI/Input';
 import { Textarea } from '../../UI/Textarea';
 import { Button } from '../../UI/Button';
@@ -16,6 +17,7 @@ export default function PrintedBookSubmissionForm({ onSubmitted, onClose }) {
   const [error, setError] = useState('');
   const [lookup, { loading: looking }] = useLazyQuery(LOOKUP_PRINTED_BOOK, { fetchPolicy: 'network-only' });
   const [submit, { loading: sending }] = useMutation(SUBMIT_PRINTED_BOOK);
+  const [uploading, setUploading] = useState(false);
   const busy = looking || sending;
   const change = event => setForm(current => ({ ...current, [event.target.name]: event.target.value }));
   async function find() {
@@ -60,14 +62,14 @@ export default function PrintedBookSubmissionForm({ onSubmitted, onClose }) {
         <Input label="Kapak tasarımı (isteğe bağlı)" name="coverDesigner" value={form.coverDesigner} onChange={change} disabled={busy} maxLength={300} />
         <Input label="Sayfa uygulama (isteğe bağlı)" name="pageDesigner" value={form.pageDesigner} onChange={change} disabled={busy} maxLength={300} />
         <Input label="Baskı yeri (isteğe bağlı)" name="printingPlace" value={form.printingPlace} onChange={change} disabled={busy} maxLength={200} />
-        <Input label="Kapak görseli bağlantısı (isteğe bağlı)" name="imageUrl" type="url" value={form.imageUrl} onChange={change} disabled={busy} placeholder="https://…" maxLength={1500} />
       </div>
+      <PrintedCoverField value={form.imageUrl} onChange={imageUrl => setForm(current => ({ ...current, imageUrl }))} disabled={busy} onLoadingChange={setUploading} />
       <ClassificationFields value={classification} onChange={setClassification} disabled={busy} />
       <Textarea label="Kitap tanıtımı" name="description" value={form.description} onChange={change} disabled={busy} required minLength={20} maxLength={5000} />
       <Input label="Satın alma bağlantısı (isteğe bağlı)" name="purchaseUrl" type="url" value={form.purchaseUrl} onChange={change} disabled={busy} placeholder="https://…" maxLength={1500} />
       <Input label="Baskıyı doğrulayan yayınevi veya katalog bağlantısı" name="publicationEvidenceUrl" type="url" value={form.publicationEvidenceUrl} onChange={change} disabled={busy} required placeholder="https://…" maxLength={1500} />
       {error && <p className="ui-notice ui-notice--error" role="alert">{error}</p>}
-      <div className="printed-actions"><Button type="submit" isLoading={sending} disabled={busy}>Betik onayına gönder</Button><Button variant="ghost" onClick={onClose} disabled={busy}>Vazgeç</Button></div>
+      <div className="printed-actions"><Button type="submit" isLoading={sending} disabled={busy || uploading}>Betik onayına gönder</Button><Button variant="ghost" onClick={onClose} disabled={busy}>Vazgeç</Button></div>
     </form>
   </section>;
 }
