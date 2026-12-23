@@ -95,7 +95,8 @@ export async function getPublicQuote(id) {
 // arbitrary redirects. The origin parameter preserves local development URLs.
 export function shareWebOrigin(candidate) {
   const configured = new URL(process.env.CLIENT_URL || 'http://localhost:3000').origin;
-  const allowed = new Set([configured]);
+  const former = new Set((process.env.CORS_ALLOWED_ORIGINS || '').split(',').filter(Boolean).map(value => new URL(value.trim()).origin));
+  const allowed = new Set([configured, ...former]);
   if (process.env.NODE_ENV !== 'production') {
     allowed.add('http://localhost:3000'); allowed.add('http://127.0.0.1:3000');
     for (const value of (process.env.SHARE_ALLOWED_WEB_ORIGINS || '').split(',').filter(Boolean)) allowed.add(new URL(value.trim()).origin);
@@ -104,7 +105,8 @@ export function shareWebOrigin(candidate) {
   let url;
   try { url = new URL(origin); } catch { throw unavailable(); }
   if (!['https:', 'http:'].includes(url.protocol) || url.username || url.password || url.pathname !== '/' || url.search || url.hash || !allowed.has(url.origin)) throw unavailable();
-  return url.origin;
+  // Links shared from an earlier website address lead to the current one.
+  return former.has(url.origin) ? configured : url.origin;
 }
 
 export async function getSocialShare(type, id) {
