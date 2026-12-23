@@ -1,6 +1,6 @@
 # Profil iletişim bilgileri
 
-Kullanıcı, **Profili düzenle** içinde isteğe bağlı olarak telefon numarası, sosyal medya hesapları (Instagram, X, TikTok, YouTube, Facebook, LinkedIn, Threads) ve web sitesi ekler. Kayıt formu değişmez.
+Kullanıcı, **Profili düzenle** içinde isteğe bağlı olarak telefon numarası, sosyal medya hesapları (Instagram, X, TikTok, YouTube, Facebook, LinkedIn, Threads, Pinterest, Letterboxd, VSCO) ve web sitesi ekler. Kayıt formu değişmez.
 
 ## Gizlilik
 Her bilginin görünürlüğü ayrıdır: `EVERYONE` (herkese açık), `FOLLOWERS` (onaylanmış takipçiler), `NOBODY` (herkese kapalı). Formda telefon kapalı, eklenen hesaplar açık başlar.

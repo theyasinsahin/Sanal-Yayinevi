@@ -1,4 +1,5 @@
-import { FaEarthEurope, FaFacebookF, FaGlobe, FaInstagram, FaLinkedinIn, FaLock, FaPhone, FaThreads, FaTiktok, FaUserGroup, FaXTwitter, FaYoutube } from 'react-icons/fa6';
+import { FaEarthEurope, FaFacebookF, FaGlobe, FaInstagram, FaLetterboxd, FaLinkedinIn, FaLock, FaPhone, FaPinterestP, FaThreads, FaTiktok, FaUserGroup, FaXTwitter, FaYoutube } from 'react-icons/fa6';
+import { SiVsco } from 'react-icons/si';
 
 /** Labels and icons only; accepted formats and the final links are decided by the server (utils/contactDetails.js). */
 export const CONTACT_KINDS = {
@@ -10,6 +11,9 @@ export const CONTACT_KINDS = {
   FACEBOOK: { label: 'Facebook', Icon: FaFacebookF, placeholder: 'Kullanıcı adı veya bağlantı' },
   LINKEDIN: { label: 'LinkedIn', Icon: FaLinkedinIn, placeholder: 'Kullanıcı adı veya bağlantı' },
   THREADS: { label: 'Threads', Icon: FaThreads, placeholder: 'kullaniciadi' },
+  PINTEREST: { label: 'Pinterest', Icon: FaPinterestP, placeholder: 'kullaniciadi' },
+  LETTERBOXD: { label: 'Letterboxd', Icon: FaLetterboxd, placeholder: 'kullaniciadi' },
+  VSCO: { label: 'VSCO', Icon: SiVsco, placeholder: 'kullaniciadi' },
   WEBSITE: { label: 'Web sitesi', Icon: FaGlobe, placeholder: 'ornek.com' },
 };
 export const ACCOUNT_KINDS = Object.keys(CONTACT_KINDS).filter(kind => kind !== 'PHONE');

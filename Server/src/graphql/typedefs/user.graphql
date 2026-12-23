@@ -58,6 +58,9 @@ enum ContactKind {
   FACEBOOK
   LINKEDIN
   THREADS
+  PINTEREST
+  LETTERBOXD
+  VSCO
   WEBSITE
 }
 

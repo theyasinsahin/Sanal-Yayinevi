@@ -16,6 +16,9 @@ const PLATFORMS = {
   FACEBOOK: account('Facebook', ['facebook.com', 'fb.com'], 'https://www.facebook.com/', /^(?:@?([A-Za-z0-9.]{3,50})|(profile\.php\?id=\d{5,20}))$/),
   LINKEDIN: account('LinkedIn', ['linkedin.com'], 'https://www.linkedin.com/', /^(?:@?([\p{L}\p{N}-]{3,100})|((?:in|company)\/[\p{L}\p{N}-]{2,100}))$/u, 'in/'),
   THREADS: account('Threads', ['threads.net', 'threads.com'], 'https://www.threads.net/', /^@?([\w.]{1,30})$/, '@'),
+  PINTEREST: account('Pinterest', ['pinterest.com'], 'https://www.pinterest.com/', /^@?(\w{3,30})$/),
+  LETTERBOXD: account('Letterboxd', ['letterboxd.com'], 'https://letterboxd.com/', /^@?(\w{2,15})$/),
+  VSCO: account('VSCO', ['vsco.co'], 'https://vsco.co/', /^@?([\w-]{3,30})(?:\/gallery)?$/),
 };
 
 export const CONTACT_KINDS = ['PHONE', ...Object.keys(PLATFORMS), 'WEBSITE'];

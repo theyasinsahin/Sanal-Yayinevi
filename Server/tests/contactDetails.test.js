@@ -37,6 +37,9 @@ describe('normalising what people type', () => {
     ['LINKEDIN', 'ayse-yazar', 'https://www.linkedin.com/in/ayse-yazar'],
     ['LINKEDIN', 'https://tr.linkedin.com/in/ay%C5%9Fe-yazar', 'https://www.linkedin.com/in/ayşe-yazar'],
     ['THREADS', 'https://www.threads.com/@ayse', 'https://www.threads.net/@ayse'],
+    ['PINTEREST', 'https://tr.pinterest.com/ayseyazar/', 'https://www.pinterest.com/ayseyazar'],
+    ['LETTERBOXD', 'https://letterboxd.com/ayse_yazar/', 'https://letterboxd.com/ayse_yazar'],
+    ['VSCO', 'https://vsco.co/ayse-yazar/gallery', 'https://vsco.co/ayse-yazar'],
     ['WEBSITE', 'ayseyazar.com', 'https://ayseyazar.com/'],
   ])('%s %s', (kind, value, url) => {
     const entry = one(kind, value);
