@@ -591,7 +591,14 @@ class ChatMessage {
 }
 
 class Conversation {
-  const Conversation({required this.id, this.participants = const [], this.lastMessage, this.unreadCount = 0, this.canReply = true, this.updatedAt});
+  const Conversation({
+    required this.id,
+    this.participants = const [],
+    this.lastMessage,
+    this.unreadCount = 0,
+    this.canReply = true,
+    this.updatedAt,
+  });
   final String id;
   final List<UserSummary> participants;
   final ChatMessage? lastMessage;
