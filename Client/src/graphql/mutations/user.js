@@ -78,11 +78,14 @@ export const TOGGLE_FOLLOW_MUTATION = gql`
 export const UPDATE_USER_MUTATION = gql`
   mutation UpdateProfile(
     $username: String!, $fullName: String!,
-    $bio: String!, $profilePicture: String
+    $bio: String!, $profilePicture: String,
+    $contactDetails: [ContactDetailInput!]
   ) {
     updateProfile(username: $username, fullName: $fullName,
-                  bio: $bio, profilePicture: $profilePicture) {
+                  bio: $bio, profilePicture: $profilePicture,
+                  contactDetails: $contactDetails) {
       id username fullName bio profilePicture
+      contactDetails { kind value url visibility }
     }
   }
 `;

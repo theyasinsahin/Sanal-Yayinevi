@@ -1,7 +1,9 @@
 import * as UserService from '../../services/userService.js';
 import * as BookService from '../../services/bookService.js';
 import * as TransactionService from '../../services/transactionService.js';
-import { canViewProfile, canViewLibrary, canViewFollowList, sameUser, canReceiveMessage } from '../../utils/profileAccess.js';
+import { canViewProfile, canViewLibrary, canViewFollowList, sameUser, canReceiveMessage, visibleContactDetails } from '../../utils/profileAccess.js';
+import { contactUrl } from '../../utils/contactDetails.js';
+import { hasBlocked } from '../../services/userBlockService.js';
 import { weeklyWords } from '../../services/writingService.js';
 import { checkUsernameAvailability, usernameChangeAvailableAt } from '../../services/usernameService.js';
 import { getAdminRecord, saveAdminRecord } from '../../services/adminService.js';
@@ -195,6 +197,16 @@ export default {
   bio: async (profile, _, context) => {
     const full = await profileFor(profile, context);
     return canViewProfile(full, context.user) ? full.bio || '' : '';
+  },
+  contactDetails: async (profile, _, context) => {
+    const { user } = context;
+    const full = await profileFor(profile, context);
+    if (!full?.contactDetails?.length) return [];
+    const privileged = sameUser(full, user) || user?.role === 'ADMIN';
+    const blocked = !privileged && user ? await hasBlocked(full._id, user._id) : false;
+    return visibleContactDetails(full, user, { blocked }).map(entry => ({
+      kind: entry.kind, value: entry.value, url: contactUrl(entry), visibility: privileged ? entry.visibility : null,
+    }));
   },
   // isOwner kontrolü: parent._id ile query yapan kullanıcı aynı mı?
   // Context'ten currentUserId gelmeli — yoksa basit authorId sorgusu yap

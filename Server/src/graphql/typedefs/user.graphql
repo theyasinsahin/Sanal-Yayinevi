@@ -49,6 +49,33 @@ type AuthorSettings {
   preferredGenres: [String!]!
 }
 
+enum ContactKind {
+  PHONE
+  INSTAGRAM
+  X
+  TIKTOK
+  YOUTUBE
+  FACEBOOK
+  LINKEDIN
+  THREADS
+  WEBSITE
+}
+
+enum ContactVisibility {
+  EVERYONE
+  FOLLOWERS
+  NOBODY
+}
+
+type ContactDetail {
+  kind: ContactKind!
+  value: String!
+  "Safe link built by the server (tel: for the phone number)."
+  url: String!
+  "Only for the owner and administrators; null for everyone else."
+  visibility: ContactVisibility
+}
+
 # ─── Input tipleri (Mutation argümanları için) ────────────────────
 
 input PrivacySettingsInput {
@@ -59,6 +86,12 @@ input PrivacySettingsInput {
   showInSearchEngines: Boolean
   authorCanSeeReading: Boolean
   showFriendHighlights: Boolean
+}
+
+input ContactDetailInput {
+  kind: ContactKind!
+  value: String!
+  visibility: ContactVisibility!
 }
 
 input NotificationSettingsInput {
@@ -100,6 +133,8 @@ type User {
   fullName: String!
   bio: String!
   profilePicture: String!
+  "Only the entries the viewer is allowed to see."
+  contactDetails: [ContactDetail!]!
   email: String!
   role: String!
   isVerified: Boolean!
@@ -149,6 +184,8 @@ extend type Mutation {
     fullName: String
     bio: String
     profilePicture: String
+    "Replaces the whole list; omit to leave it unchanged."
+    contactDetails: [ContactDetailInput!]
   ): User!
   toggleSaveBook(bookId: ID!): User!
 
