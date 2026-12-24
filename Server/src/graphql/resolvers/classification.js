@@ -14,7 +14,7 @@ export default {
       if (!permitted) throw new Error('Bu eserin sınıflandırmasını değiştirme yetkiniz yok.');
       if (book.kind !== 'PRINTED') await assertBookEditable(book._id);
       const validated = await validateClassification(classification, user._id || user.id);
-      return Book.findOneAndUpdate({ _id: bookId, isDeleted: false }, { $set: validated }, { new: true, runValidators: true });
+      return Book.findOneAndUpdate({ _id: bookId, isDeleted: false }, { $set: validated }, { returnDocument: 'after', runValidators: true });
     },
   },
   Query: { getClassificationOptions: () => getClassificationOptions(), searchClassificationTags: (_, { search }) => searchTags(search) },

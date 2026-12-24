@@ -55,7 +55,7 @@ export function fieldsFor(resource) {
   const collect = (schema, prefix = '') => schema.eachPath((key, path) => {
     const name = prefix + key;
     if (path.schema && !path.$isMongooseDocumentArray) { collect(path.schema, `${name}.`); return; }
-    const item = path.$embeddedSchemaType || path.caster;
+    const item = path.embeddedSchemaType;
     fields.push({ name, label: name === 'isPremium' ? 'Eski üyelik bilgisi (kullanılmıyor)' : classificationLabels[name] || labels[name] || name, type: path.instance, required: Boolean(path.isRequired), editable: resource.editable.includes(name),
       enumValues: resource.name === 'NewsletterSubscription' && name === 'status' ? ['unsubscribed'] : path.enumValues || [], reference: path.options.ref || item?.options?.ref || null, sensitive: sensitive(name),
       maxLength: typeof path.options.maxlength === 'number' ? path.options.maxlength : null });

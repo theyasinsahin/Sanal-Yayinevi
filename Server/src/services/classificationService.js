@@ -95,7 +95,7 @@ export async function validateClassification(input, userId, session = null) {
     let record = existingTags.find(item => item.normalizedName === tag.normalizedName);
     if (!record) {
       const slug = tagSlug(tag.normalizedName);
-      try { record = await Term.findOneAndUpdate({ kind: 'TAG', normalizedName: tag.normalizedName }, { $setOnInsert: { ...tag, slug, createdBy: userId } }, { upsert: true, new: true, session, runValidators: true }); }
+      try { record = await Term.findOneAndUpdate({ kind: 'TAG', normalizedName: tag.normalizedName }, { $setOnInsert: { ...tag, slug, createdBy: userId } }, { upsert: true, returnDocument: 'after', session, runValidators: true }); }
       catch (error) { if (error.code !== 11000 || session) throw error; record = await Term.findOne({ kind: 'TAG', normalizedName: tag.normalizedName }); }
       if (!record?.isActive) throw new Error('Seçilen etiket kullanıma kapatılmış.');
     }

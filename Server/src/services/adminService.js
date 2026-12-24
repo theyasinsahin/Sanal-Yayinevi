@@ -148,7 +148,7 @@ async function checkedChanges(resource, changes, session) {
     if (path.instance === 'String' && (typeof value !== 'string' || value.length > (path.options.maxlength || (['content', 'text'].includes(key) ? 500000 : 20000)))) throw fail(`${key} için geçerli uzunlukta metin girin.`);
     if (path.instance === 'Number' && (typeof value !== 'number' || !Number.isFinite(value) || value < 0 || value > 1000000000)) throw fail(`${key} için geçerli bir sayı girin.`);
     if (path.instance === 'Boolean' && typeof value !== 'boolean') throw fail(`${key} için açık/kapalı değeri seçin.`);
-    const reference = path.options.ref || path.$embeddedSchemaType?.options?.ref || path.caster?.options?.ref;
+    const reference = path.options.ref || path.embeddedSchemaType?.options?.ref;
     if (path.instance === 'Array' && (!Array.isArray(value) || value.length > (reference ? 500 : 30) || value.some(item => typeof item !== 'string' || item.length > 100))) throw fail(`${key} için geçerli ve sınırlı bir liste girin.`);
     if (path.instance === 'Array' && reference) {
       if (value.some(id => !mongoose.isObjectIdOrHexString(id))) throw fail('İlişkiler geçerli kayıt kimliklerinden oluşmalı.');
@@ -200,7 +200,7 @@ export async function saveAdminRecord(context, { resource: name, id, revision, c
         updates.classificationVersion = 1;
         updates = normalizeGenre(updates, creating);
         if (updates.name && await Genre.exists({ _id: { $ne: record._id }, name: new RegExp(`^${escape(updates.name)}$`, 'i') }).session(session)) throw fail('Bu tür adı zaten kullanılıyor.');
-        if (!creating && updates.name && updates.name !== record.name) await User.updateMany({ 'authorSettings.preferredGenres': record.name }, [{ $set: { 'authorSettings.preferredGenres': { $setUnion: [{ $map: { input: '$authorSettings.preferredGenres', as: 'genre', in: { $cond: [{ $eq: ['$$genre', record.name] }, updates.name, '$$genre'] } } }, []] } } }], { session }).exec();
+        if (!creating && updates.name && updates.name !== record.name) await User.updateMany({ 'authorSettings.preferredGenres': record.name }, [{ $set: { 'authorSettings.preferredGenres': { $setUnion: [{ $map: { input: '$authorSettings.preferredGenres', as: 'genre', in: { $cond: [{ $eq: ['$$genre', record.name] }, updates.name, '$$genre'] } } }, []] } } }], { session, updatePipeline: true }).exec();
       }
       if (name === 'User') {
         if (record.isDeleted && updates.isDeleted !== false) throw fail('Bu hesabı düzenlemek için önce arşivden çıkarın.');

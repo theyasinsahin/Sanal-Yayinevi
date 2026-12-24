@@ -13,7 +13,7 @@ async function notifyPoints({ userId, points, message, meta, group, session }) {
   if (group) {
     const increments = Object.fromEntries(Object.entries({ ...meta, points }).filter(([, value]) => typeof value === 'number').map(([key, value]) => [`meta.${key}`, value]));
     const merged = await Notification.findOneAndUpdate({ userId, type: 'POINTS_EARNED', isRead: false, 'meta.group': group.key },
-      { $inc: increments }, { new: true, session }).exec();
+      { $inc: increments }, { returnDocument: 'after', session }).exec();
     if (merged) {
       await Notification.updateOne({ _id: merged._id }, { $set: { title: `+${merged.meta.points} Puan!`, message: group.message(merged.meta) } }, { session }).exec();
       return;
@@ -31,7 +31,7 @@ export async function awardPoints(userId, points, action, options = {}) {
     if (sourceId && await PointEvent.exists({ userId, action, sourceId }).session(session)) return UserScore.findOne({ userId }).session(session).exec();
     await PointEvent.create([{ userId, points, action, ...(sourceId ? { sourceId: String(sourceId) } : {}) }], { session });
     const increments = { totalPoints: points, ...(stat ? { [`stats.${stat}`]: amount } : {}) };
-    const score = await UserScore.findOneAndUpdate({ userId }, { $inc: increments }, { upsert: true, new: true, session }).exec();
+    const score = await UserScore.findOneAndUpdate({ userId }, { $inc: increments }, { upsert: true, returnDocument: 'after', session }).exec();
     await notifyPoints({ userId, points, message, meta, group, session });
     const eligible = (await Badge.find().session(session).exec()).filter(badge => (score.stats[badge.condition.stat] || 0) >= badge.condition.threshold);
     // Crossing several thresholds of one ladder at once (e.g. 90 -> 510 minutes) records the lower badges
@@ -72,7 +72,7 @@ export async function revokePoints(userId, action, sourceId, { stat } = {}) {
     const original = await PointEvent.findOne({ userId, action, sourceId: String(sourceId) }).session(session).lean();
     if (!original || await PointEvent.exists({ userId, action: reversal, sourceId: String(sourceId) }).session(session)) return null;
     await PointEvent.create([{ userId, points: -original.points, action: reversal, sourceId: String(sourceId) }], { session });
-    return UserScore.findOneAndUpdate({ userId }, { $inc: { totalPoints: -original.points, ...(stat ? { [`stats.${stat}`]: -1 } : {}) } }, { new: true, session }).exec();
+    return UserScore.findOneAndUpdate({ userId }, { $inc: { totalPoints: -original.points, ...(stat ? { [`stats.${stat}`]: -1 } : {}) } }, { returnDocument: 'after', session }).exec();
   };
   try {
     const score = await mongoose.connection.transaction(operation);

@@ -140,7 +140,7 @@ export async function updateSessionCover(user, sessionId, coverImageUrl) {
   const session = await Session.findOne({ _id: sessionId, isDeleted: false }).exec();
   if (!session) throw new Error('Oda bulunamadı.');
   if (String(session.createdBy) !== String(user._id) && user.role !== 'ADMIN') throw new Error('Yalnızca kendi odanızın kapağını değiştirebilirsiniz.');
-  return Session.findOneAndUpdate({ _id: sessionId, isDeleted: false }, { $set: { coverImageUrl: normalizeSessionCover(coverImageUrl) } }, { new: true, runValidators: true })
+  return Session.findOneAndUpdate({ _id: sessionId, isDeleted: false }, { $set: { coverImageUrl: normalizeSessionCover(coverImageUrl) } }, { returnDocument: 'after', runValidators: true })
     .populate('createdBy', 'username fullName profilePicture').exec();
 }
 

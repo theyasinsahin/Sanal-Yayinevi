@@ -434,7 +434,7 @@ export const sendRegistrationCode = async (email, username) => {
   const previousVerification = await Verification.findOneAndUpdate(
     { email },
     { code: codeHash, attempts: 0, createdAt: Date.now() },
-    { upsert: true, new: false }
+    { upsert: true, returnDocument: 'before' }
   );
 
   try { await transporter.sendMail({
@@ -462,7 +462,7 @@ export const registerUser = async ({ username, fullName, email, password, code }
   if (passwordError) throw new Error(passwordError);
 
   if (typeof code !== 'string' || !/^\d{6}$/.test(code)) throw new Error('Geçersiz veya süresi dolmuş doğrulama kodu.');
-  const verification = await Verification.findOneAndUpdate({ email, createdAt: { $gt: new Date(Date.now() - 600000) }, $or: [{ attempts: { $lt: 5 } }, { attempts: { $exists: false } }] }, { $inc: { attempts: 1 } }, { new: true });
+  const verification = await Verification.findOneAndUpdate({ email, createdAt: { $gt: new Date(Date.now() - 600000) }, $or: [{ attempts: { $lt: 5 } }, { attempts: { $exists: false } }] }, { $inc: { attempts: 1 } }, { returnDocument: 'after' });
   // Legacy unexpired codes remain usable during rollout, with the same attempt cap.
   const validCode = verification && (verification.code.startsWith('$2') ? await bcrypt.compare(code, verification.code) : [code, tokenHash(code)].includes(verification.code));
   if (!validCode) {

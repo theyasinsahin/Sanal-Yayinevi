@@ -56,7 +56,7 @@ export const deleteComment = async (id) => {
   return await Comment.findOneAndUpdate(
     { _id: id, isDeleted: false },
     { isDeleted: true, deletedAt: new Date() },
-    { new: true }
+    { returnDocument: 'after' }
   );
 };
 

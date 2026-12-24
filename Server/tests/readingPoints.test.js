@@ -34,7 +34,7 @@ const report = (sessionId, sequence, seconds, chapterId = chapter.id) => reportR
 const advance = async seconds => ReadingSession.updateMany({ userId: reader.id }, [{ $set: {
   lastHeartbeatAt: { $subtract: ['$lastHeartbeatAt', seconds * 1000] },
   expiresAt: { $subtract: ['$expiresAt', seconds * 1000] },
-} }]).exec();
+} }], { updatePipeline: true }).exec();
 
 test('four heartbeats credit one minute and immediately return the current score', async () => {
   const token = await start();

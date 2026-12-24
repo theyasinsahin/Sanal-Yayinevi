@@ -32,7 +32,7 @@ export async function requestSessionAccess(context, reason) {
   { $set: { 'sessionCreationAccess.status': 'PENDING', 'sessionCreationAccess.reason': reason.trim(),
     'sessionCreationAccess.requestedAt': new Date(), 'sessionCreationAccess.reviewedAt': null,
     'sessionCreationAccess.reviewedBy': null, 'sessionCreationAccess.reviewNote': '' }, $inc: { 'sessionCreationAccess.revision': 1 } },
-  { new: true, runValidators: true }).select(fields).exec();
+  { returnDocument: 'after', runValidators: true }).select(fields).exec();
   // Concurrent/duplicate requests return the one current request, never replace it.
   return view(updated || await member(context));
 }
@@ -60,7 +60,7 @@ export async function reviewSessionAccess(context, { userId, revision, approve, 
     { $set: { 'sessionCreationAccess.status': approve ? 'APPROVED' : 'REJECTED',
       'sessionCreationAccess.reviewNote': note.trim(), 'sessionCreationAccess.reviewedBy': admin._id,
       'sessionCreationAccess.reviewedAt': new Date() }, $inc: { 'sessionCreationAccess.revision': 1 } },
-    { new: false, runValidators: true, session }).select(fields).exec();
+    { returnDocument: 'before', runValidators: true, session }).select(fields).exec();
     if (!user) throw fail('Başvuru değişmiş veya hesap kapatılmış. Listeyi yenileyip tekrar inceleyin.', 'CONFLICT');
     await AdminAudit.create([{ actorId: admin._id, resource: 'User', recordId: userId,
       action: approve ? 'SESSION_ACCESS_APPROVE' : user.sessionCreationAccess.status === 'APPROVED' ? 'SESSION_ACCESS_REVOKE' : 'SESSION_ACCESS_REJECT',

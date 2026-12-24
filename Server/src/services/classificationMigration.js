@@ -86,7 +86,7 @@ export async function migrateClassification({ apply = false } = {}) {
         if (seen.size > 8) { issues.push(`Tag needs review: ${original}`); continue; }
         if (apply) {
           const slug = createHash('sha256').update(tag.normalizedName).digest('hex');
-          const record = await Term.findOneAndUpdate({ kind: 'TAG', normalizedName: tag.normalizedName }, { $setOnInsert: { ...tag, slug, isActive: true } }, { upsert: true, new: true });
+          const record = await Term.findOneAndUpdate({ kind: 'TAG', normalizedName: tag.normalizedName }, { $setOnInsert: { ...tag, slug, isActive: true } }, { upsert: true, returnDocument: 'after' });
           after.tagIds.push(record._id);
           if (!record.isActive) issues.push(`Inactive tag: ${original}`);
         }

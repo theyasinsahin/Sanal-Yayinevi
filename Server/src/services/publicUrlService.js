@@ -27,7 +27,7 @@ export async function permanentSlug(Model, record, title) {
     try {
       const updated = await Model.findOneAndUpdate(
         { _id: id, urlSlug: { $exists: false } },
-        { $set: { urlSlug: candidate } }, { new: true, timestamps: false }
+        { $set: { urlSlug: candidate } }, { returnDocument: 'after', timestamps: false }
       ).select('urlSlug').lean().exec();
       if (updated) return updated.urlSlug;
       return (await Model.findById(id).select('urlSlug').lean().exec()).urlSlug;

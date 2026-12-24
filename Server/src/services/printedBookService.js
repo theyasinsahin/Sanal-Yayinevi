@@ -208,7 +208,7 @@ export async function reviewPrintedBook({ bookId, approve, note }, user) {
   await AdminAudit.init();
   return mongoose.connection.transaction(async session => {
     const actor = await requireCurrentAdmin({ user }, session);
-    const book = await Book.findOneAndUpdate({ _id: bookId, kind: 'PRINTED', publicationStatus: 'PENDING', isDeleted: false }, { publicationStatus: approve ? 'APPROVED' : 'REJECTED', status: approve ? 'PUBLISHED' : 'DRAFT', reviewNote: review, reviewedBy: requireUser(user), reviewedAt: new Date() }, { new: true, session });
+    const book = await Book.findOneAndUpdate({ _id: bookId, kind: 'PRINTED', publicationStatus: 'PENDING', isDeleted: false }, { publicationStatus: approve ? 'APPROVED' : 'REJECTED', status: approve ? 'PUBLISHED' : 'DRAFT', reviewNote: review, reviewedBy: requireUser(user), reviewedAt: new Date() }, { returnDocument: 'after', session });
     if (!book) throw new Error('Bekleyen kitap isteği bulunamadı veya zaten incelendi.');
     await notice(book.submittedBy, approve ? 'Kitabın kataloğa eklendi' : 'Kitap ekleme isteği sonuçlandı', `${book.title}: ${approve ? 'Yayımlandı.' : review}`, book._id, session);
     await AdminAudit.create([{ actorId: actor._id, resource: 'Book', recordId: book.id, action: approve ? 'APPROVE' : 'REJECT', reason: (review || 'Basılı kitap ekleme isteği onaylandı.').slice(0, 500), fields: ['publicationStatus', 'status', 'reviewNote', 'reviewedBy', 'reviewedAt'] }], { session });
@@ -223,7 +223,7 @@ export async function requestBookClaim({ bookId, evidence, evidenceUrl }, user) 
   await BookClaim.init();
   try {
     return await mongoose.connection.transaction(async session => {
-      const book = await Book.findOneAndUpdate({ _id: bookId, kind: 'PRINTED', publicationStatus: 'APPROVED', isDeleted: false, authorId: null }, { $inc: { claimVersion: 1 } }, { new: true, session });
+      const book = await Book.findOneAndUpdate({ _id: bookId, kind: 'PRINTED', publicationStatus: 'APPROVED', isDeleted: false, authorId: null }, { $inc: { claimVersion: 1 } }, { returnDocument: 'after', session });
       if (!book) throw new Error('Kitap henüz yayımlanmamış veya yazar yetkisi zaten onaylanmış.');
       const [claim] = await BookClaim.create([{ bookId, claimantId, evidence: details, evidenceUrl: url }], { session });
       await notifyAdmins(bookId, 'Yazar hak talebi', session);
@@ -246,7 +246,7 @@ export async function reviewBookClaim({ claimId, approve, note }, user) {
     if (approve) {
       const claimant = await User.findOne({ _id: claim.claimantId, isDeleted: false, isActive: { $ne: false } }).session(session);
       if (!claimant) throw new Error('Talep sahibi aktif değil.');
-      const book = await Book.findOneAndUpdate({ _id: claim.bookId, kind: 'PRINTED', publicationStatus: 'APPROVED', isDeleted: false, authorId: null }, { authorId: claim.claimantId }, { new: true, session });
+      const book = await Book.findOneAndUpdate({ _id: claim.bookId, kind: 'PRINTED', publicationStatus: 'APPROVED', isDeleted: false, authorId: null }, { authorId: claim.claimantId }, { returnDocument: 'after', session });
       if (!book) throw new Error('Kitabın yazar yetkisi zaten verilmiş veya kitap yayında değil.');
       await User.updateOne({ _id: claim.claimantId }, { $addToSet: { usersBooks: book._id } }, { session });
       await AdminAudit.create([{ actorId: actor._id, resource: 'Book', recordId: book.id, action: 'ASSIGN_AUTHOR', reason: (review || 'Yazar hak talebi onaylandı.').slice(0, 500), fields: ['authorId'] }], { session });
