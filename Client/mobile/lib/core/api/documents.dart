@@ -45,7 +45,7 @@ myClaim { id status reviewNote }''';
 
 const quoteFields =
     '''
-id text note visibility chapterTitle chapterIndex pageNumber likedBy isRepost repostComment repostedBy createdAt isSpoiler
+id text note visibility chapterTitle chapterIndex pageNumber likedBy isRepost repostComment repostedBy createdAt isSpoiler underReview
 user { $userFields }
 book { publicPath id title imageUrl }
 originalQuote {
@@ -59,7 +59,7 @@ const sessionFields = '''
 publicPath id title description coverImageUrl type isActive tags participantCount createdAt updatedAt
 createdBy { $userFields }''';
 
-const entryFields = 'id sessionId content likedBy likeCount createdAt user { $userFields }';
+const entryFields = 'id sessionId content likedBy likeCount createdAt underReview user { $userFields }';
 
 const messageFields =
     '''

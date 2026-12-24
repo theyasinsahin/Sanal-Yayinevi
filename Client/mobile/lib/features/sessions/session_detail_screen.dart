@@ -11,6 +11,7 @@ import '../../core/network/graphql_client.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/format.dart';
 import '../../core/widgets/mentions.dart';
+import '../../core/widgets/moderation.dart';
 import '../../core/widgets/ui.dart';
 import '../share/share_sheet.dart';
 import '../shell/shell.dart';
@@ -240,8 +241,9 @@ class _SessionDetailScreenState extends State<SessionDetailScreen> {
     final content = _composer.text.trim();
     if (content.isEmpty) return;
     try {
-      final data = await _services.api.run(
-        'mutation AddSessionEntry(\$sessionId: ID!, \$content: String!, \$accessCode: String) { addSessionEntry(sessionId: \$sessionId, content: \$content, accessCode: \$accessCode) { $entryFields } }',
+      final data = await runPublishing(
+        context,
+        'mutation AddSessionEntry(\$sessionId: ID!, \$content: String!, \$accessCode: String, \$maskPersonalInfo: Boolean) { addSessionEntry(sessionId: \$sessionId, content: \$content, accessCode: \$accessCode, maskPersonalInfo: \$maskPersonalInfo) { $entryFields } }',
         variables: {'sessionId': widget.sessionId, 'content': content, 'accessCode': _accessCode},
       );
       if (!mounted) return;
@@ -592,6 +594,7 @@ class _EntryCard extends StatelessWidget {
                   ),
                 ),
               ),
+              ReportButton(type: 'SESSION_ENTRY', id: entry.id, ownerId: entry.user?.id),
               if (mine)
                 PopupMenuButton<String>(
                   tooltip: 'Seçenekler',
@@ -602,6 +605,7 @@ class _EntryCard extends StatelessWidget {
             ],
           ),
           Padding(padding: const EdgeInsets.only(top: 8, right: 8), child: MentionText(entry.content)),
+          ReviewNote(visible: entry.underReview),
           TextButton.icon(
             onPressed: onLike,
             icon: Icon(

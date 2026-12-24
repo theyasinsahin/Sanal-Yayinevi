@@ -10,6 +10,7 @@ import '../../core/network/api_error.dart';
 import '../../core/network/graphql_client.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/format.dart';
+import '../../core/widgets/moderation.dart';
 import '../../core/widgets/ui.dart';
 import '../book/book_card.dart';
 import '../printed/printed_detail.dart';
@@ -324,10 +325,17 @@ class _Header extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 12),
-          OutlinedButton.icon(
-            onPressed: () => showShareSheet(context, type: 'PROFILE', id: id),
-            icon: const Icon(Icons.ios_share, size: 18),
-            label: const Text('PROFİLİ PAYLAŞ'),
+          Wrap(
+            alignment: WrapAlignment.center,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              OutlinedButton.icon(
+                onPressed: () => showShareSheet(context, type: 'PROFILE', id: id),
+                icon: const Icon(Icons.ios_share, size: 18),
+                label: const Text('PROFİLİ PAYLAŞ'),
+              ),
+              ReportButton(type: 'PROFILE', id: id, ownerId: id),
+            ],
           ),
           const SizedBox(height: 8),
           if (isOwn) ...[
@@ -593,9 +601,10 @@ class _EditProfileFormState extends State<_EditProfileForm> {
     }
     setState(() => _error = null);
     try {
-      await context.services.api.run(
-        r'''mutation UpdateProfile($username: String!, $fullName: String!, $bio: String!, $profilePicture: String) {
-          updateProfile(username: $username, fullName: $fullName, bio: $bio, profilePicture: $profilePicture) { id username fullName bio profilePicture }
+      await runPublishing(
+        context,
+        r'''mutation UpdateProfile($username: String!, $fullName: String!, $bio: String!, $profilePicture: String, $maskPersonalInfo: Boolean) {
+          updateProfile(username: $username, fullName: $fullName, bio: $bio, profilePicture: $profilePicture, maskPersonalInfo: $maskPersonalInfo) { id username fullName bio profilePicture }
         }''',
         variables: {'username': username, 'fullName': fullName, 'bio': _bio.text.trim(), 'profilePicture': _picture},
       );

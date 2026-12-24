@@ -410,6 +410,16 @@ void main() {
       expect(target('PRINT_UPDATE', {}, admin), '/admin/print-funding');
       expect(target('FUNDING_RECEIVED', {}), '/funding-history');
       expect(target('SOMETHING_NEW', {}), isNull);
+      expect(target('MODERATION', {'caseId': 'k'}), isNull);
+    });
+
+    test('a moderation decision opens on the website', () {
+      String? url(String type, Map<String, dynamic> meta, [String web = 'http://web.test']) =>
+          moderationDecisionUrl(AppNotification(id: 'n', type: type, title: '', message: '', meta: meta), web);
+      expect(url('MODERATION', {'caseId': 'k1'}), 'http://web.test/denetim-kararlari#karar-k1');
+      expect(url('MODERATION', {}), 'http://web.test/denetim-kararlari');
+      expect(url('MODERATION', {'caseId': 'k1'}, ''), isNull);
+      expect(url('NEW_CHAPTER', {'caseId': 'k1'}), isNull);
     });
 
     test('registration intent is kept for its origin and expires when consumed', () {

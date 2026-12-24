@@ -10,6 +10,7 @@ import '../../core/network/api_error.dart';
 import '../../core/network/graphql_client.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/format.dart';
+import '../../core/widgets/moderation.dart';
 import '../../core/widgets/ui.dart';
 import '../shell/shell.dart';
 
@@ -572,7 +573,7 @@ class _Bubble extends StatelessWidget {
     final book = message.attachedBook;
     final quote = message.attachedQuote;
     final bubble = Container(
-      constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * 0.76),
+      constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * 0.74),
       margin: const EdgeInsets.symmetric(vertical: 3),
       padding: const EdgeInsets.fromLTRB(12, 8, 12, 6),
       decoration: BoxDecoration(
@@ -663,6 +664,7 @@ class _Bubble extends StatelessWidget {
             itemBuilder: (_) => const [PopupMenuItem(value: 'delete', child: Text('Sil'))],
           ),
         bubble,
+        if (!mine) ReportButton(type: 'MESSAGE', id: message.id, ownerId: message.sender?.id),
       ],
     );
   }
