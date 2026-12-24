@@ -47,13 +47,15 @@ Betik`;
  * "Şifremi unuttum" when the mailbox exists.
  */
 export async function ensureBetikAccount() {
+  // It only sends messages, so it never keeps admin rights (it was first created with them).
+  await User.updateOne({ isOfficial: true, role: 'ADMIN' }, { $set: { role: 'USER' } });
   const existing = await User.findOne({ isOfficial: true });
   if (existing) return existing;
   // Someone else's account is never taken over, even if it already uses this name or address.
   if (!await isUsernameAvailable(USERNAME) || await User.exists({ email: EMAIL })) throw new Error('Betik hesabının adı veya e-postası kullanımda.');
   try {
     return await User.create({
-      username: USERNAME, fullName: 'Betik', email: EMAIL, role: 'ADMIN', isOfficial: true, isVerified: true,
+      username: USERNAME, fullName: 'Betik', email: EMAIL, isOfficial: true, isVerified: true,
       password: await bcrypt.hash(crypto.randomBytes(32).toString('hex'), 12),
       bio: "Betik'in resmî hesabı.",
       profilePicture: `${(process.env.CLIENT_URL || '').replace(/\/+$/, '')}${BETIK_AVATAR}`,
