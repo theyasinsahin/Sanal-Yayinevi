@@ -514,35 +514,45 @@ class _ChatScreenState extends State<ChatScreen> {
                       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
                       child: Text(_sendError!, style: sans(size: 13, color: BetikColors.danger)),
                     ),
-                  Container(
-                    padding: const EdgeInsets.fromLTRB(12, 8, 6, 8),
-                    decoration: const BoxDecoration(
-                      color: BetikColors.paperWhite,
-                      border: Border(top: BorderSide(color: BetikColors.borderMedium)),
-                    ),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      children: [
-                        Expanded(
-                          child: TextField(
-                            controller: _input,
-                            minLines: 1,
-                            maxLines: 5,
-                            textCapitalization: TextCapitalization.sentences,
-                            decoration: const InputDecoration(hintText: 'Mesaj yaz...'),
+                  if (_conversation?.canReply == false)
+                    Padding(
+                      padding: const EdgeInsets.all(14),
+                      child: Text(
+                        'Bu hesap yalnızca mesaj gönderir. Bize İletişim sayfasından ulaşabilirsin.',
+                        textAlign: TextAlign.center,
+                        style: sans(size: 13, color: BetikColors.ashGray),
+                      ),
+                    )
+                  else
+                    Container(
+                      padding: const EdgeInsets.fromLTRB(12, 8, 6, 8),
+                      decoration: const BoxDecoration(
+                        color: BetikColors.paperWhite,
+                        border: Border(top: BorderSide(color: BetikColors.borderMedium)),
+                      ),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: [
+                          Expanded(
+                            child: TextField(
+                              controller: _input,
+                              minLines: 1,
+                              maxLines: 5,
+                              textCapitalization: TextCapitalization.sentences,
+                              decoration: const InputDecoration(hintText: 'Mesaj yaz...'),
+                            ),
                           ),
-                        ),
-                        ListenableBuilder(
-                          listenable: _input,
-                          builder: (context, _) => IconButton(
-                            tooltip: 'Gönder',
-                            icon: const Icon(Icons.send),
-                            onPressed: _input.text.trim().isEmpty ? null : _send,
+                          ListenableBuilder(
+                            listenable: _input,
+                            builder: (context, _) => IconButton(
+                              tooltip: 'Gönder',
+                              icon: const Icon(Icons.send),
+                              onPressed: _input.text.trim().isEmpty ? null : _send,
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
-                  ),
                 ],
               ),
       ),

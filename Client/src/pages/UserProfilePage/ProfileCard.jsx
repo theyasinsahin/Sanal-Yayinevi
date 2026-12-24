@@ -11,6 +11,8 @@ import UserFollowButton from '../../components/Follow/UserFollowButton';
 import AuthorBell from '../../components/Follow/AuthorBell';
 import BlockButton from '../../components/Block/BlockButton';
 import SocialShareButton from '../../components/Sharing/SocialShareButton';
+import ContactDetails from './ContactDetails';
+import ContactDetailsEditor from './ContactDetailsEditor';
 
 function Avatar({ src, name, editing, editImage, onUpload }) {
   const [broken, setBroken] = useState(false);
@@ -70,6 +72,7 @@ export default function ProfileCard({
         <UsernameField label="Kullanıcı Adı" name="profile-username" value={form.username} onChange={username => onFormChange({ ...form, username })}
           fullName={form.fullName} currentUsername={profile.username} changeAvailableAt={profile.usernameChangeAvailableAt} onStatusChange={onUsernameStatus} />
         <Textarea label="Hakkımda" value={form.bio} onChange={event => onFormChange({ ...form, bio: event.target.value })} rows={4} />
+        <ContactDetailsEditor value={form.contactDetails} onChange={contactDetails => onFormChange({ ...form, contactDetails })} />
         <div className="profile-edit-actions">
           <Button variant="primary" onClick={onSave} isLoading={saving} icon={<Save fontSize="small" />}>Kaydet</Button>
           <Button variant="outline" onClick={onCancel} icon={<Cancel fontSize="small" />}>İptal</Button>
@@ -82,6 +85,7 @@ export default function ProfileCard({
             <span aria-hidden="true">{entry.badge.icon}</span>
           </li>)}
         </ul>}
+        <ContactDetails details={profile.contactDetails} />
       </>}
     </div>
 
