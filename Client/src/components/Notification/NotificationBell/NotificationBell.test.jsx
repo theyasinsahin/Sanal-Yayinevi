@@ -73,6 +73,7 @@ test.each([
   ['NEW_FOLLOWER', { userId: 'follower' }, '/user/follower'],
   ['FOLLOW_REQUEST_ACCEPTED', { userId: 'writer' }, '/user/writer'],
   ['BADGE_EARNED', {}, '/profile'],
+  ['MODERATION', { caseId: 'k1' }, '/denetim-kararlari#karar-k1'],
   ['PRINT_UPDATE', { bookId: 'book', authorId: 'reader' }, '/print/book'],
   ['PRINT_UPDATE', { bookId: 'book', authorId: 'writer' }, '/book-detail/book'],
 ])('%s uses the complete notification as a link to its target', (type, meta, path) => {

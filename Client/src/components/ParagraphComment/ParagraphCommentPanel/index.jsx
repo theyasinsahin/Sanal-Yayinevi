@@ -16,6 +16,8 @@ import {
 } from '../../../graphql/mutations/paragraphComment';
 import { useAuth } from '../../../context/AuthContext';
 import PersonPicker from '../../People/PersonPicker';
+import ReportButton from '../../Moderation/ReportButton';
+import ReviewBadge from '../../Moderation/ReviewBadge';
 import './ParagraphCommentPanel.css';
 
 function CommentContent({ comment }) {
@@ -149,8 +151,10 @@ const ParagraphCommentPanel = ({ bookId, chapterId, paragraphIndex, onClose, onC
                     <Delete fontSize="inherit" />
                   </button>
                 )}
+                <ReportButton type="PARAGRAPH_COMMENT" id={comment.id} ownerId={comment.user?.id} iconOnly label="Yorumu şikayet et" />
               </div>
               <CommentContent comment={comment} />
+              <ReviewBadge item={comment} own={user?.id === comment.user?.id} />
               <PrivateNote comment={comment} own={user?.id === comment.user?.id} />
             </div>
           ))

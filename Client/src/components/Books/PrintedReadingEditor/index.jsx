@@ -4,6 +4,7 @@ import { useRegistration, useRestoredRegistration } from '../../../hooks/useRegi
 import { useMutation, useQuery } from '@apollo/client';
 import { useAuth } from '../../../context/AuthContext';
 import { Button } from '../../UI/Button';
+import ReviewBadge from '../../Moderation/ReviewBadge';
 import { Textarea } from '../../UI/Textarea';
 import { MY_PRINTED_READING, SAVE_PRINTED_READING, REMOVE_PRINTED_READING } from '../../../graphql/printedReadings';
 
@@ -61,6 +62,7 @@ export default function PrintedReadingEditor({ bookId }) {
           <StarRating inputRef={ratingRef} label="Puanınız" value={Number(rating) || 0} onChange={value => setRating(String(value))} disabled={busy} />
         </div>
         <Textarea label="Kitap hakkındaki yorumunuz (isteğe bağlı)" name={`reading-review-${bookId}`} value={review} onChange={event => setReview(event.target.value)} maxLength={3000} disabled={busy} />
+        <ReviewBadge item={record} />
         <div className="printed-actions"><Button type="submit" disabled={busy} isLoading={saving}>{record ? 'Değerlendirmeyi güncelle' : 'Okudum, kitaplığıma ekle'}</Button>
           {record && <Button variant="ghost" onClick={discard} disabled={busy}>Okuduklarımdan kaldır</Button>}
         </div>

@@ -13,7 +13,7 @@ jest.mock('@mui/icons-material', () => require('../../../../test-support/icons.c
 let mockUser;
 jest.mock('../../../context/AuthContext', () => ({ useAuth: () => ({ user: mockUser }) }));
 beforeEach(() => { mockUser = { id: 'reader' }; sessionStorage.clear(); });
-const comment = { __typename: 'ParagraphComment', id: 'comment', content: 'A thought', likedBy: [], createdAt: String(Date.now()), visibility: 'PUBLIC', isSpoiler: false, visibleTo: [], user: { __typename: 'User', id: 'reader', username: 'reader', fullName: 'Reader', profilePicture: '' } };
+const comment = { __typename: 'ParagraphComment', id: 'comment', content: 'A thought', likedBy: [], createdAt: String(Date.now()), visibility: 'PUBLIC', isSpoiler: false, underReview: false, visibleTo: [], user: { __typename: 'User', id: 'reader', username: 'reader', fullName: 'Reader', profilePicture: '' } };
 const variables = { chapterId: 'chapter', paragraphIndex: 3 };
 const list = comments => ({ request: { query: GET_PARAGRAPH_COMMENTS, variables }, result: { data: { getParagraphComments: comments } } });
 const show = (mocks, onCommentAdded) => render(<MockedProvider mocks={mocks}><MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}><RegistrationPrompt /><ParagraphCommentPanel bookId="book" {...variables} onClose={jest.fn()} onCommentAdded={onCommentAdded} /></MemoryRouter></MockedProvider>);

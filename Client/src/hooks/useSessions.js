@@ -165,7 +165,6 @@ export const useAddSessionEntry = (sessionId, readAccessCode = null) => {
     refetchQueries: [
       { query: GET_SESSION, variables: { sessionId } }
     ],
-    onError: (err) => console.error('Yazı gönderilemedi:', err),
   });
 
   const addEntry = async (content, accessCode = null) => {
@@ -183,6 +182,7 @@ export const useAddSessionEntry = (sessionId, readAccessCode = null) => {
           content,
           likedBy: [],
           likeCount: 0,
+          underReview: false,
           createdAt: new Date().toISOString(),
           user: null,
         },

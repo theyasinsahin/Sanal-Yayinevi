@@ -23,6 +23,8 @@ import {
   useCloseSession,
 } from '../../hooks/useSessions';
 import './SessionDetail.css';
+import ReportButton from '../../components/Moderation/ReportButton';
+import ReviewBadge from '../../components/Moderation/ReviewBadge';
 import SocialShareButton from '../../components/Sharing/SocialShareButton';
 import SessionCover from '../../components/Sessions/SessionCover';
 import SessionCoverEditor from '../../components/Sessions/SessionCoverEditor';
@@ -174,6 +176,7 @@ const EntryCard = ({ entry, isOwn, onDelete, onLike, currentUserId, index }) => 
       <div className="entry-card-content">
         <MentionText>{entry.content}</MentionText>
       </div>
+      <ReviewBadge item={entry} own={isOwn} />
 
       {/* Alt aksiyonlar */}
       <div className="entry-card-footer">
@@ -186,6 +189,7 @@ const EntryCard = ({ entry, isOwn, onDelete, onLike, currentUserId, index }) => 
           <span className="entry-card-like-icon">♥</span>
           <CompactNumber value={entry.likeCount} label="beğeni" />
         </button>
+        <ReportButton type="SESSION_ENTRY" id={entry.id} ownerId={entry.user?.id} />
       </div>
 
     </article>
@@ -463,6 +467,7 @@ const { session, loading: sessionLoading, error: sessionError } = useGetSession(
             <div className="session-detail-hero-title-row">
               <h1 className="session-detail-title">{session.title}</h1>
               {session.type === 'OPEN' && session.isActive && <SocialShareButton type="SESSION" id={session.id} label="Odayı paylaş" />}
+              <ReportButton type="SESSION" id={session.id} ownerId={session.createdBy?.id} label="Odayı şikayet et" />
               {isCreator && session.isActive && (
                 <Button
                   variant="danger"

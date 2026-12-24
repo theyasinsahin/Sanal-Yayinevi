@@ -25,7 +25,7 @@ jest.mock('../../components/UI/Toast', () => ({ Toast: ({ isVisible, message }) 
 jest.mock('../../components/Follow/UserFollowButton', () => () => <button type="button">Takip Et</button>);
 jest.mock('../../components/Follow/RemoveFollowerButton', () => () => null);
 jest.mock('../../components/Sharing/SocialShareButton', () => () => null);
-jest.mock('@mui/icons-material', () => Object.fromEntries(['Person', 'Edit', 'Save', 'Cancel', 'Close', 'Logout', 'Verified', 'Star', 'Chat', 'Receipt', 'Lock', 'Notifications', 'NotificationsOutlined'].map(name => [name, () => null])));
+jest.mock('@mui/icons-material', () => Object.fromEntries(['FlagOutlined', 'Person', 'Edit', 'Save', 'Cancel', 'Close', 'Logout', 'Verified', 'Star', 'Chat', 'Receipt', 'Lock', 'Notifications', 'NotificationsOutlined'].map(name => [name, () => null])));
 
 let profile;
 beforeEach(() => {

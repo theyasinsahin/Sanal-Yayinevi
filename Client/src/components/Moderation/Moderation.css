@@ -1,0 +1,12 @@
+.report-button {
+  display: inline-flex; align-items: center; gap: 0.3rem; padding: 0.25rem 0.4rem;
+  border: 0; border-radius: var(--radius-md); background: none; color: var(--ink-muted);
+  font: inherit; font-size: 0.85rem; cursor: pointer;
+}
+.report-button:hover { color: var(--danger); }
+.report-button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.review-badge {
+  display: inline-block; margin: 0.25rem 0; padding: 0.15rem 0.55rem; border-radius: var(--radius-sm);
+  background: var(--warning-soft); color: var(--warning); font-size: 0.8rem;
+}
+.bubble-report { order: 1; }

@@ -30,6 +30,7 @@ import { UPDATE_BOOK_STATUS_MUTATION } from '../../graphql/mutations/book';
 import { CREATE_CHAPTER_MUTATION, UPDATE_CHAPTER_MUTATION, DELETE_CHAPTER_MUTATION, SET_CHAPTER_VISIBILITY } from '../../graphql/mutations/chapter';
 import { parseContentToPages } from '../../utils/htmlPageSplitter';
 import useChapterAutosave from '../../hooks/useChapterAutosave';
+import WarningSuggestions from '../../components/Books/Classification/WarningSuggestions';
 import SocialShareButton from '../../components/Sharing/SocialShareButton';
 
 // --- UI KIT ---
@@ -106,7 +107,7 @@ const BookDashboard = () => {
     if (!response.data?.updateChapter) throw new Error('Bölüm kaydedilemedi.');
     return response.data.updateChapter;
   }, [saveChapterContent]);
-  const { manager, chapters, selectedChapter, content, status: saveStatus, hasUnsaved } = useChapterAutosave({ bookId, save: persistChapter });
+  const { manager, chapters, selectedChapter, content, status: saveStatus, error: saveError, hasUnsaved } = useChapterAutosave({ bookId, save: persistChapter });
 
   // --- STATE ---
   const [book, setBook] = useState(null);
@@ -318,7 +319,7 @@ const BookDashboard = () => {
     try { await manager.flush(); showNotification('Kaydedildi!', 'success'); }
     catch { showNotification('Değişiklikler kaydedilemedi. Yeniden deneyin.', 'error'); }
   };
-  const saveMessages = { saved: 'Kaydedildi', saving: 'Kaydediliyor…', pending: 'Otomatik kayıt bekleniyor…', error: 'Kaydedilemedi — Kaydet ile tekrar deneyin.' };
+  const saveMessages = { saved: 'Kaydedildi', saving: 'Kaydediliyor…', pending: 'Otomatik kayıt bekleniyor…', error: saveError?.graphQLErrors?.some(item => item.extensions?.code === 'CONTENT_BLOCKED') ? saveError.message : 'Kaydedilemedi — Kaydet ile tekrar deneyin.' };
 
   const hasContent = chapters.some(chapter => hasChapterContent(chapter.content));
   const isDraft = (book?.digitalStatus || (book?.status === 'DRAFT' ? 'DRAFT' : 'PUBLISHED')) === 'DRAFT';
@@ -393,6 +394,7 @@ const BookDashboard = () => {
         {/* Aksiyon Butonları */}
         <div className="sidebar-actions">
            {campaignLocked ? <p className="dashboard-lock-note"><Lock fontSize="small" aria-hidden="true" /> Destek kampanyası sürerken sınıflandırma ve kapak değiştirilemez.</p> : <>
+           {book.kind !== 'PRINTED' && <WarningSuggestions bookId={book.id} revision={`${book.updatedAt || ''}:${(book.contentWarnings || []).map(item => item.id).join()}`} />}
            <ClassificationEditor key={book.id} book={book} />
            {book.kind !== 'PRINTED' && <details className="dashboard-cover-edit">
              <summary>Kapağı değiştir</summary>

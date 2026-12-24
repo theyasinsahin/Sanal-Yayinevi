@@ -12,20 +12,21 @@ export const CREATE_QUOTE_MUTATION = gql`
     $location: QuoteLocationInput
     $isSpoiler: Boolean
     $visibility: QuoteVisibility = PUBLIC
+    $maskPersonalInfo: Boolean
   ) {
     createQuote(
       text: $text note: $note bookId: $bookId chapterId: $chapterId
-      chapterTitle: $chapterTitle chapterIndex: $chapterIndex location: $location isSpoiler: $isSpoiler visibility: $visibility
+      chapterTitle: $chapterTitle chapterIndex: $chapterIndex location: $location isSpoiler: $isSpoiler visibility: $visibility maskPersonalInfo: $maskPersonalInfo
     ) {
-      id text note visibility chapterTitle createdAt isSpoiler
+      id text note visibility chapterTitle createdAt isSpoiler underReview
     }
   }
 `;
 
 export const REPOST_QUOTE_MUTATION = gql`
-  mutation RepostQuote($originalQuoteId: ID!, $repostComment: String, $isSpoiler: Boolean) {
-    repostQuote(originalQuoteId: $originalQuoteId, repostComment: $repostComment, isSpoiler: $isSpoiler) {
-      id text repostComment isRepost createdAt isSpoiler
+  mutation RepostQuote($originalQuoteId: ID!, $repostComment: String, $isSpoiler: Boolean, $maskPersonalInfo: Boolean) {
+    repostQuote(originalQuoteId: $originalQuoteId, repostComment: $repostComment, isSpoiler: $isSpoiler, maskPersonalInfo: $maskPersonalInfo) {
+      id text repostComment isRepost createdAt isSpoiler underReview
       originalQuote {
         id text
         user { id username profilePicture }
@@ -49,9 +50,9 @@ export const TOGGLE_QUOTE_LIKE_MUTATION = gql`
 `;
 
 export const ADD_QUOTE_COMMENT_MUTATION = gql`
-  mutation AddQuoteComment($quoteId: ID!, $content: String!) {
-    addQuoteComment(quoteId: $quoteId, content: $content) {
-      id content createdAt
+  mutation AddQuoteComment($quoteId: ID!, $content: String!, $maskPersonalInfo: Boolean) {
+    addQuoteComment(quoteId: $quoteId, content: $content, maskPersonalInfo: $maskPersonalInfo) {
+      id content createdAt underReview
       user { id username profilePicture }
     }
   }

@@ -37,8 +37,8 @@ export const DELETE_BOOK_MUTATION = gql`
 `;
 
 export const CREATE_BOOK_MUTATION = gql`
-    mutation CreateBook($title:String!, $classification:ClassificationInput!, $description:String!, $imageUrl:String!){
-        createBook(title:$title, classification:$classification, description:$description, imageUrl:$imageUrl){
+    mutation CreateBook($title:String!, $classification:ClassificationInput!, $description:String!, $imageUrl:String!, $maskPersonalInfo:Boolean){
+        createBook(title:$title, classification:$classification, description:$description, imageUrl:$imageUrl, maskPersonalInfo:$maskPersonalInfo){
           publicPath
             id,
             title,

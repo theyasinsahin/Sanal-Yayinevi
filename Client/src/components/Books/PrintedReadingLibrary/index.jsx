@@ -4,6 +4,8 @@ import { Link } from 'react-router-dom';
 import { useMutation, useQuery } from '@apollo/client';
 import { useAuth } from '../../../context/AuthContext';
 import { Button } from '../../UI/Button';
+import ReportButton from '../../Moderation/ReportButton';
+import ReviewBadge from '../../Moderation/ReviewBadge';
 import { bookPath } from '../../../utils/publicPaths';
 import { GET_PRINTED_READINGS, REMOVE_PRINTED_READING } from '../../../graphql/printedReadings';
 
@@ -43,6 +45,8 @@ export default function PrintedReadingLibrary({ userId }) {
         </div>
         <p className="printed-reading-stars"><StarDisplay value={item.rating} /> · {formatRating(item.rating)} / 5</p>
         <p className="printed-reading-review">{item.review || 'Bu kitap için henüz yorum yazılmamış.'}</p>
+        <ReviewBadge item={item} own={own} />
+        {item.review && <ReportButton type="PRINTED_READING" id={item.id} ownerId={userId} />}
         <small>Okundu olarak eklendi: {new Date(item.readAt).toLocaleDateString('tr-TR')}</small>
         {own && <div className="printed-reading-actions"><Link to={bookPath(item.book)} className="ui-text-link">Değerlendirmeyi düzenle</Link><Button variant="ghost" onClick={() => discard(item.book.id)} disabled={Boolean(removingId)}>Kitaplığımdan kaldır</Button></div>}
       </article>)}</div>

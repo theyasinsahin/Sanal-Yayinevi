@@ -16,6 +16,8 @@ jest.unstable_mockModule('../src/models/verification.js', () => ({ default: { fi
 jest.unstable_mockModule('../src/services/betikAccountService.js', () => ({ sendPendingWelcome: jest.fn() }));
 jest.unstable_mockModule('../src/services/bookService.js', () => ({}));
 jest.unstable_mockModule('../src/services/sessionService.js', () => ({}));
+jest.unstable_mockModule('../src/services/moderationService.js', () => ({ eraseModerationRecords: jest.fn() }));
+jest.unstable_mockModule('../src/services/moderation/cases.js', () => ({ moderate: jest.fn() }));
 jest.unstable_mockModule('../src/services/recommendationService.js', () => ({ saveUserPreference: jest.fn() }));
 jest.unstable_mockModule('bcryptjs', () => ({ default: { compare: jest.fn().mockResolvedValue(true), hash: jest.fn(code => Promise.resolve(`synthetic-bcrypt-hash:${code}`)) } }));
 const { sendRegistrationCode, forgotPassword, changeEmail } = await import('../src/services/userService.js');

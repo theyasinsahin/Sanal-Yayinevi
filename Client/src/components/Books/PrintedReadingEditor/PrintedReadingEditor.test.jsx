@@ -7,7 +7,7 @@ import { useAuth } from '../../../context/AuthContext';
 import { MY_PRINTED_READING, SAVE_PRINTED_READING, REMOVE_PRINTED_READING } from '../../../graphql/printedReadings';
 
 jest.mock('../../../context/AuthContext', () => ({ useAuth: jest.fn() }));
-const record = { __typename: 'PrintedBookReading', id: 'reading', userId: 'reader', rating: 4, review: 'Düşündürücü bir kitap.', readAt: '2026-10-27T09:00:00Z', updatedAt: '2026-10-27T09:00:00Z' };
+const record = { __typename: 'PrintedBookReading', id: 'reading', userId: 'reader', rating: 4, underReview: false, review: 'Düşündürücü bir kitap.', readAt: '2026-10-27T09:00:00Z', updatedAt: '2026-10-27T09:00:00Z' };
 const mine = value => ({ request: { query: MY_PRINTED_READING, variables: { bookId: 'book' } }, result: { data: { myPrintedBookReading: value } } });
 const show = mocks => render(<MockedProvider mocks={mocks}><MemoryRouter><PrintedReadingEditor bookId="book" /></MemoryRouter></MockedProvider>);
 beforeEach(() => useAuth.mockReturnValue({ user: { id: 'reader' }, ensureSession: () => ({ id: 'reader' }) }));

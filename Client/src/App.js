@@ -14,6 +14,7 @@ import { GraphQLWsLink } from "@apollo/client/link/subscriptions";
 import { createClient } from "graphql-ws";                         
 import { getMainDefinition } from "@apollo/client/utilities";      
 import { createAuthLink } from './utils/authLink';
+import { createPersonalInfoLink } from './utils/personalInfoLink';
 import { createBrowserRouter, RouterProvider, Navigate, Outlet } from "react-router-dom";
 
 import { AuthProvider, useAuth } from './context/AuthContext';
@@ -25,6 +26,7 @@ import ScrollToTop from './components/ScrollToTop';
 import InstallPrompt from './components/InstallPrompt';
 import PersonalFoxes from './components/PersonalFoxes';
 import RegistrationPrompt from './components/Registration/RegistrationPrompt';
+import PersonalInfoPrompt from './components/Moderation/PersonalInfoPrompt';
 import { sessionToken } from './utils/authSession';
 
 import LandingPage from "./pages/Landing";
@@ -78,6 +80,8 @@ const AdminBooks = lazy(() => import('./pages/Admin/Books'));
 const AdminPrintedBooks = lazy(() => import('./pages/Admin/PrintedBooks'));
 const AdminTransactions = lazy(() => import('./pages/Admin/Transactions'));
 const AdminData = lazy(() => import('./pages/Admin/Data'));
+const AdminModeration = lazy(() => import('./pages/Admin/Moderation'));
+const ModerationDecisions = lazy(() => import('./pages/ModerationDecisions'));
 const AdminSessionAccess = lazy(() => import('./pages/Admin/SessionAccess'));
 
 // --- APOLLO SETUP ---
@@ -114,7 +118,7 @@ const splitLink = split(
 );
 
 const client = new ApolloClient({
-  link: createAuthLink().concat(splitLink),
+  link: createAuthLink().concat(createPersonalInfoLink()).concat(splitLink),
   cache: new InMemoryCache({ typePolicies: { AdminRecord: { keyFields: false } } }),
 });
 
@@ -147,6 +151,7 @@ const ProtectedRoute = ({ children }) => {
 const RootLayout = () => (
   <>
     <RegistrationPrompt />
+    <PersonalInfoPrompt />
     <ScrollToTop />
     <ScoreUpdates reconnect={reconnectSubscriptions} />
     <PageBoundary><Outlet /></PageBoundary>
@@ -185,6 +190,7 @@ const router = createBrowserRouter([
         element: <ProtectedRoute><BookDashboard /></ProtectedRoute>
       },
       { path: '/print/:bookId', element: <ProtectedRoute><PrintApplicationPage /></ProtectedRoute> },
+      { path: '/denetim-kararlari', element: <ProtectedRoute><ModerationDecisions /></ProtectedRoute> },
       { path: '/funding-history', element: <ProtectedRoute><FundingHistoryPage /></ProtectedRoute> },
       { path: '/publisher', element: <PublisherRoute><PublisherPortal /></PublisherRoute> },
       { path: "/profile",
@@ -236,6 +242,7 @@ const router = createBrowserRouter([
       },
       { path: '/admin/printed-books', element: <AdminRoute><AdminPrintedBooks /></AdminRoute> },
       { path: '/admin/print-funding', element: <AdminRoute><AdminPrintFundingPage /></AdminRoute> },
+      { path: '/admin/moderation', element: <AdminRoute><AdminModeration /></AdminRoute> },
       { path: '/admin/session-access', element: <AdminRoute><AdminSessionAccess /></AdminRoute> },
       { path: "/admin/transactions",
         element: <AdminRoute><AdminTransactions /></AdminRoute>

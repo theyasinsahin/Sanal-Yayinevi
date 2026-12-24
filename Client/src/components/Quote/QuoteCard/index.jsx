@@ -23,6 +23,8 @@ import { GET_QUOTE_COMMENTS } from '../../../graphql/queries/quote';
 import { useAuth } from '../../../context/AuthContext';
 import './QuoteCard.css';
 
+import ReportButton from '../../Moderation/ReportButton';
+import ReviewBadge from '../../Moderation/ReviewBadge';
 import ShareModal from '../../Messaging/ShareModal';
 import SocialShareDialog from '../../Sharing/SocialShareDialog';
 import { IosShare } from '@mui/icons-material';
@@ -77,6 +79,7 @@ const QuoteCard = ({ quote, showBookSource = true }) => {
   const [spoilerRevealed, setSpoilerRevealed] = useState(false);
 
   // Mevcut repost state'lerinin yanına ekle
+  const [failure, setFailure] = useState('');
   const [optimisticRepostCount, setOptimisticRepostCount] = useState(null);
   const repostCount = optimisticRepostCount !== null 
     ? optimisticRepostCount 
@@ -132,6 +135,8 @@ const QuoteCard = ({ quote, showBookSource = true }) => {
       }
     } else {
       // --- Repost ---
+      const comment = repostComment;
+      setFailure('');
       setOptimisticRepostCount((quote.repostedBy?.length || 0) + 1);
       setRepostDone(true);
       setShowRepostInput(false);
@@ -147,7 +152,10 @@ const QuoteCard = ({ quote, showBookSource = true }) => {
       } catch (err) {
         setOptimisticRepostCount(null);
         setRepostDone(false);
-        console.error(err.message);
+        // Give the text back, so that a refused note can be corrected.
+        setRepostComment(comment);
+        setShowRepostInput(true);
+        setFailure(err.message);
       }
     }
   };
@@ -155,13 +163,14 @@ const QuoteCard = ({ quote, showBookSource = true }) => {
   const handleAddComment = async () => {
     if (!user) return requestRegistration({ action: 'quote-comment', quoteId: quote.id, draft: commentText, returnTo: `/quotes/${quote.id}` });
     if (!commentText.trim() || !user) return;
+    setFailure('');
     try {
       await addComment({ variables: { quoteId: quote.id, content: commentText.trim() } });
       setCommentText('');
       setCommentDelta(delta => delta + 1);
       refetchComments();
     } catch (err) {
-      console.error(err);
+      setFailure(err.message);
     }
   };
 
@@ -199,6 +208,8 @@ const QuoteCard = ({ quote, showBookSource = true }) => {
   return (
     <div className="quote-card">
       {isPrivate && <span className="quote-private-badge">Özel · Sadece ben</span>}
+
+      <ReviewBadge item={quote} own={user?.id === quote.user?.id} />
 
       {/* Repost header — bu kişi repostladı */}
       {quote.isRepost && (
@@ -325,9 +336,12 @@ const QuoteCard = ({ quote, showBookSource = true }) => {
             >
               <IosShare fontSize="small" />
             </button>
+            <ReportButton type="QUOTE" id={quote.id} ownerId={quote.user?.id} iconOnly label="Alıntıyı şikayet et" />
           </>}
         </div>
       </div>
+
+      {failure && <p className="ui-notice ui-notice--error" role="alert">{failure}</p>}
 
       {/* Repost input */}
       {!isPrivate && showRepostInput && !repostDone && (
@@ -407,8 +421,10 @@ const QuoteCard = ({ quote, showBookSource = true }) => {
                       <Delete fontSize="inherit" />
                     </button>
                   )}
+                  <ReportButton type="QUOTE_COMMENT" id={comment.id} ownerId={comment.user?.id} iconOnly label="Yorumu şikayet et" />
                 </div>
                 <CommentContent comment={comment} />
+                <ReviewBadge item={comment} own={user?.id === comment.user?.id} />
               </div>
             ))
           )}

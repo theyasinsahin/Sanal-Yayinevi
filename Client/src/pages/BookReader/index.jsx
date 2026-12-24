@@ -32,6 +32,7 @@ import ParagraphRenderer from '../../components/ParagraphComment/ParagraphRender
 import './BookReader.css';
 
 import QuotePopup from '../../components/Quote/QuotePopup';
+import ReportButton from '../../components/Moderation/ReportButton';
 import SocialShareButton from '../../components/Sharing/SocialShareButton';
 import { useAuth } from '../../context/AuthContext';
 
@@ -440,6 +441,7 @@ const BookReaderContent = ({ resolvedId, resolvedChapterId } = {}) => {
             <div className="chapter-header">
               <h2>{currentChapter.title}</h2>
               {!currentChapter.isHidden && <SocialShareButton type="CHAPTER" id={currentChapter.id} label="Bölümü paylaş" />}
+              {!currentChapter.isHidden && <ReportButton type="CHAPTER" id={currentChapter.id} ownerId={book?.author?.id || book?.authorId} label="Bölümü şikayet et" />}
               {bookmarkChapterIndex >= 0 && <button type="button" className="reader-bookmark-jump" onClick={goToBookmark}>
                 <Bookmark fontSize="small" aria-hidden="true" />
                 Ayraca git{bookmarkChapterIndex !== currentChapterIndex ? ` · Bölüm ${bookmarkChapterIndex + 1}` : ''}
