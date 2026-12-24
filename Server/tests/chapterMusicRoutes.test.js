@@ -77,7 +77,7 @@ test('successful upload uses raw bytes, persists only server metadata and cleans
   expect(response.status).toBe(200);
   expect(await response.json()).toEqual({ music });
   expect(uploadMusic).toHaveBeenCalledWith(Buffer.from('mp3'), 'Şarkı', {});
-  expect(chapterUpdate).toHaveBeenCalledWith({ _id: chapter._id, isDeleted: false, musicVersion: 0 }, { $set: { music }, $inc: { musicVersion: 1 } }, { new: true, runValidators: true });
+  expect(chapterUpdate).toHaveBeenCalledWith({ _id: chapter._id, isDeleted: false, musicVersion: 0 }, { $set: { music }, $inc: { musicVersion: 1 } }, { returnDocument: 'after', runValidators: true });
   expect(cleanupMusic).toHaveBeenCalledWith('old', {});
 });
 test('stale concurrent upload returns conflict and cleans only the unassociated new asset', async () => {

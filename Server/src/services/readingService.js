@@ -26,7 +26,7 @@ export async function startReadingSession(user, bookId, chapterId) {
   // multiplying reading time. Remainders live on UserScore, across sessions.
   await ReadingSession.findOneAndUpdate({ userId: user._id }, { $set: {
     token, bookId, lastHeartbeatAt: now, expiresAt: new Date(now.getTime() + 120000), clockBudgetMs: 0, sequence: 0,
-  } }, { upsert: true, new: true }).exec();
+  } }, { upsert: true, returnDocument: 'after' }).exec();
   return { sessionId: token };
 }
 
@@ -49,7 +49,7 @@ export async function reportReadingTime(user, { sessionId, sequence, seconds, ch
     state.expiresAt = new Date(now + 120000);
     state.sequence = sequence;
     await state.save({ session });
-    let score = await UserScore.findOneAndUpdate({ userId: user._id }, { $inc: { readingRemainderSeconds: seconds } }, { upsert: true, new: true, session }).exec();
+    let score = await UserScore.findOneAndUpdate({ userId: user._id }, { $inc: { readingRemainderSeconds: seconds } }, { upsert: true, returnDocument: 'after', session }).exec();
     const minutes = Math.floor(score.readingRemainderSeconds / 60);
     if (minutes) {
       await UserScore.updateOne({ _id: score._id }, { $inc: { readingRemainderSeconds: -minutes * 60 } }, { session }).exec();

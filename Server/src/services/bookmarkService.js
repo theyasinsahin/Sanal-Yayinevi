@@ -20,7 +20,7 @@ export const setBookmark = async (userId, data) => {
   return await Bookmark.findOneAndUpdate(
     { userId, bookId: data.bookId },
     { ...data, chapterIndex, chapterTitle: chapters[chapterIndex].title, userId },
-    { upsert: true, new: true }
+    { upsert: true, returnDocument: 'after' }
   );
 };
 

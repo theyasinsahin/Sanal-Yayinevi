@@ -106,7 +106,7 @@ export const incrementViews = async (bookId) => {
   return await Book.findOneAndUpdate(
     { ...visiblePrintedFilter, _id: bookId, isDeleted: false },
     { $inc: { 'stats.views': 1 } },
-    { new: true }
+    { returnDocument: 'after' }
   );
 };
 

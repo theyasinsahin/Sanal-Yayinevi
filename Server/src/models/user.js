@@ -106,9 +106,8 @@ User.index({ usernameKey: 1 }, { unique: true, partialFilterExpression: { userna
 
 // Only new or changed names get a key here, so saving an unrelated field of a legacy account whose
 // key would collide with another legacy account never fails.
-User.pre('validate', function setUsernameKey(next) {
+User.pre('validate', function setUsernameKey() {
   if (this.isNew || this.isModified('username')) this.usernameKey = usernameKey(this.username);
-  next();
 });
 User.index({ 'sessionCreationAccess.status': 1, 'sessionCreationAccess.requestedAt': -1, _id: -1 });
 

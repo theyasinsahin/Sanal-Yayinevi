@@ -54,7 +54,7 @@ export const iyzicoProvider = {
   async initialize({ reference, amountMinor, currency }) {
     assertIyzicoSandbox();
     let record;
-    try { record = await IyzicoCheckout.findOneAndUpdate({ merchantReference: reference }, { $setOnInsert: { merchantReference: reference, amountMinor, currency } }, { upsert: true, new: true }); }
+    try { record = await IyzicoCheckout.findOneAndUpdate({ merchantReference: reference }, { $setOnInsert: { merchantReference: reference, amountMinor, currency } }, { upsert: true, returnDocument: 'after' }); }
     catch (error) { if (error.code !== 11000) throw error; record = await IyzicoCheckout.findOne({ merchantReference: reference }); }
     if (record.amountMinor !== amountMinor || record.currency !== currency) throw fail('Ödeme tutarı uyuşmuyor.', 'PAYMENT_MISMATCH');
     if (record.token) return snapshot(record);
@@ -81,7 +81,7 @@ export const iyzicoProvider = {
       if (result.status !== 'success') throw fail('iyzico ödeme sayfası hazırlanamadı. Yapılandırmayı kontrol edip aynı işlemi yeniden deneyin.', 'PROVIDER_UNAVAILABLE');
       verifyIyzicoSignature(result, ['conversationId', 'token']);
       if (result.conversationId !== reference || !result.token || !validCheckoutUrl(result.paymentPageUrl)) throw fail('iyzico ödeme sayfası doğrulanamadı.', 'PAYMENT_MISMATCH');
-      record = await IyzicoCheckout.findByIdAndUpdate(record._id, { $set: { token: result.token, checkoutUrl: result.paymentPageUrl }, $unset: { leaseUntil: 1 } }, { new: true });
+      record = await IyzicoCheckout.findByIdAndUpdate(record._id, { $set: { token: result.token, checkoutUrl: result.paymentPageUrl }, $unset: { leaseUntil: 1 } }, { returnDocument: 'after' });
       return snapshot(record);
     } catch (error) { await IyzicoCheckout.updateOne({ _id: record._id, token: { $exists: false } }, { $unset: { leaseUntil: 1 } }); throw error; }
   },

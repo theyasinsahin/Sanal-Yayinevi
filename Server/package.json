@@ -62,7 +62,7 @@
     "graphql-ws": "^6.0.8",
     "iyzipay": "^2.0.64",
     "jsonwebtoken": "^9.0.2",
-    "mongoose": "^8.6.3",
+    "mongoose": "^9.13.6",
     "nodemailer": "^10.3.1",
     "sanitize-html": "^2.18.1",
     "ws": "^8.20.0"

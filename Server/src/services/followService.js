@@ -57,7 +57,7 @@ export async function cancelFollowRequest(requesterId, recipientId) {
     const { requester } = await pair(requesterId, recipientId, session);
     const request = await FollowRequest.findOneAndUpdate(
       { requesterId, recipientId, status: 'PENDING' },
-      { status: 'CANCELLED', resolvedAt: new Date() }, { new: true, session },
+      { status: 'CANCELLED', resolvedAt: new Date() }, { returnDocument: 'after', session },
     );
     if (request) await resolveNotification(request, session);
     return result('Takip isteği geri çekildi.', requester.following.some(id => String(id) === String(recipientId)) ? 'FOLLOWING' : 'NOT_FOLLOWING', request);

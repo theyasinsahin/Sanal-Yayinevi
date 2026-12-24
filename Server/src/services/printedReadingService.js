@@ -37,11 +37,11 @@ export async function savePrintedReading(context, { bookId, rating, review = '' 
   const update = { $set: { rating, review: review.trim(), isDeleted: false, deletedAt: null },
     $setOnInsert: { readAt: new Date() } };
   try {
-    return await PrintedBookReading.findOneAndUpdate(filter, update, { upsert: true, new: true, runValidators: true }).exec();
+    return await PrintedBookReading.findOneAndUpdate(filter, update, { upsert: true, returnDocument: 'after', runValidators: true }).exec();
   } catch (error) {
     if (error.code !== 11000) throw error;
     // A simultaneous first save may win the unique index race. Update that row.
-    const saved = await PrintedBookReading.findOneAndUpdate(filter, update, { new: true, runValidators: true }).exec();
+    const saved = await PrintedBookReading.findOneAndUpdate(filter, update, { returnDocument: 'after', runValidators: true }).exec();
     if (!saved) throw fail('Bu değerlendirme yönetim tarafından kaldırıldı.', 'FORBIDDEN');
     return saved;
   }

@@ -59,7 +59,7 @@ async function persistMusic(req, music) {
   const filter = { _id: previous._id, isDeleted: false, musicVersion: previous.musicVersion ?? null };
   const updated = await Chapter.findOneAndUpdate(filter, {
     ...(music ? { $set: { music } } : { $unset: { music: 1 } }), $inc: { musicVersion: 1 },
-  }, { new: true, runValidators: true }).lean();
+  }, { returnDocument: 'after', runValidators: true }).lean();
   if (!updated) throw musicError(409, 'MUSIC_CONFLICT', 'Bölüm müziği değişti. Yenileyip tekrar deneyin.');
 }
 
