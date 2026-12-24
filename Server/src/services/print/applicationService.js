@@ -1,4 +1,5 @@
 import { screenBookChapters } from '../moderation/cases.js';
+import { requestScan } from '../moderation/scans.js';
 import Book from '../../models/book.js';
 import ClassificationTerm from '../../models/classificationTerm.js';
 import Chapter from '../../models/chapter.js';
@@ -44,6 +45,7 @@ export async function updateDigitalStatus(context, { bookId, status, fundingTarg
   });
   await chapters?.record();
   if (firstPublication) {
+    await requestScan('BOOK', updated._id, updated.authorId);
     const author = await User.findById(updated.authorId).select('username fullName').lean();
     notifyAuthorSubscribers(updated.authorId, 'newBook', { subjectId: updated.id, bookId: updated.id, title: `${author?.fullName || author?.username || 'Bir yazar'} yeni bir kitap yayınladı`,
       message: `"${updated.title}" artık okunabilir.`, meta: { bookTitle: updated.title } })

@@ -23,6 +23,10 @@ type ModerationAppeal {
   sameReviewer: Boolean
 }
 
+type ModerationFinding { category: String!, severity: String!, confidence: Float!, spans: [String!]! }
+"The classifier's opinion. It never decides on its own to remove anything."
+type ModerationAssessment { rationale: String!, findings: [ModerationFinding!]! }
+
 type ModerationCase {
   id: ID!
   targetType: ModerationTarget!
@@ -44,6 +48,7 @@ type ModerationCase {
   reports: [ModerationReport!]!
   "At most 2000 characters; empty once the retention period has passed."
   snapshot: String!
+  assessment: ModerationAssessment
   appeal: ModerationAppeal
   createdAt: DateTime!
 }
@@ -64,15 +69,27 @@ type MyModerationCase {
   createdAt: DateTime!
 }
 
+type ChapterWarningSource {
+  "Not `id`: one chapter can appear under several warnings, and client caches would merge their reasons."
+  chapterId: ID!
+  title: String!
+  "Missing when the suggestion comes from the word list."
+  reason: String
+}
+"A content warning that published chapters seem to call for. Only the author and administrators can ask for it."
+type ChapterWarningSuggestion { warning: ClassificationTerm!, chapters: [ChapterWarningSource!]! }
+
 type ModerationPage { items: [ModerationCase!]!, total: Int!, page: Int!, totalPages: Int!, openCount: Int!, appealedCount: Int! }
 type MyModerationPage { items: [MyModerationCase!]!, total: Int!, page: Int!, totalPages: Int! }
 
 extend type Query {
+  chapterWarningSuggestions(bookId: ID!): [ChapterWarningSuggestion!]!
   moderationQueue(view: ModerationView = OPEN, page: Int = 1, limit: Int = 20): ModerationPage!
   myModerationCases(page: Int = 1, limit: Int = 20): MyModerationPage!
 }
 
 extend type Mutation {
+  respondChapterWarningSuggestion(bookId: ID!, warningId: ID!, accept: Boolean!): Book!
   reportContent(targetType: ModerationTarget!, targetId: ID!, reason: ReportReason!, note: String = ""): ReportResult!
   appealModeration(id: ID!, text: String!): MyModerationCase!
   resolveModerationCase(id: ID!, action: ModerationAction!, note: String = ""): ModerationCase!

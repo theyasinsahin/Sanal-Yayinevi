@@ -16,6 +16,13 @@ export const settings = Object.freeze({
   get insightsMinReaders() { return Math.ceil(positive('READER_INSIGHTS_MIN_READERS', 5)); },
   // This many different people reporting one short text hides it until an administrator decides.
   get reportsToHold() { return Math.ceil(positive('MODERATION_REPORTS_TO_HOLD', 3)); },
+  // Short texts wait this long for others, because one request can check many of them.
+  get textScanWaitSeconds() { return positive('MODERATION_TEXT_SCAN_WAIT_SECONDS', 120); },
+  // A chapter is checked once its text has not changed for this long.
+  get chapterScanWaitMinutes() { return positive('MODERATION_CHAPTER_SCAN_WAIT_MINUTES', 10); },
+  // How sure the classifier must be (0 to 1) before a serious finding hides a short text, and before any finding reaches an administrator.
+  get holdConfidence() { return positive('MODERATION_HOLD_CONFIDENCE', 0.7); },
+  get reviewConfidence() { return positive('MODERATION_REVIEW_CONFIDENCE', 0.4); },
   get appealDays() { return positive('MODERATION_APPEAL_DAYS', 14); },
   // Copies of moderated text are erased after this long; the decision history itself stays.
   get evidenceDays() { return positive('MODERATION_EVIDENCE_DAYS', 180); },

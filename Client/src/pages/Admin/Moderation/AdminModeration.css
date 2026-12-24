@@ -21,3 +21,8 @@
 .moderation-case__appeal { margin: 1rem 0; padding: 0.8rem 1rem; border-radius: var(--radius-md); background: var(--info-soft); }
 .moderation-case__appeal h3 { margin: 0 0 0.4rem; font-size: 1rem; }
 @media (max-width: 600px) { .moderation-case { padding: 1rem; } .moderation-case__head time { width: 100%; margin-left: 0; } }
+.moderation-case__assessment { margin: 0 0 1rem; padding: 0.8rem 1rem; border: 1px solid var(--rule); border-radius: var(--radius-md); }
+.moderation-case__assessment h3 { margin: 0 0 0.4rem; font-size: 1rem; }
+.moderation-case__assessment p { margin: 0 0 0.4rem; }
+.moderation-case__assessment ul { margin: 0 0 0.4rem; padding-left: 1.2rem; }
+.moderation-case__assessment small { color: var(--ink-muted); }

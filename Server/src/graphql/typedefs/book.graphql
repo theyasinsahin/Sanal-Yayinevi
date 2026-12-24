@@ -64,8 +64,6 @@ type Book {
   authorId: ID
   author: User
   imageUrl: String!
-  "Published chapters seem to call for these content warnings; only the author and administrators receive them."
-  contentWarningSuggestions: [ClassificationTerm!]!
   pageCount: Int!
   description: String!
   stats: BookStats

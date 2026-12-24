@@ -12,4 +12,6 @@ export const CATEGORY_LABELS = { ...REASON_LABELS, PROFANITY: 'Küfür', THREAT:
 
 export const SOURCE_LABELS = { AUTO_LEXICON: 'Sözlük filtresi', AUTO_PII: 'Kişisel veri bulucu', AUTO_LLM: 'Otomatik sınıflandırma', USER_REPORT: 'Kullanıcı şikayeti' };
 
+export const SEVERITY_LABELS = { LOW: 'düşük', MEDIUM: 'orta', HIGH: 'yüksek', CRITICAL: 'kritik' };
+
 export const RESOLUTION_LABELS = { APPROVED: 'Uygun bulundu', REMOVED: 'Kaldırıldı', RESTORED: 'Geri getirildi' };

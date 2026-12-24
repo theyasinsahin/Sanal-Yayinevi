@@ -6,6 +6,7 @@ import Chapter from '../../models/chapter.js';
 import Book from '../../models/book.js';
 import { settings } from '../../config/aiAndModeration.js';
 import { HELD } from '../../utils/moderationVisibility.js';
+import { requestScan } from './scans.js';
 import { hashOf, screenChapter, screenFields } from './screening.js';
 
 const DAY = 24 * 60 * 60 * 1000;
@@ -25,19 +26,20 @@ export async function saveEvidence(caseId, values) {
  * Opens a case for a target, or adds to the open one. Returns null when an automatic finding was already approved for
  * the very same text, so an author is not sent to review again and again.
  */
-export async function openCase({ targetType, targetId, bookId, authorId, source, categories, fields = [], decision, snapshot, contentHash = hashOf(snapshot) }) {
+export async function openCase({ targetType, targetId, bookId, authorId, source, categories, fields = [], decision, snapshot, contentHash = hashOf(snapshot), priority = 1, assessment }) {
   await ModerationCase.init();
   const target = { targetType, targetId };
-  const update = { $addToSet: { categories: { $each: categories }, fields: { $each: fields } }, $max: { priority: priorityOf(categories) },
+  priority = Math.max(priority, priorityOf(categories));
+  const update = { $addToSet: { categories: { $each: categories }, fields: { $each: fields } }, $max: { priority },
     $set: { contentHash, ...(decision === 'HOLD_FOR_REVIEW' ? { decision } : {}) } };
   const extend = () => ModerationCase.findOneAndUpdate({ ...target, state: 'OPEN' }, update, { new: true });
   let record = await extend();
   if (!record) {
     if (source !== 'USER_REPORT' && await ModerationCase.exists({ ...target, state: { $ne: 'OPEN' }, resolution: { $in: ['APPROVED', 'RESTORED'] }, contentHash })) return null;
-    try { record = await ModerationCase.create({ ...target, bookId, authorId, source, categories, fields, decision, contentHash, priority: priorityOf(categories) }); }
+    try { record = await ModerationCase.create({ ...target, bookId, authorId, source, categories, fields, decision, contentHash, priority }); }
     catch (error) { if (error.code !== 11000) throw error; record = await extend(); }
   }
-  if (record) await saveEvidence(record._id, { snapshot });
+  if (record) await saveEvidence(record._id, { snapshot, ...(assessment ? { assessment } : {}) });
   return record;
 }
 
@@ -60,7 +62,11 @@ export function moderate(targetType, fields, { maskPersonalInfo, lexiconOnly, ho
   return {
     values: result.values, held, state: { moderationState: held ? HELD : 'VISIBLE' },
     async record(record, { bookId, authorId }) {
-      if (!review) return null;
+      if (!review) {
+        // A profile is personal data, so it is never sent to the classifier.
+        if (targetType !== 'PROFILE' && Object.values(result.values).some(Boolean)) await requestScan(targetType, record._id, authorId);
+        return null;
+      }
       const names = [...new Set(result.hits.map(hit => hit.field))];
       const opened = await openCase({ targetType, targetId: record._id, bookId, authorId, source: result.source, categories: result.categories, fields: holdable ? [] : names,
         decision: 'HOLD_FOR_REVIEW', snapshot: names.map(name => result.values[name]).join('\n\n') });
@@ -74,6 +80,7 @@ export async function recordChapter(chapter, book, result) {
   if (JSON.stringify([...(chapter.warningSuggestions || [])]) !== JSON.stringify(result.warnings)) {
     await Chapter.updateOne({ _id: chapter._id }, { $set: { warningSuggestions: result.warnings } }, { timestamps: false });
   }
+  await requestScan('CHAPTER', chapter._id, chapter.authorId);
   if (result.decision !== 'HOLD_FOR_REVIEW') return null;
   // The chapter stays published: only an administrator takes fiction down.
   return openCase({ targetType: 'CHAPTER', targetId: chapter._id, bookId: book._id, authorId: chapter.authorId, source: result.source,

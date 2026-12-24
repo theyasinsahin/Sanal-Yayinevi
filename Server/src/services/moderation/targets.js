@@ -11,12 +11,14 @@ import Book from '../../models/book.js';
 import Session from '../../models/session.js';
 import User from '../../models/user.js';
 import Message from '../../models/message.js';
+import ModerationCase from '../../models/moderationCase.js';
 import Conversation from '../../models/conversation.js';
 import { canReadBook } from '../../utils/bookAccess.js';
 import { readableChapter } from '../../utils/chapterAccess.js';
 import { canViewLibrary } from '../../utils/profileAccess.js';
 import { requireQuote } from '../../utils/quoteAccess.js';
-import { heldFilter } from '../../utils/moderationVisibility.js';
+import { HELD, heldFilter } from '../../utils/moderationVisibility.js';
+import { notifyAuthor } from './cases.js';
 import { commentVisibility } from '../paragraphCommentService.js';
 import { plainSummary } from '../socialShareService.js';
 
@@ -32,6 +34,9 @@ async function readableRoom(sessionId, viewer) {
   return await SessionEntry.exists({ sessionId, userId: viewer._id }) ? room : null;
 }
 const bookIsReadable = async (id, viewer) => canReadBook(await Book.findById(id).lean(), viewer);
+
+const TEXT_HOLD = { held: { moderationState: HELD }, open: { moderationState: 'VISIBLE' } };
+const CHAPTER_HOLD = { held: { isHidden: true, heldByReview: true }, open: { isHidden: false, heldByReview: false } };
 
 /**
  * What can be reported and moderated. `resource` is the name in the admin data screen, whose audited writes carry out
@@ -52,7 +57,8 @@ export const targets = {
     place: record => ({ sessionId: String(record.sessionId) }), readable: (record, viewer) => readableRoom(record.sessionId, viewer) },
   PRINTED_READING: { model: PrintedBookReading, resource: 'PrintedBookReading', label: 'kitap değerlendirmen', holdable: true, author: record => record.userId, book: record => record.bookId, text: record => record.review,
     readable: async (record, viewer) => canViewLibrary(await User.findById(record.userId), viewer) },
-  CHAPTER: { model: Chapter, resource: 'Chapter', label: 'bölümün', author: record => record.authorId, book: record => record.bookId, text: record => `${record.title}\n\n${plainSummary(record.content, 1500)}`,
+  // Only the classifier's most serious finding hides a chapter; reports never do.
+  CHAPTER: { model: Chapter, resource: 'Chapter', label: 'bölümün', hold: CHAPTER_HOLD, author: record => record.authorId, book: record => record.bookId, text: record => `${record.title}\n\n${plainSummary(record.content, 1500)}`,
     readable: (record, viewer) => readableChapter(record._id, viewer) },
   BOOK: { model: Book, resource: 'Book', label: 'kitabın', author: record => record.authorId || record.submittedBy, book: record => record._id, text: record => `${record.title}\n\n${record.description || ''}`,
     readable: (record, viewer) => canReadBook(record, viewer) },
@@ -66,6 +72,24 @@ export const targets = {
   MESSAGE: { model: Message, resource: 'Message', label: 'mesajın', author: record => record.senderId, text: record => record.content,
     readable: (record, viewer) => Conversation.exists({ _id: record.conversationId, participants: viewer._id }) },
 };
+
+const holdOf = target => (target.holdable ? TEXT_HOLD : target.hold);
+export const isHeld = (target, record) => (target.hold ? record.heldByReview === true : record.moderationState === HELD);
+
+/** Hides the target of an open case until an administrator decides, and tells its author once. */
+export async function holdTarget(target, record, cause) {
+  const { held } = holdOf(target);
+  const { modifiedCount } = await target.model.updateOne({ _id: record.targetId, isDeleted: { $ne: true }, $nor: [held] }, { $set: held }, { timestamps: false });
+  if (!modifiedCount) return false;
+  await ModerationCase.updateOne({ _id: record._id }, { $set: { decision: 'HOLD_FOR_REVIEW' } });
+  await notifyAuthor(record, 'İçeriğin incelemede', `Bir ${target.label} ${cause} incelemeye alındı. Sonuçlanana kadar yalnız sen görürsün.`);
+  return true;
+}
+/** Shows a held target again. Returns whether it was held. */
+export async function releaseTarget(target, targetId, session = null) {
+  const hold = holdOf(target);
+  return Boolean(hold && (await target.model.updateOne({ _id: targetId, ...hold.held }, { $set: hold.open }, { session, timestamps: false })).modifiedCount);
+}
 
 export async function findTarget(targetType, targetId, viewer) {
   const target = targets[targetType];

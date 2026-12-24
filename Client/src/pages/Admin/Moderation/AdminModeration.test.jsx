@@ -10,7 +10,7 @@ jest.mock('../../../components/Admin/AdminLayout', () => ({ __esModule: true, de
 const person = { __typename: 'ModerationPerson', id: 'u1', username: 'yazar', fullName: 'Yazar Kişi' };
 const item = (changes = {}) => ({ __typename: 'ModerationCase', id: 'k1', targetType: 'COMMENT', targetId: 'c1', targetState: 'HELD', place: {}, book: { __typename: 'ModerationBook', id: 'b1', title: 'Kitap' },
   author: person, source: 'USER_REPORT', categories: ['HATE'], priority: 2, state: 'OPEN', resolution: null, resolutionNote: null, resolvedAt: null, reportCount: 1, snapshot: 'İncelenen metin',
-  createdAt: '2026-12-24T09:00:00.000Z', reviewer: null, reports: [{ __typename: 'ModerationReport', reason: 'HATE', note: 'Kırıcı', reporter: 'okur', createdAt: '2026-12-24T09:00:00.000Z' }], appeal: null, ...changes });
+  createdAt: '2026-12-24T09:00:00.000Z', reviewer: null, reports: [{ __typename: 'ModerationReport', reason: 'HATE', note: 'Kırıcı', reporter: 'okur', createdAt: '2026-12-24T09:00:00.000Z' }], appeal: null, assessment: null, ...changes });
 const queue = (view, items, counts = {}) => ({ request: { query: MODERATION_QUEUE, variables: { view, page: 1 } },
   result: { data: { moderationQueue: { __typename: 'ModerationPage', total: items.length, page: 1, totalPages: 1, openCount: 0, appealedCount: 0, items, ...counts } } } });
 const show = mocks => render(<MockedProvider mocks={mocks}><MemoryRouter><AdminModeration /></MemoryRouter></MockedProvider>);
@@ -58,4 +58,12 @@ test('an appeal is answered with a note, and a refusal by the server stays on th
   fireEvent.change(screen.getByLabelText('Kullanıcıya not'), { target: { value: 'Karar değişmedi.' } });
   fireEvent.click(screen.getByRole('button', { name: 'İtirazı reddet' }));
   await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('Başka bir yönetici'));
+});
+
+test('explains why the classifier flagged a text', async () => {
+  show([queue('OPEN', [item({ source: 'AUTO_LLM', reportCount: 0, reports: [], assessment: { __typename: 'ModerationAssessment', rationale: 'Bir grubu hedef alıyor.',
+    findings: [{ __typename: 'ModerationFinding', category: 'HATE', severity: 'HIGH', confidence: 0.9, spans: ['hedef sözler'] }] } })])]);
+  const box = await screen.findByRole('region', { name: 'Otomatik değerlendirme' });
+  expect(box).toHaveTextContent('Bir grubu hedef alıyor.');
+  expect(box).toHaveTextContent('Nefret söylemi: yüksek, %90 emin (“hedef sözler”)');
 });

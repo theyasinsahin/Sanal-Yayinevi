@@ -18,8 +18,9 @@ const handlers = new Map();
 /**
  * `run(job, ask)` does the work of one job type and saves its own result. `ask({ prompt, data })` sends one request.
  * It must be safe to run again: after a restart it starts over, and finished requests answer from memory.
+ * `collect()`, if given, runs before every round and queues work that has become due.
  */
-export function defineAiJob(type, { feature, run }) { handlers.set(type, { feature, run }); }
+export function defineAiJob(type, { feature, run, collect }) { handlers.set(type, { feature, run, collect }); }
 
 /** Queues work for content once. Returns the job, new or earlier, or null while the feature is off. */
 export async function enqueueAiJob({ type, targetType, targetId, inputHash, runAfter = new Date() }) {
@@ -65,6 +66,11 @@ async function runJob(job) {
 
 /** Runs what is due, one job after the other. */
 export async function runDueAiJobs() {
+  for (const [type, { feature, collect }] of handlers) {
+    if (!collect || !aiFeatureEnabled(feature)) continue;
+    // One feature that cannot queue its work must not stop the others.
+    try { await collect(); } catch (error) { console.error('AI jobs could not be queued:', type, error.name); }
+  }
   let done = 0;
   while (done < JOBS_PER_TICK) {
     const job = await claim(new Date());

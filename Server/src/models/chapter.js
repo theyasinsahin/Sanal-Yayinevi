@@ -31,6 +31,12 @@ const ChapterSchema = new mongoose.Schema({
   // Content warning slugs that the published text seems to call for; a suggestion to the author, nothing more.
   warningSuggestions: { type: [String], default: [] },
 
+  // The classifier's suggestions, with a sentence for the author, and the ones the author has declined.
+  aiWarnings: { type: [new mongoose.Schema({ slug: { type: String, required: true }, reason: { type: String, default: '' } }, { _id: false })], default: [] },
+  dismissedWarnings: { type: [String], default: [] },
+  // Hidden by moderation: the author cannot open the chapter again before an administrator decides.
+  heldByReview: { type: Boolean, default: false },
+
   // ── Soft-delete ──────────────────────────────────────────────────
   adminArchiveId: { type: mongoose.Schema.Types.ObjectId, ref: 'AdminAudit' },
   isDeleted: { type: Boolean, default: false },

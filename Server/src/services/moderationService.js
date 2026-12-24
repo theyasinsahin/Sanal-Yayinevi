@@ -5,15 +5,15 @@ import Book from '../models/book.js';
 import ContentReport, { REPORT_REASONS } from '../models/contentReport.js';
 import ModerationCase from '../models/moderationCase.js';
 import ModerationEvidence from '../models/moderationEvidence.js';
+import ModerationScan from '../models/moderationScan.js';
 import User from '../models/user.js';
 import { settings } from '../config/aiAndModeration.js';
 import { requireAdmin } from '../utils/adminAccess.js';
-import { HELD } from '../utils/moderationVisibility.js';
 import { getAdminRecord, saveAdminRecord } from './adminService.js';
 import { awardApprovedContent } from './moderation/awards.js';
 import { notifyAuthor, openCase, saveEvidence } from './moderation/cases.js';
 import { hashOf } from './moderation/screening.js';
-import { findTarget, targetMissing, targets } from './moderation/targets.js';
+import { findTarget, holdTarget, isHeld, releaseTarget, targetMissing, targets } from './moderation/targets.js';
 
 const DAY = 24 * 60 * 60 * 1000;
 const fail = (message, code = 'BAD_USER_INPUT') => new GraphQLError(message, { extensions: { code } });
@@ -58,13 +58,7 @@ export async function reportContent(context, { targetType, targetId, reason, not
   // Only reports of this case count: once an administrator approves a text, hiding it again takes new people.
   const count = await ContentReport.countDocuments({ caseId: opened._id });
   await ModerationCase.updateOne({ _id: opened._id }, { $max: { reportCount: count } });
-  if (target.holdable && count >= settings.reportsToHold) {
-    const held = await target.model.updateOne({ _id: record._id, moderationState: { $ne: HELD } }, { $set: { moderationState: HELD } }, { timestamps: false });
-    if (held.modifiedCount) {
-      await ModerationCase.updateOne({ _id: opened._id }, { $set: { decision: 'HOLD_FOR_REVIEW' } });
-      await notifyAuthor(opened, 'İçeriğin incelemede', `Bir ${target.label} gelen şikayetler üzerine incelemeye alındı. Sonuçlanana kadar yalnız sen görürsün.`);
-    }
-  }
+  if (target.holdable && count >= settings.reportsToHold) await holdTarget(target, opened, 'gelen şikayetler üzerine');
   return { alreadyReported: false };
 }
 
@@ -101,7 +95,7 @@ async function restoreTarget(context, record, reason) {
     return;
   }
   if (current.isDeleted) await writeThroughAdmin(context, target, current._id, { isDeleted: false }, reason);
-  if (target.holdable) await target.model.updateOne({ _id: current._id }, { $set: { moderationState: 'VISIBLE' } }, { timestamps: false });
+  await releaseTarget(target, current._id);
 }
 
 export async function resolveModerationCase(context, { id, action, note = '' }) {
@@ -118,7 +112,7 @@ export async function resolveModerationCase(context, { id, action, note = '' }) 
     const resolved = await mongoose.connection.transaction(async session => {
       const done = await decide('APPROVED', session);
       if (!done) throw changedMeanwhile();
-      if (target.holdable) wasHeld = Boolean((await target.model.updateOne({ _id: record.targetId, moderationState: HELD }, { $set: { moderationState: 'VISIBLE' } }, { session, timestamps: false })).modifiedCount);
+      wasHeld = await releaseTarget(target, record.targetId, session);
       await AdminAudit.create([{ actorId: admin._id, resource: target.resource, recordId: String(record.targetId), action: 'MODERATION_APPROVE', reason: note || 'Denetimde uygun bulundu.', fields: wasHeld ? ['moderationState'] : [] }], { session });
       return done;
     });
@@ -191,10 +185,10 @@ async function withDetails(records) {
   const person = id => { const user = people.get(String(id)); return user ? { id: String(user._id), username: user.username, fullName: user.fullName || '' } : null; };
   return records.map(record => {
     const item = record.toObject ? record.toObject() : record, target = current.get(`${item.targetType}:${item.targetId}`);
-    return { ...item, id: String(item._id), targetId: String(item.targetId), snapshot: copies.get(String(item._id))?.snapshot || '',
+    return { ...item, id: String(item._id), targetId: String(item.targetId), snapshot: copies.get(String(item._id))?.snapshot || '', assessment: copies.get(String(item._id))?.assessment || null,
       author: person(item.authorId), reviewer: person(item.reviewerId), book: titles.has(String(item.bookId)) ? { id: String(item.bookId), title: titles.get(String(item.bookId)).title } : null,
       place: target ? targets[item.targetType].place?.(target) || {} : {},
-      targetState: !target || (target.isDeleted && item.resolution !== 'REMOVED' && item.state === 'OPEN') ? 'GONE' : target.isDeleted ? 'REMOVED' : target.moderationState === HELD ? 'HELD' : 'VISIBLE',
+      targetState: !target || (target.isDeleted && item.resolution !== 'REMOVED' && item.state === 'OPEN') ? 'GONE' : target.isDeleted ? 'REMOVED' : isHeld(targets[item.targetType], target) ? 'HELD' : 'VISIBLE',
       canAppeal: canAppeal(item), appeal: item.appeal?.createdAt ? { ...item.appeal, reviewer: person(item.appeal.reviewerId) } : null,
       reports: reports.filter(report => String(report.caseId) === String(item._id)).map(report => ({ reason: report.reason, note: report.note, createdAt: report.createdAt, reporter: report.reporterId?.username || null })) };
   });
@@ -228,6 +222,7 @@ export async function eraseModerationRecords(userId) {
   await Promise.all([
     ContentReport.deleteMany({ reporterId: userId }),
     ModerationEvidence.deleteMany({ _id: { $in: cases } }),
+    ModerationScan.deleteMany({ authorId: userId }),
     ModerationCase.updateMany({ authorId: userId, state: { $in: ['OPEN', 'APPEALED'] } }, { $set: { state: 'RESOLVED', resolvedAt: new Date() } }),
   ]);
   await ModerationCase.updateMany({ authorId: userId }, { $unset: { authorId: 1, 'appeal.text': 1 } });

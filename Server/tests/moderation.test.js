@@ -125,12 +125,10 @@ describe('fiction', () => {
     const result = await run('mutation($id: ID!, $content: String) { updateChapter(chapterId: $id, content: $content) { id } }', writer, { id: chapter.id, content: violent });
     expect(result.errors).toBeUndefined();
     expect(await ModerationCase.countDocuments()).toBe(0);
-    const query = `{ getBookById(id: "${book.id}") { contentWarningSuggestions { slug } chapters { content } } }`;
-    const own = (await run(query, writer)).data.getBookById;
-    expect(own.contentWarningSuggestions.map(term => term.slug).sort()).toEqual(['agir-dil', 'siddet']);
-    const other = (await run(query, readers[0])).data.getBookById;
-    expect(other.contentWarningSuggestions).toEqual([]);
-    expect(other.chapters[0].content).toContain('bıçakladı');
+    const query = `{ chapterWarningSuggestions(bookId: "${book.id}") { warning { slug } } }`;
+    expect((await run(query, writer)).data.chapterWarningSuggestions.map(item => item.warning.slug).sort()).toEqual(['agir-dil', 'siddet']);
+    expect(code(await run(query, readers[0]))).toBe('FORBIDDEN');
+    expect((await run(`{ getBookById(id: "${book.id}") { chapters { content } } }`, readers[0])).data.getBookById.chapters[0].content).toContain('bıçakladı');
   });
   test('real personal data opens one case; autosave does not repeat it and the chapter stays public', async () => {
     const save = content => run('mutation($id: ID!, $content: String) { updateChapter(chapterId: $id, content: $content) { id } }', writer, { id: chapter.id, content });

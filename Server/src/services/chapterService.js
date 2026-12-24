@@ -1,3 +1,4 @@
+import { GraphQLError } from 'graphql';
 import { chapterWordCount } from '../utils/chapterLength.js';
 import { recordWriting } from './writingService.js';
 import { inactiveUserIds } from '../utils/activeUsers.js';
@@ -64,6 +65,7 @@ export const createChapter = async (data) => {
 export const updateChapter = async (chapterId, data) => {
   if (typeof data.content === 'string') data = { ...data, content: cleanRichText(data.content) };
   const previous = await Chapter.findOne({ _id: chapterId, isDeleted: false });
+  if (previous?.heldByReview && data.isHidden === false) throw new GraphQLError('Bu bölüm incelemede. Karar çıkınca yeniden okurlara açılabilir.', { extensions: { code: 'CONTENT_UNDER_REVIEW' } });
   const book = previous && await Book.findById(previous.bookId);
   const changed = previous && ['title', 'content', 'isHidden'].some(key => key in data && data[key] !== previous[key]);
   const screened = changed ? screenPublished(book, { title: previous.title, content: previous.content, isHidden: previous.isHidden, ...data }) : null;

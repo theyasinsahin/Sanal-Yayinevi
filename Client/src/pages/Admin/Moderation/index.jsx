@@ -5,7 +5,7 @@ import AdminLayout from '../../../components/Admin/AdminLayout';
 import { Badge } from '../../../components/UI/Badge';
 import { Button } from '../../../components/UI/Button';
 import { Textarea } from '../../../components/UI/Textarea';
-import { CATEGORY_LABELS, REASON_LABELS, RESOLUTION_LABELS, SOURCE_LABELS, TARGET_LABELS } from '../../../components/Moderation/labels';
+import { CATEGORY_LABELS, REASON_LABELS, RESOLUTION_LABELS, SEVERITY_LABELS, SOURCE_LABELS, TARGET_LABELS } from '../../../components/Moderation/labels';
 import { MODERATION_QUEUE, RESOLVE_MODERATION_APPEAL, RESOLVE_MODERATION_CASE } from '../../../graphql/moderation';
 import { moderationPlace } from '../../../utils/moderationPlace';
 import './AdminModeration.css';
@@ -53,6 +53,12 @@ function CaseCard({ item, onDone }) {
       {item.book && <div><dt>Kitap</dt><dd><Link to={`/book-detail/${item.book.id}`}>{item.book.title}</Link></dd></div>}
       {item.reviewer && <div><dt>Kararı veren</dt><dd>@{item.reviewer.username}, {date(item.resolvedAt)}</dd></div>}
     </dl>
+    {item.assessment && <section className="moderation-case__assessment" aria-label="Otomatik değerlendirme">
+      <h3>Otomatik değerlendirme</h3>
+      {item.assessment.rationale && <p>{item.assessment.rationale}</p>}
+      <ul>{item.assessment.findings.map((finding, index) => <li key={index}><strong>{CATEGORY_LABELS[finding.category] || finding.category}</strong>: {SEVERITY_LABELS[finding.severity]}, %{Math.round(finding.confidence * 100)} emin{finding.spans.length > 0 && ` (${finding.spans.map(span => `“${span}”`).join(', ')})`}</li>)}</ul>
+      <small>Yapay zekâ yanılabilir. Karar senin.</small>
+    </section>}
     {link && <p><Link className="ui-text-link" to={link}>İçeriği yerinde gör</Link></p>}
     {item.reportCount > 0 && <details className="moderation-case__reports" open={item.state === 'OPEN'}>
       <summary>{item.reportCount} şikayet</summary>

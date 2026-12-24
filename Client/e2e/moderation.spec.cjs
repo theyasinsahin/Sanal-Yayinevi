@@ -8,8 +8,16 @@ const session = { __typename: 'Session', id: 'room', publicPath: '/oturum/kitap-
 const person = { __typename: 'ModerationPerson', id: 'writer', username: 'yazar', fullName: 'Test Yazar' };
 const moderationCase = { __typename: 'ModerationCase', id: 'k1', targetType: 'COMMENT', targetId: 'c1', targetState: 'HELD', place: {}, book: { __typename: 'ModerationBook', id: 'b1', title: 'Deniz Feneri' },
   author: person, source: 'USER_REPORT', categories: ['HARASSMENT', 'HATE'], priority: 2, state: 'OPEN', resolution: null, resolutionNote: null, resolvedAt: null, reportCount: 1, snapshot: 'İncelenmesi istenen yorum metni burada durur.', createdAt: at, reviewer: null,
-  reports: [{ __typename: 'ModerationReport', reason: 'HARASSMENT', note: 'Kırıcı bir dil kullanıyor.', reporter: 'okur', createdAt: at }], appeal: null };
+  reports: [{ __typename: 'ModerationReport', reason: 'HARASSMENT', note: 'Kırıcı bir dil kullanıyor.', reporter: 'okur', createdAt: at }], appeal: null,
+  assessment: { __typename: 'ModerationAssessment', rationale: 'Yorum bir kişiyi aşağılıyor.', findings: [{ __typename: 'ModerationFinding', category: 'PROFANITY', severity: 'HIGH', confidence: 0.86, spans: ['yorum metni'] }] } };
 const decision = { __typename: 'MyModerationCase', id: 'k1', targetType: 'COMMENT', state: 'RESOLVED', resolution: 'REMOVED', resolutionNote: 'Hakaret içeriyor.', resolvedAt: at, snapshot: 'Kaldırılan yorum', canAppeal: true, appealText: null, appealAccepted: null, appealNote: null, createdAt: at };
+const term = (id, slug, name) => ({ __typename: 'ClassificationTerm', id, slug, name, isActive: true });
+const empty = names => Object.fromEntries(names.split(' ').map(name => [name, null]));
+const book = { ...empty('isbn printedAuthor publisher publicationYear publicationStatus purchaseUrl originalTitle translator preparedBy editionNumber coverDesigner pageDesigner printingPlace publicationEvidenceUrl reviewNote canEditContent submittedBy myClaim myEditRequest publishDate format targetAudience stats fundingTarget currentFunding'),
+  __typename: 'Book', id: 'b1', publicPath: '/kitap/deniz-feneri', kind: 'DIGITAL', title: 'Deniz Feneri', description: 'Bir roman', imageUrl: '', genres: [], classificationTags: [], narrativeFeatures: [], contentWarnings: [], classificationStatus: 'COMPLETE',
+  pageCount: 1, authorId: user.id, author: user, commentCount: 0, likedBy: [], comments: [], tags: [], backerCount: 0, status: 'WRITING', digitalStatus: 'PUBLISHED', writingStatus: 'WRITING', editLocked: false,
+  chapters: [{ __typename: 'Chapter', id: 'ch1', title: 'Fırtına', content: '<p>Gece boyunca rüzgâr dinmedi.</p>', music: null, isHidden: false, canReadContent: true, accessStatus: 'READABLE', wordCount: 4, createdAt: at, pageCount: 1 }] };
+const suggestion = (warning, reason) => ({ __typename: 'ChapterWarningSuggestion', warning, chapters: [{ __typename: 'ChapterWarningSource', chapterId: 'ch1', title: 'Fırtına', reason }] });
 
 async function mockApi(page) {
   await page.addInitScript(user => {
@@ -17,6 +25,7 @@ async function mockApi(page) {
     localStorage.setItem('user', JSON.stringify(user)); localStorage.setItem('userId', user.id);
   }, user);
   const sent = [];
+  let suggestions = [suggestion(term('w1', 'siddet', 'Şiddet'), 'Ayrıntılı kavga sahneleri var.'), suggestion(term('w2', 'agir-dil', 'Ağır Dil'), null)];
   await page.route('**/*', async route => {
     const request = route.request(), url = new URL(request.url());
     if (url.hostname === '127.0.0.1' && url.port === '3100') return route.continue();
@@ -27,7 +36,12 @@ async function mockApi(page) {
     if (['AddSessionEntry', 'ReportContent'].includes(operation)) sent.push({ operation, variables });
     if (operation === 'AddSessionEntry' && !variables.maskPersonalInfo) return route.fulfill({ headers, json: { data: null,
       errors: [{ message: 'Kişisel bilgi paylaşmak üzeresin: telefon numarası. Bu bilgiyi metinden çıkar ya da gizlenmiş olarak yayımla.', extensions: { code: 'PERSONAL_INFO_CONFIRM', types: ['PHONE'] } }] } });
+    if (operation === 'RespondChapterWarningSuggestion') {
+      suggestions = suggestions.filter(item => item.warning.id !== variables.warningId);
+      return route.fulfill({ headers, json: { data: { respondChapterWarningSuggestion: { __typename: 'Book', id: 'b1', contentWarnings: variables.accept ? [term('w1', 'siddet', 'Şiddet')] : [] } } } });
+    }
     const responses = {
+      GetBookById: { getBookById: book }, ChapterWarningSuggestions: { chapterWarningSuggestions: suggestions },
       ResolvePublicRoute: { resolvePublicRoute: { __typename: 'PublicRoute', id: 'room', path: session.publicPath, chapterId: null } },
       Me: { me: user }, GetSession: { getSession: session }, GetSessionEntries: { getSessionEntries: [entry] },
       GetUnreadNotificationCount: { getUnreadNotificationCount: 0 }, GetUnreadMessageCount: { getUnreadMessageCount: 0 },
@@ -75,10 +89,28 @@ test('the review queue and the author page fit the screen', async ({ page }, tes
   await mockApi(page);
   await page.goto('/admin/moderation');
   await expect(page.getByText('İncelenmesi istenen yorum metni')).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Otomatik değerlendirme' })).toContainText('%86 emin');
   await page.screenshot({ path: testInfo.outputPath('kuyruk.png'), fullPage: true });
   await page.goto('/denetim-kararlari#karar-k1');
   await expect(page.locator('#karar-k1')).toBeFocused();
   await page.getByRole('button', { name: 'Karara itiraz et' }).click();
   await fits(page);
   await page.screenshot({ path: testInfo.outputPath('kararlar.png'), fullPage: true });
+});
+
+test('an author adds a suggested content warning and declines another', async ({ page, isMobile }, testInfo) => {
+  await mockApi(page);
+  await page.goto('/dashboard/b1');
+  const box = page.getByRole('region', { name: 'İçerik uyarısı önerileri' });
+  if (isMobile) await page.getByRole('button', { name: /panel|bölümler/i }).first().click();
+  await expect(box).toBeVisible();
+  await box.getByText('1 bölüm').first().click();
+  await expect(box).toContainText('Ayrıntılı kavga sahneleri var.');
+  await box.scrollIntoViewIfNeeded();
+  await page.screenshot({ path: testInfo.outputPath('oneriler.png') });
+  await box.getByRole('button', { name: 'Şiddet uyarısını kitaba ekle' }).click();
+  await expect(box).not.toContainText('Şiddet');
+  await box.getByRole('button', { name: 'Ağır Dil uyarısı gerekli değil' }).click();
+  await expect(box).toBeHidden();
+  await fits(page);
 });

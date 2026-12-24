@@ -13,6 +13,7 @@ const MODERATION_CASE_FIELDS = gql`
     author { id username fullName }
     source categories priority state resolution resolutionNote resolvedAt reportCount snapshot createdAt
     reviewer { id username fullName }
+    assessment { rationale findings { category severity confidence spans } }
     reports { reason note reporter createdAt }
     appeal { text createdAt accepted note resolvedAt sameReviewer reviewer { id username fullName } }
   }
@@ -62,8 +63,14 @@ export const APPEAL_MODERATION = gql`
   }
 `;
 
-export const BOOK_WARNING_SUGGESTIONS = gql`
-  query BookWarningSuggestions($id: ID!) {
-    getBookById(id: $id) { id contentWarningSuggestions { id name } }
+export const CHAPTER_WARNING_SUGGESTIONS = gql`
+  query ChapterWarningSuggestions($bookId: ID!) {
+    chapterWarningSuggestions(bookId: $bookId) { warning { id name } chapters { chapterId title reason } }
+  }
+`;
+
+export const RESPOND_CHAPTER_WARNING_SUGGESTION = gql`
+  mutation RespondChapterWarningSuggestion($bookId: ID!, $warningId: ID!, $accept: Boolean!) {
+    respondChapterWarningSuggestion(bookId: $bookId, warningId: $warningId, accept: $accept) { id contentWarnings { id name } }
   }
 `;

@@ -51,12 +51,14 @@ const WARNINGS = [['PROFANITY', 'agir-dil', 3], ['VIOLENCE', 'siddet', 4], ['SEX
 const reviewInFiction = hit => hit.category === 'MINOR_SAFETY' || (hit.category === 'HATE' && rank(hit.severity) >= rank('HIGH'));
 const REAL_PERSON_DETAILS = ['TC_ID', 'IBAN', 'PHONE'];
 
+export const chapterPlainText = ({ title = '', content = '' }) => plainText(`${title} \n${content}`);
+
 /**
  * Checks the text of a published chapter. Fiction is never hidden or rejected for its language: the result holds
  * suggested warning slugs and, for the few categories that need a person, a review case.
  */
-export function screenChapter({ title = '', content = '' }) {
-  const text = plainText(`${title} \n${content}`);
+export function screenChapter(chapter) {
+  const text = chapterPlainText(chapter);
   const hits = findLexiconHits(text, { evasion: false });
   if (hits.some(hit => hit.severity === 'CRITICAL')) throw blocked(hits.find(hit => hit.severity === 'CRITICAL').category);
   const total = category => hits.filter(hit => hit.category === category).reduce((sum, hit) => sum + hit.count, 0);

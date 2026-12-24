@@ -1,7 +1,5 @@
 import { getClassificationOptions, searchTags, validateClassification } from '../../services/classificationService.js';
 import Book from '../../models/book.js';
-import Chapter from '../../models/chapter.js';
-import ClassificationTerm from '../../models/classificationTerm.js';
 import { getLoaders } from '../loaders.js';
 import { assertBookEditable } from '../../services/bookEditLock.js';
 const many = async (loader, ids = []) => (await loader.loadMany(ids)).filter(item => item && !(item instanceof Error));
@@ -26,11 +24,6 @@ export default {
     classificationTags: (book, _, context) => many(getLoaders(context).classificationTerms, book.tagIds),
     narrativeFeatures: (book, _, context) => many(getLoaders(context).classificationTerms, book.narrativeFeatureIds),
     targetAudience: (book, _, context) => book.targetAudienceId ? getLoaders(context).classificationTerms.load(book.targetAudienceId) : null,
-    contentWarningSuggestions: async (book, _, { user }) => {
-      if (!user || (user.role !== 'ADMIN' && String(book.authorId) !== String(user._id))) return [];
-      const slugs = await Chapter.distinct('warningSuggestions', { bookId: book._id || book.id, isDeleted: false, isHidden: { $ne: true } });
-      return slugs.length ? ClassificationTerm.find({ kind: 'WARNING', slug: { $in: slugs }, isActive: true, _id: { $nin: book.contentWarningIds || [] } }).sort({ sortOrder: 1 }) : [];
-    },
     contentWarnings: (book, _, context) => many(getLoaders(context).classificationTerms, book.contentWarningIds),
     tags: async (book, _, context) => (await many(getLoaders(context).classificationTerms, book.tagIds)).map(tag => tag.name),
     classificationStatus: book => book.classificationStatus || 'NEEDS_REVIEW',
