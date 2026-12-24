@@ -7,6 +7,7 @@ import { useLiveScoreQuery } from '../../hooks/useLiveScoreQuery';
 import { useGetOrCreateConversation } from '../../hooks/useMessages';
 import { profilePath } from '../../utils/publicPaths';
 import { joinedMonth } from '../../utils/profileCard';
+import { contactForm } from '../../utils/contactDetails';
 import { useAuth } from '../../context/AuthContext';
 import { GET_USER_BY_ID, GET_PROFILE_SAVED_BOOKS } from '../../graphql/queries/user';
 import { UPDATE_USER_MUTATION } from '../../graphql/mutations/user';
@@ -33,7 +34,7 @@ import FollowDialog from './FollowDialog';
 import { ProfileTabs, ProfileSegments } from './ProfileTabs';
 import './UserProfile.css';
 
-const EMPTY_FORM = { fullName: '', username: '', bio: '', profilePicture: '', website: '' };
+const EMPTY_FORM = { fullName: '', username: '', bio: '', profilePicture: '', website: '', contactDetails: [] };
 
 const UserProfile = ({ resolvedId } = {}) => {
   const { userId } = useParams();
@@ -151,6 +152,7 @@ const UserProfile = ({ resolvedId } = {}) => {
         bio: profile.bio || '',
         profilePicture: profile.profilePicture || '',
         website: profile.website || '',
+        contactDetails: contactForm(profile.contactDetails),
       });
     }
   }, [isEditing, profile]);

@@ -28,6 +28,7 @@ import * as BookService from './bookService.js';
 import * as SessionService from './sessionService.js';
 
 import { validatePassword } from '../utils/passwordValidation.js';
+import { normalizeContactDetails } from '../utils/contactDetails.js';
 
 import '../config/environment.js';
 
@@ -278,11 +279,12 @@ export const deleteAccountCompletely = async (userId) => {
   //    Hepsi tekrar çalıştırılabilir; yarıda kalırsa hesap henüz silinmiş sayılmaz ve istek tekrarlanabilir.
   await eraseLinkedRecords(objectId);
 
-  // 6) Kullanıcıyı SOFT-DELETE et
+  // 6) Kullanıcıyı SOFT-DELETE et; telefon ve sosyal hesapları silinmiş kayıtta tutma
   await User.findByIdAndUpdate(objectId, {
     isDeleted: true,
     deletedAt: now,
     isActive: false,
+    contactDetails: [],
   });
 
   return { code: 200, message: 'Hesabınız silindi.' };
@@ -552,9 +554,12 @@ export const findUsersByIds = async (userIds) => {
 
 // Profil güncelleme: kullanıcı adı değişikliği kurallara, 30 gün sınırına ve eski adın 30 gün
 // saklanmasına tabidir; diğer alanlar önceki gibi yazılır.
-export const updateProfile = async (user, { username, ...rest }) => {
+export const updateProfile = async (user, { username, contactDetails, ...rest }) => {
+  // Checked first, so an invalid number or link never leaves a half-saved profile with a new username.
+  const contacts = contactDetails == null ? null : normalizeContactDetails(contactDetails);
   if (typeof username === 'string' && username.trim() && username.trim() !== user.username) await changeUsername(user, username);
   const fields = Object.fromEntries(Object.entries(rest).filter(([key, value]) => ['fullName', 'bio', 'profilePicture'].includes(key) && value !== undefined));
+  if (contacts) fields.contactDetails = contacts;
   if (!Object.keys(fields).length) return user;
   Object.assign(user, fields);
   return user.save();

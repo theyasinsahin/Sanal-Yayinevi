@@ -149,6 +149,85 @@
 }
 .profile-badge:hover::after, .profile-badge:focus-visible::after { display: block; }
 
+/* ── İletişim bilgileri ────────────────────────────────────── */
+.profile-contact { display: flex; flex-direction: column; gap: 0.5rem; min-width: 0; }
+.profile-contact-line { display: flex; align-items: center; gap: 0.55rem; min-width: 0; margin: 0; font-family: var(--font-ui); font-size: 0.9rem; color: var(--ink-muted); }
+.profile-contact-line > svg { flex-shrink: 0; font-size: 0.85rem; }
+.profile-contact-line a { min-width: 0; color: var(--ink); overflow-wrap: anywhere; text-decoration: none; }
+.profile-contact-line a:hover { color: var(--accent-strong); text-decoration: underline; }
+.profile-contact-accounts { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.15rem 0 0; padding: 0; list-style: none; }
+.profile-contact-accounts li { position: relative; }
+.profile-contact-account {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  background: var(--paper);
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius-md);
+  color: var(--ink);
+  font-size: 1.05rem;
+  transition: background-color var(--dur-fast) ease, color var(--dur-fast) ease;
+}
+.profile-contact-account:hover { background: var(--ink); color: var(--paper-raised); }
+.profile-contact a:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.profile-contact-audience { display: inline-flex; flex-shrink: 0; font-size: 0.7rem; color: var(--ink-muted); }
+.profile-contact-accounts .profile-contact-audience {
+  position: absolute;
+  top: -0.35rem;
+  right: -0.35rem;
+  padding: 0.2rem;
+  background: var(--paper-raised);
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius-full);
+  font-size: 0.55rem;
+}
+
+.contact-editor { display: flex; flex-direction: column; gap: 0.9rem; min-width: 0; margin: 0; padding: 1rem 0 0; border: 0; border-top: 1px dashed var(--rule-strong); }
+.contact-editor legend { float: left; width: 100%; padding: 0; font-family: var(--font-body); font-size: 1rem; font-weight: 700; color: var(--ink); }
+.contact-editor-hint { margin: -0.5rem 0 0; font-family: var(--font-ui); font-size: 0.8rem; line-height: 1.45; color: var(--ink-muted); }
+.contact-row { min-width: 0; }
+.contact-row-head { display: flex; align-items: center; justify-content: space-between; min-height: 2rem; }
+.contact-row-head label { display: inline-flex; align-items: center; gap: 0.5rem; font-family: var(--font-body); font-size: 0.875rem; font-weight: 600; color: var(--ink); }
+.contact-row-remove { display: inline-flex; align-items: center; justify-content: center; width: 2rem; height: 2rem; padding: 0; background: none; border: 0; border-radius: var(--radius-sm); color: var(--ink-muted); cursor: pointer; }
+.contact-row-remove:hover { background: var(--paper-deep); color: var(--danger); }
+.contact-row-input.form-input { border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+.contact-row-audience { position: relative; display: flex; align-items: center; }
+.contact-row-audience svg { position: absolute; left: 0.9rem; font-size: 0.8rem; color: var(--ink-muted); pointer-events: none; }
+.contact-row-audience select {
+  width: 100%;
+  min-height: 2.5rem;
+  padding: 0.35rem 0.75rem 0.35rem 2.25rem;
+  background: var(--paper);
+  border: 1px solid var(--rule-strong);
+  border-top: 0;
+  border-radius: 0 0 var(--radius-md) var(--radius-md);
+  font-family: var(--font-ui);
+  font-size: 0.85rem;
+  color: var(--ink);
+  cursor: pointer;
+}
+.contact-row-remove:focus-visible, .contact-row-audience select:focus-visible, .contact-add-options button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.contact-add { display: flex; flex-direction: column; gap: 0.5rem; }
+.contact-add-title { display: inline-flex; align-items: center; gap: 0.4rem; font-family: var(--font-ui); font-size: 0.8rem; font-weight: 600; color: var(--ink-muted); }
+.contact-add-options { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.contact-add-options button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 2.25rem;
+  padding: 0.3rem 0.7rem;
+  background: var(--paper);
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius-md);
+  font-family: var(--font-ui);
+  font-size: 0.8rem;
+  color: var(--ink);
+  cursor: pointer;
+}
+.contact-add-options button:hover { border-color: var(--ink); }
+
 /* Üç temel sayı: tek satır, ince ayraçlar */
 .profile-ledger {
   display: grid;

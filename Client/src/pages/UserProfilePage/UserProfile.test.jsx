@@ -195,6 +195,51 @@ describe('actions', () => {
   });
 });
 
+describe('contact details', () => {
+  const phone = { kind: 'PHONE', value: '+905321234567', url: 'tel:+905321234567' };
+  const instagram = { kind: 'INSTAGRAM', value: 'ayse', url: 'https://www.instagram.com/ayse' };
+
+  test('a visitor sees what the server returned, with a labelled icon link per account', () => {
+    visitor();
+    profile.contactDetails = [{ ...phone, visibility: null }, { ...instagram, visibility: null }];
+    show();
+    expect(screen.getByRole('link', { name: 'Telefon: +90 532 123 45 67' })).toHaveAttribute('href', phone.url);
+    expect(screen.getByRole('link', { name: 'Instagram: @ayse' })).toHaveAttribute('href', instagram.url);
+    expect(screen.queryByText('(Herkese kapalı)')).not.toBeInTheDocument();
+  });
+
+  test('nothing is drawn when there is nothing to show; the owner is told who sees a closed entry', () => {
+    show();
+    expect(screen.queryByLabelText('İletişim bilgileri')).not.toBeInTheDocument();
+    cleanup();
+    profile.contactDetails = [{ ...phone, visibility: 'NOBODY' }];
+    show();
+    expect(screen.getByText('(Herkese kapalı)')).toBeInTheDocument();
+  });
+
+  test('the phone starts closed, accounts can be added and removed, and each keeps its own audience', () => {
+    const update = jest.fn();
+    useMutation.mockReturnValue([update, { loading: false }]);
+    show();
+    fireEvent.click(screen.getByRole('button', { name: 'Profili düzenle' }));
+    expect(screen.getByLabelText('Telefon bilgisini kim görsün?')).toHaveValue('NOBODY');
+    fireEvent.change(screen.getByLabelText('Telefon', { selector: 'input' }), { target: { value: '0532 123 45 67' } });
+    fireEvent.change(screen.getByLabelText('Telefon bilgisini kim görsün?'), { target: { value: 'FOLLOWERS' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Instagram ekle' }));
+    expect(screen.queryByRole('button', { name: 'Instagram ekle' })).not.toBeInTheDocument();
+    const account = screen.getByLabelText('Instagram', { selector: 'input' });
+    expect(account).toHaveFocus();
+    fireEvent.change(account, { target: { value: 'ayse' } });
+    fireEvent.click(screen.getByRole('button', { name: 'X ekle' }));
+    fireEvent.click(screen.getByRole('button', { name: 'X hesabını kaldır' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Kaydet' }));
+    expect(update).toHaveBeenCalledWith({ variables: expect.objectContaining({ contactDetails: [
+      { kind: 'PHONE', value: '0532 123 45 67', visibility: 'FOLLOWERS' },
+      { kind: 'INSTAGRAM', value: 'ayse', visibility: 'EVERYONE' },
+    ] }) });
+  });
+});
+
 describe('sections', () => {
   test('a person with published work opens on Eserler; a reader without any opens on Kitaplık', () => {
     authored();
