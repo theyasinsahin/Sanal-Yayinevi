@@ -410,6 +410,8 @@ void main() {
       expect(target('PRINT_UPDATE', {}, admin), '/admin/print-funding');
       expect(target('FUNDING_RECEIVED', {}), '/funding-history');
       expect(target('SOMETHING_NEW', {}), isNull);
+      expect(target('AI_BUDGET', {}, admin), '/admin');
+      expect(target('AI_BUDGET', {}), isNull);
       expect(target('MODERATION', {'caseId': 'k'}), isNull);
     });
 

@@ -1,0 +1,17 @@
+type AiFeatureUsage { feature: String!, enabled: Boolean!, requests: Int!, inputTokens: Float!, outputTokens: Float!, costUsd: Float! }
+
+"Spending of the current UTC month and the state of the job queue. Administrators only."
+type AiUsageSummary {
+  monthStart: DateTime!
+  budgetUsd: Float!
+  spentUsd: Float!
+  model: String!
+  features: [AiFeatureUsage!]!
+  waitingJobs: Int!
+  pausedJobs: Int!
+  failedJobs: Int!
+}
+
+extend type Query {
+  aiUsageSummary: AiUsageSummary!
+}

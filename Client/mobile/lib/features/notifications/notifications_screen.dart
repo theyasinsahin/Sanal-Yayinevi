@@ -30,6 +30,8 @@ String? notificationTarget(AppNotification notification, SessionUser? user) {
   switch (notification.type) {
     case 'POINTS_EARNED':
       return null;
+    case 'AI_BUDGET':
+      return isAdmin ? '/admin' : null;
     case 'BOOK_REVIEW':
       return isAdmin ? '/admin/printed-books' : (bookId != null ? '/book/$bookId' : '/printed-books');
     case 'NEW_CHAPTER':

@@ -43,6 +43,7 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.25.0",
     "@apollo/server": "^5.5.1",
     "@as-integrations/express4": "^1.1.2",
     "@graphql-tools/load-files": "^7.0.0",

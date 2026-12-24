@@ -3,6 +3,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { MockedProvider } from '@apollo/client/testing';
 import NotificationBell from './index';
+import { notificationTarget } from '../../../utils/notificationTarget';
 import { MARK_NOTIFICATIONS_READ } from '../../../graphql/mutations/score';
 jest.mock('@mui/icons-material', () => require('../../../../test-support/icons.cjs'));
 
@@ -82,6 +83,11 @@ test.each([
   expect(screen.getByRole('link', { name: /Haber Ayrıntı/ })).toHaveAttribute('href', path);
   fireEvent.click(screen.getByText('Haber'));
   expect(screen.getByRole('button', { name: 'Bildirimler' })).toHaveAttribute('aria-expanded', 'false');
+});
+
+test('a full AI budget leads administrators to the panel', () => {
+  expect(notificationTarget({ type: 'AI_BUDGET' }, { role: 'ADMIN' })).toBe('/admin');
+  expect(notificationTarget({ type: 'AI_BUDGET' }, { role: 'USER' })).toBeNull();
 });
 
 test.each(['POINTS_EARNED', 'UNKNOWN'])('%s remains informational even when it has content metadata', type => {

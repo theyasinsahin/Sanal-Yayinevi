@@ -31,6 +31,7 @@ import printRoutes from './src/routes/printRoutes.js';
 import chapterMusicRoutes from './src/routes/chapterMusicRoutes.js';
 import { initializePrintFunding } from './src/services/print/common.js';
 import { startPrintWorker } from './src/services/print/worker.js';
+import { startAiWorker } from './src/services/ai/jobs.js';
 import { printSystemEnabled } from './src/services/print/paymentConfig.js';
 import { validateServerEnvironment, startupFailure, requireDatabaseTransactions } from './src/config/startup.js';
 
@@ -40,7 +41,7 @@ export { pubsub };
 
 // 3. Sunucuyu Başlatma Fonksiyonu
 const startServer = async () => {
-  let httpServer, wsServer, serverCleanup, server, stopWorker;
+  let httpServer, wsServer, serverCleanup, server, stopWorker, stopAiWorker;
   try {
     const { port: PORT } = validateServerEnvironment();
     const app = express();
@@ -187,6 +188,7 @@ const startServer = async () => {
     // Application notifications also need delivery when funding is disabled.
     // Maintenance only touches money/provider state if sandboxEnabled() is true.
     stopWorker = startPrintWorker();
+    stopAiWorker = startAiWorker();
     console.log(`🚀 Server hazır: http://localhost:${PORT}`);
     console.log(`🔌 WebSocket hazır: ws://localhost:${PORT}/graphql`);
 
@@ -194,6 +196,7 @@ const startServer = async () => {
     const failure = startupFailure(e);
     console.error(`Server başlatılamadı [${failure.code}].\n${failure.message}`);
     stopWorker?.();
+    stopAiWorker?.();
     // A failed index build, Apollo startup or listen must release DB/WS handles.
     // Apollo's drain plugin disposes WebSockets too. Disposing twice can hang
     // startup failure cleanup (notably an occupied port with a real replica set).
