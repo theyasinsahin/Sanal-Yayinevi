@@ -94,3 +94,11 @@ test('an empty inbox greets the reader with a message from Betik that explains h
   show(<BetikWelcome hasConversations />);
   expect(screen.getByRole('region', { name: "Betik'ten mesaj" })).toHaveTextContent('Listeden bir konuşma seç');
 });
+
+test('a conversation that cannot be answered shows contact information instead of the composer', () => {
+  mockConversations.push({ id: 'betik', canReply: false, participants: [participants[0], { id: 'betik-user', username: 'Betik', fullName: 'Betik' }], unreadCount: 0, lastMessage: null });
+  show(<ChatWindow conversationId="betik" onBack={jest.fn()} />);
+  mockConversations.pop();
+  expect(screen.queryByPlaceholderText('Mesaj yaz...')).not.toBeInTheDocument();
+  expect(screen.getByRole('link', { name: 'İletişim' })).toHaveAttribute('href', '/contact');
+});

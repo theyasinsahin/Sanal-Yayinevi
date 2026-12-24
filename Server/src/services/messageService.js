@@ -14,7 +14,7 @@ export const getMessageRecipients = async (userId, { search = '', limit = 30, of
   const sender = await User.findOne({ _id: userId, isDeleted: false, isActive: { $ne: false } }).select('following');
   if (!sender) throw new Error('Giriş yapmalısınız.');
   const filter = {
-    _id: { $in: sender.following, $ne: sender._id }, isDeleted: false, isActive: { $ne: false },
+    _id: { $in: sender.following, $ne: sender._id }, isDeleted: false, isActive: { $ne: false }, isOfficial: { $ne: true },
     $or: [
       { 'privacySettings.allowMessages': { $nin: ['none', 'followers'] } },
       { 'privacySettings.allowMessages': 'followers', followers: userId },
@@ -27,6 +27,7 @@ const NEW_MESSAGE = 'NEW_MESSAGE';
 
 async function assertMessagePermission(recipientId, senderId) {
   const recipient = await User.findById(recipientId);
+  if (recipient?.isOfficial) throw new Error('Betik hesabı mesaj almıyor. Bize İletişim sayfasından ulaşabilirsiniz.');
   if (!canReceiveMessage(recipient, senderId)) throw new Error('Bu kullanıcı mesaj almayı sınırlandırmış.');
 }
 
@@ -47,7 +48,7 @@ export const getOrCreateConversation = async (userIdA, userIdB) => {
     participants: { $all: [userIdA, userIdB] },
     isGroup: false,
   })
-  .populate('participants', 'username fullName profilePicture')
+  .populate('participants', 'username fullName profilePicture isOfficial')
   .populate({
     path: 'lastMessage',
     populate: { path: 'senderId', select: 'username profilePicture' },
@@ -64,7 +65,7 @@ export const getOrCreateConversation = async (userIdA, userIdB) => {
     await conversation.save();
 
     conversation = await Conversation.findById(conversation._id)
-      .populate('participants', 'username fullName profilePicture')
+      .populate('participants', 'username fullName profilePicture isOfficial')
       .populate({
         path: 'lastMessage',
         populate: { path: 'senderId', select: 'username profilePicture' },
@@ -77,7 +78,7 @@ export const getOrCreateConversation = async (userIdA, userIdB) => {
 export const getConversationById = async (conversationId, userId) => {
   await requireConversation(conversationId, userId);
   return Conversation.findById(conversationId)
-    .populate('participants', 'username fullName profilePicture')
+    .populate('participants', 'username fullName profilePicture isOfficial')
     .populate({
       path: 'lastMessage',
       populate: { path: 'senderId', select: 'username profilePicture' },
@@ -86,7 +87,7 @@ export const getConversationById = async (conversationId, userId) => {
 
 export const getUserConversations = async (userId) => {
   return Conversation.find({ participants: userId })
-    .populate('participants', 'username fullName profilePicture')
+    .populate('participants', 'username fullName profilePicture isOfficial')
     .populate({
       path: 'lastMessage',
       populate: { path: 'senderId', select: 'username profilePicture' },

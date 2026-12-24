@@ -62,6 +62,10 @@ const User = new mongoose.Schema({
   isVerified:     { type: Boolean, default: false },
   isActive:       { type: Boolean, default: true },
   authVersion:    { type: Number, default: 0 },
+  // The site's own account (betikAccountService): it writes to members, nobody can write to it.
+  isOfficial:     { type: Boolean, default: false },
+  // Set only on new sign-ups, until the welcome message is sent.
+  welcomePending: { type: Boolean, default: false },
   loginBlocked:   { type: Boolean, default: false },
   googleSubject:  { type: String },
 

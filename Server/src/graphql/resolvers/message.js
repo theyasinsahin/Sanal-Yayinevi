@@ -217,6 +217,8 @@ export default {
   Conversation: {
     id: (parent) => parent._id?.toString() ?? parent.id,
 
+    canReply: (parent, _, { user }) => !(parent.participants ?? []).some(person => person.isOfficial && String(person._id ?? person.id) !== String(user?._id)),
+
     unreadCount: (parent, _, { user }) => {
       const userId = user?._id?.toString();
       if (!userId) return 0;
