@@ -13,6 +13,7 @@ const emptyFind = () => ({ select: () => ({ lean: async () => [] }) });
 jest.unstable_mockModule('../src/models/user.js', () => ({ default: { findOne, updateOne, find: emptyFind } }));
 jest.unstable_mockModule('../src/models/usernameHold.js', () => ({ default: { find: emptyFind } }));
 jest.unstable_mockModule('../src/models/verification.js', () => ({ default: { findOneAndUpdate, updateOne: updateVerification, deleteOne: deleteVerification } }));
+jest.unstable_mockModule('../src/services/betikAccountService.js', () => ({ sendPendingWelcome: jest.fn() }));
 jest.unstable_mockModule('../src/services/bookService.js', () => ({}));
 jest.unstable_mockModule('../src/services/sessionService.js', () => ({}));
 jest.unstable_mockModule('../src/services/recommendationService.js', () => ({ saveUserPreference: jest.fn() }));

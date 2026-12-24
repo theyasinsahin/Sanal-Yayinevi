@@ -12,7 +12,7 @@ beforeEach(() => { mockUser = { id: 'reader' }; });
 const message = (id, content = id) => ({ __typename: 'Message', id, conversationId: 'conversation', content, type: 'TEXT', createdAt: '2026-01-01T12:00:00Z', sender: null, attachedQuote: null, attachedBook: null });
 const variables = { conversationId: 'conversation', limit: 20, offset: 0 };
 const wrapper = (mocks, cache = new InMemoryCache()) => ({ children }) => <MockedProvider mocks={mocks} cache={cache}>{children}</MockedProvider>;
-const conversation = { __typename: 'Conversation', id: 'conversation', isGroup: false, unreadCount: 0, updatedAt: '2026-01-01', participants: [], lastMessage: null };
+const conversation = { __typename: 'Conversation', id: 'conversation', isGroup: false, unreadCount: 0, canReply: true, updatedAt: '2026-01-01', participants: [], lastMessage: null };
 
 test('a conversation must be selected before messages are requested', () => {
   const { result } = renderHook(() => useGetMessages(null), { wrapper: wrapper([]) });

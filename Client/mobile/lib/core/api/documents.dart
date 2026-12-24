@@ -70,7 +70,7 @@ attachedBook { publicPath id title imageUrl author { id username fullName } }'''
 
 const conversationFields =
     '''
-id isGroup unreadCount updatedAt
+id isGroup unreadCount canReply updatedAt
 participants { $userFields }
 lastMessage { id content type createdAt sender { id username } }''';
 

@@ -151,6 +151,17 @@
   flex-shrink: 0;
 }
 
+.chat-no-reply {
+  margin: 0;
+  padding: 0.875rem 1.25rem;
+  border-top: 0.5px solid var(--rule);
+  background: var(--paper-light);
+  color: var(--ink-muted);
+  font-size: 13px;
+  text-align: center;
+  flex-shrink: 0;
+}
+
 .chat-input {
   flex: 1;
   font-size: 14px;

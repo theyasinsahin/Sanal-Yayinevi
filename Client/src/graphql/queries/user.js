@@ -53,6 +53,7 @@ export const GET_USER_BY_ID = gql`
           },
           bio,
           profilePicture,
+          contactDetails { kind value url visibility }
           createdAt,
           followers{
             id

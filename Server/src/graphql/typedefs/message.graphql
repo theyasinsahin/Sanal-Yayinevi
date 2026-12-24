@@ -22,6 +22,8 @@ type Conversation {
   participants: [User!]!
   lastMessage: Message
   unreadCount: Int!
+  "False when the other side is Betik's own account, which only sends."
+  canReply: Boolean!
   isGroup: Boolean!
   updatedAt: String!
 }

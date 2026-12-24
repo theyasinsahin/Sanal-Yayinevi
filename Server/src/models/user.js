@@ -1,6 +1,7 @@
 // src/models/user.js
 import mongoose from 'mongoose';
 import { usernameKey } from '../utils/usernamePolicy.js';
+import { CONTACT_KINDS, CONTACT_VISIBILITIES } from '../utils/contactDetails.js';
 
 const PrivacySettingsSchema = new mongoose.Schema({
   isProfilePublic:     { type: Boolean, default: true },
@@ -46,6 +47,13 @@ const SessionCreationAccessSchema = new mongoose.Schema({
   revision: { type: Number, default: 0, min: 0 },
 }, { _id: false });
 
+// Optional phone number and social accounts; each entry carries its own audience.
+const ContactDetailSchema = new mongoose.Schema({
+  kind:       { type: String, enum: CONTACT_KINDS, required: true },
+  value:      { type: String, required: true, maxlength: 300 },
+  visibility: { type: String, enum: CONTACT_VISIBILITIES, default: 'NOBODY' },
+}, { _id: false });
+
 const User = new mongoose.Schema({
   username:       { type: String, required: true, unique: true },
   // Case- and Turkish-letter-insensitive uniqueness key (usernamePolicy.usernameKey). Set when a name is
@@ -58,10 +66,15 @@ const User = new mongoose.Schema({
   bio:            { type: String, default: '' },
   profilePicture: { type: String, default: '' },
   website:        { type: String, default: '' },
+  contactDetails: { type: [ContactDetailSchema], default: [] },
   role:           { type: String, enum: ['USER', 'PUBLISHER', 'ADMIN'], default: 'USER' },
   isVerified:     { type: Boolean, default: false },
   isActive:       { type: Boolean, default: true },
   authVersion:    { type: Number, default: 0 },
+  // The site's own account (betikAccountService): it writes to members, nobody can write to it.
+  isOfficial:     { type: Boolean, default: false },
+  // Set only on new sign-ups, until the welcome message is sent.
+  welcomePending: { type: Boolean, default: false },
   loginBlocked:   { type: Boolean, default: false },
   googleSubject:  { type: String },
 

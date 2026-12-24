@@ -19,6 +19,7 @@ import SecurityRateBucket from './src/models/securityRateBucket.js';
 import connectDB from './src/config/db.js';
 import schema from './src/graphql/schema.js';
 import models from './src/models/index.js';
+import { ensureBetikAccount } from './src/services/betikAccountService.js';
 import { authenticateUser } from './src/utils/auth.js';
 import formatError from './src/utils/formatError.js';
 import paymentRoutes from './src/routes/paymentRoutes.js';
@@ -58,6 +59,9 @@ const startServer = async () => {
       await initializePrintFunding();
       await models.Notification.createIndexes();
     }
+
+    // A name clash must not keep the site down; sign-ups keep their welcome pending meanwhile.
+    await ensureBetikAccount().catch(() => console.error('BETIK_ACCOUNT_UNAVAILABLE'));
 
     // CORS: geliştirme web istemcisi, CLIENT_URL ve CORS_ALLOWED_ORIGINS.
     // Flutter mobil uygulaması Origin başlığı göndermez.

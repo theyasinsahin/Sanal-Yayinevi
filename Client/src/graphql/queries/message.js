@@ -49,6 +49,7 @@ const CONVERSATION_FIELDS = gql`
     id
     isGroup
     unreadCount
+    canReply
     updatedAt
     participants {
       id
