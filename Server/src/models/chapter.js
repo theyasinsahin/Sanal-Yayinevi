@@ -28,6 +28,8 @@ const ChapterSchema = new mongoose.Schema({
   isHidden: { type: Boolean, default: false },
   wordCount: { type: Number, min: 0 },
   pageCount: { type: Number, default: 0 },
+  // Content warning slugs that the published text seems to call for; a suggestion to the author, nothing more.
+  warningSuggestions: { type: [String], default: [] },
 
   // ── Soft-delete ──────────────────────────────────────────────────
   adminArchiveId: { type: mongoose.Schema.Types.ObjectId, ref: 'AdminAudit' },

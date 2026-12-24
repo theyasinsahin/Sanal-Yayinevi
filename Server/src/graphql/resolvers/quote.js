@@ -1,5 +1,6 @@
 // src/graphql/resolvers/quote.js
 import * as QuoteService from '../../services/quoteService.js';
+import { heldFilter, underReview } from '../../utils/moderationVisibility.js';
 import { getLoaders } from '../loaders.js';
 import { canReadQuote } from '../../utils/quoteAccess.js';
 import { canReadBook } from '../../utils/bookAccess.js';
@@ -26,9 +27,9 @@ export default {
       if (!user) throw new Error('Giriş yapmalısınız.');
       return QuoteService.createQuote(user._id, args);
     },
-    repostQuote: async (_, { originalQuoteId, repostComment, isSpoiler }, { user }) => {
+    repostQuote: async (_, { originalQuoteId, repostComment, isSpoiler, maskPersonalInfo }, { user }) => {
       if (!user) throw new Error('Giriş yapmalısınız.');
-      return QuoteService.repostQuote(user._id, originalQuoteId, repostComment, isSpoiler);
+      return QuoteService.repostQuote(user._id, originalQuoteId, repostComment, isSpoiler, { maskPersonalInfo });
     },
     deleteQuote: async (_, { id }, { user }) => {
       if (!user) throw new Error('Giriş yapmalısınız.');
@@ -38,9 +39,9 @@ export default {
       if (!user) throw new Error('Giriş yapmalısınız.');
       return QuoteService.toggleQuoteLike(id, user._id);
     },
-    addQuoteComment: async (_, { quoteId, content }, { user }) => {
+    addQuoteComment: async (_, { quoteId, content, maskPersonalInfo }, { user }) => {
       if (!user) throw new Error('Giriş yapmalısınız.');
-      return QuoteService.addQuoteComment(user._id, quoteId, content);
+      return QuoteService.addQuoteComment(user._id, quoteId, content, { maskPersonalInfo });
     },
     deleteQuoteComment: async (_, { id }, { user }) => {
       if (!user) throw new Error('Giriş yapmalısınız.');
@@ -64,13 +65,15 @@ export default {
     user: (parent) => parent.userId,
     book: (parent) => parent.bookId,
     originalQuote: (parent) => parent.originalQuoteId,
-    commentCount: async (parent) => {
+    underReview,
+    commentCount: async (parent, _, { user }) => {
       const QuoteComment = (await import('../../models/quoteComment.js')).default;
-      return await QuoteComment.countDocuments({ quoteId: parent._id || parent.id });
+      return await QuoteComment.countDocuments({ quoteId: parent._id || parent.id, isDeleted: { $ne: true }, ...heldFilter(user) });
     },
   },
 
   QuoteComment: {
+    underReview,
     content: async (comment, _, context) => {
       const quote = comment.quoteId ? await getLoaders(context).quotes.load(comment.quoteId) : null;
       const chapter = quote?.chapterId ? await getLoaders(context).chapters.load(quote.chapterId) : null;

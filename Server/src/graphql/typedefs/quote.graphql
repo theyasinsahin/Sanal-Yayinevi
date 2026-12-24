@@ -40,6 +40,8 @@ type Quote {
   repostedBy: [ID]
   comments: [QuoteComment]
   commentCount: Int
+  "True only for the writer of a text that waits for review; others do not see such texts at all."
+  underReview: Boolean!
   createdAt: String
 }
 
@@ -53,6 +55,8 @@ type QuoteComment {
   id: ID!
   quoteId: ID!
   content: String!
+  "True only for the writer of a text that waits for review; others do not see such texts at all."
+  underReview: Boolean!
   user: User
   likedBy: [ID]
   createdAt: String
@@ -81,18 +85,20 @@ extend type Mutation {
     location: QuoteLocationInput
     isSpoiler: Boolean
     visibility: QuoteVisibility = PUBLIC
+    maskPersonalInfo: Boolean = false
   ): Quote!
 
   repostQuote(
     originalQuoteId: ID!
     repostComment: String
     isSpoiler: Boolean
+    maskPersonalInfo: Boolean = false
   ): Quote!
 
   deleteQuote(id: ID!): Status!
   toggleQuoteLike(id: ID!): Quote!
 
-  addQuoteComment(quoteId: ID!, content: String!): QuoteComment!
+  addQuoteComment(quoteId: ID!, content: String!, maskPersonalInfo: Boolean = false): QuoteComment!
   deleteQuoteComment(id: ID!): Status!
   toggleQuoteCommentLike(id: ID!): QuoteComment!
   unrepostQuote(originalQuoteId: ID!): Boolean!

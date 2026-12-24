@@ -3,6 +3,8 @@ import { GraphQLError } from 'graphql';
 import PrintedBookReading from '../models/printedBookReading.js';
 import Book from '../models/book.js';
 import User from '../models/user.js';
+import { heldFilter } from '../utils/moderationVisibility.js';
+import { moderate } from './moderation/cases.js';
 import { canViewLibrary } from '../utils/profileAccess.js';
 
 const active = { isDeleted: false, isActive: { $ne: false } };
@@ -26,24 +28,28 @@ export async function myPrintedReading(context, bookId) {
   return PrintedBookReading.findOne({ userId: user._id, bookId: book._id, isDeleted: false }).exec();
 }
 
-export async function savePrintedReading(context, { bookId, rating, review = '' }) {
+export async function savePrintedReading(context, { bookId, rating, review = '', maskPersonalInfo }) {
   const user = await member(context);
   if (!Number.isFinite(rating) || !Number.isInteger(rating * 2) || rating < 0.5 || rating > 5) throw fail('Puan 0,5 ile 5 arasında, yarım puan adımlarıyla olmalı.');
   if (typeof review !== 'string' || review.trim().length > 3000) throw fail('Yorum en fazla 3000 karakter olmalı.');
   const book = await Book.findOne({ _id: objectId(bookId), ...publicBook }).select('_id').exec();
   if (!book) throw fail('Yalnızca onaylanmış basılı kitapları okuduklarınıza ekleyebilirsiniz.');
   await PrintedBookReading.init();
+  const previous = await PrintedBookReading.findOne({ userId: user._id, bookId: book._id }).select('review moderationState').lean().exec();
+  // An unchanged review keeps its state, so saving a new rating never lifts a hold.
+  const check = previous?.review === review.trim() ? null : moderate('PRINTED_READING', { review: review.trim() }, { maskPersonalInfo });
   const filter = { userId: user._id, bookId: book._id, adminArchiveId: { $exists: false } };
-  const update = { $set: { rating, review: review.trim(), isDeleted: false, deletedAt: null },
+  const update = { $set: { rating, review: check ? check.values.review : review.trim(), ...check?.state, isDeleted: false, deletedAt: null },
     $setOnInsert: { readAt: new Date() } };
+  const record = async saved => { await check?.record(saved, { bookId: book._id, authorId: user._id }); return saved; };
   try {
-    return await PrintedBookReading.findOneAndUpdate(filter, update, { upsert: true, new: true, runValidators: true }).exec();
+    return await record(await PrintedBookReading.findOneAndUpdate(filter, update, { upsert: true, new: true, runValidators: true }).exec());
   } catch (error) {
     if (error.code !== 11000) throw error;
     // A simultaneous first save may win the unique index race. Update that row.
     const saved = await PrintedBookReading.findOneAndUpdate(filter, update, { new: true, runValidators: true }).exec();
     if (!saved) throw fail('Bu değerlendirme yönetim tarafından kaldırıldı.', 'FORBIDDEN');
-    return saved;
+    return record(saved);
   }
 }
 
@@ -64,7 +70,7 @@ export async function getPrintedReadings(context, { userId, page = 1 }) {
   const viewer = viewerId ? await User.findOne({ _id: viewerId, ...active }).exec() : null;
   if (!profile || !canViewLibrary(profile, viewer)) return { items: [], total: 0, totalPages: 0, page, canView: false };
   const [result] = await PrintedBookReading.aggregate([
-    { $match: { userId: id, isDeleted: false } },
+    { $match: { userId: id, isDeleted: false, ...heldFilter(viewer) } },
     { $sort: { readAt: -1, _id: -1 } },
     { $lookup: { from: Book.collection.name, localField: 'bookId', foreignField: '_id', pipeline: [{ $match: publicBook }], as: 'book' } },
     { $unwind: '$book' },

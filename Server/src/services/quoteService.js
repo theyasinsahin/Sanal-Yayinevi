@@ -12,6 +12,8 @@ import Chapter from '../models/chapter.js';
 import { isPrintedBook } from '../utils/printedBooks.js';
 import * as ScoreService from './scoreService.js';
 import { publicQuoteFilter, quoteVisibilityFilter, requireQuote } from '../utils/quoteAccess.js';
+import { heldFilter } from '../utils/moderationVisibility.js';
+import { moderate } from './moderation/cases.js';
 import { literalSearch } from '../security/search.js';
 import { canReadBook } from '../utils/bookAccess.js';
 import mongoose from 'mongoose';
@@ -64,7 +66,7 @@ export const checkQuoteExists = async (text, bookId, viewer, visibility = 'PUBLI
   return { exists: !!visible, quote: visible ? existing : null };
 };
 
-export const createQuote = async (userId, data) => {
+export const createQuote = async (userId, { maskPersonalInfo, ...data }) => {
   const visibility = data.visibility ?? 'PUBLIC';
   if (!['PUBLIC', 'PRIVATE'].includes(visibility)) throw new Error('Geçerli bir alıntı görünürlüğü seçin.');
   const book = await Book.findOne({ _id: data.bookId, isDeleted: false });
@@ -81,8 +83,11 @@ export const createQuote = async (userId, data) => {
   } else {
     if (!chapterExists) throw new Error('Bu kitaba ait bir bölüm seçin.');
   }
+  // Private quotes are notes to oneself, so they are not screened.
+  const check = visibility === 'PUBLIC' ? moderate('QUOTE', { text: data.text, note: data.note }, { maskPersonalInfo }) : null;
+  data = { ...data, ...check?.values };
   const normalized = normalizeText(data.text);
-  
+
   // Çakışma kontrolü
   const existing = await Quote.findOne(duplicateFilter(normalized, data.bookId, userId, visibility));
   if (existing) throw new Error('QUOTE_EXISTS:' + existing._id.toString());
@@ -92,8 +97,11 @@ export const createQuote = async (userId, data) => {
     ...data,
     visibility,
     normalizedText: normalized,
+    ...check?.state,
   });
+  await check?.record(quote, { bookId: data.bookId, authorId: userId });
   const saved = await quote.save();
+  if (check?.held) return await populateQuote(Quote.findById(saved._id));
 
   if (visibility === 'PUBLIC') await ScoreService.onQuoteCreated(userId, saved._id);
   if (visibility === 'PUBLIC') await notifyMentions({ actorId: userId, content: saved.note, type: 'QUOTE_MENTION',
@@ -102,13 +110,17 @@ export const createQuote = async (userId, data) => {
   return await populateQuote(Quote.findById(saved._id));
 };
 
-export const repostQuote = async (userId, originalQuoteId, repostComment, isSpoiler) => {
+export const repostQuote = async (userId, originalQuoteId, repostComment, isSpoiler, { maskPersonalInfo } = {}) => {
   const original = await requireQuote(originalQuoteId, { _id: userId }, { publicOnly: true });
 
   // Aynı kullanıcı zaten repost etmiş mi?
   if (original.repostedBy.includes(userId)) {
     throw new Error('Bu alıntıyı zaten yeniden paylaştınız.');
   }
+
+  // The quoted text was screened when it was first shared; only the new comment is checked.
+  const check = moderate('QUOTE', { repostComment }, { maskPersonalInfo });
+  repostComment = check.values.repostComment;
 
   // Repost kaydını oluştur
   const repost = new Quote({
@@ -127,18 +139,19 @@ export const repostQuote = async (userId, originalQuoteId, repostComment, isSpoi
     originalQuoteId,
     repostComment: repostComment || '',
     isSpoiler: isSpoiler !== undefined ? isSpoiler : original.isSpoiler,
+    ...check.state,
   });
-  
+  await check.record(repost, { bookId: original.bookId, authorId: userId });
   await repost.save();
 
-  await ScoreService.onRepostCreated(userId, originalQuoteId);
+  if (!check.held) await ScoreService.onRepostCreated(userId, originalQuoteId);
 
   // Orijinal alıntıya repostlayanı ekle
   await Quote.findByIdAndUpdate(originalQuoteId, {
     $push: { repostedBy: userId }
   });
 
-  await notifyMentions({ actorId: userId, content: repostComment || '', type: 'QUOTE_MENTION',
+  if (!check.held) await notifyMentions({ actorId: userId, content: repostComment || '', type: 'QUOTE_MENTION',
     message: 'Bir alıntı paylaşımında etiketlendin.', meta: { quoteId: String(repost._id) } });
 
   return await populateQuote(Quote.findById(repost._id));
@@ -211,6 +224,7 @@ export const getQuotesFeed = async (limit = 20, offset = 0, sortBy = 'popular') 
       $lookup: {
         from: 'quotes', localField: 'originalQuoteId', foreignField: '_id', as: 'originalQuoteId',
         pipeline: [
+          { $match: heldFilter() },
           { $lookup: { from: 'users', localField: 'userId', foreignField: '_id', as: 'userId',
             pipeline: [{ $project: { username: 1, fullName: 1, profilePicture: 1 } }] } },
           { $lookup: { from: 'books', localField: 'bookId', foreignField: '_id', as: 'bookId',
@@ -301,11 +315,14 @@ export const toggleQuoteLike = async (id, userId) => {
 };
 
 // --- YORUM FONKSİYONLARI ---
-export const addQuoteComment = async (userId, quoteId, content) => {
-  await requireQuote(quoteId, { _id: userId }, { publicOnly: true });
-  const comment = new QuoteComment({ userId, quoteId, content });
+export const addQuoteComment = async (userId, quoteId, content, { maskPersonalInfo } = {}) => {
+  const quote = await requireQuote(quoteId, { _id: userId }, { publicOnly: true });
+  const check = moderate('QUOTE_COMMENT', { content }, { maskPersonalInfo });
+  content = check.values.content;
+  const comment = new QuoteComment({ userId, quoteId, content, ...check.state });
+  await check.record(comment, { bookId: quote.bookId, authorId: userId });
   const saved = await comment.save();
-  await notifyMentions({ actorId: userId, content, type: 'QUOTE_MENTION', message: 'Bir alıntı yorumunda etiketlendin.',
+  if (!check.held) await notifyMentions({ actorId: userId, content, type: 'QUOTE_MENTION', message: 'Bir alıntı yorumunda etiketlendin.',
     meta: { quoteId: String(quoteId), commentId: String(saved._id) } });
   return await QuoteComment.findById(saved._id)
     .populate('userId', 'username fullName profilePicture');
@@ -313,7 +330,7 @@ export const addQuoteComment = async (userId, quoteId, content) => {
 
 export const getQuoteComments = async (quoteId, viewer) => {
   await requireQuote(quoteId, viewer);
-  return await QuoteComment.find({ quoteId, isDeleted: { $ne: true }, userId: { $nin: await inactiveUserIds() } })
+  return await QuoteComment.find({ quoteId, isDeleted: { $ne: true }, ...heldFilter(viewer), userId: { $nin: await inactiveUserIds() } })
     .populate('userId', 'username fullName profilePicture')
     .sort({ createdAt: -1 });
 };
@@ -328,7 +345,7 @@ export const deleteQuoteComment = async (id, userId) => {
 };
 
 export const toggleQuoteCommentLike = async (id, userId) => {
-  const comment = await QuoteComment.findById(id);
+  const comment = await QuoteComment.findOne({ _id: id, isDeleted: { $ne: true }, ...heldFilter(userId) });
   if (!comment) throw new Error('Yorum bulunamadı.');
   await requireQuote(comment.quoteId, { _id: userId }, { publicOnly: true });
   const alreadyLiked = comment.likedBy.includes(userId);

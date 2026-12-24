@@ -1,5 +1,6 @@
 // src/models/comment.js
 import mongoose from "mongoose";
+import { moderationStateField } from '../utils/moderationVisibility.js';
 
 const CommentSchema = new mongoose.Schema({
   userId: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
@@ -13,6 +14,7 @@ const CommentSchema = new mongoose.Schema({
   isSpoiler: { type: Boolean, default: false },
 
   // ── Soft-delete ──────────────────────────────────────────────────
+  moderationState: moderationStateField,
   adminArchiveId: { type: mongoose.Schema.Types.ObjectId, ref: 'AdminAudit' },
   isDeleted: { type: Boolean, default: false },
   deletedAt: { type: Date, default: null },

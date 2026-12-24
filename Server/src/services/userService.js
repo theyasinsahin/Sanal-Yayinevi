@@ -1,3 +1,5 @@
+import { eraseModerationRecords } from './moderationService.js';
+import { moderate } from './moderation/cases.js';
 import { emailChangedEmail, passwordResetEmail, registrationEmail } from '../emails/templates.js';
 import bcrypt from 'bcryptjs';
 import mongoose from 'mongoose';
@@ -236,6 +238,7 @@ export async function eraseLinkedRecords(objectId) {
     AuthorSubscription.deleteMany({ $or: [{ subscriberId: objectId }, { authorId: objectId }] }),
     ReadingProgress.deleteMany({ userId: objectId }),
     ChapterReaderStat.deleteMany({ userId: objectId }),
+    eraseModerationRecords(objectId),
     SharedHighlight.deleteMany({ ownerId: objectId }),
     HighlightMute.deleteMany({ $or: [{ userId: objectId }, { mutedUserId: objectId }] }),
     UserBlock.deleteMany({ $or: [{ blockerId: objectId }, { blockedId: objectId }] }),
@@ -460,6 +463,7 @@ export const registerUser = async ({ username, fullName, email, password, code }
   email = normalizeEmail(email);
   username = await requireNewUsername(username);
   if (typeof fullName !== 'string' || fullName.trim().length < 2 || fullName.length > 120) throw new Error('Ad soyad 2–120 karakter olmalı.');
+  moderate('PROFILE', { fullName }, { lexiconOnly: ['fullName'], holdable: false });
   const passwordError = validatePassword(password);
   if (passwordError) throw new Error(passwordError);
 
@@ -556,13 +560,18 @@ export const findUsersByIds = async (userIds) => {
 
 // Profil güncelleme: kullanıcı adı değişikliği kurallara, 30 gün sınırına ve eski adın 30 gün
 // saklanmasına tabidir; diğer alanlar önceki gibi yazılır.
-export const updateProfile = async (user, { username, contactDetails, ...rest }) => {
+export const updateProfile = async (user, { username, contactDetails, maskPersonalInfo, ...rest }) => {
   // Checked first, so an invalid number or link never leaves a half-saved profile with a new username.
+  // A name passes only through the word list: a real name must never be mistaken for personal data to hide.
+  const changed = Object.fromEntries(['fullName', 'bio'].filter(key => typeof rest[key] === 'string' && rest[key] !== user[key]).map(key => [key, rest[key]]));
+  const check = moderate('PROFILE', changed, { maskPersonalInfo, lexiconOnly: ['fullName'], holdable: false });
   const contacts = contactDetails == null ? null : normalizeContactDetails(contactDetails);
   if (typeof username === 'string' && username.trim() && username.trim() !== user.username) await changeUsername(user, username);
-  const fields = Object.fromEntries(Object.entries(rest).filter(([key, value]) => ['fullName', 'bio', 'profilePicture'].includes(key) && value !== undefined));
+  const fields = Object.fromEntries(Object.entries({ ...rest, ...check.values }).filter(([key, value]) => ['fullName', 'bio', 'profilePicture'].includes(key) && value !== undefined));
   if (contacts) fields.contactDetails = contacts;
   if (!Object.keys(fields).length) return user;
   Object.assign(user, fields);
-  return user.save();
+  const saved = await user.save();
+  await check.record(user, { authorId: user._id });
+  return saved;
 };

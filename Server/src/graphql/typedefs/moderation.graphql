@@ -1,0 +1,80 @@
+enum ModerationTarget { COMMENT PARAGRAPH_COMMENT QUOTE QUOTE_COMMENT SESSION_ENTRY PRINTED_READING CHAPTER BOOK SESSION PROFILE MESSAGE }
+enum ReportReason { SPAM HARASSMENT HATE SEXUAL VIOLENCE PERSONAL_INFO MINOR_SAFETY COPYRIGHT OTHER }
+enum ModerationState { OPEN RESOLVED APPEALED APPEAL_RESOLVED }
+enum ModerationResolution { APPROVED REMOVED RESTORED }
+enum ModerationAction { APPROVE REMOVE RESTORE }
+enum ModerationView { OPEN APPEALED RESOLVED }
+"What readers can see of the moderated content right now; GONE when its writer has deleted it."
+enum ModerationTargetState { VISIBLE HELD REMOVED GONE }
+
+type ReportResult { alreadyReported: Boolean! }
+
+type ModerationPerson { id: ID!, username: String!, fullName: String! }
+type ModerationBook { id: ID!, title: String! }
+type ModerationReport { reason: ReportReason!, note: String!, reporter: String, createdAt: DateTime! }
+type ModerationAppeal {
+  text: String
+  createdAt: DateTime!
+  accepted: Boolean
+  note: String
+  reviewer: ModerationPerson
+  resolvedAt: DateTime
+  "The only administrator reviewed their own decision."
+  sameReviewer: Boolean
+}
+
+type ModerationCase {
+  id: ID!
+  targetType: ModerationTarget!
+  targetId: ID!
+  targetState: ModerationTargetState!
+  "Ids that lead to the page where the content is shown."
+  place: JSON!
+  book: ModerationBook
+  author: ModerationPerson
+  source: String!
+  categories: [String!]!
+  priority: Int!
+  state: ModerationState!
+  resolution: ModerationResolution
+  resolutionNote: String
+  reviewer: ModerationPerson
+  resolvedAt: DateTime
+  reportCount: Int!
+  reports: [ModerationReport!]!
+  "At most 2000 characters; empty once the retention period has passed."
+  snapshot: String!
+  appeal: ModerationAppeal
+  createdAt: DateTime!
+}
+
+"A decision as its author sees it: without reporters, reviewers or the source."
+type MyModerationCase {
+  id: ID!
+  targetType: ModerationTarget!
+  state: ModerationState!
+  resolution: ModerationResolution
+  resolutionNote: String
+  resolvedAt: DateTime
+  snapshot: String!
+  canAppeal: Boolean!
+  appealText: String
+  appealAccepted: Boolean
+  appealNote: String
+  createdAt: DateTime!
+}
+
+type ModerationPage { items: [ModerationCase!]!, total: Int!, page: Int!, totalPages: Int!, openCount: Int!, appealedCount: Int! }
+type MyModerationPage { items: [MyModerationCase!]!, total: Int!, page: Int!, totalPages: Int! }
+
+extend type Query {
+  moderationQueue(view: ModerationView = OPEN, page: Int = 1, limit: Int = 20): ModerationPage!
+  myModerationCases(page: Int = 1, limit: Int = 20): MyModerationPage!
+}
+
+extend type Mutation {
+  reportContent(targetType: ModerationTarget!, targetId: ID!, reason: ReportReason!, note: String = ""): ReportResult!
+  appealModeration(id: ID!, text: String!): MyModerationCase!
+  resolveModerationCase(id: ID!, action: ModerationAction!, note: String = ""): ModerationCase!
+  resolveModerationAppeal(id: ID!, accept: Boolean!, note: String!): ModerationCase!
+}

@@ -2,6 +2,7 @@
 import * as SessionService from '../../services/sessionService.js';
 import { withFilter } from 'graphql-subscriptions';
 import { pubsub } from '../../config/pubsub.js';
+import { underReview } from '../../utils/moderationVisibility.js';
 import { sessionCover } from '../../utils/sessionCover.js';
 
 const NEW_SESSION_ENTRY = 'NEW_SESSION_ENTRY';
@@ -92,14 +93,14 @@ export default {
       return serializeSession(session);
     },
 
-    addSessionEntry: async (_, { sessionId, content, accessCode }, context) => {
+    addSessionEntry: async (_, { sessionId, content, accessCode, maskPersonalInfo }, context) => {
       const { user } = context;
       if (!user) throw new Error('Giriş yapmalısınız.');
       const entry = await SessionService.addSessionEntry(
         user._id,
         sessionId,
         content,
-        accessCode ?? null, context
+        accessCode ?? null, context, { maskPersonalInfo }
       );
       return serializeEntry(entry);
     },
@@ -180,6 +181,7 @@ export default {
 
   // Field resolver — SessionEntry.user populate edilmemişse DB'den çek
   SessionEntry: {
+    underReview,
     id: (parent) => parent._id?.toString() ?? parent.id,
 
     user: async (parent, _, { User }) => {

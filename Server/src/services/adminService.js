@@ -13,6 +13,7 @@ import User from '../models/user.js';
 import Book from '../models/book.js';
 import Chapter from '../models/chapter.js';
 import { PrintApplication } from '../models/printFunding.js';
+import ModerationCase from '../models/moderationCase.js';
 import Genre from '../models/genre.js';
 import { normalizeTag } from './classificationService.js';
 import UserScore from '../models/userScore.js';
@@ -24,7 +25,7 @@ import { canReadQuote, isPublicQuote, quoteVisibilityFilter } from '../utils/quo
 async function quotePrivacyFilter(name, viewer) {
   if (name === 'Quote') {
     const privateIds = await Quote.distinct('_id', { visibility: 'PRIVATE' });
-    return { $and: [quoteVisibilityFilter(viewer), { originalQuoteId: { $nin: privateIds } }] };
+    return { $and: [quoteVisibilityFilter(viewer, { includeHeld: true }), { originalQuoteId: { $nin: privateIds } }] };
   }
   if (name === 'QuoteComment') {
     const privateIds = await Quote.distinct('_id', { visibility: 'PRIVATE', userId: { $ne: viewer._id } });
@@ -36,10 +37,10 @@ async function quotePrivacyFilter(name, viewer) {
 async function canReadQuoteRecord(name, record, viewer, session) {
   if (name === 'QuoteComment') {
     const parent = await Quote.findById(record.quoteId).session(session || null);
-    return Boolean(parent && canReadQuote(parent, viewer));
+    return Boolean(parent && canReadQuote(parent, viewer, { includeHeld: true }));
   }
   if (name !== 'Quote') return true;
-  if (!canReadQuote(record, viewer)) return false;
+  if (!canReadQuote(record, viewer, { includeHeld: true })) return false;
   if (!record.isRepost) return true;
   return isPublicQuote(await Quote.findById(record.originalQuoteId).session(session || null));
 }
@@ -304,13 +305,14 @@ export async function getAdminOverview(context) {
       active: await getResource(name).model.countDocuments({ $and: [privacy], ...(getResource(name).model.schema.path('isDeleted') ? { isDeleted: { $ne: true } } : {}), ...(getResource(name).model.schema.path('isActive') ? { isActive: { $ne: false } } : {}) }).exec(),
     };
   }));
-  const [pendingBooks, pendingPrintApplications, pendingClaims, pendingSessionAccess, revenue, recent] = await Promise.all([
+  const [pendingBooks, pendingPrintApplications, pendingClaims, pendingSessionAccess, pendingModeration, revenue, recent] = await Promise.all([
     Book.countDocuments({ kind: 'PRINTED', publicationStatus: 'PENDING', isDeleted: false }).exec(),
     PrintApplication.countDocuments({ state: 'SUBMITTED' }).exec(),
     getResource('BookClaim').model.countDocuments({ status: 'PENDING' }).exec(),
     User.countDocuments({ isDeleted: false, isActive: { $ne: false }, 'sessionCreationAccess.status': 'PENDING' }).exec(),
+    ModerationCase.countDocuments({ state: { $in: ['OPEN', 'APPEALED'] } }).exec(),
     getResource('Transaction').model.aggregate([{ $match: { status: 'SUCCESS' } }, { $group: { _id: '$currency', amount: { $sum: '$amount' }, count: { $sum: 1 } } }]).exec(),
     AdminAudit.find().sort({ createdAt: -1, _id: -1 }).limit(8).exec(),
   ]);
-  return { counts, pendingBooks, pendingPrintApplications, pendingClaims, pendingSessionAccess, revenue: revenue.map(item => ({ currency: item._id || 'TRY', amount: item.amount, count: item.count })), recent: recent.map(recordOf) };
+  return { counts, pendingBooks, pendingPrintApplications, pendingClaims, pendingSessionAccess, pendingModeration, revenue: revenue.map(item => ({ currency: item._id || 'TRY', amount: item.amount, count: item.count })), recent: recent.map(recordOf) };
 }

@@ -1,5 +1,6 @@
 // src/models/sessionEntry.js
 import mongoose from 'mongoose';
+import { moderationStateField } from '../utils/moderationVisibility.js';
 
 const SessionEntrySchema = new mongoose.Schema({
   sessionId: {
@@ -25,6 +26,7 @@ const SessionEntrySchema = new mongoose.Schema({
   },
 
   // ── Soft-delete ──────────────────────────────────────────────────
+  moderationState: moderationStateField,
   adminArchiveId: { type: mongoose.Schema.Types.ObjectId, ref: 'AdminAudit' },
   isDeleted: { type: Boolean, default: false },
   deletedAt: { type: Date, default: null },

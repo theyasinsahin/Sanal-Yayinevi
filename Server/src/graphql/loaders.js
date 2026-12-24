@@ -6,6 +6,7 @@ import Comment from '../models/comment.js';
 import Book from '../models/book.js';
 import Chapter from '../models/chapter.js';
 import Quote from '../models/quote.js';
+import { heldFilter } from '../utils/moderationVisibility.js';
 import { inactiveUserIds } from '../utils/activeUsers.js';
 import { latestBookCampaigns } from '../services/bookFundingService.js';
 
@@ -45,7 +46,7 @@ export function createLoaders() {
     }, { maxBatchSize: 100 }),
     commentCounts: new DataLoader(async ids => {
       const counts = await Comment.aggregate([
-        { $match: { bookId: { $in: ids.map(id => new Comment.base.Types.ObjectId(String(id))) }, isDeleted: false, userId: { $nin: await inactiveIds() } } },
+        { $match: { bookId: { $in: ids.map(id => new Comment.base.Types.ObjectId(String(id))) }, isDeleted: false, ...heldFilter(), userId: { $nin: await inactiveIds() } } },
         { $group: { _id: '$bookId', count: { $sum: 1 } } },
       ]).exec();
       const map = new Map(counts.map(record => [String(record._id), record.count]));

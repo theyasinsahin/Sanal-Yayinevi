@@ -189,6 +189,7 @@ extend type Mutation {
     profilePicture: String
     "Replaces the whole list; omit to leave it unchanged."
     contactDetails: [ContactDetailInput!]
+    maskPersonalInfo: Boolean = false
   ): User!
   toggleSaveBook(bookId: ID!): User!
 

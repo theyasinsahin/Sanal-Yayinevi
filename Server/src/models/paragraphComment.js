@@ -1,5 +1,6 @@
 // src/models/paragraphComment.js
 import mongoose from 'mongoose';
+import { moderationStateField } from '../utils/moderationVisibility.js';
 
 const ParagraphCommentSchema = new mongoose.Schema({
   bookId:         { type: mongoose.Schema.Types.ObjectId, ref: 'Book',    required: true },
@@ -12,6 +13,7 @@ const ParagraphCommentSchema = new mongoose.Schema({
   visibility:     { type: String, enum: ['PUBLIC', 'PRIVATE'], default: 'PUBLIC' },
   visibleTo:      { type: [{ type: mongoose.Schema.Types.ObjectId, ref: 'User' }], default: [], validate: value => value.length <= 10 },
   isSpoiler:      { type: Boolean, default: false },
+  moderationState: moderationStateField,
   adminArchiveId: { type: mongoose.Schema.Types.ObjectId, ref: 'AdminAudit' },
   isDeleted: { type: Boolean, default: false },
   deletedAt: { type: Date, default: null },

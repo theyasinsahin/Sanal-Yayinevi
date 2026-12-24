@@ -1,5 +1,7 @@
 // src/services/sessionService.js
 import bcrypt from 'bcryptjs';
+import { heldFilter } from '../utils/moderationVisibility.js';
+import { moderate } from './moderation/cases.js';
 import { notifyUser } from './notificationService.js';
 import { notifyMentions } from './mentionService.js';
 import { notifyAuthorSubscribers } from './authorSubscriptionService.js';
@@ -89,7 +91,10 @@ export const createSession = async (userId, input) => {
     throw new Error('Oda açmak için yönetici onaylı oda açma izni gerekir.');
   }
 
-  const { title, description, type, accessCode, tags } = input;
+  const { type, accessCode, tags } = input;
+  // Only open rooms are public; the texts of closed ones are looked at when somebody reports them.
+  const check = type === 'OPEN' ? moderate('SESSION', { title: input.title, description: input.description }, { maskPersonalInfo: input.maskPersonalInfo, holdable: false }) : null;
+  const { title, description } = check?.values ?? input;
 
   // PRIVATE ise accessCode zorunlu
   if (type === 'PRIVATE') {
@@ -114,6 +119,7 @@ export const createSession = async (userId, input) => {
 
   const session = new Session(sessionData);
   await session.save();
+  await check?.record(session, { authorId: userId });
 
   await mentionSession(userId, session, session.description);
 
@@ -185,7 +191,7 @@ export const closeSession = async (sessionId, userId) => {
 
 // --- SESSION ENTRY ---
 
-export const addSessionEntry = async (userId, sessionId, content, accessCode = null, context) => {
+export const addSessionEntry = async (userId, sessionId, content, accessCode = null, context, { maskPersonalInfo } = {}) => {
   const session = await Session.findOne({ _id: sessionId, isDeleted: false, createdBy: { $nin: await inactiveUserIds() } });
   if (!session) throw new Error('Oda bulunamadı.');
   if (!session.isActive) throw new Error('Bu oda kapatılmış.');
@@ -199,13 +205,16 @@ export const addSessionEntry = async (userId, sessionId, content, accessCode = n
     await checkAccess(session, userId);
   }
 
+  const check = session.type === 'OPEN' ? moderate('SESSION_ENTRY', { content: content.trim() }, { maskPersonalInfo }) : null;
   const entry = new SessionEntry({
     sessionId,
     userId,
-    content: content.trim(),
+    content: check ? check.values.content : content.trim(),
+    ...check?.state,
   });
+  await check?.record(entry, { authorId: userId });
   await entry.save();
-  await ScoreService.onSessionEntryAdded(userId, entry._id);
+  if (!check?.held) await ScoreService.onSessionEntryAdded(userId, entry._id);
 
   // participantCount: bu kullanıcı daha önce hiç yazmadıysa artır
   const previousEntry = await SessionEntry.findOne({
@@ -219,6 +228,8 @@ export const addSessionEntry = async (userId, sessionId, content, accessCode = n
       $inc: { participantCount: 1 },
     });
   }
+
+  if (check?.held) return populateEntry(SessionEntry.findById(entry._id));
 
   const mentioned = await mentionSession(userId, session, entry.content, entry._id);
   const recipients = new Set([String(session.createdBy), ...(await SessionEntry.distinct('userId', { sessionId, isDeleted: false })).map(String)]);
@@ -242,7 +253,7 @@ export const getSessionEntries = async (sessionId, limit, offset, userId, access
 
 export async function getSessionEntry(sessionId, entryId, userId, accessCode, context) {
   await requireSessionRead(sessionId, userId, accessCode, context);
-  return populateEntry(SessionEntry.findOne({ _id: entryId, sessionId, isDeleted: false, userId: { $nin: await inactiveUserIds() } }));
+  return populateEntry(SessionEntry.findOne({ _id: entryId, sessionId, isDeleted: false, ...heldFilter(userId), userId: { $nin: await inactiveUserIds() } }));
 }
 
 export async function requireSessionRead(sessionId, userId, accessCode, context) {
@@ -275,7 +286,7 @@ export const readSessionEntries = async (sessionId, limit = 30, offset = 0, user
   }
 
   return populateEntry(
-    SessionEntry.find({ sessionId, isDeleted: false, userId: { $nin: await inactiveUserIds() } })
+    SessionEntry.find({ sessionId, isDeleted: false, ...heldFilter(userId), userId: { $nin: await inactiveUserIds() } })
       .sort({ createdAt: 1 })
       .skip(offset)
       .limit(limit)
@@ -308,7 +319,7 @@ export const deleteSessionEntry = async (entryId, userId) => {
 };
 
 export const toggleSessionEntryLike = async (entryId, userId, accessCode, context) => {
-  const entry = await SessionEntry.findOne({ _id: entryId, isDeleted: false });
+  const entry = await SessionEntry.findOne({ _id: entryId, isDeleted: false, ...heldFilter(userId) });
   if (!entry) throw new Error('Yazı bulunamadı.');
   await requireSessionRead(entry.sessionId, userId, accessCode, context);
 
