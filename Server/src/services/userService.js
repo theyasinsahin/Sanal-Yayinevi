@@ -17,6 +17,7 @@ import QuoteComment from '../models/quoteComment.js';
 import Message from '../models/message.js';
 import AuthorSubscription from '../models/authorSubscription.js';
 import ReadingProgress from '../models/readingProgress.js';
+import ChapterReaderStat from '../models/chapterReaderStat.js';
 import SharedHighlight from '../models/sharedHighlight.js';
 import HighlightMute from '../models/highlightMute.js';
 import UserBlock from '../models/userBlock.js';
@@ -224,7 +225,7 @@ export const deactivateAccount = async (userId) => {
 // yok — Session'lar bir kitaba değil `createdBy` ile doğrudan kullanıcıya
 // bağlı. Bu sürümde doğru alan adları ve doğru ilişki kullanılıyor.
 /**
- * Okuma ilerlemesi, paylaştığı çizgiler, sessize alma ve engelleme kayıtları. Başkalarının aldığı
+ * Okuma ilerlemesi, bölüm okuma süreleri, paylaştığı çizgiler, sessize alma ve engelleme kayıtları. Başkalarının aldığı
  * sessize alma/engelleme kayıtları da silinir: silinen hesap geri dönmez ve kayıt yalnız onun kimliğini taşır.
  * Başkasının paylaştığı çizgilerden yalnız bu kişi alıcı olarak çıkarılır; kimseye gösterilecek alıcısı kalmayan çizgi silinir.
  */
@@ -232,6 +233,7 @@ export async function eraseLinkedRecords(objectId) {
   await Promise.all([
     AuthorSubscription.deleteMany({ $or: [{ subscriberId: objectId }, { authorId: objectId }] }),
     ReadingProgress.deleteMany({ userId: objectId }),
+    ChapterReaderStat.deleteMany({ userId: objectId }),
     SharedHighlight.deleteMany({ ownerId: objectId }),
     HighlightMute.deleteMany({ $or: [{ userId: objectId }, { mutedUserId: objectId }] }),
     UserBlock.deleteMany({ $or: [{ blockerId: objectId }, { blockedId: objectId }] }),

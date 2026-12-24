@@ -6,6 +6,7 @@ const { default: User } = await import('../src/models/user.js');
 const { default: Book } = await import('../src/models/book.js');
 const { default: Chapter } = await import('../src/models/chapter.js');
 const { default: ReadingProgress } = await import('../src/models/readingProgress.js');
+const { default: ChapterReaderStat } = await import('../src/models/chapterReaderStat.js');
 const { default: SharedHighlight } = await import('../src/models/sharedHighlight.js');
 const { default: HighlightMute } = await import('../src/models/highlightMute.js');
 const { default: UserBlock } = await import('../src/models/userBlock.js');
@@ -28,6 +29,7 @@ const line = (ownerId, recipients, extra = {}) => SharedHighlight.create({ chapt
 
 test('deleting an account erases the records that only exist because of that person', async () => {
   await ReadingProgress.create([{ userId: leaving.id, bookId: book.id }, { userId: friend.id, bookId: book.id }]);
+  await ChapterReaderStat.create([leaving, friend].map(user => ({ userId: user.id, bookId: book.id, chapterId: chapter.id, seconds: 30 })));
   await line(leaving.id, [friend.id]);
   await HighlightMute.create([{ userId: leaving.id, mutedUserId: friend.id }, { userId: friend.id, mutedUserId: leaving.id }, { userId: friend.id, mutedUserId: other.id }]);
   await UserBlock.create([{ blockerId: leaving.id, blockedId: friend.id }, { blockerId: friend.id, blockedId: leaving.id }, { blockerId: friend.id, blockedId: other.id }]);
@@ -35,6 +37,7 @@ test('deleting an account erases the records that only exist because of that per
   await users.deleteAccountCompletely(leaving.id);
 
   expect(await ReadingProgress.find().lean()).toEqual([expect.objectContaining({ userId: friend._id })]);
+  expect(await ChapterReaderStat.find().lean()).toEqual([expect.objectContaining({ userId: friend._id })]);
   expect(await SharedHighlight.countDocuments()).toBe(0);
   expect(await HighlightMute.find().lean()).toEqual([expect.objectContaining({ userId: friend._id, mutedUserId: other._id })]);
   expect(await UserBlock.find().lean()).toEqual([expect.objectContaining({ blockerId: friend._id, blockedId: other._id })]);

@@ -9,6 +9,8 @@ import { connect, clearDatabase, closeDatabase } from './db.js';
 import { getBookFeed } from '../src/services/bookCatalogService.js';
 import { createLoaders } from '../src/graphql/loaders.js';
 import { compressResponses, operationTiming } from '../src/config/httpPerformance.js';
+import ReadingSession from '../src/models/readingSession.js';
+import { startReadingSession, reportReadingTime } from '../src/services/readingService.js';
 
 let api, authors, books, chapters, genre;
 const sources = ['queries/book.js', 'printedBooks.js', 'classification.js'].map(path => readFileSync(new URL(`../../Client/src/graphql/${path}`, import.meta.url), 'utf8'));
@@ -237,4 +239,33 @@ test('HTTP compression negotiates gzip and identity without altering JSON', asyn
     const plain = await fetch(url, { headers: { 'Accept-Encoding': 'identity' } });
     expect(plain.headers.get('content-encoding')).toBeNull(); expect(await plain.json()).toEqual(payload);
   } finally { listener.closeAllConnections(); await new Promise(resolve => listener.close(resolve)); }
+});
+
+test('chapter statistics add exactly two writes and little latency to a reading heartbeat', async () => {
+  // The author's own reading follows the same path but records no statistics, so it is the baseline.
+  const [author, reader] = authors, times = new Map([[author, []], [reader, []]]), sessions = new Map();
+  for (const user of [author, reader]) sessions.set(user, (await startReadingSession(user, books[0].id, chapters[0].id)).sessionId);
+  const heartbeat = async (user, sequence) => {
+    await ReadingSession.updateOne({ userId: user._id }, { $set: { clockBudgetMs: 60000 } });
+    const started = performance.now();
+    await reportReadingTime(user, { sessionId: sessions.get(user), sequence, seconds: 1, chapterId: chapters[0].id });
+    return performance.now() - started;
+  };
+  const writes = async (user, sequence) => {
+    const calls = [];
+    mongoose.set('debug', (collection, method) => calls.push(`${collection}.${method}`));
+    try { await heartbeat(user, sequence); } finally { mongoose.set('debug', false); }
+    return calls;
+  };
+  for (const user of [author, reader]) await heartbeat(user, 1);
+  const baseline = await writes(author, 2), recorded = await writes(reader, 2);
+  expect(recorded.filter(call => /^chapter(reader|daily)stats\./.test(call))).toEqual(['chapterreaderstats.findOneAndUpdate', 'chapterdailystats.updateOne']);
+  expect(recorded).toHaveLength(baseline.length + 2);
+  // Alternating the two users keeps warm-up and background noise equal for both.
+  for (let sequence = 3; sequence < 43; sequence++) for (const user of [author, reader]) times.get(user).push(await heartbeat(user, sequence));
+  const median = values => values.sort((a, b) => a - b)[values.length / 2];
+  const before = median(times.get(author)), after = median(times.get(reader));
+  process.stdout.write(`reading heartbeat median: ${before.toFixed(2)} ms -> ${after.toFixed(2)} ms\n`);
+  // Generous on purpose: this catches a blocking call, not normal variation on a busy CI machine.
+  expect(after - before).toBeLessThan(50);
 });
