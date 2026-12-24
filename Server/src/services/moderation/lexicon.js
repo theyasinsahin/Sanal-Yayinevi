@@ -35,8 +35,8 @@ const spelledOut = new RegExp(`(?<![\\p{L}\\d])(?:[\\p{L}\\d$@]${SEPARATOR}{1,3}
 const joinSpelled = text => (text.match(spelledOut) || [])
   .map(run => run.replace(new RegExp(SEPARATOR, 'gu'), ''))
   .filter(word => word.length > 3 || word === lower(word)).join('\n');
-// "oros.pu", "sik-tir": a separator glued between letters.
-const joinInner = text => (text.match(/[\p{L}\d$@]+(?:[._\-+·|/][\p{L}\d$@]+)+/gu) || []).map(run => run.replace(/[._\-+·|/]/gu, '')).join('\n');
+// "oros.pu", "sik-tir": a separator glued between letters. The boundary keeps a long unbroken text linear.
+const joinInner = text => (text.match(/(?<![\p{L}\d$@])[\p{L}\d$@]+(?:[._\-+·|/][\p{L}\d$@]+)+/gu) || []).map(run => run.replace(/[._\-+·|/]/gu, '')).join('\n');
 // "@mk": an at sign standing for the first letter. Mentions keep their own reading in the main view.
 const atFirst = text => (text.match(/(?<![\p{L}\d])@\p{L}{2,}/gu) || []).map(word => `a${word.slice(1)}`).join('\n');
 

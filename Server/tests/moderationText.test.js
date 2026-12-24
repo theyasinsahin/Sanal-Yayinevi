@@ -31,3 +31,10 @@ describe('personal information detector', () => {
     expect(hits).toBeLessThanOrEqual(10);
   });
 });
+
+// These checks run while a text is being saved, so hostile input must not hold up the server.
+test.each([['harf', 'a'], ['rakam', '5'], ['et işareti', 'a@'], ['kelime', 'ab '], ['adres', 'ab sokak '], ['boşluk', ' ']])('long repeated text stays fast: %s', (_, unit) => {
+  const text = unit.repeat(100000 / unit.length), started = performance.now();
+  findPersonalInfo(text); findLexiconHits(text);
+  expect(performance.now() - started).toBeLessThan(2000);
+});

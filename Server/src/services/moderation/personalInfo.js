@@ -20,13 +20,14 @@ export const PERSONAL_INFO_LABELS = { IBAN: 'IBAN', EMAIL: 'e-posta adresi', TC_
 const MASKS = { IBAN: '[IBAN gizlendi]', EMAIL: '[e-posta gizlendi]', TC_ID: '[TC kimlik no gizlendi]', PHONE: '[telefon gizlendi]', ADDRESS: '[adres gizlendi]' };
 
 const STREET = '(?:sokak|sokağı|sok\\.|sk\\.|cadde|caddesi|cad\\.|cd\\.|bulvarı|blv\\.)';
+// Every expression starts at a boundary and repeats a bounded number of times: these run while a text is being saved.
 // Longest, most certain kinds first: a later kind never claims characters an earlier one already took.
 const detectors = [
   { type: 'IBAN', expression: /(?<![\p{L}\d])TR(?:[\s.-]?\d){24}(?!\d)/giu, valid: isTurkishIban },
   { type: 'EMAIL', expression: /(?<![\p{L}\d._%+-])[\p{L}\d._%+-]{1,64}(?:@|\s?[[(]\s?at\s?[\])]\s?)[\p{L}\d-]+(?:\.[\p{L}\d-]+)*\.\p{L}{2,}/giu },
   { type: 'TC_ID', expression: /(?<!\d)[1-9]\d{10}(?!\d)|(?<!\d)[1-9]\d{2}([ .-])\d{3}\1\d{3}\1\d{2}(?!\d)/gu, valid: value => isTurkishId(digitsOf(value)) },
   { type: 'PHONE', expression: /(?<!\d|\d[-.])(?:\+?90[\s.-]?|0[\s.-]?)?\(?5\d{2}\)?[\s.-]?\d{3}[\s.-]?\d{2}[\s.-]?\d{2}(?!\d|[-.]\d)/gu },
-  { type: 'ADDRESS', expression: new RegExp(`(?:[\\p{L}\\d]+\\s+(?:mahallesi|mah\\.|mh\\.)[\\s,]+)?(?:[\\p{L}\\d]+\\s+){1,3}${STREET}[\\s,]*(?:no|numara|kapı)\\s*[.:]?\\s*\\d+(?:\\s*/\\s*\\d+)?(?:[\\s,]*(?:kat|daire|d\\.?|k\\.?)\\s*[.:]?\\s*\\d+)*`, 'giu') },
+  { type: 'ADDRESS', expression: new RegExp(`(?<![\\p{L}\\d])(?:[\\p{L}\\d]{1,40}\\s+(?:mahallesi|mah\\.|mh\\.)[\\s,]+)?(?:[\\p{L}\\d]{1,40}\\s+){1,3}${STREET}[\\s,]*(?:no|numara|kapı)\\s*[.:]?\\s*\\d+(?:\\s*/\\s*\\d+)?(?:[\\s,]*(?:kat|daire|d\\.?|k\\.?)\\s*[.:]?\\s*\\d+)*`, 'giu') },
 ];
 
 // Same length as the input, so positions stay valid.
