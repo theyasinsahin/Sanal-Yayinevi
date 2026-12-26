@@ -9,7 +9,6 @@ import Verification from '../src/models/verification.js';
 const local = {
   NODE_ENV: 'development', BETIK_DOCKER_DEV: 'true', DEV_EXTERNAL_INTEGRATIONS: 'false',
   MONGO_URI: 'mongodb://mongo:27017/betik_dev?replicaSet=rs0',
-  PRINT_PAYMENTS_MODE: 'SANDBOX', PRINT_SYSTEM_ENABLED: 'true',
   JWT_SECRET: 'synthetic-development-registration-signing-secret', CLIENT_URL: 'http://localhost:3000',
 };
 let directory, previous;
