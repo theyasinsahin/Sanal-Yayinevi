@@ -31,3 +31,17 @@ export const REVOKE_COMPLIMENTARY = gql`
     revokeComplimentary(id: $id, reason: $reason) { ...ComplimentaryGrantFields }
   }
 `;
+
+export const SUBSCRIPTION_ISSUES = gql`
+  query SubscriptionIssues {
+    subscriptionIssues {
+      total
+      checkouts { id plan period amountMinor problem providerSubscription createdAt }
+      cancellations { id plan providerSubscription error updatedAt }
+    }
+  }
+`;
+
+export const CLOSE_SUBSCRIPTION_ISSUE = gql`
+  mutation CloseSubscriptionIssue($id: ID!, $reason: String!) { closeSubscriptionIssue(id: $id, reason: $reason) }
+`;

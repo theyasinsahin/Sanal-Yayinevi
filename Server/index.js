@@ -31,6 +31,9 @@ import { startAiWorker } from './src/services/ai/jobs.js';
 import './src/services/moderation/classifier.js';
 import './src/services/insights/commentSummaries.js';
 import './src/services/manuscript/reviewJob.js';
+import { startScheduler } from './src/services/scheduler.js';
+import './src/services/subscriptionJobs.js';
+import subscriptionRoutes, { subscriptionWebhook } from './src/routes/subscriptionRoutes.js';
 import { startKeepAlive, KEEP_ALIVE_PATH } from './src/services/keepAlive.js';
 import { validateServerEnvironment, startupFailure, requireDatabaseTransactions } from './src/config/startup.js';
 
@@ -40,7 +43,7 @@ export { pubsub };
 
 // 3. Sunucuyu Başlatma Fonksiyonu
 const startServer = async () => {
-  let httpServer, wsServer, serverCleanup, server, stopAiWorker, stopKeepAlive;
+  let httpServer, wsServer, serverCleanup, server, stopAiWorker, stopScheduler, stopKeepAlive;
   try {
     const { port: PORT } = validateServerEnvironment();
     const app = express();
@@ -77,9 +80,12 @@ const startServer = async () => {
 
     // Music uploads are read as raw bytes, so they come before JSON parsing.
     app.use('/api/chapters', chapterMusicRoutes);
+    // Payment notifications are signed, so they are checked on their own, small body.
+    app.post('/api/subscriptions/webhook', subscriptionWebhook);
     app.use(express.json({ limit: '2mb', inflate: false }));
     app.use(express.urlencoded({ extended: false, limit: '16kb', parameterLimit: 20, inflate: false }));
     app.use('/share', socialShareRoutes);
+    app.use('/api/subscriptions', subscriptionRoutes);
     // GraphQL answers on every other path, so an unknown REST address must stop here.
     app.use('/api', (_req, res) => res.status(404).json({ error: 'NOT_FOUND' }));
 
@@ -186,6 +192,7 @@ const startServer = async () => {
       });
     });
     stopAiWorker = startAiWorker();
+    stopScheduler = startScheduler();
     stopKeepAlive = startKeepAlive();
     console.log(`🚀 Server hazır: http://localhost:${PORT}`);
     console.log(`🔌 WebSocket hazır: ws://localhost:${PORT}/graphql`);
@@ -194,6 +201,7 @@ const startServer = async () => {
     const failure = startupFailure(e);
     console.error(`Server başlatılamadı [${failure.code}].\n${failure.message}`);
     stopAiWorker?.();
+    stopScheduler?.();
     stopKeepAlive?.();
     // A failed index build, Apollo startup or listen must release DB/WS handles.
     // Apollo's drain plugin disposes WebSockets too. Disposing twice can hang

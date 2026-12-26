@@ -19,6 +19,7 @@ import QuoteComment from '../models/quoteComment.js';
 import Message from '../models/message.js';
 import AuthorSubscription from '../models/authorSubscription.js';
 import ReadingProgress from '../models/readingProgress.js';
+import { cancelRenewalsOf, closeSubscriptionsOf } from './subscriptionService.js';
 import { eraseManuscriptReviews } from './manuscriptReviewService.js';
 import ChapterReaderStat from '../models/chapterReaderStat.js';
 import SharedHighlight from '../models/sharedHighlight.js';
@@ -203,6 +204,7 @@ export const deactivateAccount = async (userId) => {
   user.isActive = false;
   user.authVersion = (user.authVersion ?? 0) + 1;
   await user.save();
+  await cancelRenewalsOf(user._id);
 
   return { code: 200, message: 'Hesabınız devre dışı bırakıldı.' };
 };
@@ -243,6 +245,7 @@ export async function eraseLinkedRecords(objectId) {
     ChapterReaderStat.deleteMany({ userId: objectId }),
     eraseModerationRecords(objectId),
     eraseManuscriptReviews(objectId),
+    closeSubscriptionsOf(objectId),
     SharedHighlight.deleteMany({ ownerId: objectId }),
     HighlightMute.deleteMany({ $or: [{ userId: objectId }, { mutedUserId: objectId }] }),
     UserBlock.deleteMany({ $or: [{ blockerId: objectId }, { blockedId: objectId }] }),
@@ -294,6 +297,7 @@ export const deleteAccountCompletely = async (userId) => {
     deletedAt: now,
     isActive: false,
     contactDetails: [],
+    $unset: { birthDate: 1, birthDateSource: 1, birthDateCorrectedAt: 1, personalRecommendations: 1 },
   });
 
   return { code: 200, message: 'Hesabınız silindi.' };

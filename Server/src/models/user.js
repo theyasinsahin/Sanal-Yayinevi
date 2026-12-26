@@ -78,6 +78,13 @@ const User = new mongoose.Schema({
   loginBlocked:   { type: Boolean, default: false },
   googleSubject:  { type: String },
 
+  // Private (birthDateService): a plain calendar day, YYYY-MM-DD, so no time zone can shift it.
+  // DEFAULT marks accounts that got 1 January 2000 because nobody had asked them yet.
+  birthDate:       { type: String, match: /^\d{4}-\d{2}-\d{2}$/ },
+  birthDateSource: { type: String, enum: ['DEFAULT', 'USER'] },
+  birthDateCorrectedAt: { type: Date, default: null },
+  personalRecommendations: { type: Boolean, default: false },
+
   // ── Soft-delete ──────────────────────────────────────────────────
   isDeleted:  { type: Boolean, default: false },
   deletedAt:  { type: Date,    default: null  },

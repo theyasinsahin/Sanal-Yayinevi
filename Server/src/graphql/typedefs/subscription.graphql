@@ -59,7 +59,125 @@ type ComplimentaryGrantPage {
   totalPages: Int!
 }
 
+enum PriceVariant {
+  STANDARD
+  STUDENT
+}
+
+enum SubscriptionStatus {
+  TRIALING
+  ACTIVE
+  PAST_DUE
+  CANCELED
+  EXPIRED
+}
+
+enum ConsentType {
+  PRE_INFORMATION
+  WITHDRAWAL_WAIVER
+}
+
+enum InvoiceType {
+  INDIVIDUAL
+  COMPANY
+}
+
+"A text the buyer accepts. The version is stored with the purchase."
+type PurchaseDocument {
+  type: ConsentType!
+  version: String!
+  title: String!
+  body: String!
+}
+
+input ConsentInput {
+  type: ConsentType!
+  version: String!
+}
+
+input InvoiceInput {
+  type: InvoiceType!
+  "Full name, or the company title."
+  name: String!
+  address: String!
+  "Companies only."
+  taxId: String
+}
+
+"The card is entered on the payment provider's page, never in Betik."
+type CheckoutStart {
+  "Opens once, for 30 minutes."
+  url: String!
+  amountMinor: Int!
+  trial: Boolean!
+}
+
+type PackageSubscriptionEvent {
+  id: ID!
+  type: String!
+  amountMinor: Int
+  periodEnd: DateTime
+  at: DateTime!
+}
+
+type PackageSubscription {
+  id: ID!
+  plan: PackageCode!
+  period: PackagePeriod!
+  variant: PriceVariant!
+  priceMinor: Int!
+  status: SubscriptionStatus!
+  open: Boolean!
+  currentPeriodEnd: DateTime!
+  trialEndsAt: DateTime
+  creditDays: Int!
+  "Next charge; empty when it will not renew."
+  renewsAt: DateTime
+  "When the rights close, credit and payment grace included; empty once they have."
+  accessEndsAt: DateTime
+  canRetryPayment: Boolean!
+  events: [PackageSubscriptionEvent!]
+}
+
+type StudentStatus {
+  verified: Boolean!
+  expiresAt: DateTime
+}
+
+type SubscriptionCheckoutIssue {
+  id: ID!
+  plan: PackageCode!
+  period: PackagePeriod!
+  amountMinor: Int!
+  problem: String!
+  providerSubscription: String
+  createdAt: DateTime!
+}
+
+type SubscriptionCancellationIssue {
+  id: ID!
+  plan: PackageCode!
+  providerSubscription: String!
+  error: String
+  updatedAt: DateTime!
+}
+
+type SubscriptionIssues {
+  checkouts: [SubscriptionCheckoutIssue!]!
+  cancellations: [SubscriptionCancellationIssue!]!
+  total: Int!
+  page: Int!
+  totalPages: Int!
+}
+
 extend type Query {
+  purchaseDocuments: [PurchaseDocument!]!
+  mySubscriptions: [PackageSubscription!]!
+  "Packages the signed-in member can still try for free."
+  availableTrials: [PackageCode!]!
+  myStudentStatus: StudentStatus!
+  "Administrators only: payments that opened nothing and cancellations the provider has not confirmed."
+  subscriptionIssues(page: Int = 1): SubscriptionIssues!
   appFeatures: AppFeatures!
   plans: [Package!]!
   "Administrators only."
@@ -67,6 +185,14 @@ extend type Query {
 }
 
 extend type Mutation {
+  startSubscription(plan: PackageCode!, period: PackagePeriod!, variant: PriceVariant = STANDARD, consents: [ConsentInput!]!, invoice: InvoiceInput!): CheckoutStart!
+  cancelSubscription(id: ID!): PackageSubscription!
+  "Same package again with a new card; the paid days that are left are added."
+  resumeSubscription(id: ID!, consents: [ConsentInput!]!, invoice: InvoiceInput!): CheckoutStart!
+  retrySubscriptionPayment(id: ID!): PackageSubscription!
+  requestStudentCode(schoolEmail: String!): Boolean!
+  confirmStudentCode(code: String!): StudentStatus!
+  closeSubscriptionIssue(id: ID!, reason: String!): Boolean!
   "Administrators only; the reason is kept in the audit log."
   grantComplimentary(username: String!, plan: PackageCode!, days: Int!, reason: String!): ComplimentaryGrant!
   revokeComplimentary(id: ID!, reason: String!): ComplimentaryGrant!

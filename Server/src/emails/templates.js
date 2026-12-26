@@ -89,3 +89,26 @@ export function newsletterConfirmationEmail({ confirmUrl, unsubscribeUrl, baseUr
     text: `Betik’ten haber almak için aboneliğini doğrula (24 saat geçerli):\n${confirm}\n\nOnay vermeden aboneliğin aktif olmaz.\nAbonelikten çıkmak için bu bağlantıyı sakla:\n${unsubscribe}\n\nBu isteği sen göndermediysen doğrulama bağlantısını kullanma. Bağlantılarını kimseyle paylaşma.`,
   });
 }
+
+const lira = minor => new Intl.NumberFormat('tr-TR', { style: 'currency', currency: 'TRY' }).format(minor / 100);
+const longDate = date => new Intl.DateTimeFormat('tr-TR', { timeZone: 'Europe/Istanbul', day: 'numeric', month: 'long', year: 'numeric' }).format(date);
+
+/** Service messages about a package the member already has. They never offer or advertise anything. */
+export function subscriptionNoticeEmail({ kind, plan, period, amountMinor, date, settingsUrl, baseUrl }) {
+  const url = safeUrl(settingsUrl), when = longDate(date), price = `${lira(amountMinor)} (${period === 'YEARLY' ? 'yıllık' : 'aylık'}, KDV dahil)`;
+  const texts = {
+    RENEWAL: { subject: `Betik · ${plan} paketin ${when} tarihinde yenilenecek`, title: 'Paketin yakında yenilenecek.', intro: `${plan} paketin ${when} tarihinde kendiliğinden yenilenecek ve kartından ${price} çekilecek.`, more: 'Devam etmek istiyorsan bir şey yapmana gerek yok. İstemiyorsan bu tarihten önce Ayarlar › Aboneliğim bölümünden tek adımda iptal edebilirsin.' },
+    TRIAL_END: { subject: `Betik · Deneme süren ${when} tarihinde bitiyor`, title: 'Deneme süren bitmek üzere.', intro: `${plan} paketinin deneme süresi ${when} tarihinde bitiyor. O gün kartından ilk kez ${price} çekilecek.`, more: 'Devam etmek istemiyorsan bu tarihten önce Ayarlar › Aboneliğim bölümünden tek adımda iptal edebilirsin; kartından para çekilmez.' },
+    PAYMENT_FAILED: { subject: 'Betik · Paket ödemen alınamadı', title: 'Ödemen alınamadı.', intro: `${plan} paketinin ${price} tutarındaki ödemesi alınamadı. Hakların ${when} tarihine kadar açık kalacak.`, more: 'Ayarlar › Aboneliğim bölümünden ödemeyi yeniden deneyebilir ya da kartını yenileyebilirsin. Bir şey yapmazsan paketin bu tarihte kapanır; yazdıkların ve kayıtların silinmez.' },
+  }[kind];
+  return layout({ subject: texts.subject, preview: texts.intro, category: 'ABONELİĞİN', title: texts.title, baseUrl,
+    body: paragraph(texts.intro) + paragraph(texts.more) + button('Aboneliğimi yönet', url) + fallback(url),
+    text: `${texts.intro}\n\n${texts.more}\n\nAboneliğimi yönet:\n${url}` });
+}
+
+export function codeEmail({ code, purpose, baseUrl }) {
+  const intro = { STUDENT: 'Betik’te öğrenci fiyatını kullanmak için bu okul adresini doğrulaman gerekiyor.', EMAIL: 'Betik hesabının e-posta adresini doğrulamak için bu kodu kullan.' }[purpose];
+  return layout({ subject: 'Betik · Doğrulama kodun', preview: 'E-posta adresini doğrulamak için kodunu kullan.', category: 'DOĞRULAMA', title: 'Adresini doğrula.', baseUrl,
+    body: paragraph(intro) + `<div style="background:#ebe8e0;border:1px solid #dcd7c8;border-radius:4px;padding:24px 12px;text-align:center;font:bold 34px/1.3 'Courier New',monospace;letter-spacing:7px;color:#1a1a1a;">${escapeHtml(code)}</div>` + note('Kodu 10 dakika içinde kullan ve kimseyle paylaşma.\nBu isteği sen başlatmadıysan bu e-postayı dikkate almayabilirsin.'),
+    text: `${intro}\n\nDoğrulama kodun: ${code}\nKodu 10 dakika içinde kullan ve kimseyle paylaşma.\nBu isteği sen başlatmadıysan bu e-postayı dikkate almayabilirsin.` });
+}
