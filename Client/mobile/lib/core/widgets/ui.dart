@@ -693,21 +693,6 @@ class PaperCard extends StatelessWidget {
   );
 }
 
-/// "SANDBOX · Gerçek para alınmaz" — shown on every funding surface.
-class SandboxNotice extends StatelessWidget {
-  const SandboxNotice({super.key});
-  @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-    decoration: BoxDecoration(
-      color: BetikColors.sepiaLight,
-      border: Border.all(color: BetikColors.rust),
-      borderRadius: BorderRadius.circular(4),
-    ),
-    child: Text('SANDBOX · Gerçek para alınmaz', style: label(size: 11, color: BetikColors.rust)),
-  );
-}
-
 /// Button that shows a spinner while its async action runs and prevents
 /// double submission.
 class BusyButton extends StatefulWidget {

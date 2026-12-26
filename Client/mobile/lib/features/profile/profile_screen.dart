@@ -22,7 +22,6 @@ import 'settings.dart';
 
 const _profileBookFields =
     '''
-$fundingSummaryFields
 publicPath kind printedAuthor publisher publicationYear isbn status digitalStatus writingStatus id title
 author { $userFields }
 imageUrl description pageCount
@@ -339,15 +338,6 @@ class _Header extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           if (isOwn) ...[
-            SizedBox(
-              width: double.infinity,
-              child: OutlinedButton.icon(
-                onPressed: () => context.push('/funding-history'),
-                icon: const Icon(Icons.receipt_long, size: 18),
-                label: const Text('DESTEKLERİM'),
-              ),
-            ),
-            const SizedBox(height: 8),
             Row(
               children: [
                 Expanded(

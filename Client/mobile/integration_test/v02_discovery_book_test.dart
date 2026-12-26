@@ -49,7 +49,7 @@ void main() {
 
     await h.login(readerEmail);
 
-    await h.scenario('F-DISC-02', 'Feed: search finds the book, empty state, clear, sort and funding filters', () async {
+    await h.scenario('F-DISC-02', 'Feed: search finds the book, empty state, clear and sort', () async {
       await h.go('/feed');
       await h.waitFor(find.byType(BookCard));
       final search = find.descendant(
@@ -66,20 +66,13 @@ void main() {
       await h.dismissKeyboard();
       await h.tap(find.text('FİLTRELERİ TEMİZLE'));
       await h.waitFor(find.byType(BookCard));
-      // Sort + funding through the sheet.
+      // Sort through the sheet.
       await h.tap(find.textContaining('FİLTRELE'));
       await h.waitFor(find.text('Filtreler'));
       await h.tap(find.text('En Popüler'));
       await h.tap(find.text('SONUÇLARI GÖSTER'));
       await h.waitFor(find.textContaining('· En Popüler'));
       expect(find.text('FİLTRELE (1)'), findsOneWidget);
-      await h.tap(find.textContaining('FİLTRELE'));
-      await h.waitFor(find.text('Filtreler'));
-      await h.tap(find.text('Hedefe en yakın'));
-      await h.tap(find.text('SONUÇLARI GÖSTER'));
-      await h.settle(8);
-      expect(h.hasContaining('Hedefe en yakın'), isTrue);
-      expect(find.byType(BookCard), findsNothing, reason: 'no campaign exists yet → coupled ACTIVE filter gives no books');
       await h.tap(find.textContaining('FİLTRELE'));
       await h.waitFor(find.text('Filtreler'));
       await h.tap(find.text('Temizle'));
@@ -367,8 +360,12 @@ void main() {
         expect(((await h.dbFind('books', {'_id': Harness.oid(disposableId)})).first as Map)['status'], 'WRITING');
         await h.tap(find.text('YAZIMI TAMAMLA'));
         await h.dialogTap('Onayla');
-        await h.waitFor(find.textContaining('DESTEK FONU İÇİN BAŞVUR'));
-        expect(((await h.dbFind('books', {'_id': Harness.oid(disposableId)})).first as Map)['status'], 'COMPLETED');
+        await h.waitUntil(
+          () async => ((await h.dbFind('books', {'_id': Harness.oid(disposableId)})).first as Map)['status'] == 'COMPLETED',
+          what: 'writing completed',
+        );
+        await h.settle(6);
+        expect(find.text('YAZIMI TAMAMLA'), findsNothing);
         await h.shot('author_controls_completed');
         await h.tap(find.text('TASLAĞA ÇEK'));
         await h.dialogTap('Onayla');

@@ -13,9 +13,6 @@ targetAudience { id slug name isActive }
 contentWarnings { id slug name isActive }
 classificationStatus''';
 
-const fundingSummaryFields =
-    'fundingSummary { id state environment targetMinor acceptedMinor remainingMinor progressPercent isOpen goalReached endsAt }';
-
 const bookCardFields =
     '''
 id publicPath title description imageUrl pageCount publishDate status digitalStatus writingStatus
@@ -23,8 +20,7 @@ kind printedAuthor publisher publicationYear isbn
 author { $userFields }
 $classificationFields
 stats { views likes }
-commentCount
-$fundingSummaryFields''';
+commentCount''';
 
 /// Book fields of `getRecommendations`. The resolver loads a reduced
 /// projection of the book (no `pageCount`), so asking for the non-null
@@ -35,8 +31,7 @@ const recommendationBookFields =
 id publicPath title description imageUrl publishDate status
 author { $userFields }
 $classificationFields
-stats { views likes }
-$fundingSummaryFields''';
+stats { views likes }''';
 
 const printedBookFields = '''
 publicationStatus purchaseUrl publicationEvidenceUrl reviewNote canEditContent

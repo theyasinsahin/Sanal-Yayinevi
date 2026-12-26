@@ -56,11 +56,9 @@ String? notificationTarget(AppNotification notification, SessionUser? user) {
       return userId == null ? null : '/user/$userId';
     case 'BADGE_EARNED':
       return '/profile';
-    case 'PRINT_UPDATE':
-      if (bookId != null) return meta['authorId'] == user?.id ? '/print/$bookId' : '/book/$bookId';
-      return isAdmin ? '/admin/print-funding' : '/funding-history';
-    case 'FUNDING_RECEIVED':
-      return bookId != null ? '/print/$bookId' : '/funding-history';
+    // Kept for notifications sent by the removed print funding system.
+    case 'PRINT_UPDATE' || 'FUNDING_RECEIVED':
+      return bookId == null ? null : '/book/$bookId';
     default:
       return null;
   }

@@ -398,11 +398,6 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
                   OutlinedButton(
                     onPressed: _busy ? null : () => _setStatus('COMPLETED', 'Kitabın yazım aşamasını bitirdiniz mi?'),
                     child: const Text('YAZIMI TAMAMLA'),
-                  )
-                else if (isAuthor)
-                  OutlinedButton(
-                    onPressed: () => _leave(() => context.push('/print/${book.id}')),
-                    child: const Text('DESTEK FONU İÇİN BAŞVUR / BAŞVURUMU GÖR'),
                   ),
               ],
             ],

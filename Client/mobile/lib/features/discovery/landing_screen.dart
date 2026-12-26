@@ -170,9 +170,9 @@ class _HowItWorks extends StatelessWidget {
   const _HowItWorks();
 
   static const _steps = [
-    ('Yazınızı Yayınlayın', 'Platformumuzda yazınızı zengin metin editörüyle oluşturun ve hedef bağış tutarınızı belirleyin.'),
-    ('Topluluk Desteği', 'Okuyucular yazınıza bağış yaparak hedefinize ulaşmanıza yardımcı olsun.'),
-    ('Kitabınız Basılsın', 'Hedef tutara ulaştığınızda profesyonel yayınevleriyle kitabınızı bastırın.'),
+    ('Yazınızı Yayınlayın', 'Platformumuzda yazınızı zengin metin editörüyle oluşturun ve bölüm bölüm yayımlayın.'),
+    ('İlgi Toplayın', 'Kitabınızı seven okurlar “Basılsa alırım” desin. Para ödemezler; kaç okurun beklediğini gösterirler.'),
+    ('Kitabınız Basılsın', 'Okurların ilgisini gören yayınevleri size teklif gönderebilir. Kararı siz verirsiniz.'),
   ];
 
   @override

@@ -11,7 +11,7 @@ import '../../core/network/graphql_client.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/format.dart';
 import '../../core/widgets/ui.dart';
-import '../funding/funding_shared.dart' show Notice, PanelCard, StatGrid;
+import '../../core/widgets/panels.dart';
 import '../shell/shell.dart';
 
 // The admin area talks to the same generic, schema-driven API as the
@@ -38,7 +38,7 @@ Future<List<Json>> loadAdminResources(GraphQLClient api, {bool refresh = false})
 
 const _enumLabels = {
   'ADMIN': 'Yönetici', 'PUBLISHER': 'Yayınevi sahibi', 'USER': 'Kullanıcı', 'DRAFT': 'Taslak', 'WRITING': 'Yazılıyor', //
-  'COMPLETED': 'Tamamlandı', 'FUNDING': 'Fonlanıyor', 'FUNDED': 'Fonlandı', 'PUBLISHED': 'Yayımlandı', 'PENDING': 'Bekliyor',
+  'COMPLETED': 'Tamamlandı', 'FUNDING': 'Tamamlandı', 'FUNDED': 'Tamamlandı', 'PUBLISHED': 'Yayımlandı', 'PENDING': 'Bekliyor',
   'APPROVED': 'Onaylandı', 'REJECTED': 'Reddedildi', 'SUCCESS': 'Başarılı', 'FAILED': 'Başarısız', 'REFUNDED': 'İade edildi',
   'DIGITAL': 'Dijital', 'PRINTED': 'Basılı', 'OPEN': 'Herkese açık', 'PRIVATE': 'Özel', 'FOLLOWERS_ONLY': 'Takipçilere açık',
   'pending': 'Onay bekliyor', 'active': 'Aktif', 'unsubscribed': 'Abonelik iptal edildi',
@@ -70,18 +70,16 @@ String adminPreview(Object? value) {
 }
 
 const _adminDestinations = [
-  (Icons.print, 'Basım, Destek ve Ön Sipariş', '/admin/print-funding'),
   (Icons.people, 'Kullanıcılar', '/admin/data/User'),
   (Icons.menu_book, 'Kitaplar', '/admin/data/Book'),
   (Icons.category, 'Kitap Türleri', '/admin/data/Genre'),
   (Icons.storage, 'Bütün Veriler', '/admin/data'),
   (Icons.schema, 'Şemalar ve Alanlar', '/admin/schemas'),
-  (Icons.account_balance, 'Finans', '/admin/data/Transaction'),
   (Icons.forum, 'Oturum İzinleri', '/admin/session-access'),
   (Icons.fact_check, 'Basılı Kitaplar ve Hak Talepleri', '/admin/printed-books'),
 ];
 
-/// Yönetim Paneli (F-ADM-01): counters, review queues, legacy revenue,
+/// Yönetim Paneli (F-ADM-01): counters, review queues,
 /// latest audit entries and the admin navigation.
 class AdminOverviewScreen extends StatelessWidget {
   const AdminOverviewScreen({super.key});
@@ -92,8 +90,8 @@ class AdminOverviewScreen extends StatelessWidget {
     body: Loader<Json>(
       load: () async {
         final data = await context.services.api.run('''query GetAdminOverview { getAdminOverview {
-              counts { resource label total active } pendingBooks pendingPrintApplications pendingClaims pendingSessionAccess
-              revenue { currency amount count } recent { id title revision values } } }''');
+              counts { resource label total active } pendingBooks pendingClaims pendingSessionAccess
+              recent { id title revision values } } }''');
         return Map<String, dynamic>.from(data['getAdminOverview'] as Map);
       },
       builder: (context, overview, loader) {
@@ -104,7 +102,6 @@ class AdminOverviewScreen extends StatelessWidget {
           trailing: Text('${jsonInt(count)}', style: serif(size: 17, weight: FontWeight.w700)),
           onTap: () => context.push(path),
         );
-        final revenue = jsonList(overview['revenue']);
         return RefreshIndicator(
           onRefresh: () => loader.reload(silent: true),
           child: ListView(
@@ -113,7 +110,6 @@ class AdminOverviewScreen extends StatelessWidget {
               PanelCard(
                 title: 'İnceleme bekleyenler',
                 children: [
-                  queue('Basım başvuruları', overview['pendingPrintApplications'], '/admin/print-funding'),
                   queue('Basılı kitap istekleri', overview['pendingBooks'], '/admin/printed-books'),
                   queue('Yazar hak talepleri', overview['pendingClaims'], '/admin/printed-books'),
                   queue('Oturum izni başvuruları', overview['pendingSessionAccess'], '/admin/session-access'),
@@ -126,19 +122,6 @@ class AdminOverviewScreen extends StatelessWidget {
                     for (final count in jsonList(overview['counts']))
                       (jsonString(count['label']), '${jsonInt(count['total'])} (${jsonInt(count['active'])} aktif / arşiv dışı)'),
                   ]),
-                ],
-              ),
-              PanelCard(
-                title: 'Başarılı ödemeler',
-                children: [
-                  if (revenue.isEmpty)
-                    Text('Henüz başarılı ödeme yok.', style: sans(size: 13, color: BetikColors.ashGray))
-                  else
-                    for (final item in revenue)
-                      Text(
-                        '${jsonDouble(item['amount']).toStringAsFixed(2)} ${item['currency']} · ${jsonInt(item['count'])} işlem',
-                        style: sans(size: 13.5),
-                      ),
                 ],
               ),
               PanelCard(
@@ -182,7 +165,6 @@ const _columnsFor = {
   'User': ['username', 'email', 'role', 'isActive'],
   'Book': ['title', 'kind', 'status', 'isDeleted'],
   'Genre': ['name', 'slug', 'isActive'],
-  'Transaction': ['amount', 'currency', 'status', 'createdAt'],
   'AdminAudit': ['resource', 'action', 'reason', 'createdAt'],
 };
 
@@ -1200,196 +1182,6 @@ class _AdminPrintedBooksScreenState extends State<AdminPrintedBooksScreen> {
           ),
         );
       },
-    ),
-  );
-}
-
-/// Yayınevi Portalı (F-PUB-01): read-only catalogue for `PUBLISHER` and
-/// `ADMIN`, refreshed every 30 s.
-class PublisherPortalScreen extends StatefulWidget {
-  const PublisherPortalScreen({super.key});
-  @override
-  State<PublisherPortalScreen> createState() => _PublisherPortalScreenState();
-}
-
-class _PublisherPortalScreenState extends State<PublisherPortalScreen> {
-  final _search = TextEditingController();
-  String _query = '';
-  String _funding = 'ALL';
-  int _page = 1;
-  int _version = 0;
-
-  @override
-  void dispose() {
-    _search.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) => PageScaffold(
-    title: 'Yayınevi Portalı',
-    body: ListView(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
-      children: [
-        Row(
-          children: [
-            Expanded(
-              child: TextField(
-                controller: _search,
-                maxLength: 100,
-                textInputAction: TextInputAction.search,
-                decoration: const InputDecoration(hintText: 'Kitap veya yazar ara', counterText: ''),
-                onSubmitted: (value) => setState(() {
-                  _query = value.trim();
-                  _page = 1;
-                }),
-              ),
-            ),
-            const SizedBox(width: 8),
-            FilledButton(
-              onPressed: () => setState(() {
-                _query = _search.text.trim();
-                _page = 1;
-              }),
-              child: const Text('ARA'),
-            ),
-          ],
-        ),
-        const SizedBox(height: 8),
-        DropdownButtonFormField<String>(
-          initialValue: _funding,
-          decoration: const InputDecoration(labelText: 'Destek durumu'),
-          items: const [
-            DropdownMenuItem(value: 'ALL', child: Text('Tüm dijital kitaplar')),
-            DropdownMenuItem(value: 'HAS_CAMPAIGN', child: Text('Kampanya açılmış kitaplar')),
-            DropdownMenuItem(value: 'ACTIVE', child: Text('Desteğe açık')),
-            DropdownMenuItem(value: 'SUCCEEDED', child: Text('Hedefe ulaşan')),
-          ],
-          onChanged: (value) => setState(() {
-            _funding = value ?? 'ALL';
-            _page = 1;
-          }),
-        ),
-        Row(
-          children: [
-            Expanded(
-              child: Text('Destek tutarları 30 saniyede bir güncellenir', style: sans(size: 12, color: BetikColors.ashGray)),
-            ),
-            TextButton(onPressed: () => setState(() => _version++), child: const Text('Yenile')),
-            TextButton(
-              onPressed: () => setState(() {
-                _search.clear();
-                _query = '';
-                _funding = 'ALL';
-                _page = 1;
-              }),
-              child: const Text('Filtreleri temizle'),
-            ),
-          ],
-        ),
-        Loader<Json>(
-          key: ValueKey('$_query|$_funding|$_page|$_version'),
-          pollEvery: const Duration(seconds: 30),
-          load: () async {
-            final data = await context.services.api.run(
-              r'''query PublisherCatalog($page: Int!, $limit: Int!, $search: String!, $funding: PublisherFundingFilter!) {
-                  publisherCatalog(page: $page, limit: $limit, search: $search, funding: $funding) {
-                    total page totalPages refreshedAt
-                    items { id urlSlug title imageUrl authorName writingStatus publishDate campaign { id state environment targetMinor acceptedMinor supporterCount endsAt updatedAt } }
-                  }
-                }''',
-              variables: {'page': _page, 'limit': 20, 'search': _query, 'funding': _funding},
-            );
-            return Map<String, dynamic>.from(data['publisherCatalog'] as Map);
-          },
-          errorBuilder: (context, error, retry) => ErrorView(
-            message: error is ApiException && error.isNetwork
-                ? error.message
-                : 'Portal verileri alınamadı. Erişiminiz değiştiyse yeniden giriş yapın.',
-            onRetry: retry,
-          ),
-          builder: (context, data, _) {
-            final items = jsonList(data['items']);
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text('${jsonInt(data['total'])} kitap', style: sans(size: 12.5, color: BetikColors.ashGray)),
-                const SizedBox(height: 8),
-                if (items.isEmpty) const EmptyView(title: 'Bu filtrelerle eşleşen kitap yok.'),
-                for (final item in items)
-                  () {
-                    final campaign = jsonMap(item['campaign']);
-                    final target = jsonInt(campaign?['targetMinor']);
-                    final accepted = jsonInt(campaign?['acceptedMinor']);
-                    final ended =
-                        campaign != null &&
-                        campaign['state'] == 'ACTIVE' &&
-                        (parseApiDate(campaign['endsAt'])?.isBefore(DateTime.now()) ?? false);
-                    return Padding(
-                      padding: const EdgeInsets.only(bottom: 10),
-                      child: PaperCard(
-                        onTap: () => context.push('/book/${item['id']}'),
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            BookCover(jsonString(item['imageUrl']), width: 56),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    item['writingStatus'] == 'COMPLETED' ? 'YAZIMI TAMAMLANDI' : 'YAZIMI SÜRÜYOR',
-                                    style: label(size: 10.5),
-                                  ),
-                                  Text(jsonString(item['title']), style: serif(size: 15.5, weight: FontWeight.w700)),
-                                  Text(jsonString(item['authorName']), style: sans(size: 12.5, color: BetikColors.graphite)),
-                                  Text(
-                                    'Dijital yayın: ${formatDate(parseApiDate(item['publishDate']))}',
-                                    style: sans(size: 12, color: BetikColors.ashGray),
-                                  ),
-                                  if (campaign != null) ...[
-                                    const SizedBox(height: 6),
-                                    Text(
-                                      ended
-                                          ? 'Süre doldu · Kapanış bekleniyor'
-                                          : const {
-                                                  'ACTIVE': 'Kampanya açık', 'SUCCEEDED': 'Başarıyla tamamlandı', 'FAILED': 'Başarısız', //
-                                                  'CANCELLED': 'İptal edildi', 'CLOSING': 'Kapanıyor / Uzlaştırılıyor',
-                                                }[campaign['state']] ??
-                                                '${campaign['state']}',
-                                      style: sans(size: 12.5, weight: FontWeight.w700),
-                                    ),
-                                    ClipRRect(
-                                      borderRadius: BorderRadius.circular(3),
-                                      child: LinearProgressIndicator(
-                                        value: target <= 0 ? 0 : (accepted / target).clamp(0, 1).toDouble(),
-                                        minHeight: 6,
-                                      ),
-                                    ),
-                                    Text(
-                                      '${formatMoney(accepted)} / ${formatMoney(target)} · ${jsonInt(campaign['supporterCount'])} destekçi · Bitiş: ${formatDate(parseApiDate(campaign['endsAt']))}',
-                                      style: sans(size: 12, color: BetikColors.graphite),
-                                    ),
-                                  ],
-                                ],
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    );
-                  }(),
-                PagerBar(
-                  page: jsonInt(data['page'], 1),
-                  totalPages: jsonInt(data['totalPages'], 1),
-                  onPage: (page) => setState(() => _page = page),
-                ),
-              ],
-            );
-          },
-        ),
-      ],
     ),
   );
 }

@@ -1,7 +1,7 @@
 // Verification batch 6 — writing sessions: creation access with admin
 // review, create, entries, likes, live updates, private gate, cover, share,
 // entry deep link, close.
-import 'package:betik/features/funding/funding_shared.dart';
+import 'package:betik/core/widgets/panels.dart';
 import 'package:betik/features/writing/image_upload.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';

@@ -6,7 +6,7 @@ import '../network/graphql_client.dart';
 
 const mobileAppConfigDocument = '''
 query MobileAppConfig {
-  mobileAppConfig { minimumVersion latestVersion fundingEnabled androidStoreUrl iosStoreUrl }
+  mobileAppConfig { minimumVersion latestVersion androidStoreUrl iosStoreUrl }
 }''';
 
 /// Compares `x.y.z` versions numerically (build suffixes such as `+3` are
@@ -31,21 +31,18 @@ class MobileAppConfig {
   const MobileAppConfig({
     required this.minimumVersion,
     required this.latestVersion,
-    required this.fundingEnabled,
     required this.androidStoreUrl,
     required this.iosStoreUrl,
   });
 
   final String minimumVersion;
   final String latestVersion;
-  final bool fundingEnabled;
   final String androidStoreUrl;
   final String iosStoreUrl;
 
   factory MobileAppConfig.fromJson(Json json) => MobileAppConfig(
     minimumVersion: json['minimumVersion'] as String? ?? '1.0.0',
     latestVersion: json['latestVersion'] as String? ?? '1.0.0',
-    fundingEnabled: json['fundingEnabled'] as bool? ?? true,
     androidStoreUrl: json['androidStoreUrl'] as String? ?? '',
     iosStoreUrl: json['iosStoreUrl'] as String? ?? '',
   );
@@ -84,10 +81,6 @@ class ReleaseGate extends ChangeNotifier {
     final result = compareVersions(installedVersion, latest);
     return result != null && result < 0;
   }
-
-  /// Until the server answers, payments stay available as before; the
-  /// server's answer wins afterwards.
-  bool get fundingEnabled => _config?.fundingEnabled ?? true;
 
   Future<void> refresh() async {
     if (_loading) return;

@@ -8,7 +8,7 @@ import '../../core/network/graphql_client.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/format.dart';
 import '../../core/widgets/ui.dart';
-import '../funding/funding_shared.dart' show Notice;
+import '../../core/widgets/panels.dart';
 import '../shell/shell.dart';
 import 'legal_documents.dart';
 
@@ -202,7 +202,7 @@ class AboutScreen extends StatelessWidget {
         paragraph('1. Yazar bir kitap oluşturur, bölümlerini yazar ve paylaşmaya hazır olduğunda okurlara açar.'),
         paragraph('2. Okurlar kitapları keşfeder, okur; yorumlar ve alıntılarla hikâyenin etrafındaki sohbete katılır.'),
         paragraph(
-          '3. Uzun vadeli hedefimiz, basım maliyetine göre belirlenen destek hedefleriyle fiziksel baskıya giden yolu açmaktır. Destek toplanması tek başına basım garantisi değildir; koşullar eser bazında açıklanmalıdır.',
+          '3. Uzun vadeli hedefimiz, okur ilgisini gören yayınevlerinin yazarlara ulaşmasını sağlamaktır. Okur ilgisi tek başına basım garantisi değildir.',
         ),
         heading('Yazarlar ve okurlar için'),
         paragraph(

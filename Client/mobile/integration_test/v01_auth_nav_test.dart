@@ -193,7 +193,6 @@ void main() {
       await h.go('/');
       await h.tap(find.byTooltip('Gezinme menüsünü aç'), scroll: false);
       await h.waitFor(find.text('Kitap Oluştur'));
-      expect(find.text('Desteklerim'), findsOneWidget);
       expect(find.text('Yönetim Paneli'), findsNothing);
       await h.shot('drawer_member');
       await h.reveal(find.text('ÇIKIŞ YAP'));
@@ -267,19 +266,16 @@ void main() {
       await h.waitFor(find.textContaining('Geçersiz veya süresi dolmuş'));
     });
 
-    await h.scenario('F-AUTH-09', 'Guards: guest → login with returnTo; member cannot open admin/publisher; returnTo honoured', () async {
+    await h.scenario('F-AUTH-09', 'Guards: guest → login with returnTo; member cannot open admin; returnTo honoured', () async {
       await h.logout();
-      await h.go('/funding-history');
+      await h.go('/messages');
       await h.waitFor(find.text('Giriş Yap'));
       expect(h.location, contains('returnTo'));
       await h.typeIn('E-posta', email);
       await h.typeIn('Şifre', password2);
       await h.tap(find.text('GİRİŞ YAP').last);
-      await h.waitFor(find.textContaining('Desteklerim ve ön siparişlerim'));
+      await h.waitFor(find.textContaining('Mesaj göndereceğin kişiyi ara'));
       await h.go('/admin');
-      await h.settle(6);
-      expect(h.location, '/');
-      await h.go('/publisher');
       await h.settle(6);
       expect(h.location, '/');
       await h.go('/login');

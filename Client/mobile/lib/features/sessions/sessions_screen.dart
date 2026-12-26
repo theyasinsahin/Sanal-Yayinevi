@@ -13,7 +13,7 @@ import '../../core/utils/format.dart';
 import '../../core/widgets/mentions.dart';
 import '../../core/widgets/moderation.dart';
 import '../../core/widgets/ui.dart';
-import '../funding/funding_shared.dart' show Notice;
+import '../../core/widgets/panels.dart';
 import '../share/share_sheet.dart';
 import '../writing/image_upload.dart';
 

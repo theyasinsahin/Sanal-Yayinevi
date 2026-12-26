@@ -120,44 +120,6 @@ class ClassificationOptions {
   );
 }
 
-class FundingSummary {
-  const FundingSummary({
-    required this.id,
-    required this.state,
-    required this.environment,
-    required this.targetMinor,
-    required this.acceptedMinor,
-    required this.remainingMinor,
-    required this.progressPercent,
-    required this.isOpen,
-    required this.goalReached,
-    this.endsAt,
-  });
-  final String id;
-  final String state;
-  final String environment;
-  final int targetMinor;
-  final int acceptedMinor;
-  final int remainingMinor;
-  final double progressPercent;
-  final bool isOpen;
-  final bool goalReached;
-  final DateTime? endsAt;
-
-  factory FundingSummary.fromJson(Json json) => FundingSummary(
-    id: _s(json['id']),
-    state: _s(json['state']),
-    environment: _s(json['environment']),
-    targetMinor: _i(json['targetMinor']),
-    acceptedMinor: _i(json['acceptedMinor']),
-    remainingMinor: _i(json['remainingMinor']),
-    progressPercent: _d(json['progressPercent']),
-    isOpen: _b(json['isOpen']),
-    goalReached: _b(json['goalReached']),
-    endsAt: parseApiDate(json['endsAt']),
-  );
-}
-
 class Chapter {
   const Chapter({
     required this.id,
@@ -233,7 +195,6 @@ class Book {
     this.likes = 0,
     this.commentCount = 0,
     this.likedBy = const [],
-    this.funding,
     this.chapters = const [],
     this.printedAuthor,
     this.publisher,
@@ -269,7 +230,6 @@ class Book {
   final int likes;
   final int commentCount;
   final List<String> likedBy;
-  final FundingSummary? funding;
   final List<Chapter> chapters;
 
   // Printed-catalogue fields.
@@ -290,7 +250,9 @@ class Book {
   /// Same derivation as the web detail page and the server's `digitalState`:
   /// the explicit field wins, the legacy `status` is the fallback.
   bool get isDraft => digitalStatus != null && digitalStatus!.isNotEmpty ? digitalStatus == 'DRAFT' : status == 'DRAFT';
-  bool get isCompleted => writingStatus != null && writingStatus!.isNotEmpty ? writingStatus == 'COMPLETED' : status == 'COMPLETED';
+  bool get isCompleted => writingStatus != null && writingStatus!.isNotEmpty
+      ? writingStatus == 'COMPLETED'
+      : const {'COMPLETED', 'FUNDING', 'FUNDED'}.contains(status);
 
   String get authorName => isPrinted && (printedAuthor ?? '').isNotEmpty ? printedAuthor! : (author?.displayName ?? '');
 
@@ -320,7 +282,6 @@ class Book {
       likes: _i(stats?['likes']),
       commentCount: _i(json['commentCount']),
       likedBy: _ids(json['likedBy']),
-      funding: _m(json['fundingSummary']) == null ? null : FundingSummary.fromJson(_m(json['fundingSummary'])!),
       chapters: _list(json['chapters'], Chapter.fromJson),
       printedAuthor: json['printedAuthor'] as String?,
       publisher: json['publisher'] as String?,
@@ -710,7 +671,7 @@ class Paged<T> {
 }
 
 // Helpers re-exported for feature code that reads loosely typed JSON
-// (print funding, admin records).
+// (admin records).
 String jsonString(Object? v, [String fallback = '']) => _s(v, fallback);
 int jsonInt(Object? v, [int fallback = 0]) => _i(v, fallback);
 double jsonDouble(Object? v, [double fallback = 0]) => _d(v, fallback);

@@ -10,7 +10,6 @@ import '../../core/network/api_error.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/format.dart';
 import '../../core/widgets/ui.dart';
-import '../funding/funding_shared.dart';
 import '../printed/printed_detail.dart';
 import '../share/share_sheet.dart';
 import '../shell/shell.dart';
@@ -148,7 +147,6 @@ class _BookDetailScreenState extends State<BookDetailScreen> {
                     ClassificationSummary(book.classification),
                     if (isAuthor || isAdmin) ...[const SizedBox(height: 8), ClassificationEditor(book: book, onSaved: _reload)],
                     const SizedBox(height: 20),
-                    if (!book.isDraft) BookFundingPanel(bookId: book.id),
                     const OrnamentDivider(),
                     CommentsSection(key: _commentsKey, bookId: book.id, bookTitle: book.title, focusCommentId: widget.focusCommentId),
                   ],
@@ -365,22 +363,6 @@ class _DigitalHeaderState extends State<_DigitalHeader> {
                   child: Text((_following ?? false) ? 'KİTABI TAKİP EDİYORSUN' : 'KİTABI TAKİP ET'),
                 ),
               ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: ListenableBuilder(
-                  listenable: context.services.release,
-                  builder: (context, _) => OutlinedButton(
-                    // Protected route: guests are sent to sign in first. Disabled
-                    // while the server keeps payments closed for this app version.
-                    onPressed: !context.services.release.fundingEnabled
-                        ? null
-                        : () => context.services.auth.isSignedIn
-                              ? context.push('/donate/${book.id}')
-                              : context.push('/login?returnTo=${Uri.encodeComponent('/donate/${book.id}')}'),
-                    child: Text(context.services.release.fundingEnabled ? 'DESTEK OL' : 'DESTEK · YAKINDA'),
-                  ),
-                ),
-              ),
             ],
           ),
         const SizedBox(height: 18),
@@ -471,11 +453,6 @@ class _AuthorControls extends StatelessWidget {
               onPressed: () => _setStatus(context, 'DRAFT', 'Kitap yayından kaldırılıp taslağa çekilecek. Onaylıyor musunuz?'),
               child: const Text('TASLAĞA ÇEK'),
             ),
-            if (book.isCompleted && isAuthor)
-              OutlinedButton(
-                onPressed: () => context.push('/print/${book.id}'),
-                child: const Text('DESTEK FONU İÇİN BAŞVUR / BAŞVURUMU GÖR'),
-              ),
           ],
           OutlinedButton(
             style: OutlinedButton.styleFrom(
