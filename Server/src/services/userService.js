@@ -23,6 +23,7 @@ import { eraseManuscriptReviews } from './manuscriptReviewService.js';
 import ChapterReaderStat from '../models/chapterReaderStat.js';
 import SharedHighlight from '../models/sharedHighlight.js';
 import HighlightMute from '../models/highlightMute.js';
+import ComplimentaryGrant from '../models/complimentaryGrant.js';
 import UserBlock from '../models/userBlock.js';
 
 import Verification from '../models/verification.js'; // Yeni bir model gerekecek
@@ -238,6 +239,7 @@ export async function eraseLinkedRecords(objectId) {
   await Promise.all([
     AuthorSubscription.deleteMany({ $or: [{ subscriberId: objectId }, { authorId: objectId }] }),
     ReadingProgress.deleteMany({ userId: objectId }),
+    ComplimentaryGrant.deleteMany({ userId: objectId }),
     ChapterReaderStat.deleteMany({ userId: objectId }),
     eraseModerationRecords(objectId),
     eraseManuscriptReviews(objectId),

@@ -29,6 +29,7 @@ import recommendationResolvers from "./recommendation.js";
 import messageResolvers from "./message.js";
 import sessionResolvers from "./session.js";
 import sessionAccessResolvers from './sessionAccess.js';
+import subscriptionResolvers from './subscription.js';
 import commonResolvers from "./common.js";
 import paragraphCommentResolvers from "./paragraphComment.js";
 import bookmarkResolvers from "./bookmark.js";
@@ -71,6 +72,7 @@ export default [
     messageResolvers,
     sessionResolvers,
     sessionAccessResolvers,
+    subscriptionResolvers,
     commonResolvers,
     paragraphCommentResolvers,
     bookmarkResolvers,

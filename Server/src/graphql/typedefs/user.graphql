@@ -154,6 +154,8 @@ type User {
   following: [User]
 
   # Ayar alanları — yalnızca kendi profilinde dolu gelir
+  "Open rights of the signed-in user; empty on every other profile."
+  entitlements: [String!]!
   privacySettings: PrivacySettings
   notificationSettings: NotificationSettings
   authorSettings: AuthorSettings

@@ -1,0 +1,73 @@
+enum PackageCode {
+  READER
+  AUTHOR
+  HOST
+  BUNDLE
+}
+
+enum PackagePeriod {
+  MONTHLY
+  YEARLY
+}
+
+"Which product features are switched on."
+type AppFeatures {
+  subscriptions: Boolean!
+  publisherOffers: Boolean!
+  printInterest: Boolean!
+  weeklyReport: Boolean!
+  aiRecommendations: Boolean!
+  yearInReview: Boolean!
+}
+
+"A package on sale. Prices are in kuruş, VAT included. The mobile apps never ask for this."
+type Package {
+  code: PackageCode!
+  name: String!
+  monthlyMinor: Int!
+  yearlyMinor: Int!
+  studentMonthlyMinor: Int
+  trialDays: Int!
+  entitlements: [String!]!
+  "False while subscriptions are switched off or the package is not ready."
+  onSale: Boolean!
+}
+
+enum ComplimentaryStatus {
+  ACTIVE
+  ENDED
+  REVOKED
+}
+
+type ComplimentaryGrant {
+  id: ID!
+  "Empty when the account was removed."
+  user: User
+  plan: PackageCode!
+  startsAt: DateTime!
+  endsAt: DateTime!
+  reason: String!
+  grantedBy: User
+  revokedAt: DateTime
+  status: ComplimentaryStatus!
+}
+
+type ComplimentaryGrantPage {
+  items: [ComplimentaryGrant!]!
+  total: Int!
+  page: Int!
+  totalPages: Int!
+}
+
+extend type Query {
+  appFeatures: AppFeatures!
+  plans: [Package!]!
+  "Administrators only."
+  complimentaryGrants(page: Int = 1): ComplimentaryGrantPage!
+}
+
+extend type Mutation {
+  "Administrators only; the reason is kept in the audit log."
+  grantComplimentary(username: String!, plan: PackageCode!, days: Int!, reason: String!): ComplimentaryGrant!
+  revokeComplimentary(id: ID!, reason: String!): ComplimentaryGrant!
+}

@@ -75,6 +75,7 @@ const AdminPrintedBooks = lazy(() => import('./pages/Admin/PrintedBooks'));
 const AdminData = lazy(() => import('./pages/Admin/Data'));
 const AdminModeration = lazy(() => import('./pages/Admin/Moderation'));
 const ModerationDecisions = lazy(() => import('./pages/ModerationDecisions'));
+const AdminSubscriptions = lazy(() => import('./pages/Admin/Subscriptions'));
 const AdminSessionAccess = lazy(() => import('./pages/Admin/SessionAccess'));
 
 // --- APOLLO SETUP ---
@@ -235,6 +236,7 @@ const router = createBrowserRouter([
       },
       { path: '/admin/printed-books', element: <AdminRoute><AdminPrintedBooks /></AdminRoute> },
       { path: '/admin/moderation', element: <AdminRoute><AdminModeration /></AdminRoute> },
+      { path: '/admin/subscriptions', element: <AdminRoute><AdminSubscriptions /></AdminRoute> },
       { path: '/admin/session-access', element: <AdminRoute><AdminSessionAccess /></AdminRoute> },
       { path: "*", element: <NotFoundPage /> }
     ]

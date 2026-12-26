@@ -39,7 +39,7 @@ export const settings = Object.freeze({
 });
 
 // Each LLM feature has its own switch. Only the exact value "true" turns one on, so all of them are off by default.
-const FLAGS = Object.freeze({ READER_INSIGHTS: 'AI_READER_INSIGHTS_ENABLED', MANUSCRIPT_REVIEW: 'AI_MANUSCRIPT_REVIEW_ENABLED', MODERATION: 'AI_MODERATION_ENABLED' });
+const FLAGS = Object.freeze({ READER_INSIGHTS: 'AI_READER_INSIGHTS_ENABLED', MANUSCRIPT_REVIEW: 'AI_MANUSCRIPT_REVIEW_ENABLED', MODERATION: 'AI_MODERATION_ENABLED', RECOMMENDATIONS: 'AI_RECOMMENDATIONS_ENABLED' });
 export const AI_FEATURES = Object.freeze(Object.keys(FLAGS));
 export const aiFeatureEnabled = (feature, env = process.env) => Boolean(FLAGS[feature]) && env[FLAGS[feature]] === 'true';
 

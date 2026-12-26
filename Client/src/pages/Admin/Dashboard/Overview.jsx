@@ -23,7 +23,7 @@ function NetworkDiagnostics() {
   </section>;
 }
 
-const AI_FEATURE_LABELS = { READER_INSIGHTS: 'Okur analizi özetleri', MANUSCRIPT_REVIEW: 'Ön değerlendirme', MODERATION: 'İçerik denetimi' };
+const AI_FEATURE_LABELS = { READER_INSIGHTS: 'Okur analizi özetleri', MANUSCRIPT_REVIEW: 'Ön değerlendirme', MODERATION: 'İçerik denetimi', RECOMMENDATIONS: 'Kişisel kitap önerileri' };
 const usd = value => new Intl.NumberFormat('tr-TR', { style: 'currency', currency: 'USD', maximumFractionDigits: value > 0 && value < 0.01 ? 4 : 2 }).format(value);
 
 function AiUsage() {

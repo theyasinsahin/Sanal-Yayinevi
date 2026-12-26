@@ -2,6 +2,7 @@ import * as UserService from '../../services/userService.js';
 import * as BookService from '../../services/bookService.js';
 import { canViewProfile, canViewLibrary, canViewFollowList, sameUser, canReceiveMessage, visibleContactDetails } from '../../utils/profileAccess.js';
 import { contactUrl } from '../../utils/contactDetails.js';
+import { getLoaders } from '../loaders.js';
 import { hasBlocked } from '../../services/userBlockService.js';
 import { weeklyWords } from '../../services/writingService.js';
 import { checkUsernameAvailability, usernameChangeAvailableAt } from '../../services/usernameService.js';
@@ -192,6 +193,7 @@ export default {
   },
   weeklyWritingWords: (profile, _, { user }) => sameUser(profile, user) ? weeklyWords(profile._id) : null,
   usernameChangeAvailableAt: (profile, _, { user }) => sameUser(profile, user) ? usernameChangeAvailableAt(profile)?.toISOString() ?? null : null,
+  entitlements: async (profile, _, context) => sameUser(profile, context.user) ? [...await getLoaders(context).entitlements.load(profile._id)] : [],
   email: (profile, _, { user }) => sameUser(profile, user) || user?.role === 'ADMIN' ? profile.email : '',
   bio: async (profile, _, context) => {
     const full = await profileFor(profile, context);
