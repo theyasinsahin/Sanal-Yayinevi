@@ -92,9 +92,9 @@ describe('personal details', () => {
   test('editing instead returns the error to the form and sends nothing more', async () => {
     render(<PersonalInfoPrompt />);
     const { sent, client } = setup();
-    const refused = expect(client.mutate({ mutation: ADD, variables: { content: 'Ara beni' } })).rejects.toThrow('telefon numarası');
+    const refused = client.mutate({ mutation: ADD, variables: { content: 'Ara beni' } }).catch(error => error);
     fireEvent.click(await screen.findByRole('button', { name: 'Metni düzenle' }));
-    await refused;
+    expect((await refused).message).toContain('telefon numarası');
     expect(sent).toHaveLength(1);
     await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument());
   });
