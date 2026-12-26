@@ -94,6 +94,8 @@ Kitap kartlarında destek tutarları ve Keşfet'teki hedefe yakın/tamamlanmış
 
 Kitap yazma/yayınlama, mobil editör, bildirim ve mesaj araması düzenlemeleri: [akış raporu](docs/book-authoring-reader-report.md). Son toplu kontroller ve dal güncellemesi: [3 Kasım teslim kaydı](docs/release-readiness-2026-11-03.md).
 
+Okur analizi, yapay zekâ ön değerlendirmesi ve içerik denetimi (yapay zekâ varsayılan olarak kapalıdır): [okur analizi](docs/reader-insights.md), [ön değerlendirme](docs/manuscript-review.md), [içerik denetimi](docs/content-moderation.md).
+
 Bölümlere MP3 müzik ekleme, yerel demo ve Cloudinary kurulumu: [bölüm müziği](docs/chapter-music.md).
 
 Vercel frontend / Render backend ile Google girişinde `GOOGLE_CSRF_FAILED` için [aynı-origin callback kurulumu](docs/google-login-production-fix.md).

@@ -67,7 +67,7 @@ async function mockReader(page, { draft = false, username = user.username, parag
       GetBookReaders: { getBookReaders: { __typename: 'BookReaderPage', total: 0, finished: 0, page: 1, totalPages: 0, items: [] } },
       MyCommentedChapters: { myCommentedChapters: [] }, GetSharedHighlights: { getSharedHighlights: [] },
       GetBookTopQuotes: { top: { __typename: 'QuotePage', total: 0, items: [] }, all: { __typename: 'QuotePage', total: 0 } },
-      GetUnreadNotificationCount: { getUnreadNotificationCount: 0 }, GetUnreadMessageCount: { getUnreadMessageCount: 0 },
+      ChapterWarningSuggestions: { chapterWarningSuggestions: [] }, GetUnreadNotificationCount: { getUnreadNotificationCount: 0 }, GetUnreadMessageCount: { getUnreadMessageCount: 0 },
       StartReadingSession: { startReadingSession: { sessionId: 'synthetic-session' } },
       ReportReadingTime: { reportReadingTime: { earnedPoints: 0, totalReadingMinutes: 0 } },
     };
