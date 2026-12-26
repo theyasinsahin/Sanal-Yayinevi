@@ -60,6 +60,7 @@
     "dotenv": "^16.6.1",
     "express": "^4.21.0",
     "express-validator": "^7.2.0",
+    "fflate": "^0.8.4",
     "google-auth-library": "^10.6.2",
     "graphql": "^16.14.2",
     "graphql-subscriptions": "^3.0.0",
@@ -69,6 +70,7 @@
     "jsonwebtoken": "^9.0.2",
     "mongoose": "^9.13.6",
     "nodemailer": "^10.3.1",
+    "pdfkit": "^0.21.0",
     "sanitize-html": "^2.18.1",
     "ws": "^8.20.0"
   },

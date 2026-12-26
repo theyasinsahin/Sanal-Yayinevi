@@ -22,6 +22,7 @@ import ReadingProgress from '../models/readingProgress.js';
 import { cancelRenewalsOf, closeSubscriptionsOf } from './subscriptionService.js';
 import { eraseManuscriptReviews } from './manuscriptReviewService.js';
 import ChapterReaderStat from '../models/chapterReaderStat.js';
+import BookExport from '../models/bookExport.js';
 import ReadingDay from '../models/readingDay.js';
 import SharedHighlight from '../models/sharedHighlight.js';
 import HighlightMute from '../models/highlightMute.js';
@@ -274,6 +275,7 @@ export async function eraseLinkedRecords(objectId) {
     ComplimentaryGrant.deleteMany({ userId: objectId }),
     ChapterReaderStat.deleteMany({ userId: objectId }),
     ReadingDay.deleteMany({ userId: objectId }),
+    BookExport.deleteMany({ authorId: objectId }),
     eraseModerationRecords(objectId),
     eraseManuscriptReviews(objectId),
     closeSubscriptionsOf(objectId),
