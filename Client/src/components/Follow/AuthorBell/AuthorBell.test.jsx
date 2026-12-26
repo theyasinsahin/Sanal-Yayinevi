@@ -14,7 +14,7 @@ jest.mock('../../../context/AuthContext', () => ({ useAuth: () => ({ user: mockU
 jest.mock('../../../hooks/useRegistration', () => ({ useRegistration: () => mockRegister, useRestoredRegistration: () => null }));
 
 const books = [{ id: 'b1', title: 'Gece Treni' }, { id: 'b2', title: 'Sabah Sesi' }];
-const base = { id: 's1', authorId: 'author', newBook: true, newChapter: 'ALL', campaign: true, publicRoom: true, chapterBookIds: [] };
+const base = { id: 's1', authorId: 'author', newBook: true, newChapter: 'ALL', publicRoom: true, chapterBookIds: [] };
 const field = (subscription, extra = {}) => ({ __typename: 'AuthorSubscription', ...subscription, ...extra });
 const withBooks = subscription => field(subscription, { books: books.map(book => ({ __typename: 'BellBook', ...book })) });
 const showBell = mocks => render(<MockedProvider mocks={mocks} addTypename><MemoryRouter><AuthorBell authorId="author" authorName="Ayşe Yazar" showToast={jest.fn()} /></MemoryRouter></MockedProvider>);
@@ -46,7 +46,7 @@ test('ringing the bell subscribes with everything on and opens the choices', asy
   expect(panel).toHaveTextContent('Yeni kitap yayınlayınca');
   expect(screen.getByLabelText('Yeni kitap yayınlayınca')).toBeChecked();
   expect(screen.getByLabelText('Tüm kitaplarında')).toBeChecked();
-  expect(screen.getByLabelText('Basım kampanyası başlatınca')).toBeChecked();
+  expect(panel).not.toHaveTextContent('kampanya');
   expect(screen.getByLabelText('Herkese açık bir oda açınca')).toBeChecked();
   expect(screen.getByRole('button', { name: 'Zil açık' })).toHaveAttribute('aria-expanded', 'true');
 });
@@ -80,7 +80,7 @@ test('closing the bell removes it and closes the panel', async () => {
 });
 
 test('the settings list shows every bell with a plain summary and edits one at a time', async () => {
-  const entry = field({ ...base, newChapter: 'SELECTED', chapterBookIds: ['b1'], campaign: false }, {
+  const entry = field({ ...base, newChapter: 'SELECTED', chapterBookIds: ['b1'] }, {
     author: { __typename: 'User', id: 'author', username: 'ayse', fullName: 'Ayşe Yazar', profilePicture: '' },
     books: books.map(book => ({ __typename: 'BellBook', ...book })),
   });
@@ -91,10 +91,9 @@ test('the settings list shows every bell with a plain summary and edits one at a
   fireEvent.click(screen.getByRole('button', { name: 'Ayşe Yazar zil ayarlarını düzenle' }));
   expect(screen.getByLabelText('Gece Treni')).toBeChecked();
   expect(screen.getByLabelText('Sabah Sesi')).not.toBeChecked();
-  expect(screen.getByLabelText('Basım kampanyası başlatınca')).not.toBeChecked();
 });
 
-test('bell notifications open the book, chapter, campaign book or room', () => {
+test('bell notifications open the book, chapter or room, and old campaign notices still open the book', () => {
   expect(notificationTarget({ type: 'AUTHOR_NEW_BOOK', meta: { bookId: 'b1' } })).toBe('/book-detail/b1');
   expect(notificationTarget({ type: 'AUTHOR_NEW_CHAPTER', meta: { bookId: 'b1', chapterId: 'c1' } })).toBe('/book-reader/b1?chapter=c1');
   expect(notificationTarget({ type: 'AUTHOR_CAMPAIGN', meta: { bookId: 'b1' } })).toBe('/book-detail/b1');

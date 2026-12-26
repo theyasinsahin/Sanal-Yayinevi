@@ -33,8 +33,9 @@ export function notificationTarget(notification, user) {
     case 'FOLLOW_REQUEST_ACCEPTED':
     case 'NEW_FOLLOWER': return userId ? `/user/${userId}` : null;
     case 'BADGE_EARNED': return '/profile';
-    case 'PRINT_UPDATE': return bookId ? (meta.authorId === user?.id ? `/print/${bookId}` : `/book-detail/${bookId}`) : user?.role === 'ADMIN' ? '/admin/print-funding' : '/funding-history';
-    case 'FUNDING_RECEIVED': return bookId ? `/print/${bookId}` : '/funding-history';
+    // Kept for notifications sent by the removed print funding system.
+    case 'PRINT_UPDATE':
+    case 'FUNDING_RECEIVED': return bookId ? `/book-detail/${bookId}` : null;
     default: return null;
   }
 }

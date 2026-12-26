@@ -1,7 +1,6 @@
 // Kitap durumunun okura görünen damga metni.
-// FUNDING/FUNDED eski (legacy) durumlardır; sunucu bunları yazım açısından tamamlanmış sayar
-// (Server/src/services/print/applicationService.js#writingState). Destek kampanyasının gerçek
-// durumu ayrıca fundingSummary'den gösterilir, bu damga bir kampanyanın açık olduğunu iddia etmez.
+// FUNDING/FUNDED kaldırılan basım fonundan kalan eski kayıtlarda bulunabilir; sunucu bunları
+// yazım açısından tamamlanmış sayar (Server/src/services/bookPublicationService.js#writingState).
 const STAMPS = {
   DRAFT: 'Taslak',
   WRITING: 'Yazılıyor',

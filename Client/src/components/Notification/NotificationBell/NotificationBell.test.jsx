@@ -75,14 +75,18 @@ test.each([
   ['FOLLOW_REQUEST_ACCEPTED', { userId: 'writer' }, '/user/writer'],
   ['BADGE_EARNED', {}, '/profile'],
   ['MODERATION', { caseId: 'k1' }, '/denetim-kararlari#karar-k1'],
-  ['PRINT_UPDATE', { bookId: 'book', authorId: 'reader' }, '/print/book'],
-  ['PRINT_UPDATE', { bookId: 'book', authorId: 'writer' }, '/book-detail/book'],
+  ['PRINT_UPDATE', { bookId: 'book', authorId: 'reader' }, '/book-detail/book'],
+  ['FUNDING_RECEIVED', { bookId: 'book' }, '/book-detail/book'],
 ])('%s uses the complete notification as a link to its target', (type, meta, path) => {
   mockNotifications = [{ id: 'n', type, meta, title: 'Haber', message: 'Ayrıntı', createdAt: String(Date.now()) }];
   show(); fireEvent.click(screen.getByRole('button', { name: 'Bildirimler' }));
   expect(screen.getByRole('link', { name: /Haber Ayrıntı/ })).toHaveAttribute('href', path);
   fireEvent.click(screen.getByText('Haber'));
   expect(screen.getByRole('button', { name: 'Bildirimler' })).toHaveAttribute('aria-expanded', 'false');
+});
+
+test('notices of the removed print funding without a book lead nowhere', () => {
+  ['PRINT_UPDATE', 'FUNDING_RECEIVED'].forEach(type => expect(notificationTarget({ type }, { role: 'ADMIN' })).toBeNull());
 });
 
 test('a finished pre-assessment leads to its report', () => {

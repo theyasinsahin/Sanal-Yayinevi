@@ -108,8 +108,6 @@ const PreferenceBox = ({ preference, onEdit }) => {
 const FeedPage = () => {
   useRestoredRegistration('recommendations');
   const { filters } = useFilters();
-  const catalogTitle = filters.sortBy === 'closestToTarget' ? 'Hedefe en yakın kitaplar' :
-    filters.funding === 'FUNDED' ? 'Hedefini tamamlayan kitaplar' : filters.funding === 'ACTIVE' ? 'Desteği açık kitaplar' : 'Keşfet';
   const { user } = useAuth();
   const [params, setParams] = useSearchParams();
   const activeTab = params.get('tab') === 'for-you' ? 'for-you' : 'all';
@@ -149,7 +147,7 @@ const FeedPage = () => {
     <PageMasthead
       eyebrow="Betik kataloğu"
       title={<>Kitaplığı <em>keşfet</em></>}
-      description="Yazarların kaleminden okurların rafına: türlere göre süzün, destek bekleyen kitapları bulun."
+      description="Yazarların kaleminden okurların rafına: türlere göre süzün, yeni kitaplar bulun."
     />
   );
 
@@ -167,7 +165,7 @@ const FeedPage = () => {
               </aside>
               <main className="feed-main-content">
                 <div className="feed-header">
-                  <Typography variant="h4" tag="h2" weight="bold">{catalogTitle}</Typography>
+                  <Typography variant="h4" tag="h2" weight="bold">Keşfet</Typography>
                   <Typography variant="body" color="muted">Yükleniyor...</Typography>
                 </div>
                 <BookGrid loading={true} skeletonCount={9} />
@@ -266,7 +264,7 @@ const FeedPage = () => {
               {activeTab === 'all' && (
                 <>
                   <div className="feed-header">
-                    <Typography variant="h4" tag="h2" weight="bold">{catalogTitle}</Typography>
+                    <Typography variant="h4" tag="h2" weight="bold">Keşfet</Typography>
                     <Typography variant="body" color="muted">
                       {filteredBooks.length} kitap listeleniyor
                     </Typography>

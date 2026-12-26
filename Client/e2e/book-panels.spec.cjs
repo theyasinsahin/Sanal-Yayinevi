@@ -3,9 +3,9 @@ const { test, expect } = require('@playwright/test');
 const user = { __typename: 'User', id: 'writer', username: 'yazar', fullName: 'Test Yazar', email: 'writer@example.test', role: 'USER', profilePicture: '' };
 const at = '2026-12-24T09:00:00.000Z';
 const empty = names => Object.fromEntries(names.split(' ').map(name => [name, null]));
-const book = { ...empty('isbn printedAuthor publisher publicationYear publicationStatus purchaseUrl originalTitle translator preparedBy editionNumber coverDesigner pageDesigner printingPlace publicationEvidenceUrl reviewNote canEditContent submittedBy myClaim myEditRequest publishDate format targetAudience stats fundingTarget currentFunding'),
+const book = { ...empty('isbn printedAuthor publisher publicationYear publicationStatus purchaseUrl originalTitle translator preparedBy editionNumber coverDesigner pageDesigner printingPlace publicationEvidenceUrl reviewNote canEditContent submittedBy myClaim myEditRequest publishDate format targetAudience stats'),
   __typename: 'Book', id: 'b1', publicPath: '/kitap/deniz-feneri', kind: 'DIGITAL', title: 'Deniz Feneri', description: 'Bir roman', imageUrl: '', genres: [], classificationTags: [], narrativeFeatures: [], contentWarnings: [], classificationStatus: 'COMPLETE',
-  pageCount: 1, authorId: user.id, author: user, commentCount: 0, likedBy: [], comments: [], tags: [], backerCount: 0, status: 'WRITING', digitalStatus: 'PUBLISHED', writingStatus: 'WRITING', editLocked: false,
+  pageCount: 1, authorId: user.id, author: user, commentCount: 0, likedBy: [], comments: [], tags: [], status: 'WRITING', digitalStatus: 'PUBLISHED', writingStatus: 'WRITING',
   chapters: [{ __typename: 'Chapter', id: 'ch1', title: 'Fırtına', content: '<p>Gece boyunca rüzgâr dinmedi.</p>', music: null, isHidden: false, canReadContent: true, accessStatus: 'READABLE', wordCount: 4, createdAt: at, pageCount: 1 }] };
 
 const hidden = empty('readers estimatedReaders completedReaders lossRate averageSeconds medianSeconds secondsPerWord skimmed activity summary');

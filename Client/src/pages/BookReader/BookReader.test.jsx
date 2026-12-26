@@ -211,7 +211,7 @@ test('a hidden chapter keeps its title and length but exposes no content, sharin
   expect(screen.queryByRole('article')).not.toBeInTheDocument();
   expect(screen.queryByRole('button', { name: 'Bölümü paylaş' })).not.toBeInTheDocument();
   expect(screen.getByRole('button', { name: 'Okuyuculara kapalı' })).toBeDisabled();
-  expect(screen.getByRole('link', { name: 'Kitaba destek ol' })).toHaveAttribute('href', '/donate/book');
+  expect(screen.queryByRole('link', { name: /destek/i })).not.toBeInTheDocument();
   expect(screen.queryByText('İlk bölümün metni.')).not.toBeInTheDocument();
 });
 

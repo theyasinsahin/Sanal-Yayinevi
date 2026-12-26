@@ -6,7 +6,7 @@
 .book-card .cover-image { display: block; width: 100%; height: 100%; object-fit: cover; }
 .book-card .card-media::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, transparent 80%, var(--gutter-shadow)); }
 /* Sağ sayfa. Yazılar hiçbir genişlikte 12px'in altına inmez (clamp). 135/210 oranı en az yüksekliktir:
-   dar kartta destek bilgisi sığmazsa sayfa uzar, hiçbir bilgi kırpılmaz. Sayaçlar her zaman en altta. */
+   dar kartta metin sığmazsa sayfa uzar, hiçbir bilgi kırpılmaz. Sayaçlar her zaman en altta. */
 .book-card .card-content { aspect-ratio: 135 / 210; min-width: 0; display: flex; flex-direction: column; gap: clamp(6px, 1.6cqi, 10px); padding: clamp(10px, 4.4cqi, 24px) clamp(10px, 3.6cqi, 20px) clamp(8px, 3cqi, 16px) clamp(12px, 4.5cqi, 24px); border: 1px solid var(--rule); border-left: 0; }
 .book-card .card-body { flex: 1 1 auto; display: flex; flex-direction: column; align-items: flex-start; gap: clamp(4px, 1.3cqi, 8px); }
 .book-card .book-category { flex-shrink: 0; font-family: var(--font-ui); font-size: clamp(12px, 2.3cqi, 13px); line-height: 1.3; color: var(--ink-muted); border-bottom: 1px solid var(--rule); padding-bottom: 3px; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -22,11 +22,9 @@
 .book-card .book-stamps .stamp svg { font-size: 13px; }
 .book-card .book-status-stamp { color: var(--ink-muted); transform: rotate(-2deg); }
 .book-card .book-popular-stamp { transform: rotate(2deg); }
-/* Açıklama yalnızca geniş kartlarda; dar kartta künye ve destek bilgisine yer kalsın. */
+/* Açıklama yalnızca geniş kartlarda; dar kartta künyeye yer kalsın. */
 .book-card .book-excerpt { display: none; font-family: var(--font-body); font-size: clamp(12px, 2.4cqi, 14px); line-height: 1.5; color: var(--ink-muted); overflow: hidden; -webkit-line-clamp: 3; -webkit-box-orient: vertical; }
 @container book-card (min-width: 460px) { .book-card .book-excerpt { display: -webkit-box; } }
-/* Destek bloğu olan dar kartta özet gizlenir; tutar, hedef ve yüzde her genişlikte görünür kalır. */
-@container book-card (max-width: 519px) { .book-card .card-content:has(.book-funding-progress) .book-excerpt { display: none; } }
 /* 200px'ten dar kartta (gerçek düzenlerde en dar kart ~230px) iki sayfa yan yana 12px yazıyı taşıyamaz:
    kitap dikey açılır, kapak üstte, künye sayfası altta tam genişlikte. */
 @container book-card (max-width: 199px) {
@@ -49,19 +47,6 @@
 .book-card .book-card-like-btn:disabled { cursor: progress; }
 .book-card .book-card-open { position: absolute; inset: 0; z-index: 1; border: 0; border-radius: var(--radius-sm); background: transparent; cursor: pointer; }
 .book-card .book-card-open:focus-visible { outline: 2px solid var(--accent-strong); outline-offset: 4px; }
-.book-funding-progress { width: 100%; font-family: var(--font-ui); font-size: .67rem; margin: .25rem 0; }
-.book-funding-labels { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .3rem; }
-.book-funding-test { color: var(--warning); }
-.book-funding-progress progress { display: block; width: 100%; height: 5px; margin: .5rem 0; border: 0; background: var(--paper-edge); accent-color: var(--accent); }
-.book-funding-progress progress::-webkit-progress-bar { background: var(--paper-edge); }
-.book-funding-progress progress::-webkit-progress-value { background: var(--accent); }
-.book-funding-progress progress::-moz-progress-bar { background: var(--accent); }
-.book-funding-progress p { margin: .15rem 0; overflow-wrap: anywhere; }
-.book-funding-percent { color: var(--ink-muted); }
-.book-card .book-funding-progress { flex-shrink: 0; font-size: 12px; line-height: 1.35; margin: 0; }
-.book-card .book-funding-labels { gap: 2px 6px; }
-.book-card .book-funding-progress progress { height: 5px; margin: 4px 0; }
-.book-card .book-funding-progress p { margin: 1px 0; }
 .book-card.skeleton { background: var(--paper-deep); cursor: default; }
 .book-card .skeleton-shimmer { position: absolute; inset: 0; background: linear-gradient(90deg, transparent, var(--paper-raised), transparent); background-size: 200% 100%; animation: book-card-shimmer 1.8s ease infinite; }
 @keyframes book-card-shimmer { to { background-position: -200% 0; } }

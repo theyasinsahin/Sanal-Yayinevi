@@ -38,10 +38,10 @@ test('guests see login links and cannot see desktop or mobile creation controls'
   expect(screen.queryAllByRole('link', { name: 'Mesajlar' })).toHaveLength(0);
 });
 
-test('funding history is absent from both desktop and mobile navigation for signed-in readers', async () => {
+test('signed-in readers can create a book from both menus and see no trace of the support system', async () => {
   store(); show(); await flush();
   expect(screen.getAllByRole('link', { name: 'Kitap Oluştur' })).toHaveLength(2);
-  expect(screen.queryAllByRole('link', { name: /Desteklerim/ })).toHaveLength(0);
+  expect(screen.queryAllByRole('link', { name: /Destek/ })).toHaveLength(0);
 });
 
 test.each(['PUBLISHER', 'ADMIN'])('%s sees portal navigation in both desktop and mobile menus', async role => {

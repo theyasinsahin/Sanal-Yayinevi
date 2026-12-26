@@ -9,7 +9,7 @@ const books = values.map((value, index) => ({
   author, authorId: author.id, format: null, genres: [], classificationTags: [], narrativeFeatures: [],
   targetAudience: null, contentWarnings: [], classificationStatus: 'COMPLETE',
   stats: { __typename: 'BookStats', views: value, likes: value, shares: 0 }, commentCount: value,
-  fundingSummary: null, currentFunding: 0, fundingTarget: 0, backerCount: 0, likedBy: [], tags: [], chapters: [],
+  likedBy: [], tags: [], chapters: [],
   purchaseUrl: null, publicationEvidenceUrl: null, reviewNote: null, canEditContent: false, submittedBy: null, myClaim: null,
 }));
 
@@ -39,9 +39,7 @@ async function mockCounts(page) {
       GetUserScore: { getUserScore: { id: 'score', totalPoints: 2147483647, dailyPoints: 0, weeklyPoints: 0, monthlyPoints: 0, stats: null } },
       GetUserBadges: { getUserBadges: [] }, GetBookDetail: { getBookById: books[2] },
       GetCommentsByBookId: { getCommentsByBookId: [] }, GetQuotesByBook: { getQuotesByBook: [] },
-      GetBookBackers: { getBookBackers: [] },
       GetBookTopQuotes: { top: { __typename: 'QuotePage', total: 0, items: [] }, all: { __typename: 'QuotePage', total: 0 } },
-      PrintOverview: { printPaymentMode: 'DISABLED', printOverview: null },
       GetCommunityConfig: { getCommunityConfig: { email: '', phone: '', socials: {} } },
     };
     if (!responses[operationName]) unexpected.push(operationName);

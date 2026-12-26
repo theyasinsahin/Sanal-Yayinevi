@@ -25,7 +25,6 @@ import PrintedBookCard from '../PrintedBookCard';
 import ReasonBadge from '../../Recommendation/ReasonBadge';
 
 import './BookCard.css';
-import BookFundingProgress from './BookFundingProgress';
 import { cardCategory } from './cardCategory';
 import { bookStatusStamp, estimatedReadMinutes, isPopularBook } from '../../../utils/bookStatus';
 
@@ -128,7 +127,7 @@ const BookCard = ({ book: bookProp, bookId, skeleton, reason }) => {
         </div>
 
         <div className="card-content">
-          {/* Sağ sayfa: künye, destek ve sayaçlar. Sayfa içerik kadar uzar, hiçbir bilgi kırpılmaz. */}
+          {/* Sağ sayfa: künye ve sayaçlar. Sayfa içerik kadar uzar, hiçbir bilgi kırpılmaz. */}
           <div className="card-body">
             {category && <span className="book-category">{category}</span>}
             <Typography variant="h6" weight="bold" className="book-title" title={title}>
@@ -163,7 +162,6 @@ const BookCard = ({ book: bookProp, bookId, skeleton, reason }) => {
             {excerpt && <p className="book-excerpt">{excerpt}</p>}
           </div>
 
-          <BookFundingProgress funding={book.fundingSummary} />
 
           <div className="card-stats">
             <div className="stat-item" title="Görüntülenme">

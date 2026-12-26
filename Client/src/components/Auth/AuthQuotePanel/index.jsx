@@ -29,7 +29,7 @@ const AuthQuotePanel = ({ variant = 'login' }) => {
       <ul className="auth-quote-steps">
         <li><span>01</span> Yaz</li>
         <li><span>02</span> Oku</li>
-        <li><span>03</span> Destekle</li>
+        <li><span>03</span> Paylaş</li>
         <li><span>04</span> Bastır</li>
       </ul>
       <span className="auth-page-number">— 01 —</span>

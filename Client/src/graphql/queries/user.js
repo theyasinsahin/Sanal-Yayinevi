@@ -1,6 +1,5 @@
 import { WORK_CLASSIFICATION_FIELDS } from '../classification';
 import { gql } from '@apollo/client';
-import { BOOK_FUNDING_FIELDS } from './book';
 
 export const GET_BOOK_VIEWER = gql`
   query GetBookViewer($id: ID!) {
@@ -10,9 +9,7 @@ export const GET_BOOK_VIEWER = gql`
 
 export const PROFILE_BOOK_FIELDS = gql`
   ${WORK_CLASSIFICATION_FIELDS}
-  ${BOOK_FUNDING_FIELDS}
   fragment ProfileBookFields on Book {
-    ...BookFundingFields
     publicPath
     kind printedAuthor publisher publicationYear isbn
     status id title

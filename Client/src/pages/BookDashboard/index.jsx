@@ -19,8 +19,7 @@ import {
   ArrowBack,
   Home,
   ExpandLess,
-  ExpandMore,
-  Lock
+  ExpandMore
 } from '@mui/icons-material';
 
 // --- LOGIC & DATA ---
@@ -146,9 +145,7 @@ const BookDashboard = () => {
   useEffect(() => () => clearTimeout(notificationTimer.current), []);
   const blocker = useBlocker(manager.hasUnsaved);
   const { state: blockerState, proceed, reset } = blocker;
-  // A running support campaign freezes the text on the server; the desk opens read-only to match.
-  const campaignLocked = fetchedBook?.editLocked === true;
-  const editorLocked = isActionBusy || blockerState === 'blocked' || campaignLocked;
+  const editorLocked = isActionBusy || blockerState === 'blocked';
   useEffect(() => {
     if (blockerState !== 'blocked') return undefined;
     let active = true;
@@ -222,7 +219,7 @@ const BookDashboard = () => {
   const togglePublish = () => {
      setPendingStatus((book.digitalStatus || (book.status === 'DRAFT' ? 'DRAFT' : 'PUBLISHED')) === 'DRAFT' ? 'WRITING' : 'DRAFT');
   };
-  // Notifications and the print application link straight to a panel.
+  // Notifications link straight to a panel.
   const { key: visit, search } = useLocation();
   const [view, setView] = useState('write');
   useEffect(() => {
@@ -231,16 +228,10 @@ const BookDashboard = () => {
   }, [visit, search]);
   // Unsaved text is stored before the editor leaves the page.
   const openView = id => runAfterSaving(() => setView(id));
-  // There is no separate "finish writing" step: applying for the support fund marks the book complete first.
-  const openFunding = () => {
-    if (isCompleted) runAfterSaving(() => navigate(`/print/${bookId}`));
-    else setPendingStatus('COMPLETED');
-  };
   const confirmStatus = async () => {
      const status = pendingStatus;
      setPendingStatus(null);
-     const done = await runAfterSaving(() => updateStatus({ variables: { bookId, status } }));
-     if (done && status === 'COMPLETED') navigate(`/print/${bookId}`);
+     await runAfterSaving(() => updateStatus({ variables: { bookId, status } }));
   };
 
   // --- QUILL MODULES ---
@@ -408,14 +399,12 @@ const BookDashboard = () => {
 
         {/* Aksiyon Butonları */}
         <div className="sidebar-actions">
-           {campaignLocked ? <p className="dashboard-lock-note"><Lock fontSize="small" aria-hidden="true" /> Destek kampanyası sürerken sınıflandırma ve kapak değiştirilemez.</p> : <>
            {book.kind !== 'PRINTED' && <WarningSuggestions bookId={book.id} revision={`${book.updatedAt || ''}:${(book.contentWarnings || []).map(item => item.id).join()}`} />}
            <ClassificationEditor key={book.id} book={book} />
            {book.kind !== 'PRINTED' && <details className="dashboard-cover-edit">
              <summary>Kapağı değiştir</summary>
              <BookCoverChanger book={book} showToast={showNotification} />
            </details>}
-           </>}
            <Link to={readerPath(book)} className="w-full no-underline">
               <Button variant="outline" size="small" className="w-full" icon={<Visibility fontSize="small"/>}>
                 Okuyucu Modu
@@ -493,7 +482,7 @@ const BookDashboard = () => {
           <Link to={bookPath(book)} className="dashboard-topnav__link" aria-label="Kitabıma dön"><ArrowBack fontSize="small" aria-hidden="true" /><span className="dashboard-topnav__label">Kitabıma dön</span></Link>
           <span className="dashboard-topnav__book">{book?.title}</span>
           <div className="dashboard-topnav__tools">
-            {book.kind !== 'PRINTED' && !panels.publish && <span className="dashboard-topnav__status">{isDraft ? 'Taslak' : campaignLocked ? 'Kampanya sürüyor' : 'Yayında'}</span>}
+            {book.kind !== 'PRINTED' && !panels.publish && <span className="dashboard-topnav__status">{isDraft ? 'Taslak' : 'Yayında'}</span>}
             <button type="button" className="dashboard-topnav__toggle dashboard-topnav__toggle--wide" aria-controls="dashboard-chapter-sidebar" aria-expanded={panels.sidebar}
               onClick={() => togglePanel('sidebar')}>
               <MenuOpen fontSize="small" aria-hidden="true" className={panels.sidebar ? '' : 'is-flipped'} />
@@ -514,26 +503,21 @@ const BookDashboard = () => {
         {book.kind !== 'PRINTED' && panels.publish && (
           <section className="dashboard-publish-bar" id="dashboard-publish-bar" aria-label="Yayın yönetimi">
             <div className="dashboard-publish-summary">
-              <strong className="dashboard-publish-desktop-status">{isDraft ? 'Kitabınız taslak olarak kayıtlı' : campaignLocked ? 'Destek kampanyası sürüyor' : 'Kitabınız okuyuculara görünüyor'}</strong>
-              <strong className="dashboard-publish-mobile-status">{isDraft ? 'Taslak' : campaignLocked ? 'Kampanya sürüyor' : 'Yayında'}</strong>
-              <p className={!hasContent && isDraft ? 'dashboard-publish-hint is-required' : 'dashboard-publish-hint'}>{campaignLocked
-                ? 'Basılacak metin sabit olduğu için kampanya süresince bölümler ve kitap bilgileri değiştirilemez.'
-                : !hasContent ? 'Yayınlamak için en az bir bölüme metin ekleyin.' : isDraft
+              <strong className="dashboard-publish-desktop-status">{isDraft ? 'Kitabınız taslak olarak kayıtlı' : 'Kitabınız okuyuculara görünüyor'}</strong>
+              <strong className="dashboard-publish-mobile-status">{isDraft ? 'Taslak' : 'Yayında'}</strong>
+              <p className={!hasContent && isDraft ? 'dashboard-publish-hint is-required' : 'dashboard-publish-hint'}>{!hasContent ? 'Yayınlamak için en az bir bölüme metin ekleyin.' : isDraft
                 ? 'Hazır olduğunuzda yayınlayarak okuyuculara açabilirsiniz.'
-                : 'Yazmaya devam edebilirsiniz; okurlar yeni bölümleri görür. Hazır olduğunuzda destek fonuna başvurabilirsiniz.'}</p>
+                : 'Yazmaya devam edebilirsiniz; okurlar yeni bölümleri görür.'}</p>
             </div>
             <div className="dashboard-publish-actions">
-              {!campaignLocked && <Button variant={isDraft ? 'primary' : 'danger'} size="small" icon={<Visibility />} onClick={togglePublish}
+              <Button variant={isDraft ? 'primary' : 'danger'} size="small" icon={<Visibility />} onClick={togglePublish}
                 disabled={editorLocked || (isDraft && !hasContent)} isLoading={statusLoading || isActionBusy}>
                 {isDraft ? 'Yayınla (Görünür Yap)' : 'Taslağa Çek'}
-              </Button>}
-              {!isDraft && <Button variant="primary" size="small"
-                disabled={(editorLocked && !campaignLocked) || !hasContent} isLoading={isActionBusy}
-                aria-label={campaignLocked ? 'Destek kampanyasını gör' : 'Destek Fonu İçin Başvur / Başvurumu Gör'}
-                onClick={campaignLocked ? () => navigate(`/print/${bookId}`) : openFunding}>
-                  <span className="dashboard-publish-desktop-status">{campaignLocked ? 'Kampanyayı gör' : 'Destek Fonu İçin Başvur / Başvurumu Gör'}</span>
-                  <span className="dashboard-publish-mobile-status">{campaignLocked ? 'Kampanya' : 'Destek Fonu'}</span>
-                </Button>}
+              </Button>
+              {!isDraft && (isCompleted
+                ? <span className="stamp">Yazımı tamamlandı</span>
+                : <Button variant="primary" size="small" disabled={editorLocked || !hasContent} isLoading={isActionBusy}
+                  onClick={() => setPendingStatus('COMPLETED')}>Yazımı tamamlandı olarak işaretle</Button>)}
             </div>
           </section>
         )}

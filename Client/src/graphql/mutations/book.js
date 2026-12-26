@@ -69,15 +69,6 @@ export const UPDATE_BOOK_STATUS_MUTATION = gql`
       status
       digitalStatus
       writingStatus
-      fundingTarget
-      currentFunding
-      backerCount
-      printConfig {
-        paperType
-        coverType
-        dimension
-        estimatedPageCount
-      }
     }
   }
 `;

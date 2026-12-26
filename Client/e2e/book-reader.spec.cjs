@@ -24,7 +24,7 @@ async function mockReader(page, { draft = false, username = user.username, parag
     description: 'Bir okuma yolculuğunun hikâyesi.', imageUrl: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="300" height="450"><rect width="300" height="450" fill="%23d9ddcd"/></svg>',
     pageCount: 3, publishDate: null, printedAuthor: null, publisher: null, publicationYear: null, isbn: null,
     purchaseUrl: null, publicationEvidenceUrl: null, reviewNote: null, canEditContent: true, submittedBy: null, myClaim: null,
-    commentCount: 0, fundingSummary: null, currentFunding: 0, fundingTarget: 0, backerCount: 0,
+    commentCount: 0,
     stats: { __typename: 'BookStats', views: 0, likes: 0, shares: 0 }, likedBy: [], tags: [], comments: [],
     digitalStatus: draft ? 'DRAFT' : 'PUBLISHED', writingStatus: 'WRITING', status: draft ? 'DRAFT' : 'WRITING',
     chapters: chapters.map(chapter => ({ ...chapter, createdAt: '2026-11-01T12:00:00.000Z' })),
@@ -53,7 +53,6 @@ async function mockReader(page, { draft = false, username = user.username, parag
       GetBookDetail: { getBookById: currentBook }, GetBookById: { getBookById: currentBook },
       GetBookViewer: { getUserById: { __typename: 'User', ...sessionUser, savedBooks: [] } },
       GetCommentsByBookId: { getCommentsByBookId: [] }, IsFollowingBook: { isFollowingBook: false },
-      PrintOverview: { printPaymentMode: 'DISABLED', printOverview: null },
       GetCommunityConfig: { getCommunityConfig: { email: '', phone: '', socials: {} } },
       GetReadingChapter: { getReadingChapter: accessibleChapters.find(chapter => chapter.id === variables.chapterId) },
       SendRegistrationCode: { sendRegistrationCode: { __typename: 'Status', code: 200, message: 'Kod gönderildi.' } },
@@ -224,25 +223,25 @@ test('chapter reading remains navigable and records quotes for the current chapt
   expect(app.unexpected).toEqual([]);
 });
 
-test('publication controls stay visible through publishing, the funding hand-off and returning to draft', async ({ page }, testInfo) => {
+test('publication controls stay visible through publishing, marking as completed and returning to draft', async ({ page }, testInfo) => {
   const app = await mockReader(page, { draft: true });
   await page.goto('/dashboard/book');
   await page.getByRole('button', { name: 'Yayınla (Görünür Yap)' }).click();
   await page.getByRole('alertdialog').getByRole('button', { name: 'Evet, yayınla' }).click();
   const controls = page.getByRole('region', { name: 'Yayın yönetimi' });
   await expect(controls.getByRole('button', { name: 'Taslağa Çek' })).toBeVisible();
-  const funding = controls.getByRole('button', { name: /Destek Fonu İçin Başvur/ });
-  await expect(funding).toBeVisible();
-  // Applying marks the book complete, so it asks first and can be cancelled without changing anything.
-  await funding.click();
+  const complete = controls.getByRole('button', { name: 'Yazımı tamamlandı olarak işaretle' });
+  await expect(complete).toBeVisible();
+  // Marking the writing as completed cannot be undone, so it asks first and can be cancelled without changing anything.
+  await complete.click();
   const confirm = page.getByRole('alertdialog');
-  await expect(confirm.getByText('Destek fonuna başvur')).toBeVisible();
+  await expect(confirm.getByText('Yazımı tamamlandı olarak işaretle')).toBeVisible();
   await confirm.getByRole('button', { name: 'Vazgeç' }).click();
   await expect(confirm).toHaveCount(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   await page.screenshot({ path: testInfo.outputPath('dashboard-publication-controls.png'), fullPage: true });
   await page.goto('/kitap/test-kitabi');
-  await expect(controls.getByRole('button', { name: 'Destek Fonu İçin Başvur' })).toBeVisible();
+  await expect(controls.getByRole('button', { name: 'Yazımı tamamlandı olarak işaretle' })).toBeVisible();
   await controls.getByRole('button', { name: 'Taslağa Çek' }).click();
   await page.getByRole('alertdialog').getByRole('button', { name: 'Evet, taslağa çek' }).click();
   await expect(controls.getByRole('button', { name: 'Yayınla (Görünür Yap)' })).toBeVisible();

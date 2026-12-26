@@ -72,11 +72,6 @@
 
 .meta-row:last-child { border-bottom: 0; }
 
-.meta-row--backers {
-  justify-content: flex-start;
-  padding-top: 1rem;
-}
-
 .meta-label {
   font-family: var(--font-type);
   font-size: var(--fs-caption);
@@ -93,22 +88,6 @@
 }
 
 .meta-row .classification-summary { margin-top: 0; }
-
-/* Destekçiler listesi (BackersSection) */
-.backers-modal-list {
-  max-height: 300px;
-  border: 1px solid var(--rule);
-  border-radius: var(--radius-lg);
-  background: var(--paper-light);
-  box-shadow: var(--shadow-md);
-}
-
-.backers-modal-header {
-  margin-bottom: 1rem;
-  font-weight: 600;
-  color: var(--wine);
-  background: var(--paper-light);
-}
 
 /* === SAĞ: BAŞLIK, EYLEMLER, METİN === */
 .right-panel {
@@ -395,12 +374,6 @@
 .detail-body .book-icon-action { border-radius: var(--radius-md); }
 .detail-body .classification-detail { border: 0; border-block: 1px solid var(--rule); padding: 1.5rem 0; background: transparent; box-shadow: none; }
 .detail-body .book-description-text::first-letter { float: none; font-size: inherit; margin: 0; line-height: inherit; }
-.detail-body .print-panel { border: 0; border-block: 1px solid var(--rule-strong); border-radius: 0; background: transparent; padding: 1.5rem 0; box-shadow: none; }
-.detail-body .print-stats div { border: 0; border-left: 1px solid var(--rule); border-radius: 0; background: transparent; }
-.detail-body .print-stats dd { font-family: var(--font-ui); font-size: var(--fs-lead); }
-.detail-body .print-stats dt { letter-spacing: 0; }
-.detail-body .print-status { border: 1px solid currentColor; border-radius: var(--radius-sm); background: transparent; font-family: var(--font-display); }
-.detail-body progress { accent-color: var(--accent); }
 .detail-contents ol { list-style: none; margin-top: 1rem; }
 .detail-contents a { display: flex; align-items: baseline; gap: 0.75rem; padding: 1rem 0; border-bottom: 1px solid var(--rule); text-decoration: none; font-family: var(--font-body); }
 .contents-number, .contents-pages { font-family: var(--font-ui); font-size: var(--fs-small); color: var(--ink-muted); flex-shrink: 0; }

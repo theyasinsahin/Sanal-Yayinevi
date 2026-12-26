@@ -82,7 +82,7 @@ const Footer = () => (
         <p className="copyright-text">
           &copy; {new Date().getFullYear()} Betik. Tüm hakları saklıdır.
         </p>
-        <p className="footer-colophon">Yaz · Oku · Destekle · Bastır</p>
+        <p className="footer-colophon">Yaz · Oku · Paylaş · Bastır</p>
       </div>
 
     </Container>

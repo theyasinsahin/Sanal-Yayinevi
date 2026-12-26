@@ -65,32 +65,32 @@ test('each step rests on a hold where nothing moves, so its text is read on a st
 });
 
 test('every step has its own finished picture', () => {
-  const [write, publish, support, print] = [0, 1, 2, 3].map(stateAt);
+  const [write, publish, interest, print] = [0, 1, 2, 3].map(stateAt);
   expect(write.typewriter.o).toBe(1);
   expect(write.book.o).toBe(0);
   expect(publish.book.o).toBe(1);
   expect(publish.publishStamp.o).toBe(1);
   expect(publish.readers.every(reader => reader.o === 1)).toBe(true);
   expect(publish.typewriter.o).toBe(0);
-  expect(support.receipt.o).toBe(1);
-  expect(support.percent).toBe(100);
-  expect(support.successStamp.o).toBe(1);
-  expect(support.readers.every(reader => reader.o === 0)).toBe(true);
+  expect(interest.receipt.o).toBe(1);
+  expect(interest.meter).toBe(1);
+  expect(interest.successStamp.o).toBe(1);
+  expect(interest.readers.every(reader => reader.o === 0)).toBe(true);
   expect(print.shelf.o).toBe(1);
   expect(print.spine.o).toBe(1);
   expect(print.book.o).toBe(0);
   expect(print.receipt.o).toBe(0);
 });
 
-test('the support meter only climbs during the support step', () => {
-  expect(stateAt(1).percent).toBe(0);
+test('the interest meter only climbs during the interest step', () => {
+  expect(stateAt(1).meter).toBe(0);
   let last = 0;
   for (let p = STEP_POINTS[2]; p <= STEP_POINTS[3]; p += 0.01) {
-    const { percent } = sceneAt(p);
-    expect(percent).toBeGreaterThanOrEqual(last);
-    last = percent;
+    const { meter } = sceneAt(p);
+    expect(meter).toBeGreaterThanOrEqual(last);
+    last = meter;
   }
-  expect(last).toBe(100);
+  expect(last).toBe(1);
 });
 
 test('nothing overlaps and nothing leaves the frame, anywhere along the scroll', () => {
@@ -113,9 +113,9 @@ test('nothing overlaps and nothing leaves the frame, anywhere along the scroll',
 
 test('the book and its neighbour stay centred together', () => {
   const publish = visibleBoxes(holdPoint(1));
-  const support = visibleBoxes(holdPoint(2));
+  const interest = visibleBoxes(holdPoint(2));
   const centre = (left, right) => (left[0] + right[2]) / 2;
   expect(Math.abs(centre(publish.book, publish.readers0) - VIEW.width / 2)).toBeLessThan(12);
-  expect(Math.abs(centre(support.receipt, support.book) - VIEW.width / 2)).toBeLessThan(12);
+  expect(Math.abs(centre(interest.receipt, interest.book) - VIEW.width / 2)).toBeLessThan(12);
   expect(SIDE_SHIFT).toBeGreaterThan(0);
 });

@@ -29,3 +29,9 @@
 .manuscript-metrics dd { margin: 0; font-weight: 600; color: var(--ink); }
 .publisher-review { margin-top: 0.75rem; }
 .publisher-review summary { min-height: 40px; display: flex; align-items: center; font-weight: 600; cursor: pointer; }
+.manuscript-score-form fieldset { display: grid; gap: 12px; padding: 16px; border: 1px dashed var(--rule-strong); border-radius: var(--radius-lg); }
+.manuscript-score-form legend { padding: 0 8px; font-family: var(--font-type); font-size: var(--fs-caption); font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-muted); }
+.manuscript-score-form label { display: grid; gap: 8px; font-weight: 500; }
+.manuscript-score-form select, .manuscript-score-form textarea { width: 100%; box-sizing: border-box; padding: 12px; border: 1px solid var(--rule-strong); border-radius: var(--radius-md); background: var(--paper-raised); color: inherit; font: inherit; }
+.manuscript-score-form select:focus, .manuscript-score-form textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-ring); }
+.manuscript-score-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: 20px; }

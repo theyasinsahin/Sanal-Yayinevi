@@ -11,7 +11,6 @@ const summary = subscription => {
   if (subscription.newBook) parts.push('yeni kitap');
   if (subscription.newChapter === 'ALL') parts.push('tüm kitaplarında yeni bölüm');
   else if (subscription.newChapter === 'SELECTED') parts.push(`${subscription.chapterBookIds.length} kitapta yeni bölüm`);
-  if (subscription.campaign) parts.push('basım kampanyası');
   if (subscription.publicRoom) parts.push('açık oda');
   return parts.length ? parts.join(' · ') : 'Hiçbir olay seçili değil';
 };

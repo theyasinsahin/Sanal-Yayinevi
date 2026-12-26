@@ -1,6 +1,6 @@
 import React from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
-import { Dashboard, People, LibraryBooks, Receipt, Gavel, Logout, Home } from '@mui/icons-material';
+import { Dashboard, People, LibraryBooks, Gavel, Logout, Home } from '@mui/icons-material';
 import { useAuth } from '../../context/AuthContext';
 import { Typography } from '../UI/Typography';
 import './AdminLayout.css';
@@ -23,9 +23,6 @@ const AdminLayout = ({ children, title, className = '' }) => {
         </div>
         
         <nav className="admin-nav">
-          <NavLink to="/admin/print-funding" className={({ isActive }) => `admin-link ${isActive ? 'active' : ''}`}>
-            <LibraryBooks fontSize="small" /> Basım, Destek ve Ön Sipariş
-          </NavLink>
           <NavLink to="/admin" end className={({ isActive }) => `admin-link ${isActive ? 'active' : ''}`}>
             <Dashboard fontSize="small" /> Yönetim Paneli
           </NavLink>
@@ -46,9 +43,6 @@ const AdminLayout = ({ children, title, className = '' }) => {
           </NavLink>
           <NavLink to="/admin/schemas" className={({ isActive }) => `admin-link ${isActive ? 'active' : ''}`}>
             <LibraryBooks fontSize="small" /> Şemalar ve Alanlar
-          </NavLink>
-          <NavLink to="/admin/transactions" className={({ isActive }) => `admin-link ${isActive ? 'active' : ''}`}>
-            <Receipt fontSize="small" /> Finans
           </NavLink>
           <NavLink to="/admin/session-access" className={({ isActive }) => `admin-link ${isActive ? 'active' : ''}`}>
             <People fontSize="small" /> Oda İzinleri

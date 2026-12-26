@@ -40,7 +40,6 @@ function applyScene(nodes, state, previous) {
   state.reveal.forEach((width, index) => nodes.covers[index]?.setAttribute('transform', coverAttrs(width).transform));
   Object.entries(caretAttrs(state.caret, state.caretOn)).forEach(([key, value]) => nodes.caret?.setAttribute(key, value));
   nodes.meter?.setAttribute('transform', meterAttrs(state.meter).transform);
-  if (nodes.percent && previous.percent !== state.percent) nodes.percent.textContent = `%${state.percent}`;
   if (previous.key !== state.key) {
     nodes.keys[previous.key]?.classList.remove('is-pressed');
     nodes.keys[state.key]?.classList.add('is-pressed');
@@ -87,9 +86,8 @@ export default function StoryScene({ step = 0, progressRef, subscribe, className
       keys: [...root.querySelectorAll('[data-key]')],
       caret: root.querySelector('[data-caret]'),
       meter: root.querySelector('[data-meter]'),
-      percent: root.querySelector('[data-percent]'),
     };
-    let previous = { key: -1, percent: -1 };
+    let previous = { key: -1 };
     let frame = 0;
     const draw = () => {
       frame = 0;
@@ -184,21 +182,22 @@ export default function StoryScene({ step = 0, progressRef, subscribe, className
       <rect className="scene-bar" x="492" y={top + 30} width={[52, 60, 44][index]} height="6" rx="3" />
     </g>)}
 
-    {/* 03 — Destek makbuzu */}
+    {/* 03 — “Basılsa alırım” fişi: çizgiler okurları temsil eder, sayı yazmaz */}
     <g data-part="receipt" {...partAttrs('receipt', initial.receipt)}>
       <path className="scene-slip" d={RECEIPT_EDGE} />
-      <text className="scene-label" x="58" y="176" fontSize="18">OKURLARIN</text>
-      <text className="scene-label" x="58" y="198" fontSize="18">DESTEĞİ</text>
+      <text className="scene-label" x="58" y="176" fontSize="18">BASILSA</text>
+      <text className="scene-label" x="58" y="198" fontSize="18">ALIRIM</text>
       <line className="scene-dash" x1="58" y1="212" x2="186" y2="212" />
       <rect className="scene-paper-edge" x="58" y="226" width="128" height="10" rx="2" />
       <rect data-meter className="scene-accent" x="58" y="226" width="128" height="10" rx="2" {...meterAttrs(initial.meter)} />
-      <text data-percent className="scene-percent" x="186" y="274" fontSize="30" textAnchor="end">{`%${initial.percent}`}</text>
+      <rect className="scene-bar" x="58" y="252" width="96" height="6" rx="3" />
+      <rect className="scene-bar" x="58" y="268" width="72" height="6" rx="3" />
       <line className="scene-dash" x1="58" y1="288" x2="186" y2="288" />
       <g data-part="successStamp" {...partAttrs('successStamp', initial.successStamp)}>
         <g transform="rotate(-6 122 322)">
           <rect className="scene-stamp" x="56" y="298" width="132" height="48" rx="3" />
-          <text className="scene-stamp-text" x="122" y="318" fontSize="18" textAnchor="middle">HEDEFE</text>
-          <text className="scene-stamp-text" x="122" y="338" fontSize="18" textAnchor="middle">ULAŞILDI</text>
+          <text className="scene-stamp-text" x="122" y="318" fontSize="18" textAnchor="middle">OKURLAR</text>
+          <text className="scene-stamp-text" x="122" y="338" fontSize="18" textAnchor="middle">BEKLİYOR</text>
         </g>
       </g>
     </g>

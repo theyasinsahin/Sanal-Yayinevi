@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
-import { Person, Edit, Save, Cancel, Logout, Verified, Chat, Receipt } from '@mui/icons-material';
+import { Person, Edit, Save, Cancel, Logout, Verified, Chat } from '@mui/icons-material';
 import CompactNumber from '../../components/UI/CompactNumber';
 import { Button } from '../../components/UI/Button';
 import { Input } from '../../components/UI/Input';
@@ -111,7 +110,6 @@ export default function ProfileCard({
           <Button variant="outline" onClick={onEdit} icon={<Edit fontSize="small" />}>Profili düzenle</Button>
           <div className="profile-actions-row">
             <SocialShareButton type="PROFILE" id={targetId} label="Profili paylaş" />
-            <Link to="/funding-history" className="btn btn-ghost btn-small" title="Desteklerim ve ön siparişlerim"><Receipt fontSize="small" /><span>Desteklerim</span></Link>
           </div>
           <Button variant="ghost" size="small" className="profile-logout" onClick={onLogout} icon={<Logout fontSize="small" />}>Çıkış Yap</Button>
         </> : <>

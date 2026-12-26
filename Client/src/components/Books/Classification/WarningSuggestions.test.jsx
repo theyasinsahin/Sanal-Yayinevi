@@ -22,8 +22,8 @@ test('shows where each warning comes from and lets the author add or decline it'
 });
 
 test('a refusal by the server is shown and the suggestion stays', async () => {
-  show([list([violence]), answer('w1', true, { error: new Error('Destek kampanyası sürüyor.') }), list([violence])]);
+  show([list([violence]), answer('w1', true, { error: new Error('Kitap şu anda düzenlenemiyor.') }), list([violence])]);
   fireEvent.click(await screen.findByRole('button', { name: 'Şiddet uyarısını kitaba ekle' }));
-  expect(await screen.findByRole('alert')).toHaveTextContent('Destek kampanyası sürüyor.');
+  expect(await screen.findByRole('alert')).toHaveTextContent('Kitap şu anda düzenlenemiyor.');
   expect(screen.getByText('Şiddet')).toBeInTheDocument();
 });

@@ -13,9 +13,9 @@ const moderationCase = { __typename: 'ModerationCase', id: 'k1', targetType: 'CO
 const decision = { __typename: 'MyModerationCase', id: 'k1', targetType: 'COMMENT', state: 'RESOLVED', resolution: 'REMOVED', resolutionNote: 'Hakaret içeriyor.', resolvedAt: at, snapshot: 'Kaldırılan yorum', canAppeal: true, appealText: null, appealAccepted: null, appealNote: null, createdAt: at };
 const term = (id, slug, name) => ({ __typename: 'ClassificationTerm', id, slug, name, isActive: true });
 const empty = names => Object.fromEntries(names.split(' ').map(name => [name, null]));
-const book = { ...empty('isbn printedAuthor publisher publicationYear publicationStatus purchaseUrl originalTitle translator preparedBy editionNumber coverDesigner pageDesigner printingPlace publicationEvidenceUrl reviewNote canEditContent submittedBy myClaim myEditRequest publishDate format targetAudience stats fundingTarget currentFunding'),
+const book = { ...empty('isbn printedAuthor publisher publicationYear publicationStatus purchaseUrl originalTitle translator preparedBy editionNumber coverDesigner pageDesigner printingPlace publicationEvidenceUrl reviewNote canEditContent submittedBy myClaim myEditRequest publishDate format targetAudience stats'),
   __typename: 'Book', id: 'b1', publicPath: '/kitap/deniz-feneri', kind: 'DIGITAL', title: 'Deniz Feneri', description: 'Bir roman', imageUrl: '', genres: [], classificationTags: [], narrativeFeatures: [], contentWarnings: [], classificationStatus: 'COMPLETE',
-  pageCount: 1, authorId: user.id, author: user, commentCount: 0, likedBy: [], comments: [], tags: [], backerCount: 0, status: 'WRITING', digitalStatus: 'PUBLISHED', writingStatus: 'WRITING', editLocked: false,
+  pageCount: 1, authorId: user.id, author: user, commentCount: 0, likedBy: [], comments: [], tags: [], status: 'WRITING', digitalStatus: 'PUBLISHED', writingStatus: 'WRITING',
   chapters: [{ __typename: 'Chapter', id: 'ch1', title: 'Fırtına', content: '<p>Gece boyunca rüzgâr dinmedi.</p>', music: null, isHidden: false, canReadContent: true, accessStatus: 'READABLE', wordCount: 4, createdAt: at, pageCount: 1 }] };
 const suggestion = (warning, reason) => ({ __typename: 'ChapterWarningSuggestion', warning, chapters: [{ __typename: 'ChapterWarningSource', chapterId: 'ch1', title: 'Fırtına', reason }] });
 

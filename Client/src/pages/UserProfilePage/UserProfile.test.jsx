@@ -156,17 +156,16 @@ describe('identity card', () => {
 });
 
 describe('actions', () => {
-  test('profile owner can open their funding and preorder history from the account actions', () => {
+  test('profile owner sees the account actions', () => {
     show();
-    expect(screen.getByRole('link', { name: /Desteklerim/ })).toHaveAttribute('href', '/funding-history');
+    expect(screen.queryByRole('link', { name: /Destek/ })).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Profili düzenle' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Çıkış Yap' })).toBeInTheDocument();
   });
 
-  test.each([{ id: 'visitor' }, null])('funding history, editing and logout stay private when another person views the profile (%j)', user => {
+  test.each([{ id: 'visitor' }, null])('editing and logout stay private when another person views the profile (%j)', user => {
     useAuth.mockReturnValue({ user });
     show();
-    expect(screen.queryByRole('link', { name: /Desteklerim/ })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Profili düzenle' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Çıkış Yap' })).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Mesaj Gönder' })).toBeInTheDocument();

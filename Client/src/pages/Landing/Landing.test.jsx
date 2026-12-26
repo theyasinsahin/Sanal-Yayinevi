@@ -9,9 +9,8 @@ import { GET_BOOK_FEED } from '../../graphql/queries/book';
 jest.mock('../../components/Layout/MainLayout', () => ({ MainLayout: ({ children }) => <main>{children}</main> }));
 jest.mock('../../components/Landing/HowItWorks', () => () => null);
 jest.mock('../../components/Landing/TrustedPublishers', () => () => null);
-// 3D kitap ve kampanya vitrini kendi testlerinde; burada katalog davranışı ölçülür
+// 3D kitap kendi testinde; burada katalog davranışı ölçülür
 jest.mock('../../components/Landing/HeroBook3D', () => () => null);
-jest.mock('../../components/Landing/CampaignShowcase', () => () => null);
 jest.mock('../../components/Books/BookCard', () => ({ book, skeleton }) => skeleton
   ? <div data-testid="book-skeleton" />
   : <a href={book.publicPath} data-testid="book-card">{book.title}</a>);
@@ -20,7 +19,7 @@ const book = (id, title, likes, views = 0, author = null) => ({
   __typename: 'Book', format: null, genres: [], classificationTags: [], narrativeFeatures: [], targetAudience: null, contentWarnings: [], classificationStatus: 'NEEDS_REVIEW', likedByViewer: false, id, publicPath: `/kitap/${id}`, title, description: '', imageUrl: '', pageCount: 10,
   status: 'WRITING', kind: 'DIGITAL', publishDate: null, printedAuthor: null, publisher: null,
   publicationYear: null, isbn: null, author, classification: null,
-  stats: { __typename: 'BookStats', likes, views }, commentCount: 0, currentFunding: 0, fundingTarget: 0, backerCount: 0, fundingSummary: null,
+  stats: { __typename: 'BookStats', likes, views }, commentCount: 0,
 });
 const books = [
   book('popular', 'En Sevilen Roman', 12, 100),
