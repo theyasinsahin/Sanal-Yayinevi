@@ -15,10 +15,10 @@ export async function consumeRate(scope, identity, limit, windowMs, now = Date.n
   try {
     bucket = await SecurityRateBucket.findOneAndUpdate({ _id }, {
       $inc: { count: 1 }, $setOnInsert: { expiresAt: new Date((window + 2) * windowMs) },
-    }, { upsert: true, new: true }).lean().exec();
+    }, { upsert: true, returnDocument: 'after' }).lean().exec();
   } catch (error) {
     if (error.code !== 11000) throw error; // Store outage fails closed.
-    bucket = await SecurityRateBucket.findOneAndUpdate({ _id }, { $inc: { count: 1 } }, { new: true }).lean().exec();
+    bucket = await SecurityRateBucket.findOneAndUpdate({ _id }, { $inc: { count: 1 } }, { returnDocument: 'after' }).lean().exec();
   }
   if (!bucket || bucket.count > limit) throw rateError();
 }

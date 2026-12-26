@@ -105,7 +105,7 @@ export async function resolveModerationCase(context, { id, action, note = '' }) 
   note = action === 'APPROVE' && !note?.trim() ? '' : textOf(note, 'Kullanıcıya not', 5, 500);
   const target = targets[record.targetType];
   const decide = (resolution, session = null) => ModerationCase.findOneAndUpdate({ _id: record._id, ...from },
-    { $set: { state: 'RESOLVED', resolution, resolutionNote: note, reviewerId: admin._id, resolvedAt: new Date() } }, { new: true, session });
+    { $set: { state: 'RESOLVED', resolution, resolutionNote: note, reviewerId: admin._id, resolvedAt: new Date() } }, { returnDocument: 'after', session });
 
   if (action === 'APPROVE') {
     let wasHeld = false;
@@ -145,7 +145,7 @@ export async function appealModeration(context, { id, text }) {
   if (record.appeal?.createdAt) throw fail('Bu karara daha önce itiraz ettin. Bir karara yalnız bir kez itiraz edilebilir.');
   if (!canAppeal(record)) throw fail(`Bu karara itiraz edilemez. İtiraz süresi kararın ardından ${settings.appealDays} gündür.`);
   const appealed = await ModerationCase.findOneAndUpdate({ _id: record._id, state: 'RESOLVED', resolution: 'REMOVED', 'appeal.createdAt': { $exists: false } },
-    { $set: { state: 'APPEALED', 'appeal.text': text, 'appeal.createdAt': new Date() } }, { new: true });
+    { $set: { state: 'APPEALED', 'appeal.text': text, 'appeal.createdAt': new Date() } }, { returnDocument: 'after' });
   if (!appealed) throw changedMeanwhile();
   return appealed;
 }
@@ -155,14 +155,14 @@ export async function resolveModerationAppeal(context, { id, accept, note }) {
   if (record.state !== 'APPEALED') throw changedMeanwhile();
   note = textOf(note, 'Kullanıcıya not', 5, 500);
   const sameReviewer = String(record.reviewerId) === String(admin._id);
-  // Betik's own account is an administrator without a person behind it, so it cannot be the second opinion.
+  // Betik's own account has no person behind it, so it can never be the second opinion.
   if (sameReviewer && await User.exists({ _id: { $ne: admin._id }, role: 'ADMIN', isActive: { $ne: false }, isDeleted: false, isOfficial: { $ne: true } })) {
     throw fail('İtirazı, ilk kararı veren yönetici dışında bir yönetici sonuçlandırmalı.', 'FORBIDDEN');
   }
   if (accept) await restoreTarget(context, record, note);
   else await AdminAudit.create({ actorId: admin._id, resource: targets[record.targetType].resource, recordId: String(record.targetId), action: 'MODERATION_APPEAL_REJECT', reason: note, fields: [] });
   const resolved = await ModerationCase.findOneAndUpdate({ _id: record._id, state: 'APPEALED' }, { $set: { state: 'APPEAL_RESOLVED', ...(accept ? { resolution: 'RESTORED' } : {}),
-    'appeal.accepted': Boolean(accept), 'appeal.note': note, 'appeal.reviewerId': admin._id, 'appeal.resolvedAt': new Date(), 'appeal.sameReviewer': sameReviewer } }, { new: true });
+    'appeal.accepted': Boolean(accept), 'appeal.note': note, 'appeal.reviewerId': admin._id, 'appeal.resolvedAt': new Date(), 'appeal.sameReviewer': sameReviewer } }, { returnDocument: 'after' });
   if (!resolved) throw changedMeanwhile();
   await notifyAuthor(resolved, accept ? 'İtirazın kabul edildi' : 'İtirazın sonuçlandı', `${accept ? 'İçeriğin yeniden yayında.' : 'Kaldırma kararı değişmedi.'} Not: ${note}`);
   return resolved;

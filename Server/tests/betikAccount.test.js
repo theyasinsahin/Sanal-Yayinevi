@@ -35,8 +35,16 @@ const register = async (options = { startSession: true }) => {
 test('the account is created once, also when two servers start together', async () => {
   const [first, second] = await Promise.all([ensureBetikAccount(), ensureBetikAccount()]);
   expect(first.id).toBe(second.id);
-  expect(first).toMatchObject({ username: 'Betik', email: 'admin@betik.digital', role: 'ADMIN', profilePicture: 'https://betik.example/images/logo/betik-profil.png' });
+  expect(first).toMatchObject({ username: 'Betik', email: 'admin@betik.digital', role: 'USER', profilePicture: 'https://betik.example/images/logo/betik-profil.png' });
   expect(await User.countDocuments()).toBe(1);
+});
+
+test('admin rights on the account are removed on the next start', async () => {
+  const betik = await ensureBetikAccount();
+  await User.updateOne({ _id: betik._id }, { role: 'ADMIN' });
+  const other = await User.create({ username: 'yonetici', fullName: 'Admin', email: 'boss@example.test', password: 'hash', role: 'ADMIN' });
+  expect(await ensureBetikAccount()).toMatchObject({ id: betik.id, role: 'USER' });
+  expect((await User.findById(other._id)).role).toBe('ADMIN');
 });
 
 test('an existing account with the same name is never taken over', async () => {

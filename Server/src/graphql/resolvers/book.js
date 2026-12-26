@@ -74,7 +74,7 @@ export default {
           }
         } else delete metadata.imageUrl;
         const validated = classification ? await validateClassification(classification, user._id) : {};
-        const saved = await Book.findByIdAndUpdate(bookId, { $set: { ...metadata, ...validated } }, { new: true, runValidators: true });
+        const saved = await Book.findByIdAndUpdate(bookId, { $set: { ...metadata, ...validated } }, { returnDocument: 'after', runValidators: true });
         await check.record(book, { bookId: book._id, authorId: book.authorId });
         return saved;
     },

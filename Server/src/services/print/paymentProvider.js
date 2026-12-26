@@ -17,13 +17,13 @@ export const sandboxProvider = {
   async initialize({ reference, amountMinor, currency }) {
     assertSandbox(); int(amountMinor, 'Ödeme tutarı', 1);
     let charge;
-    try { charge = await SandboxCharge.findOneAndUpdate({ merchantReference: reference }, { $setOnInsert: { merchantReference: reference, amountMinor, currency } }, { upsert: true, new: true }).exec(); }
+    try { charge = await SandboxCharge.findOneAndUpdate({ merchantReference: reference }, { $setOnInsert: { merchantReference: reference, amountMinor, currency } }, { upsert: true, returnDocument: 'after' }).exec(); }
     catch (error) { if (error.code !== 11000) throw error; charge = await SandboxCharge.findOne({ merchantReference: reference }).exec(); }
     if (charge.amountMinor !== amountMinor || charge.currency !== currency) throw fail('Sağlayıcı idempotency uyuşmazlığı.', 'CONFLICT');
     return charge;
   },
   async retrieve(reference) { assertSandbox(); return SandboxCharge.findOne({ merchantReference: reference }).exec(); },
-  async cancel(reference) { assertSandbox(); return SandboxCharge.findOneAndUpdate({ merchantReference: reference, state: { $in: ['PENDING', 'FAILED'] } }, { $set: { state: 'CANCELLED' }, $inc: { revision: 1 } }, { new: true }).exec(); },
+  async cancel(reference) { assertSandbox(); return SandboxCharge.findOneAndUpdate({ merchantReference: reference, state: { $in: ['PENDING', 'FAILED'] } }, { $set: { state: 'CANCELLED' }, $inc: { revision: 1 } }, { returnDocument: 'after' }).exec(); },
   async refund({ reference, refundReference, amountMinor }) {
     assertSandbox();
     const charge = await this.retrieve(reference);

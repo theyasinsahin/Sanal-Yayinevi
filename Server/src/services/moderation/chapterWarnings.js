@@ -40,7 +40,7 @@ export async function respondChapterWarningSuggestion({ user }, { bookId, warnin
   if (!suggestion) throw fail('Bu öneri artık geçerli değil. Sayfayı yenileyin.', 'CONFLICT');
   if (accept) {
     await assertBookEditable(book._id);
-    return Book.findOneAndUpdate({ _id: book._id, isDeleted: false }, { $addToSet: { contentWarningIds: suggestion.warning._id } }, { new: true });
+    return Book.findOneAndUpdate({ _id: book._id, isDeleted: false }, { $addToSet: { contentWarningIds: suggestion.warning._id } }, { returnDocument: 'after' });
   }
   await Chapter.updateMany({ _id: { $in: suggestion.chapters.map(chapter => chapter.chapterId) } }, { $addToSet: { dismissedWarnings: suggestion.warning.slug } }, { timestamps: false });
   return book;

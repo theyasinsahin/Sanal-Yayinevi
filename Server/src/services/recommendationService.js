@@ -188,12 +188,12 @@ export const markChapterAsRead = async (userId, bookId, chapterId) => {
       $addToSet: { completedChapters: chapterId },
       $set:      { lastReadAt: new Date() },
     },
-    { upsert: true, new: true }
+    { upsert: true, returnDocument: 'after' }
   );
 
   return ReadingProgress.findByIdAndUpdate(progress._id, [{ $set: {
     isCompleted: chapters.length > 0 && chapters.every(chapter => chapter.canReadContent) ? { $setIsSubset: [chapters.map(chapter => chapter._id), { $ifNull: ['$completedChapters', []] }] } : false,
-  } }], { new: true }).exec();
+  } }], { returnDocument: 'after', updatePipeline: true }).exec();
 };
 
 export const getReadingProgress = async (userId, bookId) => {
@@ -221,7 +221,7 @@ export const saveUserPreference = async (userId, genreIds) => {
         onboardingCompleted: true,      // her durumda true yaz
       },
     },
-    { upsert: true, new: true }         // new:true → güncellenmiş dökümanı döndür
+    { upsert: true, returnDocument: 'after' }         // returnDocument: 'after' → güncellenmiş dökümanı döndür
   );
 };
 

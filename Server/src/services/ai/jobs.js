@@ -29,7 +29,7 @@ export async function enqueueAiJob({ type, targetType, targetId, inputHash, runA
   if (!aiFeatureEnabled(handler.feature)) return null;
   await AiJob.init();
   const key = { type, targetId, inputHash };
-  try { return await AiJob.findOneAndUpdate(key, { $setOnInsert: { ...key, targetType, runAfter } }, { upsert: true, new: true }); }
+  try { return await AiJob.findOneAndUpdate(key, { $setOnInsert: { ...key, targetType, runAfter } }, { upsert: true, returnDocument: 'after' }); }
   catch (error) { if (error.code !== 11000) throw error; return AiJob.findOne(key); }
 }
 
@@ -40,7 +40,7 @@ function claim(now) {
   return AiJob.findOneAndUpdate({ type: { $in: types }, $or: [
     { state: { $in: ['PENDING', 'BUDGET_PAUSED'] }, runAfter: { $lte: now } },
     { state: 'RUNNING', leaseUntil: { $lte: now } },
-  ] }, { $set: { state: 'RUNNING', leaseId: randomUUID(), leaseUntil: new Date(now.getTime() + LEASE) }, $inc: { attempts: 1 } }, { sort: { runAfter: 1, _id: 1 }, new: true });
+  ] }, { $set: { state: 'RUNNING', leaseId: randomUUID(), leaseUntil: new Date(now.getTime() + LEASE) }, $inc: { attempts: 1 } }, { sort: { runAfter: 1, _id: 1 }, returnDocument: 'after' });
 }
 
 async function runJob(job) {

@@ -54,7 +54,7 @@ export async function subscribeToAuthor(viewer, authorId) {
   // A private profile can only be watched by approved followers; otherwise the bell would leak its activity.
   if (!author || !canViewProfile(author, viewer)) throw fail('Bu yazar için zil kurulamadı.');
   const record = await AuthorSubscription.findOneAndUpdate({ subscriberId: viewer._id, authorId },
-    { $setOnInsert: { subscriberId: viewer._id, authorId } }, { upsert: true, new: true, setDefaultsOnInsert: true }).lean();
+    { $setOnInsert: { subscriberId: viewer._id, authorId } }, { upsert: true, returnDocument: 'after', setDefaultsOnInsert: true }).lean();
   return view(record);
 }
 

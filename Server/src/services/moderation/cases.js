@@ -32,7 +32,7 @@ export async function openCase({ targetType, targetId, bookId, authorId, source,
   priority = Math.max(priority, priorityOf(categories));
   const update = { $addToSet: { categories: { $each: categories }, fields: { $each: fields } }, $max: { priority },
     $set: { contentHash, ...(decision === 'HOLD_FOR_REVIEW' ? { decision } : {}) } };
-  const extend = () => ModerationCase.findOneAndUpdate({ ...target, state: 'OPEN' }, update, { new: true });
+  const extend = () => ModerationCase.findOneAndUpdate({ ...target, state: 'OPEN' }, update, { returnDocument: 'after' });
   let record = await extend();
   if (!record) {
     if (source !== 'USER_REPORT' && await ModerationCase.exists({ ...target, state: { $ne: 'OPEN' }, resolution: { $in: ['APPROVED', 'RESTORED'] }, contentHash })) return null;

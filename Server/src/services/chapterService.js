@@ -72,7 +72,7 @@ export const updateChapter = async (chapterId, data) => {
   const updatedChapter = await Chapter.findOneAndUpdate(
     { _id: chapterId, isDeleted: false },
     { ...data, ...(typeof data.content === 'string' ? { wordCount: chapterWordCount(data.content) } : previous?.wordCount == null ? { wordCount: chapterWordCount(previous?.content) } : {}) },
-    { new: true, runValidators: true }
+    { returnDocument: 'after', runValidators: true }
   );
   if (updatedChapter) {
     if (screened) await recordChapter(updatedChapter, book, screened);

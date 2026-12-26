@@ -46,7 +46,7 @@ export async function checkout(context, input) {
     const orderMinor = int(quantity * campaign.unitPriceMinor, 'Ön sipariş toplamı');
     const amountMinor = int(orderMinor + donationMinor, 'Toplam tutar', 1, 100000000);
     const now = new Date(), expiresAt = new Date(Math.min(now.getTime() + policy.reservationMinutes * 60000, campaign.endsAt.getTime()));
-    const reserved = await FundingCampaign.findOneAndUpdate({ _id: campaign._id, state: 'ACTIVE', financeIssue: '', startsAt: { $lte: now }, endsAt: { $gt: now }, $expr: { $and: [ { $lte: [{ $add: ['$acceptedMinor', '$reservedMinor', amountMinor] }, '$targetMinor'] }, { $lte: [{ $add: ['$soldQuantity', '$reservedQuantity', quantity] }, '$printRun'] } ] } }, { $inc: { reservedMinor: amountMinor, reservedQuantity: quantity } }, { session, new: true });
+    const reserved = await FundingCampaign.findOneAndUpdate({ _id: campaign._id, state: 'ACTIVE', financeIssue: '', startsAt: { $lte: now }, endsAt: { $gt: now }, $expr: { $and: [ { $lte: [{ $add: ['$acceptedMinor', '$reservedMinor', amountMinor] }, '$targetMinor'] }, { $lte: [{ $add: ['$soldQuantity', '$reservedQuantity', quantity] }, '$printRun'] } ] } }, { $inc: { reservedMinor: amountMinor, reservedQuantity: quantity } }, { session, returnDocument: 'after' });
     if (!reserved) throw fail('Kampanya kapalı veya kalan hedef/stok bu işlemin tam bedeli için yeterli değil. Tutarınız değiştirilmedi.', 'CAPACITY_EXCEEDED');
     const [created] = await FundingPayment.create([{ userId: user._id, campaignId: campaign._id, bookId: campaign.bookId, provider: printPaymentMode(), idempotencyKey: key, requestHash, amountMinor, donationMinor, orderMinor, quantity }], { session });
     await PaymentReservation.create([{ paymentId: created._id, campaignId: campaign._id, amountMinor, quantity, expiresAt }], { session });
@@ -62,7 +62,7 @@ export async function checkout(context, input) {
   return payment.state === 'CREATED' ? attachProvider(payment) : payment;
 }
 export async function releaseReservation(session, payment, campaign, state = 'RELEASED') {
-  const reservation = await PaymentReservation.findOneAndUpdate({ paymentId: payment._id, state: 'HELD' }, { $set: { state } }, { new: true, session });
+  const reservation = await PaymentReservation.findOneAndUpdate({ paymentId: payment._id, state: 'HELD' }, { $set: { state } }, { returnDocument: 'after', session });
   if (reservation) { campaign.reservedMinor -= reservation.amountMinor; campaign.reservedQuantity -= reservation.quantity; }
   return reservation;
 }
@@ -180,7 +180,7 @@ export async function requestRefund(context, { paymentId, reason }) {
 }
 export async function processRefund(refundId) {
   const now = new Date();
-  const refund = await FundingRefund.findOneAndUpdate({ _id: id(refundId), $or: [ { state: { $in: ['PENDING', 'FAILED'] }, $or: [{ retryAt: { $exists: false } }, { retryAt: { $lte: now } }] }, { state: 'PROCESSING', leaseUntil: { $lte: now } } ] }, { $set: { state: 'PROCESSING', leaseUntil: new Date(now.getTime() + 60000) }, $inc: { attempts: 1 } }, { new: true }).exec();
+  const refund = await FundingRefund.findOneAndUpdate({ _id: id(refundId), $or: [ { state: { $in: ['PENDING', 'FAILED'] }, $or: [{ retryAt: { $exists: false } }, { retryAt: { $lte: now } }] }, { state: 'PROCESSING', leaseUntil: { $lte: now } } ] }, { $set: { state: 'PROCESSING', leaseUntil: new Date(now.getTime() + 60000) }, $inc: { attempts: 1 } }, { returnDocument: 'after' }).exec();
   if (!refund) return;
   try {
     const originalPayment = await FundingPayment.findById(refund.paymentId).exec();

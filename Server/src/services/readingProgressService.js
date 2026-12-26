@@ -38,5 +38,5 @@ export async function saveReadingProgress(userId, { bookId, chapterId, completed
   return ReadingProgress.findOneAndUpdate({ userId, bookId }, { $set: {
     lastChapterId: current._id, completedChapters, lastReadAt: new Date(),
     isCompleted: chapters.length > 0 && completedChapters.length === chapters.length,
-  } }, { upsert: true, new: true, runValidators: true }).exec();
+  } }, { upsert: true, returnDocument: 'after', runValidators: true }).exec();
 }

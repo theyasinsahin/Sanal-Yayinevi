@@ -8,7 +8,7 @@ export const initializeChapterStats = () => Promise.all([ChapterReaderStat.init(
 export async function recordChapterReading({ userId, bookId, chapterId, seconds, now, session }) {
   const before = await ChapterReaderStat.findOneAndUpdate({ userId, chapterId }, {
     $set: { bookId, lastReadAt: now, estimated: false }, $min: { firstReadAt: now }, $inc: { seconds },
-  }, { upsert: true, new: false, session }).select('lastReadAt').lean().exec();
+  }, { upsert: true, returnDocument: 'before', session }).select('lastReadAt').lean().exec();
   const day = getPeriodStart('daily', now);
   // The previous measured time tells whether this reader is already counted for today.
   const firstToday = !before?.lastReadAt || before.lastReadAt < day;

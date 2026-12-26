@@ -30,7 +30,7 @@ beforeEach(async () => {
 const start = async (user, chapter = chapters[0]) => (await startReadingSession(user, book.id, chapter.id)).sessionId;
 const advance = (user, seconds) => ReadingSession.updateMany({ userId: user.id }, [{ $set: {
   lastHeartbeatAt: { $subtract: ['$lastHeartbeatAt', seconds * 1000] }, expiresAt: { $subtract: ['$expiresAt', seconds * 1000] },
-} }]).exec();
+} }], { updatePipeline: true }).exec();
 const report = (user, sessionId, sequence, seconds, chapter = chapters[0]) => reportReadingTime(user, { sessionId, sequence, seconds, chapterId: chapter.id });
 async function read(user, seconds, chapter = chapters[0]) {
   const token = await start(user, chapter); await advance(user, seconds);
