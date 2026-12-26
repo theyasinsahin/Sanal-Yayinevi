@@ -20,6 +20,10 @@ export const settings = Object.freeze({
   get insightsNewComments() { return Math.ceil(positive('READER_INSIGHTS_NEW_COMMENTS', 5)); },
   // The most one run of comment summaries may cost for one book, in US dollars. Longer discussions are sampled.
   get insightsRunUsd() { return positive('READER_INSIGHTS_RUN_USD', 0.02); },
+  // A manuscript review whose highest possible cost is above this, in US dollars, is not started.
+  get reviewMaxUsd() { return positive('MANUSCRIPT_REVIEW_MAX_USD', 0.5); },
+  // New texts one author may have reviewed in 30 days, so that one person cannot use up the monthly budget.
+  get reviewsPerMonth() { return Math.ceil(positive('MANUSCRIPT_REVIEWS_PER_MONTH', 5)); },
   // This many different people reporting one short text hides it until an administrator decides.
   get reportsToHold() { return Math.ceil(positive('MODERATION_REPORTS_TO_HOLD', 3)); },
   // Short texts wait this long for others, because one request can check many of them.

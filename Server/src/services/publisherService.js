@@ -1,6 +1,7 @@
 import { GraphQLError } from 'graphql';
 import User from '../models/user.js';
 import Book from '../models/book.js';
+import ManuscriptReview from '../models/manuscriptReview.js';
 import { FundingCampaign } from '../models/printFunding.js';
 
 const fail = (message, code = 'BAD_USER_INPUT') => new GraphQLError(message, { extensions: { code } });
@@ -59,7 +60,9 @@ export async function publisherCatalog(context, { page = 1, limit = 20, search =
   } });
   const [result] = await Book.aggregate(pipeline).exec();
   const total = result.count[0]?.total || 0;
+  const shared = new Set((await ManuscriptReview.distinct('bookId', { bookId: { $in: result.items.map(book => book._id) }, sharedWithPublishers: true })).map(String));
   const items = result.items.map(book => ({
+    hasManuscriptReview: shared.has(String(book._id)),
     id: String(book._id), urlSlug: book.urlSlug || null, title: book.title, imageUrl: book.imageUrl || '',
     authorName: book.author.fullName || book.author.username, publishDate: book.publishDate,
     writingStatus: book.writingStatus || (['COMPLETED', 'FUNDING', 'FUNDED', 'PUBLISHED'].includes(book.status) ? 'COMPLETED' : 'WRITING'),

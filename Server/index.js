@@ -34,6 +34,7 @@ import { startPrintWorker } from './src/services/print/worker.js';
 import { startAiWorker } from './src/services/ai/jobs.js';
 import './src/services/moderation/classifier.js';
 import './src/services/insights/commentSummaries.js';
+import './src/services/manuscript/reviewJob.js';
 import { startKeepAlive, KEEP_ALIVE_PATH } from './src/services/keepAlive.js';
 import { printSystemEnabled } from './src/services/print/paymentConfig.js';
 import { validateServerEnvironment, startupFailure, requireDatabaseTransactions } from './src/config/startup.js';

@@ -3,6 +3,7 @@ import mentionResolvers from './mention.js';
 import publisherResolvers from './publisher.js';
 import adminResolvers from './admin.js';
 import aiResolvers from './ai.js';
+import manuscriptReviewResolvers from './manuscriptReview.js';
 import readerInsightsResolvers from './readerInsights.js';
 import moderationResolvers from './moderation.js';
 import classificationResolvers from './classification.js';
@@ -59,6 +60,7 @@ export default [
     moderationResolvers,
     aiResolvers,
     readerInsightsResolvers,
+    manuscriptReviewResolvers,
     communityResolvers,
     mobileAppResolvers,
     userResolvers,

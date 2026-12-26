@@ -19,6 +19,7 @@ import QuoteComment from '../models/quoteComment.js';
 import Message from '../models/message.js';
 import AuthorSubscription from '../models/authorSubscription.js';
 import ReadingProgress from '../models/readingProgress.js';
+import { eraseManuscriptReviews } from './manuscriptReviewService.js';
 import ChapterReaderStat from '../models/chapterReaderStat.js';
 import SharedHighlight from '../models/sharedHighlight.js';
 import HighlightMute from '../models/highlightMute.js';
@@ -239,6 +240,7 @@ export async function eraseLinkedRecords(objectId) {
     ReadingProgress.deleteMany({ userId: objectId }),
     ChapterReaderStat.deleteMany({ userId: objectId }),
     eraseModerationRecords(objectId),
+    eraseManuscriptReviews(objectId),
     SharedHighlight.deleteMany({ ownerId: objectId }),
     HighlightMute.deleteMany({ $or: [{ userId: objectId }, { mutedUserId: objectId }] }),
     UserBlock.deleteMany({ $or: [{ blockerId: objectId }, { blockedId: objectId }] }),
