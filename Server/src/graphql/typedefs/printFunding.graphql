@@ -19,7 +19,6 @@ input ReviewPrintApplicationInput { applicationId: ID!, revision: Int!, decision
 input OpenPrintCampaignInput { applicationId: ID!, revision: Int!, days: Int }
 input PrintProductionInput { campaignId: ID!, revision: Int!, state: String!, message: String! }
 input PrintOrderUpdateInput { orderId: ID!, revision: Int!, state: String!, carrier: String, trackingNumber: String, reason: String! }
-extend type Book { digitalStatus: String!, writingStatus: String! }
 extend type Query {
   printPaymentMode: String!
   printOverview(bookId: ID!): PrintOverview!

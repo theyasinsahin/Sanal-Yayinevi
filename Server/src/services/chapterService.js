@@ -6,7 +6,7 @@ import Chapter from '../models/chapter.js';
 import Book from '../models/book.js'; // Sayfa sayısı güncellemek için lazım
 import * as ScoreService from './scoreService.js';
 import { cleanRichText } from '../security/richText.js';
-import { digitalState } from './print/applicationService.js';
+import { digitalState } from './bookPublicationService.js';
 import { screenChapter } from './moderation/screening.js';
 import { recordChapter } from './moderation/cases.js';
 import { paginate } from '../security/pagination.js';

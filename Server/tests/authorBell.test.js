@@ -7,7 +7,7 @@ import Book from '../src/models/book.js';
 import Chapter from '../src/models/chapter.js';
 import Notification from '../src/models/notification.js';
 import AuthorSubscription from '../src/models/authorSubscription.js';
-import { updateDigitalStatus } from '../src/services/print/applicationService.js';
+import { updateDigitalStatus } from '../src/services/bookPublicationService.js';
 import { notifyAuthorSubscribers } from '../src/services/authorSubscriptionService.js';
 import { createSession } from '../src/services/sessionService.js';
 import chapterResolvers from '../src/graphql/resolvers/chapter.js';

@@ -14,7 +14,7 @@ import { CONSENT_TEXT, CONSENT_VERSION } from './manuscript/consentText.js';
 import { manuscriptMetrics } from './manuscript/metrics.js';
 import { REVIEW_JOB, reviewCost } from './manuscript/reviewJob.js';
 import { manuscriptOf } from './manuscript/text.js';
-import { digitalState } from './print/applicationService.js';
+import { digitalState } from './bookPublicationService.js';
 import { requirePublisher } from './publisherService.js';
 
 const MOST_TRIES = 3, MONTH = 30 * 24 * 60 * 60 * 1000;

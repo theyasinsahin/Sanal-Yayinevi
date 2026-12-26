@@ -8,7 +8,7 @@ import * as BookService from '../../services/bookService.js';
 import * as UserService from '../../services/userService.js';
 import { isPrintedBook } from '../../utils/printedBooks.js';
 import { getLoaders, selectedFields } from '../loaders.js';
-import { updateDigitalStatus } from '../../services/print/applicationService.js';
+import { digitalState, updateDigitalStatus, writingState } from '../../services/bookPublicationService.js';
 import { onBookPublished } from '../../services/scoreAwards.js';
 import { fundingSummary, isPublishedDigitalBook } from '../../services/bookFundingService.js';
 import { assertBookEditable, isBookEditLocked } from '../../services/bookEditLock.js';
@@ -118,6 +118,8 @@ export default {
 
   // Field Resolvers
   Book: {
+    digitalStatus: digitalState,
+    writingStatus: writingState,
     fundingSummary: async (parent, _, context) => {
       if (!isPublishedDigitalBook(parent) || !parent.authorId) return null;
       const loaders = getLoaders(context);

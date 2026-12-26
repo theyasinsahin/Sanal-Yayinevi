@@ -25,8 +25,6 @@ extend type Mutation {
   updateBookStatus(
     bookId: ID!
     status: String!
-    fundingTarget: Float
-    printConfig: PrintConfigInput
   ): Book!
 }
 
@@ -36,13 +34,6 @@ extend type Query {
   getBookByTitle(title: String!): Book
   searchBooks(query: String!): [Book!]
   getAllBooks(limit: Int, offset: Int): [Book!]
-}
-
-input PrintConfigInput {
-  paperType: String
-  coverType: String
-  dimension: String
-  estimatedPageCount: Int
 }
 
 type PrintConfig {
@@ -76,6 +67,8 @@ type Book {
   currentFunding: Float
   backerCount: Int
   status: String
+  digitalStatus: String!
+  writingStatus: String!
   # İlişkiler (Tipler otomatik tanınacak)
   comments: [Comment!]
   chapters: [Chapter!]

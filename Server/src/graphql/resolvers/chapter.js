@@ -6,7 +6,7 @@ import { chapterWordCount } from '../../utils/chapterLength.js';
 import * as BookService from '../../services/bookService.js';
 import * as BookFollowService from '../../services/bookFollowService.js';
 import { notifyAuthorSubscribers } from '../../services/authorSubscriptionService.js';
-import { digitalState } from '../../services/print/applicationService.js';
+import { digitalState } from '../../services/bookPublicationService.js';
 import { assertContentAccess } from '../../utils/printedBooks.js';
 import { cleanRichText } from '../../security/richText.js';
 import { canReadBook } from '../../utils/bookAccess.js';

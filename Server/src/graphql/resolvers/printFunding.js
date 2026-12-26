@@ -57,7 +57,6 @@ const resolvers = {
     updatePrintOrder: (_, { input }, context) => campaigns.updateOrder(context, input),
     runPrintMaintenance: async (_, __, context) => { await actor(context, null, true); return runPrintMaintenance(); },
   },
-  Book: { digitalStatus: applications.digitalState, writingStatus: applications.writingState },
   PrintTariff: { configuration: parent => { const { _id, __v, createdBy, createdAt, updatedAt, ...config } = parent.toObject(); return config; } },
   PrintApplication: { version: parent => BookPrintVersion.findById(parent.versionId).exec() },
   FundingCampaign: {

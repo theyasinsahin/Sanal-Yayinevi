@@ -1,4 +1,5 @@
 import mongoose from 'mongoose';
+import PrintInterest from './printInterest.js';
 
 const { Schema } = mongoose;
 const ref = (model, required = true) => ({ type: Schema.Types.ObjectId, ref: model, required });
@@ -62,8 +63,7 @@ order.index({ userId: 1, createdAt: -1 }); order.index({ campaignId: 1, state: 1
 const supporter = new Schema({ campaignId: ref('FundingCampaign'), userId: ref('User'), activePayments: integer() }, options);
 supporter.index({ campaignId: 1, userId: 1 }, { unique: true }); export const CampaignSupporter = model('CampaignSupporter', supporter);
 
-const interest = new Schema({ bookId: ref('Book'), userId: ref('User') }, options);
-interest.index({ bookId: 1, userId: 1 }, { unique: true }); export const PrintInterest = model('PrintInterest', interest);
+export { PrintInterest };
 
 const audit = new Schema({ actorId: ref('User', false), entityId: { type: Schema.Types.ObjectId, required: true }, action: { type: String, required: true }, from: String, to: String, reason: { type: String, maxlength: 2000 }, metadata: Schema.Types.Mixed }, options);
 audit.index({ entityId: 1, createdAt: 1 }); appendOnly(audit); export const PrintAudit = model('PrintAudit', audit);
