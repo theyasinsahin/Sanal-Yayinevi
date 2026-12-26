@@ -36,7 +36,7 @@ test('a missing Google credential returns to login without invoking authenticati
   expect(authenticate).not.toHaveBeenCalled();
 });
 test('a verified callback forwards only the allowed public session fields', async () => {
-  authenticate.mockResolvedValue({ token: 'test-jwt', user: { _id: 'user', username: 'reader', fullName: 'Türkçe + İsim', email: 'reader@test.com', role: 'USER', isPremium: false, profilePicture: '', password: 'secret-hash', passwordResetToken: 'private-reset-token' } });
+  authenticate.mockResolvedValue({ token: 'test-jwt', user: { _id: 'user', username: 'reader', fullName: 'Türkçe + İsim', email: 'reader@test.com', role: 'USER', profilePicture: '', password: 'secret-hash', passwordResetToken: 'private-reset-token' } });
   const result = await post('/auth/google/callback', { credential: 'verified-credential' });
   expect(result.status).toBe(302);
   expect(authenticate).toHaveBeenCalledWith('verified-credential', { requireNonce: true });

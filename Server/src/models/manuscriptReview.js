@@ -9,7 +9,8 @@ const schema = new mongoose.Schema({
   bookId: { type: ObjectId, ref: 'Book', required: true },
   authorId: { type: ObjectId, ref: 'User', required: true },
   // Set when the locked text of a print application was read instead of the current chapters.
-  versionId: { type: ObjectId, ref: 'BookPrintVersion' },
+  // Set only on older reports that assessed the locked text of a print application.
+  versionId: ObjectId,
   // Hash of the text. The same text never has a second review.
   contentHash: { type: String, required: true },
   // How often the author started it; a failed review may be started again a few times.

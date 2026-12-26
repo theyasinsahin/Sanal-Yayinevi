@@ -10,8 +10,6 @@ import { isPrintedBook } from '../../utils/printedBooks.js';
 import { getLoaders, selectedFields } from '../loaders.js';
 import { digitalState, updateDigitalStatus, writingState } from '../../services/bookPublicationService.js';
 import { onBookPublished } from '../../services/scoreAwards.js';
-import { fundingSummary, isPublishedDigitalBook } from '../../services/bookFundingService.js';
-import { assertBookEditable, isBookEditLocked } from '../../services/bookEditLock.js';
 
 export default {
   Query: {
@@ -58,7 +56,6 @@ export default {
              throw new Error("Yetkiniz yok.");
         }
 
-        await assertBookEditable(book._id);
         // Import edilen Book modeli kullanılıyor
         const { classification, maskPersonalInfo, ...metadata } = updates;
         const changed = Object.fromEntries(['title', 'description'].filter(key => typeof metadata[key] === 'string' && metadata[key] !== book[key]).map(key => [key, metadata[key]]));
@@ -120,14 +117,6 @@ export default {
   Book: {
     digitalStatus: digitalState,
     writingStatus: writingState,
-    fundingSummary: async (parent, _, context) => {
-      if (!isPublishedDigitalBook(parent) || !parent.authorId) return null;
-      const loaders = getLoaders(context);
-      if (!await loaders.users.load(parent.authorId)) return null;
-      const campaign = Object.hasOwn(parent, '_fundingCampaign') ? parent._fundingCampaign :
-        await loaders.bookCampaigns.load(parent.id || parent._id);
-      return fundingSummary(campaign);
-    },
     comments: async (parent, args, { Comment, user }) => {
         // Hata önlemek için try-catch
         try {
@@ -149,8 +138,6 @@ export default {
       if (!viewer) return false;
       return getLoaders(context).viewerLikes.load(`${viewer}:${parent._id || parent.id}`);
     },
-    // True while a support campaign holds the text fixed; the writing desk then opens read-only.
-    editLocked: async parent => parent.kind === 'PRINTED' ? false : isBookEditLocked(parent._id || parent.id),
 
     commentCount: async (parent, args, context) => {
         try {

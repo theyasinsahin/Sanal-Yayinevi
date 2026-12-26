@@ -9,8 +9,7 @@ import sys
 root = Path(__file__).resolve().parent.parent
 check_only = "--check" in sys.argv
 settings_keys = [
-    "JWT_SECRET", "PRINT_SANDBOX_WEBHOOK_SECRET", "PRINT_ADDRESS_ENCRYPTION_KEY",
-    "DEV_SEED_PASSWORD", "EMAIL_USER", "EMAIL_PASS", "CONTACT_EMAIL",
+    "JWT_SECRET", "DEV_SEED_PASSWORD", "EMAIL_USER", "EMAIL_PASS", "CONTACT_EMAIL",
     "GOOGLE_CLIENT_ID", "CLOUDINARY_CLOUD_NAME", "CLOUDINARY_UPLOAD_PRESET",
     "CLOUDINARY_API_KEY", "CLOUDINARY_API_SECRET", "CHAPTER_MUSIC_ENABLED",
     "DEV_EXTERNAL_INTEGRATIONS",
@@ -38,8 +37,6 @@ if not target.exists():
     text = (root / "docker/.env.example").read_text()
     values = {
         "JWT_SECRET": secrets.token_hex(48),
-        "PRINT_SANDBOX_WEBHOOK_SECRET": secrets.token_hex(32),
-        "PRINT_ADDRESS_ENCRYPTION_KEY": secrets.token_hex(32),
         "DEV_SEED_PASSWORD": "Dev-" + secrets.token_hex(12),
     }
     for key, value in values.items():

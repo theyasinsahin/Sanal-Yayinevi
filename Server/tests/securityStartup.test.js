@@ -17,11 +17,10 @@ test('the actual server entry point starts with isolated credentials and serves 
     child = spawn(process.execPath, ['index.js'], {
       cwd: process.cwd(), stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true,
       env: { PATH: process.env.PATH, SystemRoot: process.env.SystemRoot, TEMP: process.env.TEMP,
-        NODE_ENV: 'development', BETIK_ISOLATED_PRINT_SANDBOX: 'true',
+        NODE_ENV: 'test',
         RENDER_GIT_COMMIT: 'a'.repeat(40),
-        MONGO_URI: getTestDatabaseUri(`betik_print_sandbox_${randomBytes(12).toString('hex')}`),
+        MONGO_URI: getTestDatabaseUri(`betik_startup_${randomBytes(12).toString('hex')}`),
         PORT: String(port), JWT_SECRET: 'isolated-startup-synthetic-signing-secret', CLIENT_URL: 'http://localhost:3000',
-        PRINT_SYSTEM_ENABLED: 'false', PRINT_PAYMENTS_MODE: 'DISABLED',
       },
     });
     // Consume output without copying any logs or configuration to test output.
@@ -45,6 +44,10 @@ test('the actual server entry point starts with isolated credentials and serves 
     expect(await health.json()).toEqual({ status: 'ok' });
     expect(health.headers.get('cache-control')).toBe('no-store');
     expect((await fetch(`http://127.0.0.1:${port}/healthz`, { method: 'HEAD' })).status).toBe(200);
+    // Addresses of the removed print funding system are gone, whatever is sent to them.
+    for (const path of ['/api/print/assets', '/api/print/webhooks/sandbox', '/api/print/iyzico/callback/1', '/api/payment/callback']) {
+      for (const method of ['GET', 'POST']) expect((await fetch(`http://127.0.0.1:${port}${path}`, { method })).status).toBe(404);
+    }
     const rejected = await fetch(`http://127.0.0.1:${port}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify([{ query: '{ healthCheck }' }]) });
     expect(rejected.status).toBeGreaterThanOrEqual(400);
     const foreign = await fetch(`http://127.0.0.1:${port}`, { method: 'OPTIONS', headers: { origin: 'https://attacker.example.test', 'access-control-request-method': 'POST' } });
@@ -58,7 +61,7 @@ test('the actual server entry point starts with isolated credentials and serves 
 const testEnv = overrides => ({
   PATH: process.env.PATH, SystemRoot: process.env.SystemRoot, TEMP: process.env.TEMP,
   NODE_ENV: 'test', JWT_SECRET: 'isolated-startup-synthetic-signing-secret',
-  CLIENT_URL: 'http://localhost:3000', PRINT_SYSTEM_ENABLED: 'false', PRINT_PAYMENTS_MODE: 'DISABLED',
+  CLIENT_URL: 'http://localhost:3000',
   ...overrides,
 });
 
@@ -73,7 +76,7 @@ test('missing startup settings fail promptly and test processes never load local
   expect(error.stderr).not.toMatch(/MongoDB bağlantısı başarılı/);
 }, 20000);
 
-test('occupied ports and standalone print databases report their cause and release startup handles', async () => {
+test('occupied ports and standalone databases report their cause and release startup handles', async () => {
   const mongo = await MongoMemoryServer.create();
   await connect();
   const reservation = createServer();
@@ -84,8 +87,7 @@ test('occupied ports and standalone print databases report their cause and relea
     const env = testEnv({ MONGO_URI: mongo.getUri(), PORT: String(reservation.address().port) });
     for (const [overrides, expected] of [
       [{ MONGO_URI: getTestDatabaseUri('occupied_port') }, 'PORT_IN_USE'],
-      [{ PRINT_SYSTEM_ENABLED: 'true' }, 'MONGO_REPLICA_SET_REQUIRED'],
-      [{ PRINT_SYSTEM_ENABLED: 'false' }, 'MONGO_REPLICA_SET_REQUIRED'],
+      [{}, 'MONGO_REPLICA_SET_REQUIRED'],
     ]) {
       const error = await promisify(execFile)(process.execPath, ['index.js'], {
         env: { ...env, ...overrides }, windowsHide: true, timeout: 20000,

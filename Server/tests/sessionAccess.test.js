@@ -53,7 +53,6 @@ test('actual client documents cover request, admin queue, approval and free sess
   expect(approved.errors).toBeUndefined(); expect(approved.data.reviewSessionCreationAccess.status).toBe('APPROVED');
   expect((await run('MY_SESSION_ACCESS')).data.mySessionCreationAccess.status).toBe('APPROVED');
   expect((await createSession(user.id, { title: 'Ücretsiz oturum', type: 'OPEN' })).title).toBe('Ücretsiz oturum');
-  expect((await User.findById(user.id)).isPremium).toBe(false);
   expect((await AdminAudit.findOne({ recordId: user.id })).action).toBe('SESSION_ACCESS_APPROVE');
 });
 

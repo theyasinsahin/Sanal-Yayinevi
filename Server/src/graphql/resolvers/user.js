@@ -1,6 +1,5 @@
 import * as UserService from '../../services/userService.js';
 import * as BookService from '../../services/bookService.js';
-import * as TransactionService from '../../services/transactionService.js';
 import { canViewProfile, canViewLibrary, canViewFollowList, sameUser, canReceiveMessage, visibleContactDetails } from '../../utils/profileAccess.js';
 import { contactUrl } from '../../utils/contactDetails.js';
 import { hasBlocked } from '../../services/userBlockService.js';
@@ -229,11 +228,6 @@ export default {
   following: async (parent, _, context) => {
     if (!canViewFollowList(await profileFor(parent, context), context.user)) return [];
     return await UserService.findUsersByIds(parent.following);
-  },
-
-  donations: async (parent, _, { user }) => {
-    if (!sameUser(parent, user) && user?.role !== 'ADMIN') return [];
-    return await TransactionService.findTransactionsByUserId(parent._id);
   },
 
   // Ayar alanları — başka kullanıcının profilinde null dön

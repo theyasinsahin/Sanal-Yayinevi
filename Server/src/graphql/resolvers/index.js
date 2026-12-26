@@ -15,14 +15,12 @@ import socialShareResolvers from './socialShare.js';
 import printedBookResolvers from './printedBook.js';
 import printedReadingResolvers from './printedReading.js';
 import readingShelfResolvers from './readingShelf.js';
-import printFundingResolvers from './printFunding.js';
 import communityResolvers from './community.js';
 import mobileAppResolvers from './mobileApp.js';
 import chapterMusicResolvers from './chapterMusic.js';
 import userResolvers from "./user.js";
 import bookResolvers from "./book.js";
 import chapterResolvers from "./chapter.js";
-import transactionResolvers from "./transaction.js";
 import commentResolvers from "./comment.js";
 import genreResolvers from "./genre.js";
 import quoteResolvers from "./quote.js";
@@ -46,7 +44,6 @@ export default [
     chapterMusicResolvers,
     publisherResolvers,
     classificationResolvers,
-    printFundingResolvers,
     adminResolvers,
     catalogResolvers,
     publicUrlResolvers,
@@ -66,7 +63,6 @@ export default [
     userResolvers,
     bookResolvers,
     chapterResolvers,
-    transactionResolvers,
     commentResolvers,
     genreResolvers,
     quoteResolvers,

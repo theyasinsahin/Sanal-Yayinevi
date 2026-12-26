@@ -5,7 +5,7 @@
 //   ./dev demo --remove   delete exactly the demo records and nothing else
 //
 // Every demo document has an _id in a reserved range (first byte 0xd3), so removal never
-// touches real data. No payment, campaign or ledger records are created.
+// touches real data. No payment records are created.
 import '../config/environment.js';
 import { fileURLToPath } from 'node:url';
 import { resolve } from 'node:path';

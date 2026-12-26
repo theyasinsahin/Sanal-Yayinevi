@@ -85,7 +85,7 @@ const consentState = consent => ({ version: CONSENT_VERSION, text: CONSENT_TEXT,
 export async function manuscriptReviewEstimate({ user }, { bookId }) {
   const book = await bookFor(user, bookId, { adminToo: true }), manuscript = await manuscriptOf(book);
   const estimatedUsd = manuscript.chapters.length ? reviewCost(manuscript.chapters) : 0;
-  return { enabled: aiFeatureEnabled('MANUSCRIPT_REVIEW'), source: manuscript.versionId ? 'PRINT_VERSION' : 'CHAPTERS', metrics: manuscriptMetrics(manuscript.chapters), estimatedUsd: usd(estimatedUsd),
+  return { enabled: aiFeatureEnabled('MANUSCRIPT_REVIEW'), source: 'CHAPTERS', metrics: manuscriptMetrics(manuscript.chapters), estimatedUsd: usd(estimatedUsd),
     limitUsd: settings.reviewMaxUsd, withinLimit: estimatedUsd <= settings.reviewMaxUsd, alreadyReviewed: Boolean(await ManuscriptReview.exists({ bookId: book._id, contentHash: manuscript.contentHash, report: { $exists: true } })),
     consent: consentState(await activeConsent(book.authorId)) };
 }
@@ -127,7 +127,7 @@ export async function requestManuscriptReview({ user }, { bookId }) {
   const job = await enqueueAiJob({ type: REVIEW_JOB, targetType: 'BOOK', targetId: _id, inputHash: `${manuscript.contentHash}:${tries}`, runAfter: new Date(Date.now() + 2000) });
   if (earlier) await ManuscriptReview.updateOne({ _id, tries: earlier.tries }, { $set: { tries, consentId: consent._id, estimateUsd }, $push: { jobIds: job._id } });
   else {
-    try { await ManuscriptReview.create({ _id, ...key, authorId: book.authorId, versionId: manuscript.versionId, consentId: consent._id, estimateUsd, metrics, tries, jobIds: [job._id] }); }
+    try { await ManuscriptReview.create({ _id, ...key, authorId: book.authorId, consentId: consent._id, estimateUsd, metrics, tries, jobIds: [job._id] }); }
     catch (error) { if (error.code !== 11000) throw error; }
   }
   return present(await ManuscriptReview.findOne(key).lean(), user);

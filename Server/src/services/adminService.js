@@ -12,7 +12,6 @@ import AdminControl from '../models/adminControl.js';
 import User from '../models/user.js';
 import Book from '../models/book.js';
 import Chapter from '../models/chapter.js';
-import { PrintApplication } from '../models/printFunding.js';
 import ModerationCase from '../models/moderationCase.js';
 import Genre from '../models/genre.js';
 import { normalizeTag } from './classificationService.js';
@@ -93,9 +92,9 @@ export async function getAdminRecords(context, { resource: name, page = 1, limit
     const expression = new RegExp(escape(term), 'i');
     const searchable = paths.filter(field => !field.sensitive && field.type === 'String' && !field.name.includes('.') && !['content', 'description', 'normalizedText'].includes(field.name));
     const choices = searchable.map(field => ({ [field.name]: expression }));
-    if (['Book', 'Transaction'].includes(name)) {
+    if (name === 'Book') {
       const users = await User.find({ $or: ['username', 'fullName', 'email'].map(key => ({ [key]: expression })) }).select('_id').lean().exec();
-      choices.push({ [name === 'Book' ? 'authorId' : 'userId']: { $in: users.map(user => user._id) } });
+      choices.push({ authorId: { $in: users.map(user => user._id) } });
       if (name === 'Book') {
         const genres = await Genre.find({ name: expression }).select('_id').lean().exec();
         choices.push({ genreIds: { $in: genres.map(genre => genre._id) } });
@@ -305,14 +304,12 @@ export async function getAdminOverview(context) {
       active: await getResource(name).model.countDocuments({ $and: [privacy], ...(getResource(name).model.schema.path('isDeleted') ? { isDeleted: { $ne: true } } : {}), ...(getResource(name).model.schema.path('isActive') ? { isActive: { $ne: false } } : {}) }).exec(),
     };
   }));
-  const [pendingBooks, pendingPrintApplications, pendingClaims, pendingSessionAccess, pendingModeration, revenue, recent] = await Promise.all([
+  const [pendingBooks, pendingClaims, pendingSessionAccess, pendingModeration, recent] = await Promise.all([
     Book.countDocuments({ kind: 'PRINTED', publicationStatus: 'PENDING', isDeleted: false }).exec(),
-    PrintApplication.countDocuments({ state: 'SUBMITTED' }).exec(),
     getResource('BookClaim').model.countDocuments({ status: 'PENDING' }).exec(),
     User.countDocuments({ isDeleted: false, isActive: { $ne: false }, 'sessionCreationAccess.status': 'PENDING' }).exec(),
     ModerationCase.countDocuments({ state: { $in: ['OPEN', 'APPEALED'] } }).exec(),
-    getResource('Transaction').model.aggregate([{ $match: { status: 'SUCCESS' } }, { $group: { _id: '$currency', amount: { $sum: '$amount' }, count: { $sum: 1 } } }]).exec(),
     AdminAudit.find().sort({ createdAt: -1, _id: -1 }).limit(8).exec(),
   ]);
-  return { counts, pendingBooks, pendingPrintApplications, pendingClaims, pendingSessionAccess, pendingModeration, revenue: revenue.map(item => ({ currency: item._id || 'TRY', amount: item.amount, count: item.count })), recent: recent.map(recordOf) };
+  return { counts, pendingBooks, pendingClaims, pendingSessionAccess, pendingModeration, recent: recent.map(recordOf) };
 }

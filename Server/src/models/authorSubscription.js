@@ -9,7 +9,6 @@ const AuthorSubscriptionSchema = new mongoose.Schema({
     newBook: { type: Boolean, default: true },
     // ALL books, only the books in chapterBookIds, or none.
     newChapter: { type: String, enum: ['ALL', 'SELECTED', 'NONE'], default: 'ALL' },
-    campaign: { type: Boolean, default: true },
     publicRoom: { type: Boolean, default: true },
   },
   chapterBookIds: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Book' }],

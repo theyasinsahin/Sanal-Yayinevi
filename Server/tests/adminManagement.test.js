@@ -16,7 +16,6 @@ import AdminAudit from '../src/models/adminAudit.js';
 import AdminControl from '../src/models/adminControl.js';
 import Verification from '../src/models/verification.js';
 import ReadingSession from '../src/models/readingSession.js';
-import Transaction from '../src/models/transaction.js';
 
 let api, admin, member, genre, book;
 const source = readFileSync(new URL('../../Client/src/graphql/admin.js', import.meta.url), 'utf8');
@@ -121,7 +120,7 @@ test('invalid/duplicate genre data and arbitrary schema or computed updates cann
     await expect(adminService.saveAdminRecord(context(), { resource: 'Genre', changes, reason: 'Yeni tür denemesi.' })).rejects.toThrow();
   }
   await expect(update('User', member.id, { password: 'changed' })).rejects.toThrow('düzenlenemez');
-  await expect(update('Book', book.id, { currentFunding: 999 })).rejects.toThrow('düzenlenemez');
+  await expect(update('Book', book.id, { status: 'PUBLISHED' })).rejects.toThrow('düzenlenemez');
   expect(await AdminAudit.countDocuments()).toBe(0);
 });
 
@@ -187,12 +186,9 @@ test('quotation edits keep duplicate detection and repost text in sync', async (
   expect((await Quote.findById(repost.id)).text).toBe('Yeni alıntı.');
 });
 
-test('dashboard derives real totals and groups successful amounts by currency', async () => {
-  await Transaction.create([{ userId: member.id, bookId: book.id, amount: 100, currency: 'TRY', status: 'SUCCESS' }, { userId: member.id, bookId: book.id, amount: 20, currency: 'USD', status: 'SUCCESS' }, { userId: member.id, bookId: book.id, amount: 500, currency: 'TRY', status: 'FAILED' }]);
+test('dashboard derives real totals', async () => {
   const response = await run('GET_ADMIN_OVERVIEW'); expect(response.errors).toBeUndefined();
-  expect(response.data.getAdminOverview.revenue).toEqual(expect.arrayContaining([{ currency: 'TRY', amount: 100, count: 1 }, { currency: 'USD', amount: 20, count: 1 }]));
-  const legacy = await api.executeOperation({ query: '{ getAllTransactions { id amount } }' }, { contextValue: context() });
-  expect(legacy.body.singleResult.errors).toBeUndefined(); expect(legacy.body.singleResult.data.getAllTransactions).toHaveLength(3);
+  expect(response.data.getAdminOverview.counts.find(item => item.resource === 'Book')).toMatchObject({ total: 1, active: 1 });
 });
 
 test('account archive and restore keep related records and invalidate old sessions', async () => {
@@ -263,9 +259,3 @@ test('legacy user deactivation and genre mutations use current authorization and
   expect(await AdminAudit.countDocuments()).toBe(2);
 });
 
-test('payment records stay provider controlled and finance search resolves user names', async () => {
-  const transaction = await Transaction.create({ userId: member.id, bookId: book.id, amount: 100 });
-  await expect(update('Transaction', transaction.id, { status: 'SUCCESS' })).rejects.toThrow('düzenlenemez');
-  const response = await run('GET_ADMIN_RECORDS', { resource: 'Transaction', search: member.username });
-  expect(response.errors).toBeUndefined(); expect(response.data.getAdminRecords.total).toBe(1);
-});

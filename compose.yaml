@@ -25,10 +25,6 @@ x-server-env: &server-env
   API_URL: http://localhost:5000
   PORT: "5000"
   REGISTRATION_GATE_ENABLED: "true"
-  PRINT_SYSTEM_ENABLED: "true"
-  PRINT_PAYMENTS_MODE: SANDBOX
-  PRINT_SANDBOX_WEBHOOK_SECRET: ${PRINT_SANDBOX_WEBHOOK_SECRET:?Run ./dev init}
-  PRINT_ADDRESS_ENCRYPTION_KEY: ${PRINT_ADDRESS_ENCRYPTION_KEY:?Run ./dev init}
   CHAPTER_MUSIC_ENABLED: ${CHAPTER_MUSIC_ENABLED:-true}
   CLOUDINARY_CLOUD_NAME: ${CLOUDINARY_CLOUD_NAME:-}
   CLOUDINARY_API_KEY: ${CLOUDINARY_API_KEY:-}
@@ -68,7 +64,6 @@ services:
       - ./Server:${BETIK_WORKSPACE_PATH}/Server:ro
       - server-modules:${BETIK_WORKSPACE_PATH}/Server/node_modules
       - npm-cache:/home/node/.npm
-      - ./artifacts:${BETIK_WORKSPACE_PATH}/artifacts
     environment:
       <<: *server-env
       DEV_SEED_PASSWORD: ${DEV_SEED_PASSWORD:?Run ./dev init}

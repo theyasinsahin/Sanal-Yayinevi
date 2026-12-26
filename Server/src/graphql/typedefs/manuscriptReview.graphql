@@ -1,4 +1,5 @@
 enum ManuscriptReviewState { PENDING RUNNING WAITING_BUDGET DONE FAILED }
+"PRINT_VERSION: only older reports, written for a print application."
 enum ManuscriptSource { CHAPTERS PRINT_VERSION }
 enum ManuscriptRubricKey { PLOT CHARACTER LANGUAGE ORIGINALITY MARKET }
 enum ManuscriptIssueType { CHARACTER TIMELINE PLOT STYLE }

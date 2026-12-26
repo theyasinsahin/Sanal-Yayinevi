@@ -36,13 +36,6 @@ extend type Query {
   getAllBooks(limit: Int, offset: Int): [Book!]
 }
 
-type PrintConfig {
-  paperType: String!
-  coverType: String!
-  dimension: String!
-  estimatedPageCount: Int!
-}
-
 type BookStats {
   views: Int!
   shares: Int!
@@ -62,10 +55,6 @@ type Book {
   updatedAt: DateTime!
   publishDate: DateTime!
 
-  # Crowdfunding ile ilgili alanlar
-  fundingTarget: Float
-  currentFunding: Float
-  backerCount: Int
   status: String
   digitalStatus: String!
   writingStatus: String!
@@ -77,7 +66,4 @@ type Book {
   "Whether the signed-in reader has liked this book; false for guests."
   likedByViewer: Boolean!
   commentCount: Int!
-  "True while a support campaign is running, refunding or in production: chapters and book details cannot change."
-  editLocked: Boolean!
-  printConfig: PrintConfig
 }

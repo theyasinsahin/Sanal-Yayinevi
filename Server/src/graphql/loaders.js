@@ -8,7 +8,6 @@ import Chapter from '../models/chapter.js';
 import Quote from '../models/quote.js';
 import { heldFilter } from '../utils/moderationVisibility.js';
 import { inactiveUserIds } from '../utils/activeUsers.js';
-import { latestBookCampaigns } from '../services/bookFundingService.js';
 
 export function createLoaders() {
   let inactive;
@@ -31,7 +30,6 @@ export function createLoaders() {
       const map = new Map(records.map(record => [String(record._id), record.chapterId]));
       return ids.map(id => map.get(recordId(id)) || null);
     }, { cacheKeyFn: recordId, maxBatchSize: 100 }),
-    bookCampaigns: new DataLoader(latestBookCampaigns, { cacheKeyFn: recordId, maxBatchSize: 100 }),
     users: byId(User), books: byId(Book), chapters: byId(Chapter), quotes: byId(Quote), genres: byId(Genre), classificationTerms: byId(ClassificationTerm), inactiveIds,
     // Keys are `${viewerId}:${bookId}`: which of these books the signed-in reader has liked (book cards' heart).
     viewerLikes: new DataLoader(async keys => {

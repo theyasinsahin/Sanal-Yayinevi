@@ -69,7 +69,6 @@ router.post('/callback', async (req, res) => {
       fullName: user.fullName,
       email: user.email,
       role: user.role,
-      isPremium: user.isPremium,
       profilePicture: user.profilePicture,
     };
 

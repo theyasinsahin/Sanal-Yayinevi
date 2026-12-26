@@ -92,7 +92,6 @@ const User = new mongoose.Schema({
   lastLogin:            { type: Date,   default: Date.now },
   resetPasswordToken:   { type: String, default: null },
   resetPasswordExpires: { type: Date,   default: null },
-  isPremium:            { type: Boolean, default: false },
   sessionCreationAccess: { type: SessionCreationAccessSchema, default: () => ({}) },
 
   privacySettings:      { type: PrivacySettingsSchema,      default: () => ({}) },

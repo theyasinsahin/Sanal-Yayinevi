@@ -13,7 +13,6 @@ import ManuscriptEditorScore from '../src/models/manuscriptEditorScore.js';
 import ManuscriptReview, { RUBRIC } from '../src/models/manuscriptReview.js';
 import ManuscriptReviewConsent from '../src/models/manuscriptReviewConsent.js';
 import Notification from '../src/models/notification.js';
-import { BookPrintVersion, PrintApplication } from '../src/models/printFunding.js';
 import User from '../src/models/user.js';
 import { evaluateManuscriptReviews, spearman } from '../src/scripts/evaluateManuscriptReviews.js';
 import { runDueAiJobs } from '../src/services/ai/jobs.js';
@@ -155,12 +154,10 @@ describe('report', () => {
     expect(ok(await view()).failure).toContain('değişti');
   });
 
-  test('a print application under review is assessed by its locked text', async () => {
-    const id = () => new mongoose.Types.ObjectId();
-    const version = await BookPrintVersion.create({ bookId: book.id, authorId: writer.id, title: 'Deniz Feneri', authorName: 'w', chapters: [{ sourceId: id(), title: 'Kilitli', content: '<p>Kilitli sürümün metni.</p>' }], contentHash: 'x', specification: { a: 1 }, declarations: { a: 1 } });
-    await PrintApplication.create({ bookId: book.id, authorId: writer.id, versionId: version._id, tariffId: id(), state: 'SUBMITTED' });
-    expect(await reviewed()).toMatchObject({ source: 'PRINT_VERSION', metrics: { chapters: 1 } });
-    expect(fakeCalls[0].content).toContain('Kilitli sürümün metni.');
+  test('an old report made from a print application still says so', async () => {
+    expect(await reviewed()).toMatchObject({ source: 'CHAPTERS' });
+    await ManuscriptReview.updateOne({ bookId: book.id }, { versionId: new mongoose.Types.ObjectId() });
+    expect(ok(await view())).toMatchObject({ source: 'PRINT_VERSION' });
   });
 });
 

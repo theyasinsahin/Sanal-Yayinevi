@@ -8,7 +8,6 @@ let directory;
 const base = {
   NODE_ENV: 'development', BETIK_DOCKER_DEV: 'true', DEV_EXTERNAL_INTEGRATIONS: 'false',
   MONGO_URI: 'mongodb://mongo:27017/betik_dev?replicaSet=rs0',
-  PRINT_PAYMENTS_MODE: 'SANDBOX', PRINT_SYSTEM_ENABLED: 'true',
 };
 beforeEach(async () => { directory = await mkdtemp(join(tmpdir(), 'betik-mail-test-')); });
 afterEach(async () => { jest.restoreAllMocks(); await rm(directory, { recursive: true, force: true }); });

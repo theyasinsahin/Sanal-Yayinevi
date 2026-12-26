@@ -35,7 +35,6 @@ import FollowRequest from '../../src/models/followRequest.js';
 import Book from '../../src/models/book.js';
 import Comment from '../../src/models/comment.js';
 import Chapter from '../../src/models/chapter.js';
-import Transaction from '../../src/models/transaction.js';
 
 // --- SETUP ---
 beforeAll(async () => await connect());
@@ -60,7 +59,7 @@ describe('User Resolvers (Queries & Mutations)', () => {
         });
 
         context = { user: mockUser,
-            User, Book, Comment, Chapter, Transaction,
+            User, Book, Comment, Chapter,
             req: { headers: { authorization: 'Bearer fake_token' } }
         };
 
@@ -123,24 +122,6 @@ describe('User Resolvers (Queries & Mutations)', () => {
     // 3. FIELD RESOLVERS
     // =========================================================
     describe('FIELD RESOLVERS', () => {
-        it('should resolve donations for a user', async () => {
-            // DÜZELTME BURADA YAPILDI: paymentProviderId EKLENDİ
-            await Transaction.create({
-                userId: mockUser._id,
-                bookId: mockUser._id, // Fake ID
-                amount: 50,
-                currency: 'TRY',
-                status: 'SUCCESS',
-                paymentProviderId: 'pi_fake_123456' // <-- BU ALAN EKSİKTİ
-            });
-
-            // Resolver'ı manuel çağır: User.donations(parent)
-            const res = await userResolvers.User.donations(mockUser, {}, context);
-            
-            expect(res).toHaveLength(1);
-            expect(res[0].amount).toBe(50);
-        });
-
         it('should resolve savedBooks', async () => {
              const book = await Book.create({ title: 'Saved Book', authorId: mockUser._id, status: 'WRITING' });
              mockUser.savedBooks.push(book._id);
