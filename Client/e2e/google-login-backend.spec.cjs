@@ -66,6 +66,18 @@ test.afterAll(async () => {
   await database?.stop();
 });
 
+// Every test starts as somebody Betik has never seen.
+test.beforeEach(() => mongoose.connection.collection('users').deleteMany({ googleSubject: 'synthetic-browser-google-subject' }));
+
+async function giveBirthDate(page) {
+  await expect(page.getByRole('heading', { name: 'Hoş geldin, Google Tarayıcı Okuru' })).toBeVisible();
+  expect(await mongoose.connection.collection('users').countDocuments({ googleSubject: 'synthetic-browser-google-subject' })).toBe(0);
+  // The registration token must not stay in the address bar or the history.
+  await expect(page).toHaveURL(/\/auth\/callback$/);
+  await page.getByLabel(/^Doğum tarihin/).fill('1995-03-07');
+  await page.getByRole('button', { name: 'Hesabımı aç' }).click();
+}
+
 async function openLogin(page) {
   await page.goto('/login');
   // Navigation can finish before the lazy login route and its nonce effect mount.
@@ -90,6 +102,7 @@ test('Google form callback stays logged in with real HTTP, WebSocket and ephemer
     }
     document.body.append(form); form.submit();
   }, { nonce, csrf });
+  await giveBirthDate(page);
   await expect(page).toHaveURL(/\/profile$/);
   await expect(page.getByRole('heading', { name: 'Google Tarayıcı Okuru', exact: true })).toBeVisible();
   await page.reload();
@@ -145,6 +158,7 @@ test('stale and cross-host CSRF cookies recover through the same-origin auth pro
   nonce = await openLogin(page);
   await context.addCookies([{ name: 'g_csrf_token', value: csrf, url: 'http://127.0.0.1:3100' }]);
   await submit('http://127.0.0.1:3100/auth/google/callback');
+  await giveBirthDate(page);
   await expect(page).toHaveURL(/\/profile$/);
   await expect(page.getByRole('heading', { name: 'Google Tarayıcı Okuru', exact: true })).toBeVisible();
   expect(forwardedCookie).toContain(`g_csrf_token=${csrf}`);

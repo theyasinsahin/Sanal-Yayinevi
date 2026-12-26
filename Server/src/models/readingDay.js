@@ -2,7 +2,7 @@ import mongoose from 'mongoose';
 
 // What one member read on one day in Istanbul. Private to the member: it feeds only their own weekly
 // report and year in review, and is never shown to authors, publishers or administrators.
-// TODO(KVKK): purpose and 14-month retention go into the privacy text before READING_HISTORY_ENABLED is on.
+// TODO(KVKK): purpose and 14-month retention go into the privacy text before this history is switched on.
 const schema = new mongoose.Schema({
   userId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
   bookId: { type: mongoose.Schema.Types.ObjectId, ref: 'Book', required: true },

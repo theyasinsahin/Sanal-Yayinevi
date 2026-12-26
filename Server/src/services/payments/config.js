@@ -34,7 +34,7 @@ export function subscriptionProviderName(env = process.env) {
 export function subscriptionConfigProblems(env = process.env) {
   if (!featureEnabled('subscriptions', env)) return [];
   // Test cards must never open real packages.
-  if (env.NODE_ENV === 'production') return ['SUBSCRIPTIONS_ENABLED üretimde açılamaz: yalnız iyzico test ortamı destekleniyor, test kartıyla gerçek paket açılırdı.'];
+  if (env.NODE_ENV === 'production') return ['Abonelikler üretimde açılamaz: yalnız iyzico test ortamı destekleniyor, test kartıyla gerçek paket açılırdı.'];
   if (subscriptionProviderName(env) === 'FAKE') return [];
   const problems = [];
   if (!iyzicoSandboxConfigured(env)) problems.push('Abonelik için iyzico test ayarları eksik (IYZICO_BASE_URL, IYZICO_API_KEY, IYZICO_SECRET_KEY). Yerelde denemek için SUBSCRIPTION_PROVIDER=fake kullanın.');

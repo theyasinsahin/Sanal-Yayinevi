@@ -55,6 +55,7 @@ async function mockReader(page, { draft = false, username = user.username, parag
       GetCommentsByBookId: { getCommentsByBookId: [] }, IsFollowingBook: { isFollowingBook: false },
       GetCommunityConfig: { getCommunityConfig: { email: '', phone: '', socials: {} } },
       GetReadingChapter: { getReadingChapter: accessibleChapters.find(chapter => chapter.id === variables.chapterId) },
+      CheckUsernameAvailability: { checkUsernameAvailability: { __typename: 'UsernameAvailability', username: variables.username, available: true, reason: null, suggestions: [] } },
       SendRegistrationCode: { sendRegistrationCode: { __typename: 'Status', code: 200, message: 'Kod gönderildi.' } },
       RegisterAndLogin: { registerAndLogin: { __typename: 'RegistrationPayload', code: 200, message: 'Kayıt tamamlandı.', token: registrationToken, user: { __typename: 'User', ...sessionUser } } },
       IncrementBookViews: { incrementBookViews: { __typename: 'Book', id: 'book', publicPath: book.publicPath, stats: { __typename: 'BookStats', views: 1 } } },
