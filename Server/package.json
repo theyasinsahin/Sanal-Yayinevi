@@ -29,6 +29,7 @@
     "catalog:curate": "node src/scripts/curatePrintedCatalog.js",
     "users:username-keys": "node src/scripts/backfillUsernameKeys.js",
     "insights:backfill": "node src/scripts/backfillChapterStats.js",
+    "archive:print-funding": "node src/scripts/archivePrintFundingData.js",
     "manuscripts:evaluate": "node src/scripts/evaluateManuscriptReviews.js"
   },
   "devDependencies": {
