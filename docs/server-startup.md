@@ -30,21 +30,20 @@ Mevcut `Server/.env` dosyasını koruyun. İlk kurulumda dosya yoksa
 `Server/.env.example` şablonunu kopyalayın ve kendi değerlerinizi girin.
 Şablondaki yerel MongoDB adresi çalışan bir veritabanı oluşturmaz.
 
-- `MONGO_URI`: çalışan MongoDB bağlantısı. Basım işlemleri replica set veya
-  mongos gerektirir; bölüm puanları ve takip de transaction kullandığı için standalone yeterli değildir.
+- `MONGO_URI`: çalışan MongoDB bağlantısı. Bölüm puanları ve takip
+  transaction kullandığı için replica set veya mongos gerekir; standalone yeterli değildir.
 - `JWT_SECRET`: en az 32 bayt uzunluğunda, uygulamaya özel rastgele anahtar.
 - `CLIENT_URL`: istemcinin origin adresi; örneğin `http://localhost:3000`.
   Yol eklemeyin; üretimde HTTPS kullanın.
 - `PORT`: 1–65535 arasında boş bir port; varsayılan 5000.
 
-Geliştirmede `Server/.env`, ardından eksik değerler için
-`Server/.env.print.local` okunur. İşletim sistemi ortam değişkenleri dosyalara,
-`.env` değerleri de `.env.print.local` değerlerine önceliklidir.
+Geliştirmede `Server/.env` okunur. İşletim sistemi ortam değişkenleri dosyaya
+önceliklidir.
 Üretimde yalnız `Server/.env.prod` yüklenir. `NODE_ENV=test` olduğunda yerel
-secret dosyaları yüklenmez; izole sandbox da kendi geçici ayarlarını kullanır.
+secret dosyaları yüklenmez.
 `Client/.env`, sunucu yapılandırmasının yerine geçmez.
 
-Mevcut JWT veya adres şifreleme anahtarlarını sırf başlangıç hatasını gidermek
+Mevcut JWT anahtarını sırf başlangıç hatasını gidermek
 için yenilemeyin. Gerçek bağlantı adreslerini ve API anahtarlarını örnek
 dosyalara yazmayın; `.env` dosyaları Git tarafından yok sayılır.
 
@@ -65,12 +64,12 @@ kodu 1 olur; bütün kritik kontroller başarılıysa 0 olur.
 | `MONGO_AUTH_FAILED` | Atlas Database Access kullanıcısını, parolayı ve `authSource` ayarını kontrol edin. URI parolasındaki özel karakterleri URL kodlayın. Atlas hesap parolası ile veritabanı parolası farklı olabilir. |
 | `MONGO_UNREACHABLE` | MongoDB servisi, DNS, ağ erişimi ve Atlas IP erişim listesini kontrol edin. |
 | `MONGO_TLS_FAILED` | Sistem saati ve sertifika zincirini kontrol edin. |
-| `MONGO_REPLICA_SET_REQUIRED` | Replica set/mongos kullanın. Bölüm puanları ve takip işlemleri de transaction kullanır; basımı kapatmak bu gereksinimi kaldırmaz. |
+| `MONGO_REPLICA_SET_REQUIRED` | Replica set/mongos kullanın. Bölüm puanları ve takip işlemleri transaction kullanır. |
 | `MONGO_INDEX_CONFLICT` | Mevcut veri ve indeksleri inceleyin; veritabanını veya indeksleri otomatik silmeyin. |
 
 SMTP ve Google ayarı uyarıları sunucunun başlamasını engellemez; ilgili
 özelliklerin çalışması için `EMAIL_USER`/`EMAIL_PASS` ve `GOOGLE_CLIENT_ID`
-değerleri gerekir. Sandbox ödemesi ayrıca kendi sağlayıcı ayarlarını ister.
+değerleri gerekir.
 
 Doctor bağlantısının başarılı olması bütün uygulamanın başlatıldığını göstermez.
 `npm.cmd start` sonrası `Server hazır` mesajını ve HTTP isteğini kontrol edin.
@@ -81,10 +80,7 @@ Invoke-RestMethod -Uri http://localhost:5000 -Method Post -ContentType applicati
 ```
 
 Gerçek hesap ve veritabanı bilgisi olmadan ayrı örnek ortamı denemek için
-proje ana klasöründe `npm.cmd --prefix Server run sandbox:print` kullanılabilir.
-Bu ortamın verileri geçicidir. Yalnız HTTP akışını doğrulamak için
-`npm.cmd --prefix Server run sandbox:print:verify` çalıştırın; normal `.env`
-ve üretim veritabanı kullanılmaz.
+[Docker geliştirme ortamı](docker-development.md) kullanılabilir.
 
 ## Render dağıtımı
 

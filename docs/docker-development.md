@@ -40,10 +40,8 @@ Root .env, Compose'un aynı dosyayı okuyabilmesi için bu dosyaya yerel symlink
 Önceden var olan ilgisiz bir root .env üzerine yazılmaz.
 Dosya 0600 izinlidir ve Git/Docker context dışında tutulur.
 
-JWT_SECRET, PRINT_SANDBOX_WEBHOOK_SECRET, PRINT_ADDRESS_ENCRYPTION_KEY ve
-DEV_SEED_PASSWORD birbirinden bağımsız üretilir. Tekrar init çalıştırmak
-anahtarları değiştirmez. Özellikle adres şifreleme anahtarını volume kullanılırken
-yenilemeyin. Eski Server/.env veya Client/.env dosyalarını buraya kopyalamayın.
+JWT_SECRET ve DEV_SEED_PASSWORD birbirinden bağımsız üretilir. Tekrar init
+çalıştırmak anahtarları değiştirmez. Eski Server/.env veya Client/.env dosyalarını buraya kopyalamayın.
 Veri volume'u mevcutken ayar dosyası kaybolursa init yeni anahtar üretmez;
 önce özgün geliştirme ayarları geri yüklenmelidir. Veri yedeğiyle birlikte bu
 dosyayı ayrı ve erişimi kısıtlı bir yerde koruyun.
@@ -64,11 +62,10 @@ reader@betik-dev.invalid ve publisher@betik-dev.invalid adreslerindedir.
 Ortak demo parolası yalnız yerel ayar dosyasındaki DEV_SEED_PASSWORD değeridir.
 Bu hesaplardan e-posta gönderilmez.
 
-Seed; üç açık bölümlü ve başında gizli bölümü olan kitap, taslak, basılı kitap,
-yerel sandbox tarifesi ve artifacts/development altında örnek PDF'ler oluşturur.
+Seed; üç açık bölümlü ve başında gizli bölümü olan kitap, taslak ve basılı
+kitap oluşturur.
 Gerçek ödeme, eser veya teslimat içermez. ./dev seed tekrar çalıştırıldığında
-mevcut hesap parolalarını, kitapları, bölüm görünürlüğünü ve tarifeleri değiştirmez.
-Basım akışları için docs/print-funding.md ve mevcut sandbox rehberi kullanılabilir.
+mevcut hesap parolalarını, kitapları, bölüm görünürlüğünü değiştirmez.
 
 ## İzole otomatik kontroller
 

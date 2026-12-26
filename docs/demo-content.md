@@ -1,7 +1,7 @@
 # Örnek (demo) içerik
 
 Tasarımları gerçekçi veriyle incelemek için yerel Docker veritabanına (`betik_dev`) kurgusal içerik ekler.
-Gerçek kişi, kitap, ISBN, ödeme veya kampanya kaydı **yoktur**; para modellerine (kampanya, ödeme, defter) dokunulmaz.
+Gerçek kişi, kitap, ISBN veya ödeme kaydı **yoktur**.
 
 ```bash
 ./dev up            # yığın açık değilse
@@ -27,7 +27,7 @@ Hepsinin parolası `docker/.env.local` içindeki `DEV_SEED_PASSWORD` değeridir 
 mevcut dosyalar yeniden indirilmez. İnternet yoksa kapaklar boş kalır, seed yine çalışır.
 
 ## Güvenlik ve geri alma
-- Betik yalnızca `NODE_ENV=development`, `mongo:27017/betik_dev`, `PRINT_PAYMENTS_MODE=SANDBOX` yapılandırmasında çalışır; aksi halde durur.
+- Betik yalnızca `NODE_ENV=development`, `mongo:27017/betik_dev` yapılandırmasında çalışır; aksi halde durur.
 - Tüm örnek belgelerin `_id` değeri ayrılmış aralıktadır (ilk bayt `0xd3`); `--remove` yalnızca bu aralığı siler.
 - Ekleme "yoksa oluştur" mantığıyla çalışır; örnek kayıtları elle düzenlediyseniz yeniden çalıştırma değişikliğinizi ezmez
   (sıfırlamak için `--remove` sonra `./dev demo`).

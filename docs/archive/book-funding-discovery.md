@@ -1,3 +1,5 @@
+> **26 Aralık 2026'da kaldırıldı.** Bu belge geçmiş kayıttır; anlattığı özellik artık üründe yoktur. Kod `archive/print-funding-2026-12` etiketinde durur.
+
 # Kitap kartlarında destek ve Keşfet listeleri
 
 ## Kullanım

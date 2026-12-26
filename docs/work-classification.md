@@ -2,7 +2,7 @@
 
 ## Mimari ve kapsam
 
-Önceki yapı: MongoDB `Book.genreId → Genre`, serbest `Book.tags`, GraphQL tek tür alanı; oluşturma, keşfet, okur tercihleri, öneriler, profil sorguları ve yönetici paneli bu yapıya bağlıydı. Yaş/içerik uyarısı sistemi bulunmuyordu. Basılı katalog ile dijital eserler aynı Book koleksiyonunu kullanıyor; fiziksel basım başvuruları ayrı ve değişmez sürüm kayıtları üzerinden ilerliyor.
+Önceki yapı: MongoDB `Book.genreId → Genre`, serbest `Book.tags`, GraphQL tek tür alanı; oluşturma, keşfet, okur tercihleri, öneriler, profil sorguları ve yönetici paneli bu yapıya bağlıydı. Yaş/içerik uyarısı sistemi bulunmuyordu. Basılı katalog ile dijital eserler aynı Book koleksiyonunu kullanıyor.
 
 Yeni yapı mevcut Mongoose, Apollo GraphQL ve React altyapısını kullanır. Ek bağımlılık yoktur.
 
@@ -39,7 +39,7 @@ Book'un ilişkileri genel veri düzenleyicisinde doğrudan yazılabilir bırakı
 
 ## Güvenli veri geçişi — manuel uygulama
 
-Bu görev sırasında uygulama veya üretim veritabanına migration çalıştırılmadı. Önce veritabanı yedeği alın ve bir kopya üzerinde doğrulayın. İşlemler replica set/transaction destekleyen MongoDB gerektirir; uygulamanın mevcut basım/yönetim sistemi de bunu kullanır.
+Bu görev sırasında uygulama veya üretim veritabanına migration çalıştırılmadı. Önce veritabanı yedeği alın ve bir kopya üzerinde doğrulayın. İşlemler replica set/transaction destekleyen MongoDB gerektirir; uygulamanın mevcut yönetim sistemi de bunu kullanır.
 
 `Server` dizininde, hedef veritabanı bağlantısını mevcut `.env` içindeki `MONGO_URI` veya `MONGODB_URI` ile ayarlayın:
 
@@ -56,7 +56,7 @@ Raporu inceleyip staging doğrulamasından sonra:
 npm.cmd run migrate:classification -- --apply
 ```
 
-Bu işlem gerekli sınıflandırma/kitap indekslerini oluşturur, başlangıç kayıtlarını tekrar çalıştırılabilir biçimde ekler ve her kaydın önceki/yeni alanlarını `classificationmigrations` koleksiyonunda saklar. İndeks kurulum süresini staging üzerinde ölçüp bakım penceresine dahil edin. Eser metni, bölüm, yazar, yorum, etkileşim, puan, yayın tarihi ve mali kayıtlar değişmez. `Book.updatedAt` da migration nedeniyle ilerletilmez. Başvuru/sürüm ve destek tutarları yeniden hesaplanmaz. Kuru çalıştırmada otomatik indeks/koleksiyon oluşturma da kapalıdır.
+Bu işlem gerekli sınıflandırma/kitap indekslerini oluşturur, başlangıç kayıtlarını tekrar çalıştırılabilir biçimde ekler ve her kaydın önceki/yeni alanlarını `classificationmigrations` koleksiyonunda saklar. İndeks kurulum süresini staging üzerinde ölçüp bakım penceresine dahil edin. Eser metni, bölüm, yazar, yorum, etkileşim, puan, yayın tarihi ve mali kayıtlar değişmez. `Book.updatedAt` da migration nedeniyle ilerletilmez. Kuru çalıştırmada otomatik indeks/koleksiyon oluşturma da kapalıdır.
 
 Eşleştirme kuralları `Server/src/services/classificationMigration.js` içindeki `mapLegacyGenre` fonksiyonundadır. İlk listeler ad ve kodlarla eşleşir; açık ek eşleştirmeler:
 
@@ -89,7 +89,7 @@ Geri alma yalnızca geçişin yazdığı alanlar hâlâ aynıysa uygulanır. Son
 
 ## Fiziksel basım
 
-Anlatım özelliği seçmek basıma uygunluk veya hak izni değildir. Yeni basım sürümü, ilgili özellikleri `classificationReview` alanında değişmez bir özet olarak saklar. Etkileşimli/sohbet/görsel/oyunlaştırılmış/hayran/oyun evreni kurgusunda inceleme ekranı sabit baskı metni, görsel hakları ve üçüncü taraf izinlerini ayrıca hatırlatır. Dijital yayın engellenmez; mevcut editoryal inceleme, PDF doğrulamaları, hak beyanları, yönetici onayı ve destek akışı devam eder. Önceden sabitlenmiş sürümler değiştirilmez.
+Anlatım özelliği seçmek basıma uygunluk veya hak izni değildir. Basım başvurusu ve sürüm inceleme ekranları 26 Aralık 2026'da basım fonuyla birlikte kaldırıldı.
 
 ## Doğrulama
 
@@ -128,7 +128,6 @@ Proje JavaScript kullanır; ayrı TypeScript type-check komutu yoktur. Üretim d
 | Ortak arayüz | `Client/src/components/Books/Classification/` altında form, özet, düzenleme, filtre ve gruplu tercih bileşenleri |
 | Oluşturma/gösterim | `Client/src/pages/CreateBookPage`, `BookDashboard`, `BookDetail`, `BookReader`, `PrintedBooks`; kitap kartları ve basılı kitap bileşenleri |
 | Keşfet ve istemci API | `Client/src/pages/Feed`, `components/Feed/FeedFilters`, `hooks/useBookFeed.js`, `graphql/classification.js` ve ilgili kitap/profil/takip/öneri belgeleri |
-| Basım uyumu | `Server/src/services/print/applicationService.js`, `models/printFunding.js`, ilgili GraphQL şeması ve `Client/src/components/PrintFunding/ApplicationDetails.jsx` |
 | Regresyon testleri | `Server/tests/classification.test.js`, `clientClassificationDocuments.test.js`, `Client/src/components/Books/Classification/Classification.test.jsx`; ilgili mevcut test ve fixture güncellemeleri |
 
 Kullanılmayan eski `GenreOnboarding` bileşeni ve doğrudan, denetimsiz tür CRUD servisleri kaldırıldı. Okur tercihlerinin gerçek kullandığı ekranlar ortak gruplu seçim arayüzüne geçti. Bu görevden önce çalışma ağacında bulunan diğer kullanıcı değişiklikleri korunmuştur.

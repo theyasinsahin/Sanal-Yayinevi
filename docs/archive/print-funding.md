@@ -1,3 +1,5 @@
+> **26 Aralık 2026'da kaldırıldı.** Bu belge geçmiş kayıttır; anlattığı özellik artık üründe yoktur. Kod `archive/print-funding-2026-12` etiketinde durur.
+
 # Betik basım, destek ve ön sipariş sistemi
 
 Kitap fonlama artık **iyzico sandbox Checkout Form** ile test kartı ödemelerini destekler. Destek, ön sipariş, ödeme dönüşü, kampanya hesabı, iptal ve tam iade aynı uygulama kayıtlarıyla çalışır. Canlı para kabul edilmez. Eski ödeme kayıtlarının callback yolu kapalı kalır; yeni dönüş `/api/print/iyzico/callback/:reference` adresidir.

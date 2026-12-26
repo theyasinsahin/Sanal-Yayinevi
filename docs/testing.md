@@ -119,14 +119,14 @@ npm.cmd --prefix Client run test:e2e
 
 Playwright testleri Windows'ta kurulu Microsoft Edge'i kullanır. Diğer sistemlerde ilk çalıştırmadan önce `Client` klasöründe `npx playwright install chromium` çalıştırın.
 
-Test komutu kendine ait geliştirme sunucusunu `http://127.0.0.1:3100` üzerinde başlatır ve sonunda kapatır; bu port boş olmalıdır. Kullanıcının 3000 portundaki geliştirme sunucusu yeniden kullanılmaz. Gerçek uygulama masaüstü ve telefon ekranlarında açılır. Destek ve ödeme geçmişi başlıklarının navbar altında kalması, yatay taşma, bağlantı stilleri, geri gezinme ve misafir yönlendirmesi denetlenir.
+Test komutu kendine ait geliştirme sunucusunu `http://127.0.0.1:3100` üzerinde başlatır ve sonunda kapatır; bu port boş olmalıdır. Kullanıcının 3000 portundaki geliştirme sunucusu yeniden kullanılmaz. Gerçek uygulama masaüstü ve telefon ekranlarında açılır. Sayfa başlıklarının navbar altında kalması, yatay taşma, bağlantı stilleri, geri gezinme ve misafir yönlendirmesi denetlenir.
 
 Tarayıcı testleri yalnızca örnek kullanıcı/ödeme verileri kullanır. HTTP API yanıtları yakalanır ve dış istekler engellenir; bunlar gerçek ödeme, Google veya SMTP hesabıyla yapılan uçtan uca testler değildir. Birim/entegrasyon kapsam yüzdelerine tarayıcı testleri dahil edilmez. Başarısız koşuların ekran görüntüsü/izleri `Client/test-results`, HTML raporu `Client/playwright-report` altında tutulur; bu klasörler Git'e eklenmez.
 
 ## Kalan test eksikleri
 
 - Playwright'ın masaüstü/telefon testleri Edge/Chromium ile sınırlıdır. Gerçek iOS/Safari, Android cihazı, tam uygulama–sunucu akışı ve bütün sayfaların görsel regresyonları henüz kapsanmaz.
-- Google OAuth yönlendirmesi, Iyzico ödeme başlatma/callback, Cloudinary yükleme ve gerçek SMTP teslimatı için ayrı test ortamında entegrasyon doğrulaması gerekir. Şablon veya mock testleri dış servis başarısının kanıtı değildir.
+- Google OAuth yönlendirmesi, Cloudinary yükleme ve gerçek SMTP teslimatı için ayrı test ortamında entegrasyon doğrulaması gerekir. Şablon veya mock testleri dış servis başarısının kanıtı değildir.
 - Kapsam raporunda henüz çalıştırılmayan dallar bulunabilir. Özellikle dış servislerin gerçek hata yanıtları, cihaz özellikleri ve operasyonel scriptler için yüzde yüz kapsam iddiası yoktur; yeni hata düzeltmelerine davranış testi eklenmelidir.
 - Derleme kontrolü testlerden ayrıdır: `npm.cmd --prefix Client run build`. Projedeki mevcut ESLint uyarıları `CI=true` ortamında derlemeyi durdurabilir; testlerin başarılı olması derlemenin de temiz olduğunu göstermez.
 

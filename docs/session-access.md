@@ -17,4 +17,4 @@ Admin işlemleri güncel, aktif yönetici hesabını doğrular. Karar, başvuru 
 
 ## Yayına alma
 
-Önce backend, sonra frontend yayımlanmalı. Eski kullanıcıların eksik izin kaydı `NONE` olarak okunur; veri taşıma komutu gerekmez. `isPremium` tarihsel uyumluluk için tutulur, oturum oluşturma yetkisi sağlamaz ve genel admin ekranından düzenlenemez. Eski Premium kullanıcıları da başvurup onay almalıdır; otomatik izin aktarımı yapılmaz. Ücretli üyelik yönlendirmesi kaldırılmıştır.
+Önce backend, sonra frontend yayımlanmalı. Eski kullanıcıların eksik izin kaydı `NONE` olarak okunur; veri taşıma komutu gerekmez. Eski `isPremium` alanı uygulamadan kaldırıldı; veritabanındaki değerleri okunmaz ve oturum açma yetkisi sağlamaz. Eski Premium kullanıcıları da başvurup onay almalıdır; otomatik izin aktarımı yapılmaz. Ücretli üyelik yönlendirmesi kaldırılmıştır.
