@@ -9,6 +9,7 @@ import { findBookById } from './bookService.js';
 import { awardPoints, initializeScores } from './scoreService.js';
 import { publishScoreUpdate } from './scoreUpdates.js';
 import { initializeChapterStats, recordChapterReading } from './chapterReadingStats.js';
+import { initializeReadingDays, recordReadingDay } from './readingDays.js';
 
 const fail = (message, code = 'BAD_USER_INPUT') => new GraphQLError(message, { extensions: { code } });
 async function readableBook(user, bookId, chapterId) {
@@ -34,7 +35,7 @@ export async function startReadingSession(user, bookId, chapterId) {
 
 export async function reportReadingTime(user, { sessionId, sequence, seconds, chapterId }) {
   if (!Number.isSafeInteger(sequence) || sequence < 1 || !Number.isSafeInteger(seconds) || seconds < 1 || seconds > 60) throw fail('Okuma kaydı 1–60 saniye ve geçerli bir sıra numarası içermelidir.');
-  await Promise.all([ReadingSession.init(), initializeScores(), initializeChapterStats()]);
+  await Promise.all([ReadingSession.init(), initializeScores(), initializeChapterStats(), initializeReadingDays()]);
   const result = await mongoose.connection.transaction(async session => {
     const state = await ReadingSession.findOne({ userId: user._id, token: sessionId }).session(session).exec();
     if (!state) throw fail('Okuma oturumu başka bir okuyucuda açıldı veya sona erdi.', 'READING_SESSION_REPLACED');
@@ -63,7 +64,9 @@ export async function reportReadingTime(user, { sessionId, sequence, seconds, ch
     }
     // Authors rereading their own book and previews of hidden chapters are not readership.
     if (String(book.authorId) !== String(user._id) && !chapter.isHidden) {
-      await recordChapterReading({ userId: user._id, bookId: state.bookId, chapterId: chapter._id, seconds, now: new Date(now), session });
+      const reading = { userId: user._id, bookId: state.bookId, chapterId: chapter._id, seconds, now: new Date(now), session };
+      await recordChapterReading(reading);
+      await recordReadingDay(reading);
     }
     return { sequence, acceptedSeconds: seconds, earnedPoints: minutes, score };
   });
