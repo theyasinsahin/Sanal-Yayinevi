@@ -107,6 +107,8 @@ class ApiException implements Exception {
       case 'BAD_REQUEST':
       case 'CONFLICT':
       case 'CAPACITY_EXCEEDED':
+      case 'CONTENT_BLOCKED':
+      case 'PERSONAL_INFO_CONFIRM':
       case 'GRAPHQL_VALIDATION_FAILED':
         return ApiErrorKind.validation;
     }

@@ -80,10 +80,11 @@ export const UPDATE_USER_MUTATION = gql`
     $username: String!, $fullName: String!,
     $bio: String!, $profilePicture: String,
     $contactDetails: [ContactDetailInput!]
+    $maskPersonalInfo: Boolean
   ) {
     updateProfile(username: $username, fullName: $fullName,
                   bio: $bio, profilePicture: $profilePicture,
-                  contactDetails: $contactDetails) {
+                  contactDetails: $contactDetails, maskPersonalInfo: $maskPersonalInfo) {
       id username fullName bio profilePicture
       contactDetails { kind value url visibility }
     }

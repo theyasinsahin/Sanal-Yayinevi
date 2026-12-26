@@ -7,7 +7,7 @@ import { useGetSessions, useGetSession, useGetSessionEntries, useNewSessionEntry
 jest.mock('@mui/icons-material', () => require('../../test-support/icons.cjs'));
 
 const session = id => ({ __typename: 'Session', id, publicPath: `/oturum/${id}`, title: id, description: '', coverImageUrl: '', type: 'OPEN', isActive: true, tags: [], participantCount: 0, viewerCanEnter: true, createdAt: '2026-01-01', updatedAt: '2026-01-01', createdBy: null });
-const entry = id => ({ __typename: 'SessionEntry', id, sessionId: 'room', content: id, likedBy: [], likeCount: 0, createdAt: '2026-01-01', user: null });
+const entry = id => ({ __typename: 'SessionEntry', id, sessionId: 'room', content: id, likedBy: [], likeCount: 0, underReview: false, createdAt: '2026-01-01', user: null });
 const variables = { sessionId: 'room', limit: 30, offset: 0 };
 const wrapper = (mocks, cache = new InMemoryCache()) => ({ children }) => <MockedProvider mocks={mocks} cache={cache}>{children}</MockedProvider>;
 const roomMock = () => ({ request: { query: GET_SESSION, variables: { sessionId: 'room' } }, result: { data: { getSession: session('room') } } });

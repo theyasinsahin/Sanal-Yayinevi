@@ -9,6 +9,7 @@ import { Textarea } from '../../components/UI/Textarea';
 import ImageUpload from '../../components/ImageUpload';
 import UserFollowButton from '../../components/Follow/UserFollowButton';
 import AuthorBell from '../../components/Follow/AuthorBell';
+import ReportButton from '../../components/Moderation/ReportButton';
 import BlockButton from '../../components/Block/BlockButton';
 import SocialShareButton from '../../components/Sharing/SocialShareButton';
 import ContactDetails from './ContactDetails';
@@ -120,6 +121,7 @@ export default function ProfileCard({
             title={!profile.canMessage ? 'Bu kullanıcı mesaj almayı sınırlandırmış.' : undefined}>Mesaj Gönder</Button>
           <AuthorBell authorId={targetId} authorName={profile.fullName || profile.username} showToast={showToast} />
           <div className="profile-actions-row"><SocialShareButton type="PROFILE" id={targetId} label="Profili paylaş" /></div>
+          <ReportButton type="PROFILE" id={targetId} ownerId={targetId} label="Profili şikayet et" />
           <BlockButton key={targetId} userId={targetId} name={profile.fullName || profile.username} blocked={Boolean(profile.blockedByMe)} onChange={onFollowUpdate} showToast={showToast} />
         </>}
       </div>

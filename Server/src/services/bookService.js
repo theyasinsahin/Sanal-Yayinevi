@@ -1,3 +1,4 @@
+import { moderate } from './moderation/cases.js';
 import { notifyUser } from './notificationService.js';
 import { inactiveUserIds } from '../utils/activeUsers.js';
 import Book from '../models/book.js';
@@ -73,15 +74,18 @@ export const searchBooksInDb = async (query) => {
 };
 
 export const createBook = async (bookData, userId) => {
-  const { classification, ...metadata } = bookData;
+  const { classification, maskPersonalInfo, ...metadata } = bookData;
+  const check = moderate('BOOK', { title: metadata.title, description: metadata.description }, { maskPersonalInfo, holdable: false });
   const validated = await validateClassification(classification, userId);
   const newBook = new Book({
     ...metadata,
+    ...check.values,
     ...validated,
     authorId: userId
   });
 
   const savedBook = await newBook.save();
+  await check.record(savedBook, { bookId: savedBook._id, authorId: userId });
   await User.findByIdAndUpdate(userId, { $push: { usersBooks: savedBook._id } });
 
   return savedBook;

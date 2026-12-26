@@ -29,6 +29,8 @@ type SessionEntry {
   content: String!
   likedBy: [ID]
   likeCount: Int!
+  "True only for the writer of a text that waits for review; others do not see such texts at all."
+  underReview: Boolean!
   createdAt: String!
 }
 
@@ -39,6 +41,7 @@ input CreateSessionInput {
   type: SessionType!
   accessCode: String
   tags: [String]
+  maskPersonalInfo: Boolean = false
 }
 
 extend type Mutation {
@@ -48,6 +51,7 @@ extend type Mutation {
     sessionId: ID!
     content: String!
     accessCode: String
+    maskPersonalInfo: Boolean = false
   ): SessionEntry!
   deleteSessionEntry(entryId: ID!): Boolean!
   toggleSessionEntryLike(entryId: ID!, accessCode: String): SessionEntry!

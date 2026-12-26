@@ -11,6 +11,7 @@ import '../../core/network/graphql_client.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/format.dart';
 import '../../core/widgets/mentions.dart';
+import '../../core/widgets/moderation.dart';
 import '../../core/widgets/ui.dart';
 import '../funding/funding_shared.dart' show Notice;
 import '../share/share_sheet.dart';
@@ -415,7 +416,8 @@ class _CreateSessionFormState extends State<_CreateSessionForm> {
     }
     setState(() => _error = null);
     try {
-      await context.services.api.run(
+      await runPublishing(
+        context,
         'mutation CreateSession(\$input: CreateSessionInput!) { createSession(input: \$input) { $sessionFields } }',
         variables: {
           'input': {

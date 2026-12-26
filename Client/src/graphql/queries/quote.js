@@ -3,7 +3,7 @@ import { gql } from '@apollo/client';
 
 const QUOTE_FIELDS = gql`
   fragment QuoteFields on Quote {
-    id text note visibility chapterTitle chapterIndex pageNumber likedBy isRepost repostComment repostedBy createdAt isSpoiler
+    id text note visibility chapterTitle chapterIndex pageNumber likedBy isRepost repostComment repostedBy createdAt isSpoiler underReview
     user { id username fullName profilePicture }
     book { publicPath id title imageUrl }
     originalQuote {
@@ -89,7 +89,7 @@ export const CHECK_QUOTE_EXISTS = gql`
 export const GET_QUOTE_COMMENTS = gql`
   query GetQuoteComments($quoteId: ID!) {
     getQuoteComments(quoteId: $quoteId) {
-      id content likedBy createdAt
+      id content likedBy createdAt underReview
       user { id username profilePicture }
     }
   }

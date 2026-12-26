@@ -1,5 +1,7 @@
 import { readableChapter } from '../utils/chapterAccess.js';
 import { notifyMentions } from './mentionService.js';
+import { heldFilter } from '../utils/moderationVisibility.js';
+import { moderate } from './moderation/cases.js';
 import User from '../models/user.js';
 // src/services/paragraphCommentService.js
 import { inactiveUserIds } from '../utils/activeUsers.js';
@@ -12,13 +14,13 @@ const populate = (query) =>
 
 /**
  * What a reader may see: every public comment, their own, and private ones shared with them (unless a block lies between
- * them and the author). Listings AND counters use this, so a private comment never shows up even as a number.
+ * them and the author), except texts of others that are under review. Listings AND counters use this, so a private comment never shows up even as a number.
  */
 export async function commentVisibility(viewer) {
   const open = { visibility: { $ne: 'PRIVATE' } };
-  if (!viewer?._id) return open;
+  if (!viewer?._id) return { ...open, ...heldFilter() };
   const refused = [...await blockedByUser(viewer._id), ...await usersBlocking(viewer._id)].map(id => new mongoose.Types.ObjectId(id));
-  return { $or: [open, { userId: viewer._id }, { visibleTo: viewer._id, userId: { $nin: refused } }] };
+  return { $or: [open, { userId: viewer._id }, { visibleTo: viewer._id, userId: { $nin: refused } }], ...heldFilter(viewer) };
 }
 
 export const getParagraphComments = async (chapterId, paragraphIndex, viewer) => {
@@ -48,13 +50,18 @@ export const getMyCommentedChapters = async (bookId, viewer) => {
   return results.map(({ _id, count }) => ({ chapterId: String(_id), count }));
 };
 
-export const addParagraphComment = async (userId, { bookId, chapterId, paragraphIndex, content, visibility = 'PUBLIC', recipientIds = [], isSpoiler = false }) => {
+export const addParagraphComment = async (userId, { bookId, chapterId, paragraphIndex, content, visibility = 'PUBLIC', recipientIds = [], isSpoiler = false, maskPersonalInfo }) => {
   if (!await readableChapter(chapterId, await User.findById(userId), bookId)) throw new Error('Bu bölümün içeriğine erişiminiz yok.');
   const isPrivate = visibility === 'PRIVATE';
   // Only the author and the chosen people see a private comment; an empty list is a note to oneself.
   const visibleTo = isPrivate ? await validatePickedPeople(userId, recipientIds) : [];
-  const comment = new ParagraphComment({ userId, bookId, chapterId, paragraphIndex, content, visibility: isPrivate ? 'PRIVATE' : 'PUBLIC', visibleTo, isSpoiler: Boolean(isSpoiler) });
+  // Private comments are correspondence, so they are not screened.
+  const check = isPrivate ? null : moderate('PARAGRAPH_COMMENT', { content }, { maskPersonalInfo });
+  if (check) content = check.values.content;
+  const comment = new ParagraphComment({ userId, bookId, chapterId, paragraphIndex, content, ...check?.state, visibility: isPrivate ? 'PRIVATE' : 'PUBLIC', visibleTo, isSpoiler: Boolean(isSpoiler) });
+  await check?.record(comment, { bookId, authorId: userId });
   const saved = await comment.save();
+  if (check?.held) return await populate(ParagraphComment.findById(saved._id));
   // A private comment only tags people who can see it, so a tag never reveals it to anyone else.
   await notifyMentions({ actorId: userId, content, type: 'PARAGRAPH_MENTION', message: 'Bir paragraf yorumunda etiketlendin.',
     meta: { bookId: String(bookId), chapterId: String(chapterId), paragraphIndex, commentId: String(saved._id) },

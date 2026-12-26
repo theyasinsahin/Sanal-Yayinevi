@@ -8,6 +8,7 @@ import '../../core/network/graphql_client.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/format.dart';
 import '../../core/widgets/mentions.dart';
+import '../../core/widgets/moderation.dart';
 import '../../core/widgets/ui.dart';
 
 /// Inline paragraph-comment panel (F-READ-07): oldest first, delete on own
@@ -51,7 +52,7 @@ class _ParagraphCommentsPanelState extends State<ParagraphCommentsPanel> {
     final data = await context.services.api.run(
       r'''query GetParagraphComments($chapterId: ID!, $paragraphIndex: Int!) {
         getParagraphComments(chapterId: $chapterId, paragraphIndex: $paragraphIndex) {
-          id content createdAt likedBy user { id username fullName profilePicture }
+          id content createdAt likedBy underReview user { id username fullName profilePicture }
         }
       }''',
       variables: {'chapterId': widget.chapterId, 'paragraphIndex': widget.paragraphIndex},
@@ -68,9 +69,10 @@ class _ParagraphCommentsPanelState extends State<ParagraphCommentsPanel> {
     if (content.isEmpty) return;
     if (!requireMember(context, 'paragraph-comment', bookTitle: widget.bookTitle, draft: content)) return;
     try {
-      await context.services.api.run(
-        r'''mutation AddParagraphComment($bookId: ID!, $chapterId: ID!, $paragraphIndex: Int!, $content: String!) {
-          addParagraphComment(bookId: $bookId, chapterId: $chapterId, paragraphIndex: $paragraphIndex, content: $content) { id }
+      await runPublishing(
+        context,
+        r'''mutation AddParagraphComment($bookId: ID!, $chapterId: ID!, $paragraphIndex: Int!, $content: String!, $maskPersonalInfo: Boolean) {
+          addParagraphComment(bookId: $bookId, chapterId: $chapterId, paragraphIndex: $paragraphIndex, content: $content, maskPersonalInfo: $maskPersonalInfo) { id }
         }''',
         variables: {'bookId': widget.bookId, 'chapterId': widget.chapterId, 'paragraphIndex': widget.paragraphIndex, 'content': content},
       );
@@ -157,8 +159,15 @@ class _ParagraphCommentsPanelState extends State<ParagraphCommentsPanel> {
                                       style: sans(size: 12, color: BetikColors.lightSmoke),
                                     ),
                                     MentionText(comment.content, style: serif(size: 14, height: 1.5, color: BetikColors.paperWhite)),
+                                    ReviewNote(visible: comment.underReview, color: BetikColors.lightSmoke),
                                   ],
                                 ),
+                              ),
+                              ReportButton(
+                                type: 'PARAGRAPH_COMMENT',
+                                id: comment.id,
+                                ownerId: comment.user?.id,
+                                color: BetikColors.lightSmoke,
                               ),
                               if (me != null && comment.user?.id == me)
                                 IconButton(
@@ -312,18 +321,19 @@ class _QuoteSheetState extends State<_QuoteSheet> {
 
   Future<void> _save() async {
     if (!requireMember(context, 'quote', bookTitle: widget.bookTitle, draft: widget.text)) return;
-    final api = context.services.api;
     setState(() => _error = null);
     try {
       if (_existing != null && _visibility == 'PUBLIC') {
-        await api.run(
-          r'mutation RepostQuote($originalQuoteId: ID!, $repostComment: String, $isSpoiler: Boolean) { repostQuote(originalQuoteId: $originalQuoteId, repostComment: $repostComment, isSpoiler: $isSpoiler) { id } }',
+        await runPublishing(
+          context,
+          r'mutation RepostQuote($originalQuoteId: ID!, $repostComment: String, $isSpoiler: Boolean, $maskPersonalInfo: Boolean) { repostQuote(originalQuoteId: $originalQuoteId, repostComment: $repostComment, isSpoiler: $isSpoiler, maskPersonalInfo: $maskPersonalInfo) { id } }',
           variables: {'originalQuoteId': _existing!['id'], 'repostComment': _note.text.trim(), 'isSpoiler': _spoiler},
         );
       } else {
-        await api.run(
-          r'''mutation CreateQuote($text: String!, $note: String, $bookId: ID!, $chapterId: ID, $chapterTitle: String, $chapterIndex: Int, $location: QuoteLocationInput, $isSpoiler: Boolean, $visibility: QuoteVisibility) {
-            createQuote(text: $text, note: $note, bookId: $bookId, chapterId: $chapterId, chapterTitle: $chapterTitle, chapterIndex: $chapterIndex, location: $location, isSpoiler: $isSpoiler, visibility: $visibility) { id }
+        await runPublishing(
+          context,
+          r'''mutation CreateQuote($text: String!, $note: String, $bookId: ID!, $chapterId: ID, $chapterTitle: String, $chapterIndex: Int, $location: QuoteLocationInput, $isSpoiler: Boolean, $visibility: QuoteVisibility, $maskPersonalInfo: Boolean) {
+            createQuote(text: $text, note: $note, bookId: $bookId, chapterId: $chapterId, chapterTitle: $chapterTitle, chapterIndex: $chapterIndex, location: $location, isSpoiler: $isSpoiler, visibility: $visibility, maskPersonalInfo: $maskPersonalInfo) { id }
           }''',
           variables: {
             'text': widget.text,

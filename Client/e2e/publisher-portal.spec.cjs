@@ -6,7 +6,7 @@ const { buildSchema, graphqlSync } = require('graphql');
 const sessionSchema = buildSchema('type User { id: ID!, email: String!, role: String! } type Query { me: User }');
 
 const user = { id: 'test-publisher', username: 'publisher', fullName: 'Test Yayınevi', role: 'PUBLISHER' };
-const book = { id: '000000000000000000000001', urlSlug: 'yeni-roman', title: 'Yeni Roman', imageUrl: '', authorName: 'İpek Yazar', writingStatus: 'COMPLETED', publishDate: '2026-11-01T12:00:00.000Z', campaign: {
+const book = { id: '000000000000000000000001', urlSlug: 'yeni-roman', title: 'Yeni Roman', imageUrl: '', authorName: 'İpek Yazar', writingStatus: 'COMPLETED', publishDate: '2026-11-01T12:00:00.000Z', hasManuscriptReview: false, campaign: {
   id: 'test-campaign', state: 'ACTIVE', environment: 'SANDBOX', targetMinor: 100000, acceptedMinor: 12345, supporterCount: 3, endsAt: '2099-12-01T12:00:00.000Z', updatedAt: '2026-11-01T12:00:00.000Z',
 } };
 

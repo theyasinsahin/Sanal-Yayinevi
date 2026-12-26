@@ -1,5 +1,7 @@
 import { GraphQLError } from 'graphql';
 import { validateClassification } from '../../services/classificationService.js';
+import { heldFilter } from '../../utils/moderationVisibility.js';
+import { moderate } from '../../services/moderation/cases.js';
 import { inactiveUserIds } from '../../utils/activeUsers.js';
 import { canViewProfile, sameUser } from '../../utils/profileAccess.js';
 import * as BookService from '../../services/bookService.js';
@@ -40,6 +42,7 @@ export default {
         
         return newBook;
     } catch (error) {
+        if (error instanceof GraphQLError) throw error;
         throw new Error(error.message || "Kitap oluşturulurken bir hata meydana geldi.");
     }
 },
@@ -57,7 +60,10 @@ export default {
 
         await assertBookEditable(book._id);
         // Import edilen Book modeli kullanılıyor
-        const { classification, ...metadata } = updates;
+        const { classification, maskPersonalInfo, ...metadata } = updates;
+        const changed = Object.fromEntries(['title', 'description'].filter(key => typeof metadata[key] === 'string' && metadata[key] !== book[key]).map(key => [key, metadata[key]]));
+        const check = moderate('BOOK', changed, { maskPersonalInfo, holdable: false });
+        Object.assign(metadata, check.values);
         if (metadata.imageUrl !== undefined && metadata.imageUrl !== null) {
           // A cover is replaced, never removed: books need one to be listed.
           let cover;
@@ -68,7 +74,9 @@ export default {
           }
         } else delete metadata.imageUrl;
         const validated = classification ? await validateClassification(classification, user._id) : {};
-        return Book.findByIdAndUpdate(bookId, { $set: { ...metadata, ...validated } }, { returnDocument: 'after', runValidators: true });
+        const saved = await Book.findByIdAndUpdate(bookId, { $set: { ...metadata, ...validated } }, { returnDocument: 'after', runValidators: true });
+        await check.record(book, { bookId: book._id, authorId: book.authorId });
+        return saved;
     },
 
     deleteBook: async (_, { id }, { user }) => {
@@ -118,10 +126,10 @@ export default {
         await loaders.bookCampaigns.load(parent.id || parent._id);
       return fundingSummary(campaign);
     },
-    comments: async (parent, args, { Comment }) => {
+    comments: async (parent, args, { Comment, user }) => {
         // Hata önlemek için try-catch
         try {
-            return await Comment.find({ bookId: parent.id, isDeleted: false, userId: { $nin: await inactiveUserIds() } }).sort({ date: -1 });
+            return await Comment.find({ bookId: parent.id, isDeleted: false, ...heldFilter(user), userId: { $nin: await inactiveUserIds() } }).sort({ date: -1 });
         } catch (e) { return [] }
     },
 

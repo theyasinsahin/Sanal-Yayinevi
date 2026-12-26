@@ -3,6 +3,7 @@ import { bookPath } from '../../../utils/publicPaths';
 import React, { useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Typography } from '../../UI/Typography';
+import ReportButton from '../../Moderation/ReportButton';
 import { useDeleteMessage } from '../../../hooks/useMessages';
 import './MessageBubble.css';
 
@@ -169,6 +170,8 @@ const MessageBubble = ({
             )}
           </div>
         )}
+
+        {!isOwn && <ReportButton type="MESSAGE" id={message.id} ownerId={message.sender?.id} iconOnly label="Mesajı şikayet et" className="bubble-report" />}
 
         {/* Balon */}
         <div className={`bubble${isOwn ? ' bubble--own' : ' bubble--other'}`}>

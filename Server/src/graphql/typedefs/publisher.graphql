@@ -20,6 +20,8 @@ type PublisherBookSummary {
   authorName: String!
   writingStatus: String!
   publishDate: DateTime
+  "The author shared a pre-assessment; see publisherManuscriptReview."
+  hasManuscriptReview: Boolean!
   campaign: PublisherCampaignSummary
 }
 

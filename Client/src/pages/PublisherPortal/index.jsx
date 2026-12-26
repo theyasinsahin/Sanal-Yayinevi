@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import { MainLayout } from '../../components/Layout/MainLayout';
 import { Button } from '../../components/UI/Button';
 import { money, statusNames } from '../../components/PrintFunding/shared';
+import PublisherManuscriptReview from '../../components/ManuscriptReview/PublisherManuscriptReview';
 import { PUBLISHER_CATALOG } from '../../graphql/publisher';
 import './PublisherPortal.css';
 
@@ -77,6 +78,7 @@ export default function PublisherPortal() {
           <p className="publisher-author">{book.authorName}</p>
           <p className="publisher-muted">Dijital yayın: {date(book.publishDate)}</p>
           <CampaignSummary campaign={book.campaign} />
+          {book.hasManuscriptReview && <PublisherManuscriptReview bookId={book.id} />}
         </div>
       </article>)}
     </div>

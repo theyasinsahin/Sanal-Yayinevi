@@ -456,6 +456,20 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
             icon: const Icon(Icons.person_outline, size: 18),
             label: const Text('PROFİLE DÖN'),
           ),
+          if (!book.isPrinted) ...[
+            const SizedBox(height: 6),
+            OutlinedButton.icon(
+              onPressed: () => _leave(() => context.push('/dashboard/${book.id}/insights')),
+              icon: const Icon(Icons.insights, size: 18),
+              label: const Text('OKUR ANALİZİ'),
+            ),
+            const SizedBox(height: 6),
+            OutlinedButton.icon(
+              onPressed: () => _leave(() => context.push('/dashboard/${book.id}/review')),
+              icon: const Icon(Icons.fact_check_outlined, size: 18),
+              label: const Text('ÖN DEĞERLENDİRME'),
+            ),
+          ],
           const Divider(height: 28),
           TextField(
             controller: _newChapter,

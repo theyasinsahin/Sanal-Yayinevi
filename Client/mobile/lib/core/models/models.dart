@@ -338,7 +338,15 @@ class Book {
 }
 
 class BookComment {
-  const BookComment({required this.id, required this.content, required this.user, this.date, this.likedBy = const [], this.parentId});
+  const BookComment({
+    required this.id,
+    required this.content,
+    required this.user,
+    this.date,
+    this.likedBy = const [],
+    this.parentId,
+    this.underReview = false,
+  });
   final String id;
   final String content;
 
@@ -347,6 +355,7 @@ class BookComment {
   final DateTime? date;
   final List<String> likedBy;
   final String? parentId;
+  final bool underReview;
 
   factory BookComment.fromJson(Json json) => BookComment(
     id: _s(json['id']),
@@ -355,16 +364,25 @@ class BookComment {
     date: parseApiDate(json['date']),
     likedBy: _ids(json['likedBy']),
     parentId: json['parentId'] == null ? null : _s(json['parentId']),
+    underReview: _b(json['underReview']),
   );
 }
 
 class SimpleComment {
-  const SimpleComment({required this.id, required this.content, this.user, this.createdAt, this.likedBy = const []});
+  const SimpleComment({
+    required this.id,
+    required this.content,
+    this.user,
+    this.createdAt,
+    this.likedBy = const [],
+    this.underReview = false,
+  });
   final String id;
   final String content;
   final UserSummary? user;
   final DateTime? createdAt;
   final List<String> likedBy;
+  final bool underReview;
 
   factory SimpleComment.fromJson(Json json) => SimpleComment(
     id: _s(json['id']),
@@ -372,6 +390,7 @@ class SimpleComment {
     user: UserSummary.maybe(json['user']),
     createdAt: parseApiDate(json['createdAt']),
     likedBy: _ids(json['likedBy']),
+    underReview: _b(json['underReview']),
   );
 }
 
@@ -406,6 +425,7 @@ class Quote {
     this.isSpoiler = false,
     this.commentCount = 0,
     this.createdAt,
+    this.underReview = false,
   });
   final String id;
   final String text;
@@ -424,6 +444,7 @@ class Quote {
   final bool isSpoiler;
   final int commentCount;
   final DateTime? createdAt;
+  final bool underReview;
 
   bool get isPrivate => visibility == 'PRIVATE';
 
@@ -448,6 +469,7 @@ class Quote {
     isSpoiler: isSpoiler,
     commentCount: commentCount ?? this.commentCount,
     createdAt: createdAt,
+    underReview: underReview,
   );
 
   factory Quote.fromJson(Json json) => Quote(
@@ -463,6 +485,7 @@ class Quote {
     likedBy: _ids(json['likedBy']),
     repostedBy: _ids(json['repostedBy']),
     isRepost: _b(json['isRepost']),
+    underReview: _b(json['underReview']),
     originalQuote: _m(json['originalQuote']) == null ? null : Quote.fromJson(_m(json['originalQuote'])!),
     repostComment: json['repostComment'] as String?,
     isSpoiler: _b(json['isSpoiler']),
@@ -532,6 +555,7 @@ class SessionEntry {
     this.likedBy = const [],
     this.likeCount = 0,
     this.createdAt,
+    this.underReview = false,
   });
   final String id;
   final String sessionId;
@@ -540,6 +564,7 @@ class SessionEntry {
   final List<String> likedBy;
   final int likeCount;
   final DateTime? createdAt;
+  final bool underReview;
 
   factory SessionEntry.fromJson(Json json) => SessionEntry(
     id: _s(json['id']),
@@ -549,6 +574,7 @@ class SessionEntry {
     likedBy: _ids(json['likedBy']),
     likeCount: _i(json['likeCount']),
     createdAt: parseApiDate(json['createdAt']),
+    underReview: _b(json['underReview']),
   );
 }
 

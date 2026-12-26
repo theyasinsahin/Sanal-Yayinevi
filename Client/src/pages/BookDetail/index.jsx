@@ -36,6 +36,7 @@ import { Button } from '../../components/UI/Button';
 import { Toast } from '../../components/UI/Toast';
 import ShowMore, { SHOW_MORE_STEP } from '../../components/UI/ShowMore';
 import { Textarea } from '../../components/UI/Textarea';
+import ReportButton from '../../components/Moderation/ReportButton';
 import BookFollowButton from '../../components/Books/BookFollowButton';
 import ConfirmDialog from '../../components/UI/ConfirmDialog';
 import BookReaders from '../../components/Books/BookReaders';
@@ -407,6 +408,7 @@ const BookDetailPage = ({ resolvedId } = {}) => {
                      <span aria-hidden="true">{isSaved ? 'Kaydedildi' : 'Kaydet'}</span>
                    </button>
                    {book.status !== 'DRAFT' && <BookShareButton book={book} variant="ghost" />}
+                   {!isDraft && <ReportButton type="BOOK" id={book.id} ownerId={book.author?.id || book.authorId} label="Kitabı şikayet et" />}
                 </div>
               </div>
               {isAuthor && (

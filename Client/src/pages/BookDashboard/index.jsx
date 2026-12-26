@@ -3,8 +3,8 @@ import { hasChapterContent } from '../../utils/chapterContent';
 import ClassificationEditor from '../../components/Books/Classification/ClassificationEditor';
 import BookCoverChanger from '../../components/Books/BookCoverChanger';
 import { bookPath, readerPath } from '../../utils/publicPaths';
-import React, { useState, useEffect, useLayoutEffect, useRef, useMemo, useCallback } from 'react';
-import { useParams, Link, useNavigate, useBlocker } from 'react-router-dom';
+import React, { Suspense, lazy, useState, useEffect, useLayoutEffect, useRef, useMemo, useCallback } from 'react';
+import { useParams, Link, useNavigate, useBlocker, useLocation } from 'react-router-dom';
 import ReactQuill from 'react-quill';
 import 'react-quill/dist/quill.snow.css';
 import { 
@@ -30,6 +30,7 @@ import { UPDATE_BOOK_STATUS_MUTATION } from '../../graphql/mutations/book';
 import { CREATE_CHAPTER_MUTATION, UPDATE_CHAPTER_MUTATION, DELETE_CHAPTER_MUTATION, SET_CHAPTER_VISIBILITY } from '../../graphql/mutations/chapter';
 import { parseContentToPages } from '../../utils/htmlPageSplitter';
 import useChapterAutosave from '../../hooks/useChapterAutosave';
+import WarningSuggestions from '../../components/Books/Classification/WarningSuggestions';
 import SocialShareButton from '../../components/Sharing/SocialShareButton';
 
 // --- UI KIT ---
@@ -44,6 +45,10 @@ import CompactNumber from '../../components/UI/CompactNumber';
 
 import { useAuth } from '../../context/AuthContext';
 import './BookDashboard.css';
+
+const ReaderInsights = lazy(() => import('../../components/ReaderInsights'));
+const ManuscriptReview = lazy(() => import('../../components/ManuscriptReview'));
+const VIEWS = [['write', 'Yazı'], ['insights', 'Okur Analizi'], ['review', 'Ön Değerlendirme']];
 
 // Bölüm satırı damgası: kitap taslaksa hepsi taslak; yayındaki kitapta gizli bölümler ayrılır.
 const CHAPTER_STAMPS = { draft: 'Taslak', hidden: 'Gizli', live: 'Yayında' };
@@ -106,7 +111,7 @@ const BookDashboard = () => {
     if (!response.data?.updateChapter) throw new Error('Bölüm kaydedilemedi.');
     return response.data.updateChapter;
   }, [saveChapterContent]);
-  const { manager, chapters, selectedChapter, content, status: saveStatus, hasUnsaved } = useChapterAutosave({ bookId, save: persistChapter });
+  const { manager, chapters, selectedChapter, content, status: saveStatus, error: saveError, hasUnsaved } = useChapterAutosave({ bookId, save: persistChapter });
 
   // --- STATE ---
   const [book, setBook] = useState(null);
@@ -217,6 +222,15 @@ const BookDashboard = () => {
   const togglePublish = () => {
      setPendingStatus((book.digitalStatus || (book.status === 'DRAFT' ? 'DRAFT' : 'PUBLISHED')) === 'DRAFT' ? 'WRITING' : 'DRAFT');
   };
+  // Notifications and the print application link straight to a panel.
+  const { key: visit, search } = useLocation();
+  const [view, setView] = useState('write');
+  useEffect(() => {
+    const requested = new URLSearchParams(search).get('panel');
+    if (VIEWS.some(([id]) => id === requested)) setView(requested);
+  }, [visit, search]);
+  // Unsaved text is stored before the editor leaves the page.
+  const openView = id => runAfterSaving(() => setView(id));
   // There is no separate "finish writing" step: applying for the support fund marks the book complete first.
   const openFunding = () => {
     if (isCompleted) runAfterSaving(() => navigate(`/print/${bookId}`));
@@ -253,6 +267,7 @@ const BookDashboard = () => {
   };
 
   const handleChapterSelect = chapterId => {
+    setView('write');
     if (chapterId === selectedChapter) { setIsMobileSidebarOpen(false); return; }
     runAfterSaving(() => { manager.select(chapterId); setIsMobileSidebarOpen(false); });
   };
@@ -261,6 +276,7 @@ const BookDashboard = () => {
   // field focused; testers typed their story into the old title box or pressed an empty "+ Ekle".
   const addNewChapter = async () => {
     if (!bookId) return;
+    setView('write');
     await runAfterSaving(async () => {
       const response = await addChapter({ variables: { bookId, title: `${chapters.length + 1}. Bölüm`, content: '', userId: user?.id, ...(newChapterHidden ? { isHidden: true } : {}) } });
       const id = response?.data?.createChapter?.id;
@@ -318,7 +334,7 @@ const BookDashboard = () => {
     try { await manager.flush(); showNotification('Kaydedildi!', 'success'); }
     catch { showNotification('Değişiklikler kaydedilemedi. Yeniden deneyin.', 'error'); }
   };
-  const saveMessages = { saved: 'Kaydedildi', saving: 'Kaydediliyor…', pending: 'Otomatik kayıt bekleniyor…', error: 'Kaydedilemedi — Kaydet ile tekrar deneyin.' };
+  const saveMessages = { saved: 'Kaydedildi', saving: 'Kaydediliyor…', pending: 'Otomatik kayıt bekleniyor…', error: saveError?.graphQLErrors?.some(item => item.extensions?.code === 'CONTENT_BLOCKED') ? saveError.message : 'Kaydedilemedi — Kaydet ile tekrar deneyin.' };
 
   const hasContent = chapters.some(chapter => hasChapterContent(chapter.content));
   const isDraft = (book?.digitalStatus || (book?.status === 'DRAFT' ? 'DRAFT' : 'PUBLISHED')) === 'DRAFT';
@@ -393,6 +409,7 @@ const BookDashboard = () => {
         {/* Aksiyon Butonları */}
         <div className="sidebar-actions">
            {campaignLocked ? <p className="dashboard-lock-note"><Lock fontSize="small" aria-hidden="true" /> Destek kampanyası sürerken sınıflandırma ve kapak değiştirilemez.</p> : <>
+           {book.kind !== 'PRINTED' && <WarningSuggestions bookId={book.id} revision={`${book.updatedAt || ''}:${(book.contentWarnings || []).map(item => item.id).join()}`} />}
            <ClassificationEditor key={book.id} book={book} />
            {book.kind !== 'PRINTED' && <details className="dashboard-cover-edit">
              <summary>Kapağı değiştir</summary>
@@ -520,7 +537,11 @@ const BookDashboard = () => {
             </div>
           </section>
         )}
-        {selectedChapter ? (
+        {book.kind !== 'PRINTED' && <nav className="dashboard-views" aria-label="Kitap paneli bölümleri">{VIEWS.map(([id, label]) =>
+          <button key={id} type="button" aria-current={view === id ? 'page' : undefined} onClick={() => openView(id)}>{label}</button>)}</nav>}
+        {view !== 'write' ? (
+          <div className="dashboard-panel"><Suspense fallback={<p role="status">Yükleniyor…</p>}>{view === 'insights' ? <ReaderInsights bookId={book.id} /> : <ManuscriptReview bookId={book.id} />}</Suspense></div>
+        ) : selectedChapter ? (
           <>
             <header className="editor-topbar">
               <div className="topbar-left">

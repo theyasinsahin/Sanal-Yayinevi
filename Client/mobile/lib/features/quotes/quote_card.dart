@@ -6,6 +6,7 @@ import '../../core/models/models.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/format.dart';
 import '../../core/widgets/mentions.dart';
+import '../../core/widgets/moderation.dart';
 import '../../core/widgets/ui.dart';
 import '../share/share_sheet.dart';
 
@@ -68,8 +69,9 @@ class _QuoteCardState extends State<QuoteCard> {
   Future<void> _repost() async {
     final me = context.services.auth.userId!;
     try {
-      await context.services.api.run(
-        r'mutation RepostQuote($originalQuoteId: ID!, $repostComment: String, $isSpoiler: Boolean) { repostQuote(originalQuoteId: $originalQuoteId, repostComment: $repostComment, isSpoiler: $isSpoiler) { id } }',
+      await runPublishing(
+        context,
+        r'mutation RepostQuote($originalQuoteId: ID!, $repostComment: String, $isSpoiler: Boolean, $maskPersonalInfo: Boolean) { repostQuote(originalQuoteId: $originalQuoteId, repostComment: $repostComment, isSpoiler: $isSpoiler, maskPersonalInfo: $maskPersonalInfo) { id } }',
         variables: {'originalQuoteId': _quote.id, 'repostComment': _repostComment.text.trim(), 'isSpoiler': _quote.isSpoiler},
       );
       if (!mounted) return;
@@ -149,6 +151,7 @@ class _QuoteCardState extends State<QuoteCard> {
               padding: const EdgeInsets.only(bottom: 6),
               child: Text('Özel · Sadece ben', style: label(size: 11, color: BetikColors.rust)),
             ),
+          ReviewNote(visible: quote.underReview),
           if (!_revealed)
             InkWell(
               onTap: () => setState(() => _revealed = true),
@@ -240,6 +243,7 @@ class _QuoteCardState extends State<QuoteCard> {
                   label: Text(formatCount(quote.likedBy.length)),
                 ),
                 const Spacer(),
+                ReportButton(type: 'QUOTE', id: quote.id, ownerId: quote.user?.id),
                 IconButton(
                   tooltip: 'Alıntıyı paylaş',
                   iconSize: 19,
@@ -295,7 +299,7 @@ class _QuoteCommentsState extends State<QuoteComments> {
 
   Future<List<SimpleComment>> _load() async {
     final data = await context.services.api.run(
-      r'query GetQuoteComments($quoteId: ID!) { getQuoteComments(quoteId: $quoteId) { id content likedBy createdAt user { id username fullName profilePicture } } }',
+      r'query GetQuoteComments($quoteId: ID!) { getQuoteComments(quoteId: $quoteId) { id content likedBy createdAt underReview user { id username fullName profilePicture } } }',
       variables: {'quoteId': widget.quoteId},
     );
     final comments = jsonList(data['getQuoteComments']).map(SimpleComment.fromJson).toList();
@@ -310,8 +314,9 @@ class _QuoteCommentsState extends State<QuoteComments> {
     if (content.isEmpty) return;
     if (!requireMember(context, 'quote-comment', draft: content, data: {'quoteId': widget.quoteId})) return;
     try {
-      await context.services.api.run(
-        r'mutation AddQuoteComment($quoteId: ID!, $content: String!) { addQuoteComment(quoteId: $quoteId, content: $content) { id } }',
+      await runPublishing(
+        context,
+        r'mutation AddQuoteComment($quoteId: ID!, $content: String!, $maskPersonalInfo: Boolean) { addQuoteComment(quoteId: $quoteId, content: $content, maskPersonalInfo: $maskPersonalInfo) { id } }',
         variables: {'quoteId': widget.quoteId, 'content': content},
       );
       _input.clear();
@@ -368,9 +373,11 @@ class _QuoteCommentsState extends State<QuoteComments> {
                               style: sans(size: 12, color: BetikColors.ashGray),
                             ),
                             MentionText(comment.content, style: serif(size: 14, height: 1.5)),
+                            ReviewNote(visible: comment.underReview),
                           ],
                         ),
                       ),
+                      ReportButton(type: 'QUOTE_COMMENT', id: comment.id, ownerId: comment.user?.id),
                       if (me != null && comment.user?.id == me)
                         IconButton(
                           tooltip: 'Yorumu sil',

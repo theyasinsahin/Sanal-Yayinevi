@@ -1,5 +1,6 @@
 // src/models/quote.js
 import mongoose from 'mongoose';
+import { moderationStateField } from '../utils/moderationVisibility.js';
 
 const QuoteSchema = new mongoose.Schema({
   text: { type: String, required: true },
@@ -26,6 +27,7 @@ const QuoteSchema = new mongoose.Schema({
   isSpoiler: { type: Boolean, default: false }, // spoiler içeren alıntılar için
 
   // ── Soft-delete ──────────────────────────────────────────────────
+  moderationState: moderationStateField,
   adminArchiveId: { type: mongoose.Schema.Types.ObjectId, ref: 'AdminAudit' },
   isDeleted: { type: Boolean, default: false },
   deletedAt: { type: Date, default: null },

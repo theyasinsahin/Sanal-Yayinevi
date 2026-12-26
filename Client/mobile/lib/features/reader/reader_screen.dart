@@ -14,6 +14,7 @@ import '../../core/richtext/paragraphs.dart';
 import '../../core/richtext/rich_text.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/format.dart';
+import '../../core/widgets/moderation.dart';
 import '../../core/widgets/ui.dart';
 import '../share/share_sheet.dart';
 import 'html_view.dart';
@@ -702,12 +703,17 @@ class _ReaderScreenState extends State<ReaderScreen> with WidgetsBindingObserver
                 ),
               const SizedBox(height: 10),
               if (!current.isHidden && !book.isDraft && current.canReadContent)
-                Center(
-                  child: OutlinedButton.icon(
-                    onPressed: () => showShareSheet(context, type: 'CHAPTER', id: current.id),
-                    icon: const Icon(Icons.ios_share, size: 18),
-                    label: const Text('BÖLÜMÜ PAYLAŞ'),
-                  ),
+                Wrap(
+                  alignment: WrapAlignment.center,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    OutlinedButton.icon(
+                      onPressed: () => showShareSheet(context, type: 'CHAPTER', id: current.id),
+                      icon: const Icon(Icons.ios_share, size: 18),
+                      label: const Text('BÖLÜMÜ PAYLAŞ'),
+                    ),
+                    ReportButton(type: 'CHAPTER', id: current.id, ownerId: book.authorId),
+                  ],
                 ),
               const OrnamentDivider(),
               _chapterBody(book, fontSize),

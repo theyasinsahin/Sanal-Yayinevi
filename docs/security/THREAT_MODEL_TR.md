@@ -4,7 +4,7 @@ Tarih: 1 Kasım 2026. Kapsam: yerel kaynak kodu, kilit dosyaları, sentetik veri
 
 ## Doğrulanan mimari ve varlıklar
 
-React 18 / React Router / Apollo Client / Quill istemcisi; Express 4 üzerinde Apollo GraphQL ve graphql-ws; Mongoose 8 / MongoDB; JWT Bearer kimlik doğrulama; bcrypt parolalar; Google Identity Services; Nodemailer; tarayıcıdan unsigned Cloudinary görsel yükleme. Android Capacitor kabuğu vardır. Öneriler uygulama içi veri/puan servisleridir; AI/LLM model veya araç çağrısı bulunmadı.
+React 18 / React Router / Apollo Client / Quill istemcisi; Express 4 üzerinde Apollo GraphQL ve graphql-ws; Mongoose 8 / MongoDB; JWT Bearer kimlik doğrulama; bcrypt parolalar; Google Identity Services; Nodemailer; tarayıcıdan unsigned Cloudinary görsel yükleme. Android Capacitor kabuğu vardır. Öneriler uygulama içi veri/puan servisleridir; Denetim tarihinde AI/LLM çağrısı yoktu. 2026-12 itibarıyla sunucu, varsayılan olarak kapalı üç bayrağın arkasında Anthropic API'sini çağırabilir (okur yorumu özeti, dosya ön değerlendirmesi, içerik denetimi). Modele araç verilmez; metinler veri olarak ayrılır, kişisel bilgiler maskelenir, yanıt şemayla doğrulanır ve harcama aylık bütçeyle sınırlanır. Ayrıntı: `docs/content-moderation.md`, `docs/manuscript-review.md`, `docs/reader-insights.md`.
 
 Kritik varlıklar: parola hashleri, oturum ve kurtarma belirteçleri, e-postalar, taslak/gizli kitap metni, özel alıntılar, mesajlar, sınırlı oturum iletileri, özel basım PDF'leri, AES-GCM şifreli teslimat adresleri, onaylı maliyet/satış fiyatı, rezervasyonlar, ödeme/ledger/iade ve yönetici denetim kayıtları.
 

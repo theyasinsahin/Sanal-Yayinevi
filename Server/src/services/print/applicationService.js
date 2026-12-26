@@ -1,3 +1,5 @@
+import { screenBookChapters } from '../moderation/cases.js';
+import { requestScan } from '../moderation/scans.js';
 import Book from '../../models/book.js';
 import ClassificationTerm from '../../models/classificationTerm.js';
 import Chapter from '../../models/chapter.js';
@@ -12,6 +14,7 @@ export const writingState = book => book.writingStatus || (['COMPLETED', 'FUNDIN
 export async function updateDigitalStatus(context, { bookId, status, fundingTarget, printConfig }) {
   if (fundingTarget != null || printConfig != null || !['DRAFT', 'WRITING', 'COMPLETED', 'PUBLISHED'].includes(status)) throw fail('Fon ve basım durumu yalnızca onaylı basım akışından yönetilir.');
   let firstPublication = false;
+  const chapters = status === 'DRAFT' ? null : await screenBookChapters(bookId, context.user);
   const updated = await transact(async session => {
     firstPublication = false;
     const user = await actor(context, session);
@@ -40,7 +43,9 @@ export async function updateDigitalStatus(context, { bookId, status, fundingTarg
     await audit(session, user._id, book._id, 'DIGITAL_STATUS', from, `${book.digitalStatus}/${book.writingStatus}`);
     return book;
   });
+  await chapters?.record();
   if (firstPublication) {
+    await requestScan('BOOK', updated._id, updated.authorId);
     const author = await User.findById(updated.authorId).select('username fullName').lean();
     notifyAuthorSubscribers(updated.authorId, 'newBook', { subjectId: updated.id, bookId: updated.id, title: `${author?.fullName || author?.username || 'Bir yazar'} yeni bir kitap yayınladı`,
       message: `"${updated.title}" artık okunabilir.`, meta: { bookTitle: updated.title } })

@@ -1,6 +1,6 @@
 import React from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
-import { Dashboard, People, LibraryBooks, Receipt, Logout, Home } from '@mui/icons-material';
+import { Dashboard, People, LibraryBooks, Receipt, Gavel, Logout, Home } from '@mui/icons-material';
 import { useAuth } from '../../context/AuthContext';
 import { Typography } from '../UI/Typography';
 import './AdminLayout.css';
@@ -28,6 +28,9 @@ const AdminLayout = ({ children, title, className = '' }) => {
           </NavLink>
           <NavLink to="/admin" end className={({ isActive }) => `admin-link ${isActive ? 'active' : ''}`}>
             <Dashboard fontSize="small" /> Yönetim Paneli
+          </NavLink>
+          <NavLink to="/admin/moderation" className={({ isActive }) => `admin-link ${isActive ? 'active' : ''}`}>
+            <Gavel fontSize="small" /> Denetim Kuyruğu
           </NavLink>
           <NavLink to="/admin/users" className={({ isActive }) => `admin-link ${isActive ? 'active' : ''}`}>
             <People fontSize="small" /> Kullanıcılar

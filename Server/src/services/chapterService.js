@@ -1,3 +1,4 @@
+import { GraphQLError } from 'graphql';
 import { chapterWordCount } from '../utils/chapterLength.js';
 import { recordWriting } from './writingService.js';
 import { inactiveUserIds } from '../utils/activeUsers.js';
@@ -5,6 +6,9 @@ import Chapter from '../models/chapter.js';
 import Book from '../models/book.js'; // Sayfa sayısı güncellemek için lazım
 import * as ScoreService from './scoreService.js';
 import { cleanRichText } from '../security/richText.js';
+import { digitalState } from './print/applicationService.js';
+import { screenChapter } from './moderation/screening.js';
+import { recordChapter } from './moderation/cases.js';
 import { paginate } from '../security/pagination.js';
 
 // --- OKUMA İŞLEMLERİ ---
@@ -35,10 +39,15 @@ const updateBookTotalPageCount = async (bookId) => {
   await Book.findOneAndUpdate({ _id: bookId, kind: { $ne: 'PRINTED' } }, { pageCount: totalPages });
 };
 
+// Only text that readers can open is screened; drafts and hidden chapters are checked when they go public.
+const screenPublished = (book, chapter) => (book && digitalState(book) === 'PUBLISHED' && !chapter.isHidden ? screenChapter(chapter) : null);
+
 // CREATE
 export const createChapter = async (data) => {
   data = { ...data, content: cleanRichText(data.content) };
+  const book = await Book.findById(data.bookId), screened = screenPublished(book, data);
   const newChapter = await Chapter.create(data);
+  if (screened) await recordChapter(newChapter, book, screened);
   await recordWriting(data.authorId, newChapter._id, '', data.content);
 
   // Kitaba bölüm ID'sini ekle
@@ -56,12 +65,17 @@ export const createChapter = async (data) => {
 export const updateChapter = async (chapterId, data) => {
   if (typeof data.content === 'string') data = { ...data, content: cleanRichText(data.content) };
   const previous = await Chapter.findOne({ _id: chapterId, isDeleted: false });
+  if (previous?.heldByReview && data.isHidden === false) throw new GraphQLError('Bu bölüm incelemede. Karar çıkınca yeniden okurlara açılabilir.', { extensions: { code: 'CONTENT_UNDER_REVIEW' } });
+  const book = previous && await Book.findById(previous.bookId);
+  const changed = previous && ['title', 'content', 'isHidden'].some(key => key in data && data[key] !== previous[key]);
+  const screened = changed ? screenPublished(book, { title: previous.title, content: previous.content, isHidden: previous.isHidden, ...data }) : null;
   const updatedChapter = await Chapter.findOneAndUpdate(
     { _id: chapterId, isDeleted: false },
     { ...data, ...(typeof data.content === 'string' ? { wordCount: chapterWordCount(data.content) } : previous?.wordCount == null ? { wordCount: chapterWordCount(previous?.content) } : {}) },
     { returnDocument: 'after', runValidators: true }
   );
   if (updatedChapter) {
+    if (screened) await recordChapter(updatedChapter, book, screened);
     await recordWriting(updatedChapter.authorId, chapterId, previous?.content, updatedChapter.content);
     await updateBookTotalPageCount(updatedChapter.bookId);
   }

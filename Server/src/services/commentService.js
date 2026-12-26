@@ -1,3 +1,5 @@
+import { heldFilter } from '../utils/moderationVisibility.js';
+import { moderate } from './moderation/cases.js';
 import { notifyUser } from './notificationService.js';
 import { mentionedUsernames, notifyMentions } from './mentionService.js';
 import { canReadBook } from '../utils/bookAccess.js';
@@ -10,34 +12,38 @@ import { paginate } from '../security/pagination.js';
 
 // --- OKUMA İŞLEMLERİ ---
 // Varsayılan olarak silinmiş (isDeleted: true) yorumlar hariç tutulur.
-export const findCommentById = async (id, { includeDeleted = false } = {}) => {
-  const query = { _id: id };
+export const findCommentById = async (id, { includeDeleted = false, viewer } = {}) => {
+  const query = { _id: id, ...(includeDeleted ? {} : heldFilter(viewer)) };
   if (!includeDeleted) query.isDeleted = false;
   return await Comment.findOne(query);
 };
 
-export const findCommentsByBookId = async (bookId) => {
-  return await Comment.find({ bookId, isDeleted: false, userId: { $nin: await inactiveUserIds() } }).sort({ date: -1 });
+export const findCommentsByBookId = async (bookId, viewer) => {
+  return await Comment.find({ bookId, isDeleted: false, ...heldFilter(viewer), userId: { $nin: await inactiveUserIds() } }).sort({ date: -1 });
 };
 
-export const findCommentsByUserId = async (userId) => {
-  return await Comment.find({ userId, isDeleted: false }).sort({ date: -1 });
+export const findCommentsByUserId = async (userId, viewer) => {
+  return await Comment.find({ userId, isDeleted: false, ...heldFilter(viewer) }).sort({ date: -1 });
 };
 
-export const findAllComments = async (options = {}) => {
-  return await paginate(Comment.find({ isDeleted: false, userId: { $nin: await inactiveUserIds() } }).sort({ date: -1, _id: -1 }), options);
+export const findAllComments = async (options = {}, viewer) => {
+  return await paginate(Comment.find({ isDeleted: false, ...heldFilter(viewer), userId: { $nin: await inactiveUserIds() } }).sort({ date: -1, _id: -1 }), options);
 };
 
 // Bir yoruma gelen yanıtları bulmak için (Nested Comments)
 export const findRepliesByParentId = async (parentCommentId) => {
-  return await Comment.find({ _id: { $in: parentCommentId.replies }, isDeleted: false, userId: { $nin: await inactiveUserIds() } });
+  return await Comment.find({ _id: { $in: parentCommentId.replies }, isDeleted: false, ...heldFilter(), userId: { $nin: await inactiveUserIds() } });
 };
 
 // --- YAZMA İŞLEMLERİ ---
-export const createComment = async (data) => {
+export const createComment = async ({ maskPersonalInfo, ...data }) => {
   if (!await Book.exists({ ...visiblePrintedFilter, _id: data.bookId, isDeleted: false })) throw new Error('Kitap bulunamadı veya henüz yayımlanmadı.');
-  const newComment = new Comment({ ...data });
+  const check = moderate('COMMENT', { content: data.content }, { maskPersonalInfo });
+  const newComment = new Comment({ ...data, ...check.values, ...check.state });
+  await check.record(newComment, { bookId: data.bookId, authorId: data.userId });
   const savedComment = await newComment.save();
+  // Nobody hears about a comment that is still under review.
+  if (check.held) return savedComment;
 
   await ScoreService.onCommentCreated(data.userId, savedComment._id);
   const book = await Book.findById(data.bookId);
@@ -61,7 +67,7 @@ export const deleteComment = async (id) => {
 };
 
 export const toggleLike = async (commentId, userId) => {
-  const comment = await Comment.findOne({ _id: commentId, isDeleted: false });
+  const comment = await Comment.findOne({ _id: commentId, isDeleted: false, ...heldFilter(userId) });
   if (!comment) throw new Error("Yorum bulunamadı.");
 
   const index = comment.likedBy.indexOf(userId);
@@ -74,9 +80,9 @@ export const toggleLike = async (commentId, userId) => {
 };
 
 // REPLY OLUŞTURMA
-export const createReply = async (user, bookId, content, parentCommentId) => {
+export const createReply = async (user, bookId, content, parentCommentId, { maskPersonalInfo } = {}) => {
   if (!await Book.exists({ ...visiblePrintedFilter, _id: bookId, isDeleted: false })) throw new Error('Kitap bulunamadı veya henüz yayımlanmadı.');
-  const targetComment = await Comment.findOne({ _id: parentCommentId, isDeleted: false }).populate('userId', 'username isDeleted isActive');
+  const targetComment = await Comment.findOne({ _id: parentCommentId, isDeleted: false, ...heldFilter(user) }).populate('userId', 'username isDeleted isActive');
   if (!targetComment) throw new Error("Hedef yorum bulunamadı.");
   if (String(targetComment.bookId) !== String(bookId)) throw new Error('Yorum bu kitaba ait değil.');
 
@@ -84,7 +90,8 @@ export const createReply = async (user, bookId, content, parentCommentId) => {
   const rootCommentId = targetComment.parentId || parentCommentId;
   const recipient = targetComment.userId;
   const username = recipient && !recipient.isDeleted && recipient.isActive !== false ? recipient.username : null;
-  const text = content.trim();
+  const check = moderate('COMMENT', { content: content.trim() }, { maskPersonalInfo });
+  const text = check.values.content;
   if (!text || (username && text === `@${username}`)) throw new Error('Yanıt metni boş olamaz.');
   const finalContent = username && !mentionedUsernames(text).includes(username) ? `@${username} ${text}` : text;
 
@@ -93,13 +100,16 @@ export const createReply = async (user, bookId, content, parentCommentId) => {
     bookId,
     content: finalContent,
     parentId: rootCommentId,
-    date: new Date().toISOString()
+    date: new Date().toISOString(),
+    ...check.state,
   });
+  await check.record(newReply, { bookId, authorId: user._id });
 
   const savedReply = await newReply.save();
 
   // Ana yoruma reply referansını ekle
   await Comment.findByIdAndUpdate(rootCommentId, { $push: { replies: savedReply._id } });
+  if (check.held) return savedReply;
 
   const book = await Book.findById(bookId);
   await notifyMentions({ actorId: user._id, content: savedReply.content,

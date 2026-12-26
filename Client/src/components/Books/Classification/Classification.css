@@ -73,3 +73,11 @@
 }
 .genre-picker__empty { margin: 0; color: var(--ink-muted); font-size: 0.85rem; }
 @media (max-width: 768px) { .genre-picker__chip { min-height: 40px; } }
+
+.warning-suggestions ul { margin: 0; padding: 0; list-style: none; }
+.warning-suggestions > ul { display: grid; gap: 0.85rem; margin-top: 0.6rem; }
+.warning-suggestions > p { margin: 0; }
+.warning-suggestions details { margin: 0.25rem 0 0.5rem; font-size: 0.85rem; }
+.warning-suggestions summary { cursor: pointer; }
+.warning-suggestions details li { padding: 0.2rem 0; overflow-wrap: anywhere; }
+.warning-suggestions__actions { display: flex; flex-wrap: wrap; gap: 0.4rem; }

@@ -32,6 +32,7 @@ const ENTRY_FIELDS = gql`
     content
     likedBy
     likeCount
+    underReview
     createdAt
     user {
       id
@@ -99,8 +100,8 @@ export const UPDATE_SESSION_COVER = gql`
 
 export const ADD_SESSION_ENTRY = gql`
   ${ENTRY_FIELDS}
-  mutation AddSessionEntry($sessionId: ID!, $content: String!, $accessCode: String) {
-    addSessionEntry(sessionId: $sessionId, content: $content, accessCode: $accessCode) {
+  mutation AddSessionEntry($sessionId: ID!, $content: String!, $accessCode: String, $maskPersonalInfo: Boolean) {
+    addSessionEntry(sessionId: $sessionId, content: $content, accessCode: $accessCode, maskPersonalInfo: $maskPersonalInfo) {
       ...EntryFields
     }
   }

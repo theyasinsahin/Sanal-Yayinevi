@@ -6,6 +6,7 @@ extend type Mutation {
     classification: ClassificationInput!
     description: String!
     imageUrl: String!
+    maskPersonalInfo: Boolean = false
   ): Book!
 
   deleteBook(id: ID!): Status!
@@ -16,6 +17,7 @@ extend type Mutation {
     classification: ClassificationInput
     description: String
     imageUrl: String
+    maskPersonalInfo: Boolean = false
   ): Book!
 
   incrementBookViews(id: ID!): Book!

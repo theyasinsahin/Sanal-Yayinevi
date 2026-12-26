@@ -10,6 +10,7 @@ export const ADD_PARAGRAPH_COMMENT = gql`
     $visibility: ParagraphCommentVisibility
     $recipientIds: [ID!]
     $isSpoiler: Boolean
+    $maskPersonalInfo: Boolean
   ) {
     addParagraphComment(
       bookId: $bookId
@@ -19,8 +20,9 @@ export const ADD_PARAGRAPH_COMMENT = gql`
       visibility: $visibility
       recipientIds: $recipientIds
       isSpoiler: $isSpoiler
+      maskPersonalInfo: $maskPersonalInfo
     ) {
-      id content createdAt visibility isSpoiler
+      id content createdAt visibility isSpoiler underReview
       visibleTo { id username fullName }
       user { id username fullName profilePicture }
     }

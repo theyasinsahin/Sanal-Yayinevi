@@ -36,6 +36,8 @@ const policies = {
   verifySessionAccessCode: [10, 15 * 60000], sendSuggestion: [5, 15 * 60000],
   checkUsernameAvailability: [60, 10 * 60000],
   createSharedHighlight: [40, 15 * 60000], muteHighlightSender: [20, 15 * 60000],
+  reportContent: [30, 15 * 60000], appealModeration: [10, 15 * 60000],
+  requestManuscriptReview: [10, 15 * 60000], setManuscriptReviewConsent: [20, 15 * 60000],
   startPrintCheckout: [15, 60000], runPrintMaintenance: [2, 60000],
 };
 export async function limitOperation(context, name, args, mutation) {

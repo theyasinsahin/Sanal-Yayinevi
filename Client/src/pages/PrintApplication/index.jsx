@@ -53,6 +53,7 @@ export default function PrintApplicationPage() {
     {loading && <p role="status">Başvuru yükleniyor…</p>}<Feedback error={error || action.error} message={action.message} />
     {error && <Button disabled={loading} onClick={() => refetch().catch(() => {})}>Yeniden dene</Button>}
     {overview && <p>Dijital yayın: {overview.digitalStatus === 'PUBLISHED' ? 'Yayında' : 'Taslak'} · Yazım: {overview.writingStatus === 'COMPLETED' ? 'Tamamlandı' : 'Sürüyor'} · Ücretsiz basım ilgisi: {overview.interestCount}</p>}
+    {isAuthor && <p><PrintLink variant="outline" to={`/dashboard/${bookId}?panel=review`}>Ön değerlendirme iste veya raporunu gör</PrintLink></p>}
     {overview?.campaign && <CampaignCard campaign={overview.campaign} />}
     {app && <section className="print-panel"><div className="print-heading"><h2>{app.version.title}</h2><Status value={app.state} /></div><ApplicationDetails key={`${app.id}:${app.revision}`} application={app} />
       {app.state === 'PREPARING' && <Button disabled={action.busy} onClick={() => action.run(SUBMIT_PRINT_APPLICATION, { applicationId: app.id, revision: app.revision })}>Başvuruyu incelemeye gönder</Button>}

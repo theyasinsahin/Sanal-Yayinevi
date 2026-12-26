@@ -30,6 +30,10 @@ String? notificationTarget(AppNotification notification, SessionUser? user) {
   switch (notification.type) {
     case 'POINTS_EARNED':
       return null;
+    case 'AI_BUDGET':
+      return isAdmin ? '/admin' : null;
+    case 'MANUSCRIPT_REVIEW':
+      return bookId == null ? null : '/dashboard/$bookId/review';
     case 'BOOK_REVIEW':
       return isAdmin ? '/admin/printed-books' : (bookId != null ? '/book/$bookId' : '/printed-books');
     case 'NEW_CHAPTER':
@@ -60,6 +64,14 @@ String? notificationTarget(AppNotification notification, SessionUser? user) {
     default:
       return null;
   }
+}
+
+/// Decisions about the member's own content are shown, and appealed, only on
+/// the website.
+String? moderationDecisionUrl(AppNotification notification, String webUrl) {
+  final caseId = notification.meta['caseId'];
+  if (notification.type != 'MODERATION' || webUrl.isEmpty) return null;
+  return '$webUrl/denetim-kararlari${caseId is String && caseId.isNotEmpty ? '#karar-${Uri.encodeComponent(caseId)}' : ''}';
 }
 
 /// Bildirimler (F-NOT-01/02/03). The backend has no push channel: this is
@@ -111,6 +123,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                 for (final notification in notifications)
                   () {
                     final target = notificationTarget(notification, services.auth.user);
+                    final decisionUrl = moderationDecisionUrl(notification, services.config.webUrl);
                     return ListTile(
                       leading: CircleAvatar(
                         backgroundColor: BetikColors.agedPaper,
@@ -126,7 +139,11 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                       subtitle: Text(notification.message, style: sans(size: 13, color: BetikColors.graphite, height: 1.35)),
                       trailing: Text(relativeShort(notification.createdAt), style: sans(size: 12, color: BetikColors.ashGray)),
                       tileColor: notification.isRead ? null : BetikColors.sepiaLight,
-                      onTap: target == null ? null : () => context.push(target),
+                      onTap: decisionUrl != null
+                          ? () => openExternal(context, decisionUrl)
+                          : target == null
+                          ? null
+                          : () => context.push(target),
                     );
                   }(),
             ],

@@ -1,0 +1,104 @@
+enum ManuscriptReviewState { PENDING RUNNING WAITING_BUDGET DONE FAILED }
+enum ManuscriptSource { CHAPTERS PRINT_VERSION }
+enum ManuscriptRubricKey { PLOT CHARACTER LANGUAGE ORIGINALITY MARKET }
+enum ManuscriptIssueType { CHARACTER TIMELINE PLOT STYLE }
+
+"Counted from the text, without a language model."
+type ManuscriptMetrics {
+  words: Int!
+  chapters: Int!
+  estimatedPages: Int!
+  averageSentenceWords: Float!
+  "Ateşman, 0 (hard) to 100 (easy)."
+  readability: Int!
+  dialogueRatio: Float!
+  lexicalDiversity: Float!
+}
+type ManuscriptIssue { type: ManuscriptIssueType!, chapterRefs: [Int!]!, note: String! }
+type ManuscriptRubricScore { key: ManuscriptRubricKey!, score: Int!, reason: String! }
+type ManuscriptComparableTitle { bookId: ID!, title: String!, author: String!, reason: String! }
+
+"A pre-assessment written by a language model. Not a decision about publishing."
+type ManuscriptReport {
+  summary: String!
+  genreSuggestions: [Genre!]!
+  audienceSuggestion: ClassificationTerm
+  contentWarningSuggestions: [ClassificationTerm!]!
+  consistencyIssues: [ManuscriptIssue!]!
+  strengths: [String!]!
+  risks: [String!]!
+  rubric: [ManuscriptRubricScore!]!
+  comparableTitles: [ManuscriptComparableTitle!]!
+}
+
+type ManuscriptScore { key: ManuscriptRubricKey!, score: Int! }
+type ManuscriptEditorScore { scores: [ManuscriptScore!]!, note: String!, updatedAt: DateTime! }
+
+type ManuscriptReview {
+  id: ID!
+  bookId: ID!
+  state: ManuscriptReviewState!
+  failure: String
+  canRetry: Boolean!
+  source: ManuscriptSource!
+  "The text has changed since."
+  outdated: Boolean!
+  metrics: ManuscriptMetrics!
+  report: ManuscriptReport
+  "The most it could cost, in US dollars."
+  estimatedUsd: Float!
+  "Administrators only."
+  costUsd: Float
+  sharedWithPublishers: Boolean!
+  sharedAt: DateTime
+  createdAt: DateTime!
+  finishedAt: DateTime
+  "The scores given by the administrator who asks."
+  myEditorScore: ManuscriptEditorScore
+}
+
+type ManuscriptConsent { version: String!, text: String!, accepted: Boolean!, acceptedAt: DateTime }
+type ManuscriptReviewEstimate {
+  enabled: Boolean!
+  source: ManuscriptSource!
+  metrics: ManuscriptMetrics!
+  estimatedUsd: Float!
+  limitUsd: Float!
+  withinLimit: Boolean!
+  "The same text already has a report; asking again returns it."
+  alreadyReviewed: Boolean!
+  consent: ManuscriptConsent!
+}
+
+"What a publisher sees of a report that its author shared."
+type PublisherManuscriptReview {
+  bookId: ID!
+  title: String!
+  finishedAt: DateTime!
+  metrics: ManuscriptMetrics!
+  summary: String!
+  genres: [String!]!
+  audience: String
+  contentWarnings: [String!]!
+  consistencyIssues: [ManuscriptIssue!]!
+  strengths: [String!]!
+  risks: [String!]!
+  rubric: [ManuscriptRubricScore!]!
+  comparableTitles: [ManuscriptComparableTitle!]!
+}
+
+input ManuscriptScoreInput { key: ManuscriptRubricKey!, score: Int! }
+
+extend type Query {
+  "Latest review; the author of the book and administrators."
+  manuscriptReview(bookId: ID!): ManuscriptReview
+  manuscriptReviewEstimate(bookId: ID!): ManuscriptReviewEstimate!
+  publisherManuscriptReview(bookId: ID!): PublisherManuscriptReview!
+}
+
+extend type Mutation {
+  setManuscriptReviewConsent(accept: Boolean!, version: String): ManuscriptConsent!
+  requestManuscriptReview(bookId: ID!): ManuscriptReview!
+  setManuscriptReviewSharing(bookId: ID!, shared: Boolean!): ManuscriptReview!
+  saveManuscriptEditorScore(reviewId: ID!, scores: [ManuscriptScoreInput!]!, note: String = ""): ManuscriptEditorScore!
+}

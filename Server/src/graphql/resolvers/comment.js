@@ -1,31 +1,32 @@
 import * as CommentService from '../../services/commentService.js';
 import * as UserService from '../../services/userService.js';
 import { authenticateUser } from '../../utils/auth.js';
+import { underReview } from '../../utils/moderationVisibility.js';
 import { getLoaders } from '../loaders.js';
 
 export default {
   Query: {
-    getCommentsByBookId: async (_, { bookId }) => {
-      return CommentService.findCommentsByBookId(bookId);
+    getCommentsByBookId: async (_, { bookId }, { user }) => {
+      return CommentService.findCommentsByBookId(bookId, user);
     },
 
-    getCommentById: async (_, { id }) => {
-      const comment = await CommentService.findCommentById(id);
+    getCommentById: async (_, { id }, { user }) => {
+      const comment = await CommentService.findCommentById(id, { viewer: user });
       if (!comment) throw new Error("Yorum bulunamadı.");
       return comment;
     },
 
-    getCommentsByUserId: async (_, { userId }) => {
-      return CommentService.findCommentsByUserId(userId);
+    getCommentsByUserId: async (_, { userId }, { user }) => {
+      return CommentService.findCommentsByUserId(userId, user);
     },
 
-    getAllComments: async (_, args) => {
-      return CommentService.findAllComments(args);
+    getAllComments: async (_, args, { user }) => {
+      return CommentService.findAllComments(args, user);
     }
   },
 
   Mutation: {
-      createComment: async (_, { bookId, content, isSpoiler }, { user }) => {
+      createComment: async (_, { bookId, content, isSpoiler, maskPersonalInfo }, { user }) => {
           if(!user) throw new Error("Giriş yapmalısınız");
           
           // Kitap referansını güncelleme işini Service içindeki createComment'e ekleyebilirsin
@@ -35,20 +36,22 @@ export default {
               bookId,
               content,
               isSpoiler: isSpoiler === true,
+              maskPersonalInfo,
               date: new Date().toISOString()
           });
       },
 
-      replyToComment: async (_, { bookId, content, parentCommentId }, { user }) => {
+      replyToComment: async (_, { bookId, content, parentCommentId, maskPersonalInfo }, { user }) => {
           if(!user) throw new Error("Giriş yapmalısınız");
 
-          return CommentService.createReply(user, bookId, content, parentCommentId);
+          return CommentService.createReply(user, bookId, content, parentCommentId, { maskPersonalInfo });
       },
 
       deleteComment: async (_, { id }, { user }) => {
           if(!user) throw new Error("Giriş yapmalısınız");
 
-          const comment = await CommentService.findCommentById(id);
+          const comment = await CommentService.findCommentById(id, { viewer: user });
+          if (!comment) throw new Error("Yorum bulunamadı.");
           
           // Yetki: Yorum sahibi mi?
           if (comment.userId.toString() !== user._id.toString()) {
@@ -68,6 +71,7 @@ export default {
   // FIELD RESOLVERS (İlişkileri Çözme)
   Comment: {
     isSpoiler: parent => parent.isSpoiler === true,
+    underReview,
     // comment.userId (User Objesi) istendiğinde çalışır
     userId: async (parent, _, context) => {
       // parent.userId veritabanındaki ID'dir.

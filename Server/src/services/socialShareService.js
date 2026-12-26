@@ -10,6 +10,7 @@ import Comment from '../models/comment.js';
 import { canViewFollowList, canViewProfile } from '../utils/profileAccess.js';
 import { bookPath, chapterPath, profilePath, sessionPath } from './publicUrlService.js';
 import { sessionCover, DEFAULT_SESSION_COVER } from '../utils/sessionCover.js';
+import { heldFilter } from '../utils/moderationVisibility.js';
 import { publicQuoteFilter } from '../utils/quoteAccess.js';
 import { downloadImage } from '../utils/remoteImage.js';
 import { relayedCover } from '../utils/coverHosts.js';
@@ -44,7 +45,7 @@ const statList = entries => entries.filter(([value]) => value > 0).map(([value, 
 
 async function bookStats(book) {
   const [comments, chapters, quotes] = await Promise.all([
-    Comment.countDocuments({ bookId: book._id, isDeleted: false, userId: { $nin: await inactiveUserIds() } }),
+    Comment.countDocuments({ bookId: book._id, isDeleted: false, ...heldFilter(), userId: { $nin: await inactiveUserIds() } }),
     Chapter.countDocuments({ bookId: book._id, isDeleted: false, isHidden: { $ne: true } }),
     Quote.countDocuments({ bookId: book._id, isDeleted: false, isRepost: { $ne: true }, ...publicQuoteFilter() }),
   ]);
