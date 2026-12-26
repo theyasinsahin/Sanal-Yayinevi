@@ -12,6 +12,7 @@ export function notificationTarget(notification, user) {
   switch (type) {
     case 'POINTS_EARNED': return null;
     case 'AI_BUDGET': return user?.role === 'ADMIN' ? '/admin' : null;
+    case 'MANUSCRIPT_REVIEW': return bookId ? `/dashboard/${bookId}?panel=review` : null;
     case 'MODERATION': return `/denetim-kararlari${segment(meta.caseId) ? `#karar-${segment(meta.caseId)}` : ''}`;
     case 'BOOK_REVIEW': return user?.role === 'ADMIN' ? '/admin/printed-books' : bookId ? `/book-detail/${bookId}` : '/printed-books';
     case 'NEW_CHAPTER': return bookId ? `/book-reader/${bookId}${chapterId ? `?chapter=${chapterId}` : ''}` : null;

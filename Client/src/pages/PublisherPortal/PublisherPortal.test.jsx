@@ -7,7 +7,7 @@ import { PUBLISHER_CATALOG } from '../../graphql/publisher';
 
 jest.mock('../../components/Layout/MainLayout', () => ({ MainLayout: ({ children }) => <main>{children}</main> }));
 const campaign = { id: 'campaign', state: 'ACTIVE', environment: 'SANDBOX', targetMinor: 100000, acceptedMinor: 12345, supporterCount: 3, endsAt: '2099-12-01T12:00:00.000Z', updatedAt: '2026-11-01T12:00:00.000Z' };
-const book = { id: 'book', urlSlug: 'yeni-roman', title: 'Yeni Roman', imageUrl: '', authorName: 'İpek Yazar', writingStatus: 'COMPLETED', publishDate: '2026-11-01T12:00:00.000Z', campaign };
+const book = { id: 'book', urlSlug: 'yeni-roman', title: 'Yeni Roman', imageUrl: '', authorName: 'İpek Yazar', writingStatus: 'COMPLETED', publishDate: '2026-11-01T12:00:00.000Z', hasManuscriptReview: false, campaign };
 const variables = { page: 1, limit: 20, search: '', funding: 'ALL' };
 const catalog = (items = [book], extra = {}) => ({ items, total: items.length, page: 1, totalPages: items.length ? 1 : 0, refreshedAt: '2026-11-01T12:00:00.000Z', ...extra });
 const response = (value = catalog(), args = {}, extra = {}) => ({ request: { query: PUBLISHER_CATALOG, variables: { ...variables, ...args } }, result: { data: { publisherCatalog: value } }, ...extra });

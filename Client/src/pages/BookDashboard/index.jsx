@@ -4,7 +4,7 @@ import ClassificationEditor from '../../components/Books/Classification/Classifi
 import BookCoverChanger from '../../components/Books/BookCoverChanger';
 import { bookPath, readerPath } from '../../utils/publicPaths';
 import React, { Suspense, lazy, useState, useEffect, useLayoutEffect, useRef, useMemo, useCallback } from 'react';
-import { useParams, Link, useNavigate, useBlocker } from 'react-router-dom';
+import { useParams, Link, useNavigate, useBlocker, useLocation } from 'react-router-dom';
 import ReactQuill from 'react-quill';
 import 'react-quill/dist/quill.snow.css';
 import { 
@@ -47,7 +47,8 @@ import { useAuth } from '../../context/AuthContext';
 import './BookDashboard.css';
 
 const ReaderInsights = lazy(() => import('../../components/ReaderInsights'));
-const VIEWS = [['write', 'Yazı'], ['insights', 'Okur Analizi']];
+const ManuscriptReview = lazy(() => import('../../components/ManuscriptReview'));
+const VIEWS = [['write', 'Yazı'], ['insights', 'Okur Analizi'], ['review', 'Ön Değerlendirme']];
 
 // Bölüm satırı damgası: kitap taslaksa hepsi taslak; yayındaki kitapta gizli bölümler ayrılır.
 const CHAPTER_STAMPS = { draft: 'Taslak', hidden: 'Gizli', live: 'Yayında' };
@@ -221,7 +222,13 @@ const BookDashboard = () => {
   const togglePublish = () => {
      setPendingStatus((book.digitalStatus || (book.status === 'DRAFT' ? 'DRAFT' : 'PUBLISHED')) === 'DRAFT' ? 'WRITING' : 'DRAFT');
   };
+  // Notifications and the print application link straight to a panel.
+  const { key: visit, search } = useLocation();
   const [view, setView] = useState('write');
+  useEffect(() => {
+    const requested = new URLSearchParams(search).get('panel');
+    if (VIEWS.some(([id]) => id === requested)) setView(requested);
+  }, [visit, search]);
   // Unsaved text is stored before the editor leaves the page.
   const openView = id => runAfterSaving(() => setView(id));
   // There is no separate "finish writing" step: applying for the support fund marks the book complete first.
@@ -533,7 +540,7 @@ const BookDashboard = () => {
         {book.kind !== 'PRINTED' && <nav className="dashboard-views" aria-label="Kitap paneli bölümleri">{VIEWS.map(([id, label]) =>
           <button key={id} type="button" aria-current={view === id ? 'page' : undefined} onClick={() => openView(id)}>{label}</button>)}</nav>}
         {view !== 'write' ? (
-          <div className="dashboard-panel"><Suspense fallback={<p role="status">Yükleniyor…</p>}><ReaderInsights bookId={book.id} /></Suspense></div>
+          <div className="dashboard-panel"><Suspense fallback={<p role="status">Yükleniyor…</p>}>{view === 'insights' ? <ReaderInsights bookId={book.id} /> : <ManuscriptReview bookId={book.id} />}</Suspense></div>
         ) : selectedChapter ? (
           <>
             <header className="editor-topbar">

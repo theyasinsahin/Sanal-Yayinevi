@@ -85,6 +85,10 @@ test.each([
   expect(screen.getByRole('button', { name: 'Bildirimler' })).toHaveAttribute('aria-expanded', 'false');
 });
 
+test('a finished pre-assessment leads to its report', () => {
+  expect(notificationTarget({ type: 'MANUSCRIPT_REVIEW', meta: { bookId: 'b1' } }, { role: 'USER' })).toBe('/dashboard/b1?panel=review');
+});
+
 test('a full AI budget leads administrators to the panel', () => {
   expect(notificationTarget({ type: 'AI_BUDGET' }, { role: 'ADMIN' })).toBe('/admin');
   expect(notificationTarget({ type: 'AI_BUDGET' }, { role: 'USER' })).toBeNull();

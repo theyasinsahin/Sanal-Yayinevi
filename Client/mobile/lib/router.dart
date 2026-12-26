@@ -27,6 +27,7 @@ import 'features/sessions/sessions_screen.dart';
 import 'features/shell/shell.dart';
 import 'features/writing/create_book_screen.dart';
 import 'features/writing/dashboard_screen.dart';
+import 'features/writing/manuscript_review_screen.dart';
 import 'features/writing/reader_insights_screen.dart';
 
 /// Routes that need a signed-in member (web `ProtectedRoute`).
@@ -186,6 +187,10 @@ GoRouter buildRouter(AppServices services) {
       GoRoute(
         path: '/dashboard/:bookId/insights',
         builder: (_, state) => ReaderInsightsScreen(bookId: param(state, 'bookId')),
+      ),
+      GoRoute(
+        path: '/dashboard/:bookId/review',
+        builder: (_, state) => ManuscriptReviewScreen(bookId: param(state, 'bookId')),
       ),
       GoRoute(
         path: '/print/:bookId',

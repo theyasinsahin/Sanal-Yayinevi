@@ -412,6 +412,7 @@ void main() {
       expect(target('SOMETHING_NEW', {}), isNull);
       expect(target('AI_BUDGET', {}, admin), '/admin');
       expect(target('AI_BUDGET', {}), isNull);
+      expect(target('MANUSCRIPT_REVIEW', {'bookId': 'k'}), '/dashboard/k/review');
       expect(target('MODERATION', {'caseId': 'k'}), isNull);
     });
 

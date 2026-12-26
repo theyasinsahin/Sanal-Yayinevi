@@ -5,6 +5,7 @@ import AdminLayout from '../../../components/Admin/AdminLayout';
 import { Button } from '../../../components/UI/Button';
 import * as api from '../../../graphql/printFunding';
 import { CampaignCard, Feedback, FileUpload, Pager, Status, money, toMinor, usePrintAction } from '../../../components/PrintFunding/shared';
+import AdminManuscriptReview from '../../../components/ManuscriptReview/AdminManuscriptReview';
 import ApplicationDetails from '../../../components/PrintFunding/ApplicationDetails';
 
 const costFields = [['printingMinor', 'Matbaa üretimi'], ['shippingMinor', 'Kargo'], ['packagingMinor', 'Paketleme'], ['taxMinor', 'Vergi'], ['providerFeeMinor', 'Ödeme giderleri'], ['serviceMinor', 'Yayın hizmetleri'], ['otherMinor', 'Diğer zorunlu giderler']];
@@ -29,6 +30,7 @@ function ApplicationReview({ application: app, refresh }) {
   let target = 0, price = 0; try { target = Object.values(amounts(components)).reduce((a, b) => a + b, 0); price = Object.values(amounts(sale)).reduce((a, b) => a + b, 0); } catch { /* Field validation happens before submitting. */ }
   return <article className="print-panel"><div className="print-heading"><h2>{app.version.title}</h2><Status value={app.state} /></div><p>Başvuru: <code>{app.id}</code> · Yazar: {app.version.authorName}</p>
     <ApplicationDetails application={app} />
+    <AdminManuscriptReview bookId={app.bookId} />
     <Feedback error={action.error} message={action.message} />
     {app.state === 'SUBMITTED' && <form onSubmit={review} className="print-form"><fieldset disabled={action.busy}><legend>Yönetici kararı</legend>
       <label>Karar<select value={decision} onChange={e => setDecision(e.target.value)}><option value="REVISION_REQUESTED">Revizyon iste</option><option value="REJECTED">Reddet</option><option value="APPROVED">Onayla</option></select></label>

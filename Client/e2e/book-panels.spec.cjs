@@ -51,3 +51,36 @@ test('an author reads the reader insights next to the editor', async ({ page }, 
   await page.getByRole('button', { name: 'Yazı', exact: true }).click();
   await expect(page.locator('.ql-editor')).toContainText('Gece boyunca rüzgâr dinmedi.');
 });
+
+test('an author asks for a pre-assessment, reads it and shares it', async ({ page }, testInfo) => {
+  const metrics = { __typename: 'ManuscriptMetrics', words: 52000, chapters: 12, estimatedPages: 208, averageSentenceWords: 11.4, readability: 72, dialogueRatio: 0.31, lexicalDiversity: 0.64 };
+  const report = { __typename: 'ManuscriptReport', summary: 'Issız bir adada yaşayan fener bekçisi, kıyıya vuran mektuplarla geçmişiyle yüzleşir.', strengths: ['Deniz betimlemeleri canlı.', 'Bekçinin sesi tutarlı.'], risks: ['Orta bölümlerde tempo düşüyor.'],
+    consistencyIssues: [{ __typename: 'ManuscriptIssue', type: 'TIMELINE', chapterRefs: [2, 5], note: 'Fırtına önce kışın, sonra yazın geçiyor.' }],
+    rubric: [['PLOT', 4], ['CHARACTER', 5], ['LANGUAGE', 4], ['ORIGINALITY', 3], ['MARKET', 3]].map(([key, score]) => ({ __typename: 'ManuscriptRubric', key, score, reason: 'Bölümler boyunca belirgin, ancak son üçte birde daha fazla gerilim gerekiyor.' })),
+    comparableTitles: [{ __typename: 'ComparableTitle', bookId: 'p1', title: 'Deniz Feneri Günlükleri', author: 'Örnek Yazar', reason: 'Ortak tür: Roman' }], genreSuggestions: [{ __typename: 'Term', id: 'g1', name: 'Roman' }], audienceSuggestion: { __typename: 'Term', id: 'a1', name: 'Yetişkin' }, contentWarningSuggestions: [] };
+  let consent = false, review = null;
+  const consentState = () => ({ __typename: 'ManuscriptConsent', version: 'taslak-1', text: 'TODO(KVKK): onay metni.', accepted: consent, acceptedAt: consent ? at : null });
+  await mockApi(page, {
+    ManuscriptReview: () => ({ manuscriptReview: review }),
+    ManuscriptReviewEstimate: () => ({ manuscriptReviewEstimate: { __typename: 'ManuscriptEstimate', enabled: true, source: 'CHAPTERS', estimatedUsd: 0.21, limitUsd: 0.5, withinLimit: true, alreadyReviewed: Boolean(review), metrics, consent: consentState() } }),
+    SetManuscriptReviewConsent: ({ accept }) => { consent = accept; return { setManuscriptReviewConsent: consentState() }; },
+    RequestManuscriptReview: () => {
+      review = { __typename: 'ManuscriptReview', id: 'r1', bookId: 'b1', state: 'DONE', failure: null, canRetry: false, source: 'CHAPTERS', outdated: false, estimatedUsd: 0.21, costUsd: null, sharedWithPublishers: false, createdAt: at, finishedAt: at, metrics, report, myEditorScore: null };
+      return { requestManuscriptReview: review };
+    },
+    SetManuscriptReviewSharing: ({ shared }) => { review = { ...review, sharedWithPublishers: shared }; return { setManuscriptReviewSharing: review }; },
+  });
+  await page.goto('/dashboard/b1?panel=review');
+  const panel = page.getByRole('region', { name: 'Ön Değerlendirme', exact: true });
+  await expect(panel.getByRole('button', { name: 'Ön değerlendirme iste' })).toBeDisabled();
+  await page.screenshot({ path: testInfo.outputPath('on-degerlendirme-istek.png') });
+  await panel.getByRole('checkbox').check();
+  await panel.getByRole('button', { name: 'Ön değerlendirme iste' }).click();
+  await expect(panel).toContainText('Fırtına önce kışın');
+  await fits(page);
+  await panel.getByRole('button', { name: 'Yayınevleriyle paylaş' }).click();
+  await page.getByRole('button', { name: 'Paylaş', exact: true }).click();
+  await expect(panel).toContainText('yayınevleriyle paylaşılıyor');
+  await panel.getByRole('heading', { name: 'Rapor' }).scrollIntoViewIfNeeded();
+  await page.screenshot({ path: testInfo.outputPath('on-degerlendirme-rapor.png') });
+});

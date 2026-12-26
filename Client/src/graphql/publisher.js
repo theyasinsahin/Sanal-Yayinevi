@@ -5,7 +5,7 @@ export const PUBLISHER_CATALOG = gql`
     publisherCatalog(page: $page, limit: $limit, search: $search, funding: $funding) {
       total page totalPages refreshedAt
       items {
-        id urlSlug title imageUrl authorName writingStatus publishDate
+        id urlSlug title imageUrl authorName writingStatus publishDate hasManuscriptReview
         campaign { id state environment targetMinor acceptedMinor supporterCount endsAt updatedAt }
       }
     }
