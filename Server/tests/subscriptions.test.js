@@ -261,7 +261,7 @@ describe('canceling and starting again', () => {
 
   test('nobody can touch another member\'s subscription', async () => {
     const { subscription } = await buy(user, {}, { now }), other = { user: await buyer() };
-    for (const attempt of [service.cancelSubscription(other, subscription.id), service.retrySubscriptionPayment(other, subscription.id), service.resumeSubscription(other, { id: subscription.id, consents: consents(), invoice })]) expect(await code(attempt)).toBe('NOT_FOUND');
+    for (const attempt of [() => service.cancelSubscription(other, subscription.id), () => service.retrySubscriptionPayment(other, subscription.id), () => service.resumeSubscription(other, { id: subscription.id, consents: consents(), invoice })]) expect(await code(attempt())).toBe('NOT_FOUND');
     expect(await service.mySubscriptions(other)).toEqual([]);
   });
 
