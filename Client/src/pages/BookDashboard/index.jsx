@@ -29,6 +29,7 @@ import { UPDATE_BOOK_STATUS_MUTATION } from '../../graphql/mutations/book';
 import { CREATE_CHAPTER_MUTATION, UPDATE_CHAPTER_MUTATION, DELETE_CHAPTER_MUTATION, SET_CHAPTER_VISIBILITY } from '../../graphql/mutations/chapter';
 import { parseContentToPages } from '../../utils/htmlPageSplitter';
 import useChapterAutosave from '../../hooks/useChapterAutosave';
+import ChapterSchedule from '../../components/ChapterSchedule';
 import WarningSuggestions from '../../components/Books/Classification/WarningSuggestions';
 import SocialShareButton from '../../components/Sharing/SocialShareButton';
 
@@ -47,11 +48,12 @@ import './BookDashboard.css';
 
 const ReaderInsights = lazy(() => import('../../components/ReaderInsights'));
 const ManuscriptReview = lazy(() => import('../../components/ManuscriptReview'));
-const VIEWS = [['write', 'Yazı'], ['insights', 'Okur Analizi'], ['review', 'Ön Değerlendirme']];
+const BookExport = lazy(() => import('../../components/BookExport'));
+const VIEWS = [['write', 'Yazı'], ['insights', 'Okur Analizi'], ['review', 'Ön Değerlendirme'], ['export', 'Dışa Aktar']];
 
 // Bölüm satırı damgası: kitap taslaksa hepsi taslak; yayındaki kitapta gizli bölümler ayrılır.
-const CHAPTER_STAMPS = { draft: 'Taslak', hidden: 'Gizli', live: 'Yayında' };
-const chapterStamp = (chapter, bookIsDraft) => bookIsDraft ? 'draft' : chapter.isHidden ? 'hidden' : 'live';
+const CHAPTER_STAMPS = { draft: 'Taslak', hidden: 'Gizli', scheduled: 'Planlı', live: 'Yayında' };
+const chapterStamp = (chapter, bookIsDraft) => bookIsDraft ? 'draft' : chapter.scheduleState === 'SCHEDULED' ? 'scheduled' : chapter.isHidden ? 'hidden' : 'live';
 const ChapterStamp = ({ state }) => <span className={`stamp chapter-stamp chapter-stamp--${state}`}>{CHAPTER_STAMPS[state]}</span>;
 
 // Sidebar width is adjustable on desktop and remembered per browser.
@@ -292,6 +294,7 @@ const BookDashboard = () => {
     setFocusTitle(false);
   }, [focusTitle, selectedChapter]);
 
+  const scheduledRecord = fetchedBook?.chapters?.find(chapter => chapter.id === selectedChapter);
   const selectedRecord = chapters.find(chapter => chapter.id === selectedChapter);
   useEffect(() => { setTitleDraft(selectedRecord?.title || ''); }, [selectedChapter, selectedRecord?.title]);
   const commitTitle = async () => {
@@ -410,6 +413,9 @@ const BookDashboard = () => {
                 Okuyucu Modu
               </Button>
            </Link>
+           {book.kind !== 'PRINTED' && <Link to="/odalar?yeni=beta" className="w-full no-underline">
+              <Button variant="outline" size="small" className="w-full">Beta okur odası aç</Button>
+           </Link>}
            <Button 
              variant="ghost" 
              size="small" 
@@ -431,6 +437,7 @@ const BookDashboard = () => {
             </Button>
             <p className="new-chapter-hint">Bölüm hemen oluşur; başlığını editörün üstünden yazarsın.</p>
             <label className="new-chapter-visibility"><input type="checkbox" checked={newChapterHidden} disabled={editorLocked} onChange={event => setNewChapterHidden(event.target.checked)} /> Yeni bölümü gizli oluştur</label>
+            {!isDraft && <p className="new-chapter-hint">Gizli bölüme sonra bir yayın zamanı verebilirsin.</p>}
           </div>
 
           <div className="chapter-list-scroll">
@@ -524,7 +531,7 @@ const BookDashboard = () => {
         {book.kind !== 'PRINTED' && <nav className="dashboard-views" aria-label="Kitap paneli bölümleri">{VIEWS.map(([id, label]) =>
           <button key={id} type="button" aria-current={view === id ? 'page' : undefined} onClick={() => openView(id)}>{label}</button>)}</nav>}
         {view !== 'write' ? (
-          <div className="dashboard-panel"><Suspense fallback={<p role="status">Yükleniyor…</p>}>{view === 'insights' ? <ReaderInsights bookId={book.id} /> : <ManuscriptReview bookId={book.id} />}</Suspense></div>
+          <div className="dashboard-panel"><Suspense fallback={<p role="status">Yükleniyor…</p>}>{view === 'insights' ? <ReaderInsights bookId={book.id} /> : view === 'review' ? <ManuscriptReview bookId={book.id} /> : <BookExport book={fetchedBook || book} />}</Suspense></div>
         ) : selectedChapter ? (
           <>
             <header className="editor-topbar">
@@ -576,6 +583,8 @@ const BookDashboard = () => {
               </div>
             </header>
 
+            {book.kind !== 'PRINTED' && !isDraft && scheduledRecord?.isHidden && <ChapterSchedule key={`schedule:${selectedChapter}`} chapter={scheduledRecord} bookId={bookId} disabled={editorLocked}
+              beforeChange={() => manager.flush()} onDone={message => showNotification(message, 'success')} />}
             <ChapterMusicSection key={`${bookId}:${selectedChapter}`} chapterId={selectedChapter}
               music={Object.prototype.hasOwnProperty.call(chapterMusic, selectedChapter) ? chapterMusic[selectedChapter] : fetchedBook?.chapters?.find(chapter => chapter.id === selectedChapter)?.music}
               disabled={editorLocked}

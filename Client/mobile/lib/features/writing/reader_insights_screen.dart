@@ -3,7 +3,9 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/app_services.dart';
 import '../../core/models/models.dart';
+import '../../core/network/api_error.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/widgets/locked_feature.dart';
 import '../../core/widgets/ui.dart';
 import '../shell/shell.dart';
 
@@ -36,7 +38,12 @@ class ReaderInsightsScreen extends StatelessWidget {
     title: 'Okur Analizi',
     body: Loader<Map<String, dynamic>>(
       loadingLabel: 'Okur analizi yükleniyor…',
-      errorTitle: 'Okur analizi yüklenemedi',
+      errorBuilder: (context, error, retry) => error is ApiException && error.isLocked
+          ? const Padding(
+              padding: EdgeInsets.all(16),
+              child: LockedFeature(title: 'Okur Analizi'),
+            )
+          : ErrorView.of(error, onRetry: retry, title: 'Okur analizi yüklenemedi'),
       load: () async =>
           jsonMap((await context.services.api.run(_insightsQuery, variables: {'bookId': bookId}))['bookReaderInsights']) ?? {},
       builder: (context, data, state) {

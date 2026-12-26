@@ -422,6 +422,7 @@
 .chapter-stamp { flex-shrink: 0; padding: 0.1em 0.4em 0.05em; font-size: 0.62rem; transform: rotate(-3deg); }
 .chapter-stamp--draft { color: var(--ink-muted); }
 .chapter-stamp--hidden { color: var(--ink-muted); border-style: dashed; }
+.chapter-stamp--scheduled { color: var(--accent-strong); border-style: dashed; }
 .chapter-stamp--live { color: var(--success); }
 @media (hover: hover) and (pointer: fine) {
   .chapter-row:hover { transform: translateX(3px); }

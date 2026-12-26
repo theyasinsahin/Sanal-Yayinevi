@@ -2,8 +2,8 @@ import CompactNumber from '../../components/UI/CompactNumber';
 import UserProfileLink from '../../components/UI/UserProfileLink';
 import MentionInput from '../../components/Mentions/MentionInput';
 import { sessionPath } from '../../utils/publicPaths';
-import React, { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import React, { useEffect, useRef, useState } from 'react';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { MainLayout } from '../../components/Layout/MainLayout';
 import { PageMasthead } from '../../components/UI/PageMasthead';
@@ -20,6 +20,9 @@ import SessionCover from '../../components/Sessions/SessionCover';
 import SessionCoverField from '../../components/Sessions/SessionCoverField';
 import SocialShareButton from '../../components/Sharing/SocialShareButton';
 import SessionAccessRequest from '../../components/Sessions/SessionAccessRequest';
+import EntitlementCard from '../../components/Packages/EntitlementCard';
+import useEntitlement from '../../hooks/useEntitlement';
+import { lockedBy } from '../../utils/packages';
 import FollowersOnlyNotice from '../../components/Sessions/FollowersOnlyNotice';
 import useSessionCreationAccess from '../../hooks/useSessionCreationAccess';
 
@@ -35,12 +38,13 @@ const SESSION_TYPE_VARIANT = {
   PRIVATE: 'neutral',
 };
 
-export const CreateSessionModal = ({ onClose, onCreate, creating = false }) => {
+/** With `beta`, the one private room an author opens for test readers. */
+export const CreateSessionModal = ({ onClose, onCreate, creating = false, beta = false }) => {
   const [form, setForm] = useState({
     title: '',
     coverImageUrl: '',
     description: '',
-    type: 'OPEN',
+    type: beta ? 'PRIVATE' : 'OPEN',
     accessCode: '',
     tags: [],
   });
@@ -86,6 +90,7 @@ export const CreateSessionModal = ({ onClose, onCreate, creating = false }) => {
       coverImageUrl: form.coverImageUrl,
       description: form.description.trim(),
       type: form.type,
+      ...(beta && { purpose: 'BETA' }),
       tags: form.tags,
       ...(form.type === 'PRIVATE' && { accessCode: form.accessCode.trim() }),
     };
@@ -98,11 +103,12 @@ export const CreateSessionModal = ({ onClose, onCreate, creating = false }) => {
       <div className="sessions-modal" role="dialog" aria-modal="true" aria-labelledby="create-session-title" onClick={(e) => e.stopPropagation()}>
 
         <div className="sessions-modal-header">
-          <Typography variant="h5" weight="bold" id="create-session-title">Yeni Oda Aç</Typography>
+          <Typography variant="h5" weight="bold" id="create-session-title">{beta ? 'Beta Okur Odası Aç' : 'Yeni Oda Aç'}</Typography>
           <button type="button" className="sessions-modal-close" disabled={creating} onClick={onClose} aria-label="Kapat">✕</button>
         </div>
 
         <div className="sessions-modal-body">
+          {beta && <p className="sessions-beta-note">Metnini yayınlamadan önce okuyacak kişiler için özel bir oda. Oda listesinde yalnızca sen görürsün; okurlarına odanın bağlantısını ve erişim kodunu sen verirsin. Aynı anda bir beta odan açık olabilir.</p>}
           <SessionCoverField value={form.coverImageUrl} onChange={coverImageUrl => setForm(previous => ({ ...previous, coverImageUrl }))} onLoadingChange={setUploading} disabled={creating || uploading} />
           <Input
             label="Başlık"
@@ -124,7 +130,7 @@ export const CreateSessionModal = ({ onClose, onCreate, creating = false }) => {
             />
           </div>
 
-          <div className="sessions-field">
+          {!beta && <div className="sessions-field">
             <label className="sessions-label">Oda Tipi</label>
             <div className="sessions-type-selector">
               {['OPEN', 'FOLLOWERS_ONLY', 'PRIVATE'].map((type) => (
@@ -138,7 +144,7 @@ export const CreateSessionModal = ({ onClose, onCreate, creating = false }) => {
                 </button>
               ))}
             </div>
-          </div>
+          </div>}
 
           {form.type === 'PRIVATE' && (
             <Input
@@ -224,7 +230,7 @@ export const SessionCard = ({ session }) => {
         <div className="session-card-header">
           <div className="session-card-meta">
             <Badge variant={SESSION_TYPE_VARIANT[session.type]}>
-              {SESSION_TYPE_LABEL[session.type]}
+              {session.purpose === 'BETA' ? 'Beta okur odası' : SESSION_TYPE_LABEL[session.type]}
             </Badge>
             {!session.isActive && (
               <Badge variant="neutral">Kapalı</Badge>
@@ -284,6 +290,18 @@ export const SessionCard = ({ session }) => {
   );
 };
 
+/** Reached from the writing desk with ?yeni=beta. */
+function BetaRoom({ onCreate, creating, onClose }) {
+  const entitled = useEntitlement('AUTHOR_BETA_ROOM'), navigate = useNavigate();
+  const [locked, setLocked] = useState(null);
+  const answered = useRef(false); // The form closes itself after an answer; the address is then left alone.
+  if (!entitled || locked) return <EntitlementCard entitlement="AUTHOR_BETA_ROOM" {...locked}><p>Metnini yayınlamadan önce seçtiğin okurlarla konuşabileceğin, kodla girilen bir oda.</p></EntitlementCard>;
+  return <CreateSessionModal beta creating={creating} onClose={() => { if (!answered.current) onClose(); }} onCreate={async input => {
+    try { const room = await onCreate(input); answered.current = true; navigate(sessionPath(room)); }
+    catch (error) { const lock = lockedBy(error); if (!lock) throw error; answered.current = true; setLocked(lock); }
+  }} />;
+}
+
 const SessionsPage = () => {
   const { user } = useAuth();
   const accessState = useSessionCreationAccess();
@@ -293,6 +311,8 @@ const SessionsPage = () => {
 
   const { sessions, loading, error, loadMore, hasMore } = useGetSessions();
   const { createSession, loading: creating } = useCreateSession();
+  const [params, setParams] = useSearchParams();
+  const closeBeta = () => setParams({}, { replace: true });
   useEffect(() => { setShowModal(false); }, [user?.id, canCreate]);
 
   const filtered = sessions.filter((s) => {
@@ -325,6 +345,7 @@ const SessionsPage = () => {
           </PageMasthead>
 
           <RoomsIntro />
+          {user && params.get('yeni') === 'beta' && <BetaRoom onCreate={createSession} creating={creating} onClose={closeBeta} />}
 
           <div className="sessions-search-wrapper">
             <Input

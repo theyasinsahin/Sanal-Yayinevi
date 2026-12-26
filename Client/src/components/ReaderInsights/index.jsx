@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import { useQuery } from '@apollo/client';
 import { BOOK_READER_INSIGHTS } from '../../graphql/readerInsights';
+import EntitlementCard from '../Packages/EntitlementCard';
+import { lockedBy } from '../../utils/packages';
 import { Button } from '../UI/Button';
 import './ReaderInsights.css';
 
@@ -75,6 +77,8 @@ export default function ReaderInsights({ bookId }) {
   const { data, loading, error, refetch } = useQuery(BOOK_READER_INSIGHTS, { variables: { bookId }, fetchPolicy: 'cache-and-network' });
   const [chosen, setChosen] = useState('');
   const insights = data?.bookReaderInsights;
+  const locked = lockedBy(error);
+  if (locked) return <section className="insights" aria-label="Okur Analizi"><EntitlementCard {...locked} title="Okur Analizi"><p>Hangi bölümde kaç okurun kaldığını, okuma sürelerini ve ilgi gören paragrafları gösterir. Toplam okur ve bitiren sayısı kitap sayfanda her zaman ücretsiz.</p></EntitlementCard></section>;
   if (!insights) return <section className="insights" aria-label="Okur Analizi">{error ? <div className="ui-notice" role="alert"><p>{error.message}</p><Button type="button" variant="outline" size="small" onClick={() => refetch().catch(() => {})}>Yeniden dene</Button></div> : loading && <p role="status">Okur analizi yükleniyor…</p>}</section>;
 
   const { chapters, minReaders, readers, summary, summariesEnabled } = insights;

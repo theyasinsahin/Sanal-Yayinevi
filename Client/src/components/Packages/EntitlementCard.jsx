@@ -1,10 +1,10 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { ENTITLEMENT_LABELS, PACKAGE_NAMES } from '../../utils/packages';
+import { ENTITLEMENT_LABELS, PACKAGE_NAMES, plansFor } from '../../utils/packages';
 import './Packages.css';
 
 /** Shown where a right is missing: what it is, which packages have it and where they are. */
-export default function EntitlementCard({ entitlement, plans = [], title, children }) {
+export default function EntitlementCard({ entitlement, plans = plansFor(entitlement), title, children }) {
   const names = plans.map(plan => PACKAGE_NAMES[plan]).filter(Boolean);
   return <aside className="entitlement-card" aria-label="Paket gerekiyor">
     <h3>{title || ENTITLEMENT_LABELS[entitlement] || 'Bu özellik bir pakette'}</h3>

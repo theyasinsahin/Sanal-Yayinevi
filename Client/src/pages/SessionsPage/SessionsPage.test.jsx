@@ -5,6 +5,7 @@ import { MockedProvider } from '@apollo/client/testing';
 import SessionsPage, { CreateSessionModal } from './index';
 import { useAuth } from '../../context/AuthContext';
 import { useGetSessions, useCreateSession } from '../../hooks/useSessions';
+import { MY_ENTITLEMENTS } from '../../hooks/useEntitlement';
 import useSessionCreationAccess from '../../hooks/useSessionCreationAccess';
 import { GET_SOCIAL_SHARE } from '../../graphql/socialShare';
 import { DEFAULT_SESSION_COVER } from '../../components/Sessions/SessionCover';
@@ -23,10 +24,10 @@ beforeEach(() => {
   global.fetch = jest.fn().mockResolvedValue({ ok: true, blob: async () => new Blob(['photo'], { type: 'image/jpeg' }) });
   URL.createObjectURL = jest.fn().mockReturnValue('blob:session'); URL.revokeObjectURL = jest.fn();
 });
-const show = () => render(<MockedProvider addTypename={false} mocks={[{
+const show = (address = '/sessions', extra = []) => render(<MockedProvider addTypename={false} mocks={[{
   request: { query: GET_SOCIAL_SHARE, variables: { type: 'SESSION', id: session.id } },
   result: { data: { getSocialShare: { type: 'SESSION', id: session.id, title: session.title, description: session.description, path: session.publicPath, imagePath: DEFAULT_SESSION_COVER, webOrigin: 'https://betik.example', card: { scene: 'oda', heading: session.title, byline: 'Yazar', detail: '', text: '', username: null, imageUrl: null } } } },
-}]}><MemoryRouter initialEntries={['/sessions']}><SessionsPage /><Location /></MemoryRouter></MockedProvider>);
+}, ...extra]}><MemoryRouter initialEntries={[address]}><SessionsPage /><Location /></MemoryRouter></MockedProvider>);
 
 test('sessions without a cover preserve their content and readable links without a placeholder photo', () => {
   show(); const card = screen.getByRole('article');
@@ -142,4 +143,41 @@ test('a create failure keeps the form open and shows the server error', async ()
   fireEvent.click(screen.getByRole('button', { name: 'Oda Aç' }));
   expect(await screen.findByRole('alert')).toHaveTextContent('Oturum kaydedilemedi.');
   expect(onClose).not.toHaveBeenCalled();
+});
+
+describe('the beta room of an author', () => {
+  const opened = '/odalar?yeni=beta';
+  const fill = () => {
+    fireEvent.change(screen.getByRole('textbox', { name: 'Başlık' }), { target: { value: 'Son taslak' } });
+    fireEvent.change(screen.getByRole('textbox', { name: 'Erişim Kodu' }), { target: { value: 'fener7' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Oda Aç' }));
+  };
+  beforeEach(() => useSessionCreationAccess.mockReturnValue({ access: { status: 'NONE' }, loading: false, refetch: jest.fn() }));
+
+  test('opens a private room without the room permission and goes there', async () => {
+    const createSession = jest.fn().mockResolvedValue({ id: 'beta', publicPath: '/oturum/son-taslak' });
+    useCreateSession.mockReturnValue({ createSession, loading: false });
+    show(opened);
+    expect(screen.getByRole('dialog', { name: 'Beta Okur Odası Aç' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Herkese Açık' })).not.toBeInTheDocument();
+    fill();
+    await screen.findByText('/oturum/son-taslak');
+    expect(createSession).toHaveBeenCalledWith(expect.objectContaining({ type: 'PRIVATE', purpose: 'BETA', accessCode: 'fener7' }));
+  });
+
+  test('a second one is refused in the form; a missing package shows its card', async () => {
+    useCreateSession.mockReturnValue({ createSession: jest.fn().mockRejectedValueOnce(new Error('Zaten açık bir beta okur odan var.')).mockRejectedValue(Object.assign(new Error('kapalı'), { graphQLErrors: [{ extensions: { code: 'ENTITLEMENT_REQUIRED', entitlement: 'AUTHOR_BETA_ROOM', plans: ['AUTHOR'] } }] })), loading: false });
+    show(opened); fill();
+    expect(await screen.findByText('Zaten açık bir beta okur odan var.')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Oda Aç' }));
+    expect(await screen.findByRole('complementary', { name: 'Paket gerekiyor' })).toHaveTextContent('Yazar paketinde');
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  test('without the package the form is not even offered, and guests see nothing', async () => {
+    const { unmount } = show(opened, [{ request: { query: MY_ENTITLEMENTS }, result: { data: { me: { id: 'organizer', entitlements: [] } } } }]);
+    expect(await screen.findByRole('complementary', { name: 'Paket gerekiyor' })).toBeInTheDocument();
+    unmount(); useAuth.mockReturnValue({ user: null }); show(opened);
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
 });

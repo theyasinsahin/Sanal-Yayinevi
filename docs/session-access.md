@@ -1,6 +1,6 @@
 # Oturum oluşturma izinleri
 
-Oturum oluşturma ücretsizdir; yalnızca yönetici tarafından onaylanmış kullanıcılar yeni yazı oturumu açabilir. Mevcut oturumların görünürlüğü ve katılım kuralları değişmez.
+Oturum oluşturma ücretsizdir; yalnızca yönetici tarafından onaylanmış kullanıcılar yeni yazı oturumu açabilir. Tek istisna, yetkisi olan yazarın özel beta okur odasıdır ([ayrıntı](author-package.md)). Mevcut oturumların görünürlüğü ve katılım kuralları değişmez.
 
 ## Akış ve veriler
 

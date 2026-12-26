@@ -317,7 +317,7 @@ class _SessionAccessPanelState extends State<SessionAccessPanel> {
           return FilledButton.icon(
             onPressed: () async {
               final created = await showCreateSessionSheet(context);
-              if (created == true) widget.onCreated();
+              if (created != null) widget.onCreated();
             },
             icon: const Icon(Icons.add, size: 18),
             label: const Text('OTURUM AÇ'),
@@ -367,17 +367,20 @@ class _SessionAccessPanelState extends State<SessionAccessPanel> {
 
 /// Create-session sheet (F-SESS-03). Server limits: title ≤150, description
 /// ≤500, private code 4–72 characters, cover must be a Cloudinary URL.
-Future<bool?> showCreateSessionSheet(BuildContext context) => showModalBottomSheet<bool>(
+/// With [beta], the one private room an author opens for test readers. Answers the id of the new room.
+Future<String?> showCreateSessionSheet(BuildContext context, {bool beta = false}) => showModalBottomSheet<String>(
   context: context,
   isScrollControlled: true,
   builder: (context) => Padding(
     padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
-    child: const _CreateSessionForm(),
+    child: _CreateSessionForm(beta: beta),
   ),
 );
 
 class _CreateSessionForm extends StatefulWidget {
-  const _CreateSessionForm();
+  const _CreateSessionForm({required this.beta});
+  final bool beta;
+
   @override
   State<_CreateSessionForm> createState() => _CreateSessionFormState();
 }
@@ -388,7 +391,7 @@ class _CreateSessionFormState extends State<_CreateSessionForm> {
   final _code = TextEditingController();
   final _tag = TextEditingController();
   final List<String> _tags = [];
-  String _type = 'OPEN';
+  late String _type = widget.beta ? 'PRIVATE' : 'OPEN';
   String _cover = '';
   String? _error;
 
@@ -416,7 +419,7 @@ class _CreateSessionFormState extends State<_CreateSessionForm> {
     }
     setState(() => _error = null);
     try {
-      await runPublishing(
+      final data = await runPublishing(
         context,
         'mutation CreateSession(\$input: CreateSessionInput!) { createSession(input: \$input) { $sessionFields } }',
         variables: {
@@ -425,12 +428,13 @@ class _CreateSessionFormState extends State<_CreateSessionForm> {
             'description': _description.text.trim(),
             'coverImageUrl': _cover,
             'type': _type,
+            if (widget.beta) 'purpose': 'BETA',
             'tags': _tags,
             if (_type == 'PRIVATE') 'accessCode': _code.text.trim(),
           },
         },
       );
-      if (mounted) Navigator.of(context).pop(true);
+      if (mounted) Navigator.of(context).pop(jsonString(jsonMap(data['createSession'])?['id']));
     } on ApiException catch (error) {
       if (mounted) setState(() => _error = error.message);
     }
@@ -444,7 +448,14 @@ class _CreateSessionFormState extends State<_CreateSessionForm> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text('Oturum Aç', style: serif(size: 20, weight: FontWeight.w700)),
+          Text(widget.beta ? 'Beta Okur Odası Aç' : 'Oturum Aç', style: serif(size: 20, weight: FontWeight.w700)),
+          if (widget.beta) ...[
+            const SizedBox(height: 6),
+            Text(
+              'Metnini yayınlamadan önce okuyacak kişiler için özel bir oda. Listede yalnızca sen görürsün; erişim kodunu okurlarına sen verirsin.',
+              style: sans(size: 13, color: BetikColors.graphite),
+            ),
+          ],
           const SizedBox(height: 12),
           LabeledField(
             label: 'Kapak (isteğe bağlı)',
@@ -471,19 +482,20 @@ class _CreateSessionFormState extends State<_CreateSessionForm> {
             label: 'Açıklama',
             child: MentionField(controller: _description, hintText: 'Kısa bir açıklama ekleyin...', maxLength: 500, minLines: 2),
           ),
-          LabeledField(
-            label: 'Oturum türü',
-            child: SegmentedButton<String>(
-              showSelectedIcon: false,
-              segments: const [
-                ButtonSegment(value: 'OPEN', label: Text('Herkese Açık')),
-                ButtonSegment(value: 'FOLLOWERS_ONLY', label: Text('Takipçilere')),
-                ButtonSegment(value: 'PRIVATE', label: Text('Özel')),
-              ],
-              selected: {_type},
-              onSelectionChanged: (selection) => setState(() => _type = selection.first),
+          if (!widget.beta)
+            LabeledField(
+              label: 'Oturum türü',
+              child: SegmentedButton<String>(
+                showSelectedIcon: false,
+                segments: const [
+                  ButtonSegment(value: 'OPEN', label: Text('Herkese Açık')),
+                  ButtonSegment(value: 'FOLLOWERS_ONLY', label: Text('Takipçilere')),
+                  ButtonSegment(value: 'PRIVATE', label: Text('Özel')),
+                ],
+                selected: {_type},
+                onSelectionChanged: (selection) => setState(() => _type = selection.first),
+              ),
             ),
-          ),
           if (_type == 'PRIVATE')
             LabeledField(
               label: 'Erişim Kodu',

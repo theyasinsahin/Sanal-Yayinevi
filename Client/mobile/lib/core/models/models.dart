@@ -132,6 +132,8 @@ class Chapter {
     this.accessStatus = 'READABLE',
     this.publicPath,
     this.createdAt,
+    this.publishAt,
+    this.scheduleState,
   });
   final String id;
   final String title;
@@ -146,6 +148,10 @@ class Chapter {
   final String? publicPath;
   final DateTime? createdAt;
 
+  /// Author only: the planned time, and `SCHEDULED` or `BLOCKED` (could not be published).
+  final DateTime? publishAt;
+  final String? scheduleState;
+
   bool get registrationRequired => accessStatus == 'REGISTRATION_REQUIRED';
 
   Chapter copyWith({String? content, bool? isHidden, int? pageCount, int? wordCount, String? title}) => Chapter(
@@ -159,6 +165,8 @@ class Chapter {
     accessStatus: accessStatus,
     publicPath: publicPath,
     createdAt: createdAt,
+    publishAt: publishAt,
+    scheduleState: scheduleState,
   );
 
   factory Chapter.fromJson(Json json) => Chapter(
@@ -172,6 +180,8 @@ class Chapter {
     accessStatus: _s(json['accessStatus'], 'READABLE'),
     publicPath: json['publicPath'] as String?,
     createdAt: parseApiDate(json['createdAt']),
+    publishAt: parseApiDate(json['publishAt']),
+    scheduleState: json['scheduleState'] as String?,
   );
 }
 

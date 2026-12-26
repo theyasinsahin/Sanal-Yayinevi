@@ -18,6 +18,7 @@ jest.mock('react-quill', () => function Editor({ value, onChange, readOnly }) {
 });
 jest.mock('../../utils/htmlPageSplitter', () => ({ parseContentToPages: content => Array(content ? 3 : 0).fill('page') }));
 jest.mock('../../components/ReaderInsights', () => ({ __esModule: true, default: ({ bookId }) => <div>Okurlar: {bookId}</div> }));
+jest.mock('../../components/BookExport', () => ({ __esModule: true, default: ({ book }) => <div>Dosyalar: {book.id}</div> }));
 jest.mock('../../components/ManuscriptReview', () => ({ __esModule: true, default: ({ bookId }) => <div>Rapor: {bookId}</div> }));
 
 const deferred = () => { let resolve, reject; const promise = new Promise((a, b) => { resolve = a; reject = b; }); return { promise, resolve, reject }; };
@@ -71,6 +72,22 @@ describe('book editor autosave integration', () => {
     render(<RouterProvider router={router} />); await settle();
     await act(async () => { await router.navigate('/write/book?panel=review'); });
     expect(await screen.findByText('Rapor: book')).toBeInTheDocument();
+  });
+
+  test('only a hidden chapter of a published book can get a publication time', async () => {
+    book = { ...book, status: 'WRITING', digitalStatus: 'PUBLISHED', chapters: [book.chapters[0], { ...book.chapters[1], isHidden: true, scheduleState: 'SCHEDULED', publishAt: '2027-01-03T17:00:00.000Z' }] };
+    const { unmount } = render(<RouterProvider router={router} />); await settle();
+    expect(screen.queryByRole('region', { name: 'Zamanlı yayın' })).not.toBeInTheDocument();
+    expect(screen.getByText('Planlı')).toBeInTheDocument();
+    fireEvent.click(screen.getByText('Second')); await settle();
+    expect(screen.getByRole('region', { name: 'Zamanlı yayın' })).toHaveTextContent('kendiliğinden yayınlanacak');
+    fireEvent.click(screen.getByRole('button', { name: 'Dışa Aktar' })); await settle();
+    expect(await screen.findByText('Dosyalar: book')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Beta okur odası aç' })).toHaveAttribute('href', '/odalar?yeni=beta');
+    unmount(); book = { ...book, status: 'DRAFT', digitalStatus: 'DRAFT' };
+    render(<RouterProvider router={router} />); await settle();
+    fireEvent.click(screen.getByText('Second')); await settle();
+    expect(screen.queryByRole('region', { name: 'Zamanlı yayın' })).not.toBeInTheDocument();
   });
 
   test('hiding a chapter waits for pending text to save and preserves the editor draft', async () => {

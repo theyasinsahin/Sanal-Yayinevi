@@ -10,6 +10,7 @@ const SESSION_FIELDS = gql`
     description
     coverImageUrl
     type
+    purpose
     isActive
     tags
     participantCount

@@ -31,6 +31,9 @@ export const ENTITLEMENT_LABELS = {
   ROADMAP_VOTE: 'Yol haritasında oy hakkı',
 };
 
+/** The packages that hold a right, for screens that know it is missing before the server has refused anything. */
+export const plansFor = entitlement => ['READER', 'AUTHOR', 'HOST'].filter(plan => entitlement?.startsWith(`${plan}_`)).concat('BUNDLE');
+
 /** The rights and packages behind a refused action, or null for every other error. */
 export function lockedBy(error) {
   const extensions = error?.graphQLErrors?.find(item => item.extensions?.code === 'ENTITLEMENT_REQUIRED')?.extensions;

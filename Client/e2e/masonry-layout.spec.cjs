@@ -8,7 +8,7 @@ const quotes = [long, 'Değiştirebilir ki…', 'Yağmurlu bir kasım sabahıyd�
   likedBy: [], isRepost: false, repostComment: '', repostedBy: [], createdAt: '2026-11-01T12:00:00.000Z', isSpoiler: false, user, book, originalQuote: null, commentCount: 0,
 }));
 const sessions = ['Haydi dökülün', long, 'Sizden bu oda altında şemsiye betimlemenizi istiyorum', ''].map((description, index) => ({
-  __typename: 'Session', id: `room-${index}`, publicPath: `/oturum/oda-${index}`, title: `Oda ${index}`, coverImageUrl: '', description, type: index % 2 ? 'OPEN' : 'PRIVATE',
+  __typename: 'Session', purpose: 'ROOM', id: `room-${index}`, publicPath: `/oturum/oda-${index}`, title: `Oda ${index}`, coverImageUrl: '', description, type: index % 2 ? 'OPEN' : 'PRIVATE',
   tags: index === 1 ? ['kitap', 'fikir'] : [], isActive: true, participantCount: 3, createdAt: '2026-11-01T12:00:00.000Z', createdBy: user, viewerCanEnter: true, participants: [],
 }));
 const profile = { ...user, email: '', role: 'USER', bio: '', usersBooks: [], followers: [], following: [], followStatus: 'NONE', canViewProfile: true, canViewLibrary: true,

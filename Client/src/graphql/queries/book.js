@@ -156,7 +156,7 @@ export const GET_BOOK_BY_ID = gql`
         title
         content
         music { url title duration publicId }
-        isHidden canReadContent accessStatus wordCount
+        isHidden canReadContent accessStatus wordCount publishAt scheduleState
         createdAt
         pageCount
       }

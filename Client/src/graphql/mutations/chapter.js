@@ -40,3 +40,15 @@ export const SET_CHAPTER_VISIBILITY = gql`
     }
   }
 `;
+
+export const SCHEDULE_CHAPTER = gql`
+  mutation ScheduleChapter($chapterId: ID!, $publishAt: DateTime!) {
+    scheduleChapter(chapterId: $chapterId, publishAt: $publishAt) { id isHidden publishAt scheduleState }
+  }
+`;
+
+export const CANCEL_CHAPTER_SCHEDULE = gql`
+  mutation CancelChapterSchedule($chapterId: ID!) {
+    cancelChapterSchedule(chapterId: $chapterId) { id isHidden publishAt scheduleState }
+  }
+`;

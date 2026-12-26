@@ -4,7 +4,7 @@ const user = { __typename: 'User', id: 'writer', username: 'yazar', fullName: 'T
 const recipient = { __typename: 'MentionUser', id: 'reader', username: 'okur.test', fullName: 'Test Okur', profilePicture: '' };
 const targetId = '0123456789abcdef01234567';
 const entry = { __typename: 'SessionEntry', id: targetId, sessionId: 'room', content: 'Bu ileti içinde @yazar etiketlendi.', likedBy: [], likeCount: 0, underReview: false, createdAt: '2026-11-01T12:00:00.000Z', user };
-const session = { __typename: 'Session', id: 'room', publicPath: '/oturum/kitap-sohbeti', title: 'Kitap sohbeti', description: 'Birlikte okuyalım.', coverImageUrl: '', type: 'OPEN', isActive: true, tags: [], participantCount: 1, createdAt: entry.createdAt, updatedAt: entry.createdAt, createdBy: user };
+const session = { __typename: 'Session', purpose: 'ROOM', id: 'room', publicPath: '/oturum/kitap-sohbeti', title: 'Kitap sohbeti', description: 'Birlikte okuyalım.', coverImageUrl: '', type: 'OPEN', isActive: true, tags: [], participantCount: 1, createdAt: entry.createdAt, updatedAt: entry.createdAt, createdBy: user };
 
 async function mockSession(page) {
   await page.addInitScript(user => {

@@ -531,3 +531,5 @@ min-height: calc(100vh - var(--navbar-height));
 }
 .rooms-intro p { flex: 1 1 22rem; margin: 0; line-height: 1.55; color: var(--ink); }
 .session-card-lock { padding: 0 1rem 1rem; }
+
+.sessions-beta-note { margin: 0; line-height: 1.55; color: var(--ink-soft); }

@@ -64,7 +64,7 @@ async function mockReader(page, { draft = false, username = user.username, parag
       GetParagraphCommentCounts: { getParagraphCommentCounts: [] }, CheckQuoteExists: { checkQuoteExists: { exists: false, quote: null } },
       GetParagraphComments: { getParagraphComments: paragraphMention ? [{ __typename: 'ParagraphComment', id: 'target-comment', content: 'Merhaba @okur', paragraphIndex: 0, likedBy: [], createdAt: String(Date.now()), user: { __typename: 'User', ...sessionUser, profilePicture: '' } }] : [] },
       ChapterMusicAvailable: { chapterMusicAvailable: false },
-      GetBookReaders: { getBookReaders: { __typename: 'BookReaderPage', total: 0, finished: 0, page: 1, totalPages: 0, items: [] } },
+      BookReaderTotals: { bookReaderTotals: { __typename: 'BookReaderTotals', total: 0, finished: 0 } },
       MyCommentedChapters: { myCommentedChapters: [] }, GetSharedHighlights: { getSharedHighlights: [] },
       GetBookTopQuotes: { top: { __typename: 'QuotePage', total: 0, items: [] }, all: { __typename: 'QuotePage', total: 0 } },
       ChapterWarningSuggestions: { chapterWarningSuggestions: [] }, GetUnreadNotificationCount: { getUnreadNotificationCount: 0 }, GetUnreadMessageCount: { getUnreadMessageCount: 0 },

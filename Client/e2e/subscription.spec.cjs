@@ -2,9 +2,9 @@ const { test, expect } = require('@playwright/test');
 
 const user = { id: 'reader', username: 'okur', fullName: 'Test Okur', email: 'reader@example.test', role: 'USER' };
 const RIGHTS = ['READER_QUOTE_NOTEBOOK', 'READER_WEEKLY_REPORT'];
-const plan = (code, name, monthlyMinor, yearlyMinor, studentMonthlyMinor = null) => ({ __typename: 'Package', code, name, monthlyMinor, yearlyMinor, studentMonthlyMinor, trialDays: 14, entitlements: RIGHTS, onSale: true });
-const plans = [plan('READER', 'Okur', 5999, 59900, 2999), plan('AUTHOR', 'Yazar', 14900, 149000), plan('HOST', 'Ev Sahibi', 8900, 89000), plan('BUNDLE', 'Betik Yerlisi', 19900, 199000)];
-const documents = [['PRELIMINARY', 'Ön bilgilendirme'], ['WITHDRAWAL', 'Cayma hakkı istisnası']].map(([type, title]) => ({ __typename: 'LegalDocument', type, version: 'taslak-1', title, body: 'Metin hazırlanıyor.' }));
+const plan = (code, name, monthlyMinor, yearlyMinor, studentMonthlyMinor = null) => ({ __typename: 'Package', code, name, monthlyMinor, yearlyMinor, studentMonthlyMinor, trialDays: 7, entitlements: RIGHTS, onSale: true });
+const plans = [plan('READER', 'Okur', 4900, 44900, 2900), plan('AUTHOR', 'Yazar', 11900, 109900), plan('HOST', 'Ev Sahibi', 9900, 89900), plan('BUNDLE', 'Betik Yerlisi', 17900, 164900)];
+const documents = [['PRE_INFORMATION', 'Ön bilgilendirme'], ['WITHDRAWAL_WAIVER', 'Cayma hakkı istisnası']].map(([type, title]) => ({ __typename: 'LegalDocument', type, version: 'taslak-1', title, body: 'Metin hazırlanıyor.' }));
 const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': 'POST, OPTIONS' };
 
 /** The server with the fake payment provider: the package exists only after the payment page has been passed. */
@@ -23,7 +23,7 @@ async function mockServer(page) {
       return route.fulfill({ contentType: 'text/html; charset=utf-8', body: '<h1>Sahte ödeme sayfası</h1><a href="/fake-pay/done">Ödemeyi onayla</a>' });
     }
     if (url.pathname === '/fake-pay/done') {
-      state.subscription = { __typename: 'PackageSubscription', id: 'sub-1', plan: state.started.plan, period: state.started.period, variant: 'STANDARD', priceMinor: 5999, status: 'TRIALING', open: true,
+      state.subscription = { __typename: 'PackageSubscription', id: 'sub-1', plan: state.started.plan, period: state.started.period, variant: 'STANDARD', priceMinor: 4900, status: 'TRIALING', open: true,
         currentPeriodEnd: '2027-01-10T09:00:00.000Z', trialEndsAt: '2027-01-10T09:00:00.000Z', creditDays: 0, renewsAt: '2027-01-10T09:00:00.000Z', accessEndsAt: '2027-01-13T09:00:00.000Z', canRetryPayment: false, events: [] };
       return route.fulfill({ contentType: 'text/html', body: '<script>location.replace("http://127.0.0.1:3100/abonelik/sonuc?durum=basarili&paket=READER")</script>' });
     }
@@ -48,11 +48,11 @@ test('a reader starts the trial through the payment page and sees the open packa
   const state = await mockServer(page);
   await page.goto('/paketler');
   const card = page.getByRole('article', { name: 'Okur paketi' });
-  await expect(card).toContainText('59,99');
+  await expect(card).toContainText('49,00');
   await page.getByRole('radio', { name: 'Yıllık' }).check();
-  await expect(card).toContainText('599');
+  await expect(card).toContainText('449,00');
   await page.getByRole('radio', { name: 'Aylık' }).check();
-  await card.getByRole('link', { name: '14 gün ücretsiz dene' }).click();
+  await card.getByRole('link', { name: '7 gün ücretsiz dene' }).click();
 
   await expect(page).toHaveURL(/\/paketler\/odeme\?paket=READER&donem=aylik$/);
   await page.getByLabel(/^Doğum tarihin/).fill('1995-03-07');

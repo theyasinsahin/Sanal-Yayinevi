@@ -6,7 +6,7 @@ const empty = names => Object.fromEntries(names.split(' ').map(name => [name, nu
 const book = { ...empty('isbn printedAuthor publisher publicationYear publicationStatus purchaseUrl originalTitle translator preparedBy editionNumber coverDesigner pageDesigner printingPlace publicationEvidenceUrl reviewNote canEditContent submittedBy myClaim myEditRequest publishDate format targetAudience stats'),
   __typename: 'Book', id: 'b1', publicPath: '/kitap/deniz-feneri', kind: 'DIGITAL', title: 'Deniz Feneri', description: 'Bir roman', imageUrl: '', genres: [], classificationTags: [], narrativeFeatures: [], contentWarnings: [], classificationStatus: 'COMPLETE',
   pageCount: 1, authorId: user.id, author: user, commentCount: 0, likedBy: [], comments: [], tags: [], status: 'WRITING', digitalStatus: 'PUBLISHED', writingStatus: 'WRITING',
-  chapters: [{ __typename: 'Chapter', id: 'ch1', title: 'Fırtına', content: '<p>Gece boyunca rüzgâr dinmedi.</p>', music: null, isHidden: false, canReadContent: true, accessStatus: 'READABLE', wordCount: 4, createdAt: at, pageCount: 1 }] };
+  chapters: [{ __typename: 'Chapter', id: 'ch1', title: 'Fırtına', content: '<p>Gece boyunca rüzgâr dinmedi.</p>', music: null, isHidden: false, canReadContent: true, accessStatus: 'READABLE', wordCount: 4, publishAt: null, scheduleState: null, createdAt: at, pageCount: 1 }] };
 
 const hidden = empty('readers estimatedReaders completedReaders lossRate averageSeconds medianSeconds secondsPerWord skimmed activity summary');
 const summary = { __typename: 'ReaderCommentSummary', themes: ['Fırtına sahnesi', 'Fener bekçisinin geçmişi'], praise: ['Deniz betimlemeleri canlı bulunmuş.'], criticism: ['Bir okur orta bölümü yavaş bulmuş.'],
@@ -30,11 +30,18 @@ async function mockApi(page, answers) {
     if (url.hostname !== '127.0.0.1' || url.port !== '5001') return route.abort();
     const headers = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': 'POST, OPTIONS' };
     if (request.method() === 'OPTIONS') return route.fulfill({ status: 204, headers });
+    if (url.pathname.startsWith('/api/exports/')) return route.fulfill({ headers, contentType: 'application/pdf', body: '%PDF-1.7' });
     const { operationName, variables } = request.postDataJSON();
     const common = { GetBookById: { getBookById: book }, Me: { me: user }, ChapterWarningSuggestions: { chapterWarningSuggestions: [] }, GetUnreadNotificationCount: { getUnreadNotificationCount: 0 }, GetUnreadMessageCount: { getUnreadMessageCount: 0 } };
     return route.fulfill({ headers, json: { data: answers[operationName]?.(variables) || common[operationName] || {} } });
   });
 }
+/** On phones the chapters are in a drawer. */
+const openChapter = async (page, title) => {
+  const drawer = page.getByRole('button', { name: /^Bölümler \(/ });
+  if (await drawer.isVisible()) await drawer.click();
+  await page.locator('#dashboard-chapter-sidebar').getByText(title).click();
+};
 const fits = async page => expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
 
 test('an author reads the reader insights next to the editor', async ({ page }, testInfo) => {
@@ -83,4 +90,55 @@ test('an author asks for a pre-assessment, reads it and shares it', async ({ pag
   await expect(panel).toContainText('yayınevleriyle paylaşılıyor');
   await panel.getByRole('heading', { name: 'Rapor' }).scrollIntoViewIfNeeded();
   await page.screenshot({ path: testInfo.outputPath('on-degerlendirme-rapor.png') });
+});
+
+test('an author plans a hidden chapter and takes the book out as a file', async ({ page }, testInfo) => {
+  const hiddenChapter = { ...book.chapters[0], id: 'ch2', title: 'Liman', isHidden: true };
+  const file = { __typename: 'BookExport', id: 'e1', format: 'PDF', state: 'RUNNING', failure: null, includeHidden: false, sizeBytes: null, pages: null, omittedPictures: 0, missingCharacters: [], createdAt: at, expiresAt: at };
+  let files = [], asked = 0;
+  await mockApi(page, {
+    GetBookById: () => ({ getBookById: { ...book, chapters: [book.chapters[0], hiddenChapter] } }),
+    ScheduleChapter: ({ publishAt }) => { Object.assign(hiddenChapter, { publishAt, scheduleState: 'SCHEDULED' }); return { scheduleChapter: hiddenChapter }; },
+    BookExports: () => { if (files.length && (asked += 1) > 1) files = [{ ...file, state: 'READY', sizeBytes: 410000, pages: 151 }]; return { bookExports: files }; },
+    RequestBookExport: () => { files = [file]; return { requestBookExport: file }; },
+  });
+  await page.goto('/dashboard/b1');
+  await expect(page.getByRole('button', { name: 'Dışa Aktar' })).toBeVisible();
+  await openChapter(page, 'Liman');
+  const plan = page.getByRole('region', { name: 'Zamanlı yayın' });
+  await plan.getByRole('button', { name: 'Yayın zamanı seç' }).click();
+  await page.screenshot({ path: testInfo.outputPath('yayin-zamani.png') });
+  await page.getByRole('button', { name: 'Kaydet', exact: true }).last().click();
+  await expect(plan).toContainText('kendiliğinden yayınlanacak');
+  await fits(page);
+  await page.screenshot({ path: testInfo.outputPath('planli-bolum.png') });
+  await page.getByRole('button', { name: 'Dışa Aktar' }).click();
+  const panel = page.getByRole('region', { name: 'Dışa Aktar', exact: true });
+  await panel.getByRole('button', { name: 'PDF hazırla' }).click();
+  await expect(panel).toContainText('151 sayfa');
+  await fits(page);
+  await page.screenshot({ path: testInfo.outputPath('disa-aktar.png') });
+  const download = page.waitForEvent('download');
+  await panel.getByRole('button', { name: 'İndir' }).click();
+  expect((await download).suggestedFilename()).toBe('Deniz Feneri.pdf');
+});
+
+test('without the author package every closed feature names the package', async ({ page }, testInfo) => {
+  const hiddenChapter = { ...book.chapters[0], isHidden: true };
+  await mockApi(page, {
+    MyEntitlements: () => ({ me: { __typename: 'User', id: user.id, entitlements: [] } }),
+    GetBookById: () => ({ getBookById: { ...book, chapters: [hiddenChapter] } }),
+    BookExports: () => ({ bookExports: [] }),
+  });
+  await page.goto('/dashboard/b1?panel=export');
+  const card = page.getByRole('complementary', { name: 'Paket gerekiyor' });
+  await expect(card).toContainText('Yazar ve Betik Yerlisi paketlerinde');
+  await fits(page);
+  await page.screenshot({ path: testInfo.outputPath('kilitli-disa-aktar.png') });
+  await page.getByRole('button', { name: 'Yazı', exact: true }).click();
+  await openChapter(page, 'Fırtına');
+  await page.getByText('İleri bir tarihte yayınlamak ister misin?').click();
+  await expect(card).toBeVisible();
+  await fits(page);
+  await page.screenshot({ path: testInfo.outputPath('kilitli-plan.png') });
 });

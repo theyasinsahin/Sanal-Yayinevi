@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/app_services.dart';
 import '../../core/models/models.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/widgets/locked_feature.dart';
 import '../../core/widgets/ui.dart';
 import '../shell/shell.dart';
 
@@ -42,14 +43,18 @@ class ManuscriptReviewScreen extends StatelessWidget {
       errorTitle: 'Ön değerlendirme yüklenemedi',
       load: () async => jsonMap((await context.services.api.run(_reviewQuery, variables: {'bookId': bookId}))['manuscriptReview']) ?? {},
       builder: (context, review, state) {
+        final locked = !(context.services.auth.user?.can('AUTHOR_MANUSCRIPT_REVIEW') ?? true);
         final report = jsonMap(review['report']), waiting = _waiting[review['state']];
         return RefreshIndicator(
           onRefresh: () => state.reload(silent: true),
           child: ListView(
             padding: const EdgeInsets.all(16),
             children: [
+              if (locked) ...[const LockedFeature(title: 'Yeni ön değerlendirme'), const SizedBox(height: 12)],
               if (review.isEmpty)
-                const EmptyView(title: 'Henüz ön değerlendirme yok. Web sitesindeki yazı masasından isteyebilirsin.')
+                locked
+                    ? const SizedBox.shrink()
+                    : const EmptyView(title: 'Henüz ön değerlendirme yok. Web sitesindeki yazı masasından isteyebilirsin.')
               else if (waiting != null)
                 _Text(waiting)
               else if (report == null)

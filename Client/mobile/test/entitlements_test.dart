@@ -58,7 +58,7 @@ void main() {
   test('a refused right shows only the lock text, never the server details', () {
     final error = ApiException.fromGraphQL([
       {
-        'message': 'Okur paketinde var: 59,99 TL',
+        'message': 'Okur paketinde var: 49,00 TL',
         'extensions': {
           'code': 'ENTITLEMENT_REQUIRED',
           'entitlement': 'READER_QUOTE_NOTEBOOK',
