@@ -138,7 +138,7 @@ const PrivacySettings = ({ profile, onUpdate, showToast }) => {
             <span className="settings-row-label">Yazar Beni Görebilsin</span>
             <span className="settings-row-sublabel">
               {/* TODO(KVKK): the disclosure text for this choice is written by the lawyer, see docs/plans. */}
-              Açıkken Yazar paketi olan bir yazar, kitabını okuduğunuzu adınızla görür: hangi bölüme geldiğinizi, bitirip bitirmediğinizi ve son okuma tarihinizi. Kapalıyken okur sayısına yine katılırsınız, ama yazar sizi yalnızca "Gizli okur" olarak görür. Bu ayar yayınevlerine hiçbir şey göstermez.
+              Açıkken Yazar paketi olan bir yazar, kitabını okuduğunuzu adınızla görür: kaç bölüm okuduğunuzu, bitirip bitirmediğinizi ve son okuma tarihinizi. Kapalıyken okur sayısına yine katılırsınız, ama yazar sizi yalnızca "Gizli okur" olarak görür. Bu ayar yayınevlerine hiçbir şey göstermez.
             </span>
           </div>
           <div className="settings-row-control">
