@@ -28,7 +28,7 @@ test.each([
   expect(sent()[0].to).toBe(user.email);
   expect(sent()[0].subject).toContain(subject);
   expect(sent()[0].text).toContain(amount);
-  expect(sent()[0].text).toContain('/profile?ayarlar=abonelik');
+  expect(sent()[0].text).toContain('/profile?sekme=settings&bolum=abonelik');
 });
 
 test.each([

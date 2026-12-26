@@ -1,0 +1,46 @@
+/* Paketler: kartlar, ödeme adımı ve kilitli özellik kartı */
+.packages-page { min-height: 70vh; padding: calc(var(--navbar-height) + clamp(1.5rem, 4vw, 3rem)) 0 4rem; }
+
+.package-period { display: inline-flex; gap: 0.25rem; margin: 0 0 1.5rem; padding: 0.25rem; border: 1px solid var(--rule-strong); border-radius: 10px; }
+.package-period legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.package-period label { position: relative; cursor: pointer; }
+.package-period input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.package-period span { display: block; min-height: 44px; padding: 0.6rem 1.25rem; border-radius: 8px; line-height: 1.5; }
+.package-period input:checked + span { background: var(--ink); color: var(--paper); font-weight: 600; }
+.package-period input:focus-visible + span { box-shadow: 0 0 0 3px var(--accent-ring); }
+
+.package-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); gap: 1.25rem; margin-bottom: 3rem; }
+.package-card { display: flex; flex-direction: column; padding: 1.5rem; border: 1px solid var(--rule-strong); border-radius: 18px; background: var(--paper-raised); }
+.package-card--owned { border-color: var(--ink); }
+.package-card h2 { margin: 0 0 0.35rem; font-size: 1.5rem; }
+.package-card__price { margin: 1rem 0 0; font-size: 1.75rem; font-weight: 700; }
+.package-card__price small { font-size: 0.95rem; font-weight: 400; color: var(--ink-muted); }
+.package-card__note, .package-hint { margin: 0.25rem 0 0; font-size: 0.875rem; line-height: 1.5; color: var(--ink-muted); }
+.package-card ul, .package-free ul { margin: 1.25rem 0; padding-left: 1.1rem; line-height: 1.6; }
+.package-card li, .package-free li { margin-bottom: 0.4rem; }
+.package-card__actions { display: grid; gap: 0.6rem; margin-top: auto; }
+.package-card__actions .btn, .entitlement-card .btn { text-align: center; text-decoration: none; }
+
+.package-free { max-width: 68ch; }
+
+.package-checkout { max-width: 640px; margin: 0 auto; }
+.package-summary, .package-fieldset, .entitlement-card { margin: 0 0 1.5rem; padding: 1.25rem; border: 1px solid var(--rule-strong); border-radius: 18px; background: var(--paper-raised); }
+.package-summary p { margin: 0.35rem 0; line-height: 1.6; }
+.package-summary__name { font-weight: 700; }
+.package-fieldset { min-width: 0; }
+.package-fieldset legend { padding: 0 0.4rem; font-weight: 700; }
+.package-choice, .package-consent label { display: flex; gap: 0.7rem; align-items: flex-start; min-height: 44px; line-height: 1.5; cursor: pointer; }
+.package-choice input, .package-consent input { flex: none; width: 1.25rem; height: 1.25rem; margin-top: 0.15rem; accent-color: var(--ink); }
+.package-consent + .package-consent { margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--rule); }
+.package-consent summary { cursor: pointer; min-height: 32px; font-size: 0.9rem; text-decoration: underline; }
+.package-consent details p { white-space: pre-line; line-height: 1.6; }
+
+.entitlement-card h3 { margin: 0 0 0.5rem; font-size: 1.15rem; }
+.entitlement-card p { margin: 0 0 1rem; line-height: 1.6; }
+
+.package-subscription { margin-bottom: 1.5rem; padding-bottom: 1.5rem; border-bottom: 1px solid var(--rule); }
+.package-subscription h3 { margin: 0 0 0.35rem; }
+.package-subscription p { margin: 0.25rem 0; line-height: 1.6; }
+.package-subscription__actions { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 0.9rem; }
+.package-subscription summary { min-height: 32px; margin-top: 0.75rem; cursor: pointer; }
+.package-subscription li { line-height: 1.7; }

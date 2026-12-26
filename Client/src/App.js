@@ -75,6 +75,9 @@ const AdminPrintedBooks = lazy(() => import('./pages/Admin/PrintedBooks'));
 const AdminData = lazy(() => import('./pages/Admin/Data'));
 const AdminModeration = lazy(() => import('./pages/Admin/Moderation'));
 const ModerationDecisions = lazy(() => import('./pages/ModerationDecisions'));
+const PackagesPage = lazy(() => import('./pages/Packages'));
+const PackageCheckout = lazy(() => import('./pages/Packages/Checkout'));
+const SubscriptionResult = lazy(() => import('./pages/Packages/Result'));
 const AdminSubscriptions = lazy(() => import('./pages/Admin/Subscriptions'));
 const AdminSessionAccess = lazy(() => import('./pages/Admin/SessionAccess'));
 
@@ -186,6 +189,9 @@ const router = createBrowserRouter([
         element: <ProtectedRoute><BookDashboard /></ProtectedRoute>
       },
       { path: '/denetim-kararlari', element: <ProtectedRoute><ModerationDecisions /></ProtectedRoute> },
+      { path: '/paketler', element: <PackagesPage /> },
+      { path: '/paketler/odeme', element: <ProtectedRoute><PackageCheckout /></ProtectedRoute> },
+      { path: '/abonelik/sonuc', element: <SubscriptionResult /> },
       { path: '/publisher', element: <PublisherRoute><PublisherPortal /></PublisherRoute> },
       { path: "/profile",
         element: <ProtectedRoute><UserProfilePage /></ProtectedRoute>

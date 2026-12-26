@@ -44,7 +44,7 @@ test('fresh local registration delivers to a private archive and still requires 
   expect(code).toMatch(/^\d{6}$/);
   const stored = await Verification.findOne({ email });
   expect(stored.code).not.toBe(code);
-  const input = { email, username, fullName: 'Local Reader', password: 'Synthetic!1234', code };
+  const input = { email, username, fullName: 'Local Reader', password: 'Synthetic!1234', code, birthDate: '1990-05-20' };
   const registered = await registerUser(input, { startSession: true });
   expect(registered.code).toBe(200);
   expect(registered.user.isVerified).toBe(true);

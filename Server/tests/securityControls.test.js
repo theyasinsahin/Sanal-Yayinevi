@@ -22,7 +22,7 @@ import { cleanRichText } from '../src/security/richText.js';
 import { literalSearch } from '../src/security/search.js';
 import formatError from '../src/utils/formatError.js';
 import { authenticateUser } from '../src/utils/auth.js';
-import { authenticateWithGoogleCredential } from '../src/services/userService.js';
+import { authenticateWithGoogleCredential, completeGoogleRegistration } from '../src/services/userService.js';
 import { clientOperation } from './clientOperations.js';
 
 let server, apollo, wsCleanup, base, wsUrl;
@@ -51,7 +51,8 @@ test('a verified Google login loads the real profile and saved-library documents
     sub: 'synthetic-google-subject', email: 'google-profile@gmail.com', email_verified: true, name: 'Google Profile', nonce: 'a'.repeat(64),
   }) });
   try {
-    const { user, token } = await authenticateWithGoogleCredential('synthetic-google-credential', { requireNonce: true });
+    const { registrationToken } = await authenticateWithGoogleCredential('synthetic-google-credential', { requireNonce: true });
+    const { user, token } = await completeGoogleRegistration({ registrationToken, birthDate: '1990-05-20' });
     const book = await models.Book.create({ authorId: user.id, title: 'Saved digital work', description: 'Synthetic profile fixture.', imageUrl: 'https://example.test/cover.jpg', status: 'WRITING' });
     await models.User.updateOne({ _id: user.id }, { $set: { savedBooks: [book.id] } });
     const request = name => post({ operationName: name, query: print(clientOperation(name)), variables: { id: user.id } }, token).then(response => response.json());

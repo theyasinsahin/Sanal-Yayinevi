@@ -112,3 +112,10 @@ export const CHECK_USERNAME_AVAILABILITY = gql`
     }
   }
 `;
+
+// Private to the member; nothing here is part of a profile.
+export const MY_ACCOUNT = gql`
+  query MyAccount {
+    me { id isVerified birthDate birthDateNeeded canCorrectBirthDate }
+  }
+`;

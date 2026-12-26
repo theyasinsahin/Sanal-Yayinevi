@@ -28,7 +28,7 @@ afterAll(async () => {
 const run = (source, user, variableValues = {}) => graphql({ schema, source, variableValues, contextValue: { user, User, Book } });
 const register = async (options = { startSession: true }) => {
   await Verification.create({ email, code: await bcrypt.hash('123456', 4) });
-  await users.registerUser({ username: 'ayse', fullName: 'Ayşe Nur Yılmaz', email, password, code: '123456' }, options);
+  await users.registerUser({ username: 'ayse', fullName: 'Ayşe Nur Yılmaz', email, password, birthDate: '1990-05-20', code: '123456' }, options);
   return User.findOne({ email });
 };
 
@@ -67,7 +67,9 @@ test('a new member gets one unread welcome with their first name; later logins s
 
 test('a first Google sign-in gets the welcome once', async () => {
   jest.spyOn(OAuth2Client.prototype, 'verifyIdToken').mockResolvedValue({ getPayload: () => ({ sub: 'subject', email: 'can@gmail.com', name: 'Can Demir', email_verified: true }) });
-  expect((await users.authenticateWithGoogleCredential('synthetic')).isNewAccount).toBe(true);
+  const { registrationToken } = await users.authenticateWithGoogleCredential('synthetic');
+  expect(await Message.countDocuments()).toBe(0);
+  await users.completeGoogleRegistration({ registrationToken, birthDate: '1990-05-20' });
   await users.authenticateWithGoogleCredential('synthetic');
   const sent = await Message.find();
   expect(sent).toHaveLength(1);

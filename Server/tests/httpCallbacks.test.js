@@ -49,6 +49,13 @@ test('a verified callback forwards only the allowed public session fields', asyn
   expect(user.passwordResetToken).toBeUndefined();
 });
 
+test('somebody without an account is sent on to give a birth date, without a session', async () => {
+  authenticate.mockResolvedValue({ token: null, user: null, registrationToken: 'kayit.belirteci', fullName: 'Türkçe + İsim', loginNonce: 'n1' });
+  const location = new URL((await post('/auth/google/callback', { credential: 'verified-credential' })).headers.get('location'));
+  expect(location.pathname).toBe('/auth/callback');
+  expect(Object.fromEntries(new URLSearchParams(location.hash.slice(1)))).toEqual({ registration: 'kayit.belirteci', name: 'Türkçe + İsim', nonce: 'n1' });
+});
+
 test.each([undefined, '', 'wrong-csrf-token'])('Google callback clears stale CSRF cookies and returns to login (%s)', async csrf => {
   const result = await post('/auth/google/callback', { credential: 'attacker-credential' }, csrf || null);
   expect(result.status).toBe(302);

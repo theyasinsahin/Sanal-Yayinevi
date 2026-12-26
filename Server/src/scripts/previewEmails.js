@@ -4,7 +4,7 @@ import * as templates from '../emails/templates.js';
 
 // Fully synthetic fixtures: never read .env, connect to SMTP or access a database.
 const baseUrl = 'https://example.test';
-const notice = { plan: 'Okur', period: 'MONTHLY', amountMinor: 4900, date: new Date('2027-02-01T09:00:00Z'), settingsUrl: `${baseUrl}/profile?ayarlar=abonelik`, baseUrl };
+const notice = { plan: 'Okur', period: 'MONTHLY', amountMinor: 4900, date: new Date('2027-02-01T09:00:00Z'), settingsUrl: `${baseUrl}/profile?sekme=settings&bolum=abonelik`, baseUrl };
 const samples = {
   registration: templates.registrationEmail({ code: '123456', username: 'Deniz', baseUrl }),
   'password-reset': templates.passwordResetEmail({ resetUrl: `${baseUrl}/reset-password/example-preview-token`, baseUrl }),

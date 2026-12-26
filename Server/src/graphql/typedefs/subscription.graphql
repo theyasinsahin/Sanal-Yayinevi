@@ -59,6 +59,12 @@ type ComplimentaryGrantPage {
   totalPages: Int!
 }
 
+type ComplimentaryPackage {
+  id: ID!
+  plan: PackageCode!
+  endsAt: DateTime!
+}
+
 enum PriceVariant {
   STANDARD
   STUDENT
@@ -173,6 +179,8 @@ type SubscriptionIssues {
 extend type Query {
   purchaseDocuments: [PurchaseDocument!]!
   mySubscriptions: [PackageSubscription!]!
+  "Free packages an administrator gave to the signed-in member."
+  myComplimentaryPackages: [ComplimentaryPackage!]!
   "Packages the signed-in member can still try for free."
   availableTrials: [PackageCode!]!
   myStudentStatus: StudentStatus!

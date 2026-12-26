@@ -139,7 +139,14 @@ void main() {
         ),
       );
       await auth.initialise();
-      final status = await auth.registerAndLogin(username: 'u', fullName: 'U', email: 'u@x.y', password: 'Aa1!aaaa', code: '000000');
+      final status = await auth.registerAndLogin(
+        username: 'u',
+        fullName: 'U',
+        email: 'u@x.y',
+        password: 'Aa1!aaaa',
+        code: '000000',
+        birthDate: '1995-03-07',
+      );
       expect(status.ok, isFalse);
       expect(status.message, 'Doğrulama kodu hatalı.');
       expect(auth.isSignedIn, isFalse);

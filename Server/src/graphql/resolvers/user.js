@@ -6,6 +6,7 @@ import { getLoaders } from '../loaders.js';
 import { hasBlocked } from '../../services/userBlockService.js';
 import { weeklyWords } from '../../services/writingService.js';
 import { checkUsernameAvailability, usernameChangeAvailableAt } from '../../services/usernameService.js';
+import { birthDateMessages, birthDateNeeded } from '../../services/birthDateService.js';
 import { getAdminRecord, saveAdminRecord } from '../../services/adminService.js';
 
 const accountMessages = new Set([
@@ -15,6 +16,7 @@ const accountMessages = new Set([
   'Ad soyad 2–120 karakter olmalı.', 'Şifre UTF-8 biçiminde en fazla 72 bayt olabilir.',
   'Şifre en az 8 karakter olmalıdır.', 'Şifre en az 1 büyük harf içermelidir.',
   'Şifre en az 1 küçük harf içermelidir.', 'Şifre en az 1 rakam içermelidir.', 'Şifre en az 1 özel karakter içermelidir.',
+  ...birthDateMessages,
 ]);
 const accountMessage = error => error.code === 11000 ? 'E-posta veya kullanıcı adı zaten kullanımda.' : accountMessages.has(error.message) ? error.message : 'İşlem tamamlanamadı. Lütfen daha sonra tekrar deneyin.';
 
@@ -82,6 +84,8 @@ export default {
     googleAuth: async (_, { token }) => {
         return await UserService.googleAuth(token);
     },
+
+    completeGoogleRegistration: (_, args) => UserService.completeGoogleRegistration(args),
 
     sendRegistrationCode: async (_, { email, username, }) => {
         try {
@@ -152,6 +156,19 @@ export default {
       return UserService.changePassword(user._id, args);
     },
 
+    requestEmailCode: async (_, __, { user }) => {
+      if (!user) throw new Error('Giriş yapmalısınız.');
+      return UserService.requestEmailVerification(user);
+    },
+    confirmEmailCode: async (_, { code }, { user }) => {
+      if (!user) throw new Error('Giriş yapmalısınız.');
+      return UserService.confirmEmailVerification(user, code);
+    },
+    updateBirthDate: async (_, { birthDate }, { user }) => {
+      if (!user) throw new Error('Giriş yapmalısınız.');
+      return UserService.updateBirthDate(user, birthDate);
+    },
+
     // ── Ayarlar ─────────────────────────────────────────────
     updatePrivacySettings: async (_, { privacySettings }, { user }) => {
       if (!user) throw new Error('Giriş yapmalısınız.');
@@ -194,6 +211,10 @@ export default {
   weeklyWritingWords: (profile, _, { user }) => sameUser(profile, user) ? weeklyWords(profile._id) : null,
   usernameChangeAvailableAt: (profile, _, { user }) => sameUser(profile, user) ? usernameChangeAvailableAt(profile)?.toISOString() ?? null : null,
   entitlements: async (profile, _, context) => sameUser(profile, context.user) ? [...await getLoaders(context).entitlements.load(profile._id)] : [],
+  // Nobody else gets it, administrators included.
+  birthDate: (profile, _, { user }) => sameUser(profile, user) ? profile.birthDate || null : null,
+  birthDateNeeded: (profile, _, { user }) => sameUser(profile, user) ? birthDateNeeded(profile) : null,
+  canCorrectBirthDate: (profile, _, { user }) => sameUser(profile, user) ? birthDateNeeded(profile) || !profile.birthDateCorrectedAt : null,
   email: (profile, _, { user }) => sameUser(profile, user) || user?.role === 'ADMIN' ? profile.email : '',
   bio: async (profile, _, context) => {
     const full = await profileFor(profile, context);

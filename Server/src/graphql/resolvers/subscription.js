@@ -15,6 +15,7 @@ export default {
       onSale: featureEnabled('subscriptions') && PLANS[code].onSale })),
     purchaseDocuments: () => PURCHASE_CONSENTS.map(type => ({ type, ...LEGAL_DOCUMENTS[type] })),
     mySubscriptions: (_, __, context) => subscriptions.mySubscriptions(context),
+    myComplimentaryPackages: (_, __, context) => complimentary.myComplimentaryPackages(context),
     availableTrials: (_, __, context) => subscriptions.availableTrials(context),
     myStudentStatus: (_, __, context) => students.studentStatus(context),
     subscriptionIssues: (_, args, context) => subscriptions.subscriptionIssues(context, args),

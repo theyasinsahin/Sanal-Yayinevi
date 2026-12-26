@@ -43,11 +43,17 @@ class ApiException implements Exception {
 
   bool get isNetwork => kind == ApiErrorKind.network;
   bool get isUnauthenticated => kind == ApiErrorKind.unauthenticated;
+  bool get isLocked => code == 'ENTITLEMENT_REQUIRED';
   bool get isConflict => code == 'CONFLICT';
 
   static const networkMessage = 'Sunucuya ulaşılamadı. Bağlantınızı kontrol edip tekrar deneyin.';
   static const genericMessage = 'İşlem tamamlanamadı. Lütfen tekrar deneyin.';
   static const rateLimitedMessage = 'Çok fazla deneme yapıldı. Lütfen biraz sonra tekrar deneyin.';
+
+  /// Shown for every feature the account does not have. App Store and Google
+  /// Play rules: no price, no package name and no way to buy may appear here,
+  /// so the server's own sentence is never shown for this code.
+  static const lockedMessage = 'Bu özellik hesabında açık değil.';
   static const unauthenticatedMessage = 'Giriş yapmalısınız.';
 
   factory ApiException.network([Object? cause]) => ApiException(ApiErrorKind.network, networkMessage);
@@ -61,6 +67,7 @@ class ApiException implements Exception {
     final details = extensions['details'] is List ? (extensions['details'] as List).whereType<String>().toList() : const <String>[];
     var message = rawMessage is String && rawMessage.trim().isNotEmpty ? rawMessage.trim() : genericMessage;
     if (details.isNotEmpty) message = details.join('\n');
+    if (code == 'ENTITLEMENT_REQUIRED') message = lockedMessage;
     return ApiException(
       kindForCode(code, statusCode: statusCode),
       message,
@@ -109,6 +116,8 @@ class ApiException implements Exception {
       case 'CAPACITY_EXCEEDED':
       case 'CONTENT_BLOCKED':
       case 'PERSONAL_INFO_CONFIRM':
+      case 'ENTITLEMENT_REQUIRED':
+      case 'REGISTRATION_EXPIRED':
       case 'GRAPHQL_VALIDATION_FAILED':
         return ApiErrorKind.validation;
     }

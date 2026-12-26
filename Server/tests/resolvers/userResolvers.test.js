@@ -91,7 +91,7 @@ describe('User Resolvers (Queries & Mutations)', () => {
     describe('MUTATIONS', () => {
         it('register should create a new user', async () => {
             const args = {
-                username: 'newuser', fullName: 'New User', email: 'new@test.com', password: 'ValidPass1!', code: '123456'
+                username: 'newuser', fullName: 'New User', email: 'new@test.com', password: 'ValidPass1!', code: '123456', birthDate: '1990-05-20'
             };
             await Verification.create({ email: args.email, code: args.code });
             const res = await userResolvers.Mutation.register(null, args, context);

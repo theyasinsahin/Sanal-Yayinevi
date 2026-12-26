@@ -4,7 +4,7 @@ import User from '../models/user.js';
 import { PLANS } from '../config/plans.js';
 import { usernameKey } from '../utils/usernamePolicy.js';
 import { requireAdmin } from '../utils/adminAccess.js';
-import { fail, id, int, page as pageNumber, text, transact } from '../utils/serviceGuards.js';
+import { actor, fail, id, int, page as pageNumber, text, transact } from '../utils/serviceGuards.js';
 import { DAY_MS } from './entitlementService.js';
 
 const PAGE_SIZE = 20;
@@ -50,4 +50,10 @@ export async function complimentaryGrants(context, { page = 1 } = {}) {
     ComplimentaryGrant.countDocuments().exec(),
   ]);
   return { items: items.map(grant => view(grant)), total, page, totalPages: Math.ceil(total / PAGE_SIZE) };
+}
+
+/** Packages given to the signed-in member that are still open. */
+export async function myComplimentaryPackages(context, { now = new Date() } = {}) {
+  const user = await actor(context);
+  return ComplimentaryGrant.find({ userId: user._id, revokedAt: null, startsAt: { $lte: now }, endsAt: { $gt: now } }).select('plan endsAt').sort({ endsAt: 1 }).limit(50).exec();
 }

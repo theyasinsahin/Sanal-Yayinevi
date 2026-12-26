@@ -24,9 +24,12 @@ test('an administrator gives a package, it opens the rights, and taking it back 
   expect(grant).toMatchObject({ plan: 'AUTHOR', status: 'ACTIVE', reason: 'Beta yazarı', user: { username: user.username }, grantedBy: { username: admin.username } });
   expect(Math.round((new Date(grant.endsAt) - Date.now()) / 86400000)).toBe(30);
   expect(await entitlements.has(user._id, 'AUTHOR_BETA_ROOM')).toBe(true);
+  const mine = '{ myComplimentaryPackages { plan endsAt } }';
+  expect((await run(mine, undefined, user)).data.myComplimentaryPackages).toEqual([{ plan: 'AUTHOR', endsAt: grant.endsAt }]);
   const taken = await run(TAKE, { id: grant.id, r: 'Beta dönemi bitti' });
   expect(taken.data.revokeComplimentary.status).toBe('REVOKED');
   expect(await entitlements.has(user._id, 'AUTHOR_BETA_ROOM')).toBe(false);
+  expect((await run(mine, undefined, user)).data.myComplimentaryPackages).toEqual([]);
   expect((await run(TAKE, { id: grant.id, r: 'İkinci deneme' })).errors[0].extensions.code).toBe('CONFLICT');
   expect((await AdminAudit.find().sort({ _id: 1 }).lean()).map(entry => [entry.action, entry.reason, entry.recordId])).toEqual([
     ['COMPLIMENTARY_GRANT', 'Beta yazarı', grant.id], ['COMPLIMENTARY_REVOKE', 'Beta dönemi bitti', grant.id],

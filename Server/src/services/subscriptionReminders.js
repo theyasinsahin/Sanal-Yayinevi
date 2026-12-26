@@ -19,7 +19,7 @@ async function send(subscription, kind, date) {
   try { await SubscriptionNotice.create({ ...key, sentAt: new Date() }); } catch (error) { if (error.code === 11000) return; throw error; }
   try {
     const delivery = await transporter.sendMail({ from: { name: 'Betik', address: process.env.EMAIL_USER }, to: user.email,
-      ...subscriptionNoticeEmail({ kind, plan: PLANS[subscription.plan].name, period: subscription.period, amountMinor: subscription.priceMinor, date, settingsUrl: `${process.env.CLIENT_URL || 'http://localhost:3000'}/profile?ayarlar=abonelik` }) });
+      ...subscriptionNoticeEmail({ kind, plan: PLANS[subscription.plan].name, period: subscription.period, amountMinor: subscription.priceMinor, date, settingsUrl: `${process.env.CLIENT_URL || 'http://localhost:3000'}/profile?sekme=settings&bolum=abonelik` }) });
     if (!delivery.accepted?.length) throw new Error('not accepted');
   } catch { console.error('SUBSCRIPTION_NOTICE_FAILED'); await SubscriptionNotice.deleteOne(key); }
 }

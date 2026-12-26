@@ -15,7 +15,9 @@ import {
 // --- GRAPHQL & UTILS ---
 import { REGISTER_AND_LOGIN, SEND_REGISTRATION_CODE } from '../../../graphql/mutations/user';
 
+import BirthDateField from '../../../components/Packages/BirthDateField';
 import PasswordStrengthIndicator from '../../../components/UI/PasswordStrengthIndicator';
+import { birthDateError } from '../../../utils/birthDate';
 import { validatePassword } from '../../../utils/PasswordValidation';
 
 // --- UI KIT IMPORTS ---
@@ -37,7 +39,7 @@ import TermsDialog from '../../../components/Auth/TermsDialog';
 import { PasswordInput } from '../../../components/UI/PasswordInput';
 
 // Visual order of the account form; validation lists and focuses errors in this order.
-const FIELD_ORDER = ['fullName', 'username', 'email', 'password', 'terms'];
+const FIELD_ORDER = ['fullName', 'username', 'email', 'password', 'birthDate', 'terms'];
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export function registrationErrors(formData, termsAccepted) {
@@ -46,6 +48,8 @@ export function registrationErrors(formData, termsAccepted) {
   if (formData.username.trim().length < 3) errors.username = 'En az 3 karakterlik bir kullanıcı adı seç.';
   if (!EMAIL_PATTERN.test(formData.email.trim())) errors.email = 'Geçerli bir e-posta adresi yaz.';
   if (!validatePassword(formData.password).isValid) errors.password = 'Şifreniz gereken koşulları sağlamıyor.';
+  const birthDate = birthDateError(formData.birthDate);
+  if (birthDate) errors.birthDate = birthDate;
   if (!termsAccepted) errors.terms = 'Devam etmek için kullanım koşullarını okuyup kabul et.';
   return errors;
 }
@@ -65,6 +69,7 @@ const RegisterPage = () => {
     fullName: '',
     email: '',
     password: '',
+    birthDate: '',
   });
 
   const [termsAccepted, setTermsAccepted] = useState(false);
@@ -319,6 +324,10 @@ const RegisterPage = () => {
                     disabled={codeLoading} 
                   />
                   <PasswordStrengthIndicator password={formData.password} />
+                </div>
+                <div data-field="birthDate">
+                  <BirthDateField value={formData.birthDate} onChange={handleChange} error={fieldErrors.birthDate}
+                    aria-invalid={Boolean(fieldErrors.birthDate)} disabled={codeLoading} />
                 </div>
                 
                 <div className={`terms-wrapper ${fieldErrors.terms ? 'terms-wrapper--invalid' : ''}`} data-field="terms">

@@ -26,6 +26,7 @@
     "catalog:printed": "node src/scripts/importPrintedCatalog.js",
     "catalog:curate": "node src/scripts/curatePrintedCatalog.js",
     "users:username-keys": "node src/scripts/backfillUsernameKeys.js",
+    "users:birth-dates": "node src/scripts/backfillBirthDates.js",
     "insights:backfill": "node src/scripts/backfillChapterStats.js",
     "archive:print-funding": "node src/scripts/archivePrintFundingData.js",
     "iyzico:plans": "node src/scripts/syncIyzicoPlans.js",

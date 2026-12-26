@@ -21,6 +21,14 @@ class StatusResult {
   }
 }
 
+/// Somebody new from Google. The server opens the account only once the birth
+/// date is given (`completeGoogleRegistration`), within 15 minutes.
+class GoogleRegistration {
+  const GoogleRegistration({required this.token, this.fullName = ''});
+  final String token;
+  final String fullName;
+}
+
 /// Owns the session lifecycle. Ports the frontend-only rules of the web
 /// `AuthContext` (F-AUTH-08) because the server never answers 401:
 ///
@@ -94,7 +102,7 @@ class AuthController extends ChangeNotifier {
     if (session == null || _validating) return;
     _validating = true;
     try {
-      final data = await _client.run('query Me { me { $_userFields } }');
+      final data = await _client.run('query Me { me { $_userFields entitlements } }');
       final me = data['me'];
       if (_session?.token != session.token) return;
       if (me is! Map || '${me['id']}' != session.user.id) {
@@ -106,7 +114,8 @@ class AuthController extends ChangeNotifier {
       if (fresh.role != current.role ||
           fresh.username != current.username ||
           fresh.fullName != current.fullName ||
-          fresh.email != current.email) {
+          fresh.email != current.email ||
+          !listEquals(fresh.entitlements, current.entitlements)) {
         _session = Session(session.token, fresh);
         await _store.write(_session!);
         notifyListeners();
@@ -132,14 +141,31 @@ class AuthController extends ChangeNotifier {
   }
 
   /// `googleAuth(token)` expects a Google **ID token** whose audience is the
-  /// backend's web client id (not an access token).
-  Future<void> loginWithGoogleIdToken(String idToken) async {
+  /// backend's web client id (not an access token). Returns the registration to
+  /// finish when Google's account is new to Betik; null means signed in.
+  Future<GoogleRegistration?> loginWithGoogleIdToken(String idToken) async {
     final data = await _client.run(
-      'mutation GoogleAuth(\$token: String!) { googleAuth(token: \$token) { token user { $_userFields } } }',
+      'mutation GoogleAuth(\$token: String!) { googleAuth(token: \$token) { token registrationToken fullName user { $_userFields } } }',
       variables: {'token': idToken},
       authenticated: false,
     );
-    await _acceptPayload(data['googleAuth']);
+    final payload = data['googleAuth'];
+    final registration = payload is Map ? payload['registrationToken'] : null;
+    if (registration is String && registration.isNotEmpty) {
+      return GoogleRegistration(token: registration, fullName: (payload as Map)['fullName'] as String? ?? '');
+    }
+    await _acceptPayload(payload);
+    return null;
+  }
+
+  /// [birthDate] is `YYYY-MM-DD`.
+  Future<void> completeGoogleRegistration(GoogleRegistration registration, String birthDate) async {
+    final data = await _client.run(
+      'mutation CompleteGoogleRegistration(\$registrationToken: String!, \$birthDate: String!) { completeGoogleRegistration(registrationToken: \$registrationToken, birthDate: \$birthDate) { token user { $_userFields } } }',
+      variables: {'registrationToken': registration.token, 'birthDate': birthDate},
+      authenticated: false,
+    );
+    await _acceptPayload(data['completeGoogleRegistration']);
   }
 
   Future<StatusResult> sendRegistrationCode({required String email, required String username}) async {
@@ -157,15 +183,17 @@ class AuthController extends ChangeNotifier {
     required String email,
     required String password,
     required String code,
+    required String birthDate,
   }) async {
     final data = await _client.run(
-      'mutation RegisterAndLogin(\$username: String!, \$fullName: String!, \$email: String!, \$password: String!, \$code: String!) { registerAndLogin(username: \$username, fullName: \$fullName, email: \$email, password: \$password, code: \$code) { code message token user { $_userFields } } }',
+      'mutation RegisterAndLogin(\$username: String!, \$fullName: String!, \$email: String!, \$password: String!, \$code: String!, \$birthDate: String!) { registerAndLogin(username: \$username, fullName: \$fullName, email: \$email, password: \$password, code: \$code, birthDate: \$birthDate) { code message token user { $_userFields } } }',
       variables: {
         'username': username.trim(),
         'fullName': fullName.trim(),
         'email': email.trim(),
         'password': password,
         'code': code.trim(),
+        'birthDate': birthDate,
       },
       authenticated: false,
     );

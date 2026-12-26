@@ -7,6 +7,9 @@ const MAX_AGE = 120;
 /** Given to accounts from before birth dates were asked; marked DEFAULT so the real one can be asked later. */
 export const DEFAULT_BIRTH_DATE = '2000-01-01';
 
+const MESSAGES = { FORMAT: 'Doğum tarihini gün, ay ve yıl olarak gir.', INVALID: 'Geçerli bir doğum tarihi gir.', TOO_YOUNG: `Betik’e kayıt olmak için en az ${MIN_AGE} yaşında olmalısın.` };
+export const birthDateMessages = Object.values(MESSAGES);
+
 const today = now => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Istanbul' }).format(now);
 /** Full years on the calendar in Türkiye. 29 February counts as 1 March in other years. */
 export function ageOf(birthDate, now = new Date()) {
@@ -14,10 +17,10 @@ export function ageOf(birthDate, now = new Date()) {
   return thisYear - year - (thisMonth < month || (thisMonth === month && thisDay < day) ? 1 : 0);
 }
 export function parseBirthDate(value, now = new Date()) {
-  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) throw fail('Doğum tarihini gün, ay ve yıl olarak gir.');
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) throw fail(MESSAGES.FORMAT);
   const date = new Date(`${value}T00:00:00Z`);
-  if (Number.isNaN(date.getTime()) || date.toISOString().slice(0, 10) !== value || value > today(now) || ageOf(value, now) > MAX_AGE) throw fail('Geçerli bir doğum tarihi gir.');
-  if (ageOf(value, now) < MIN_AGE) throw fail(`Betik’e kayıt olmak için en az ${MIN_AGE} yaşında olmalısın.`);
+  if (Number.isNaN(date.getTime()) || date.toISOString().slice(0, 10) !== value || value > today(now) || ageOf(value, now) > MAX_AGE) throw fail(MESSAGES.INVALID);
+  if (ageOf(value, now) < MIN_AGE) throw fail(MESSAGES.TOO_YOUNG);
   return value;
 }
 /** Unknown counts as not adult. */

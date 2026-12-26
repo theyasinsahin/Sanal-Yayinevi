@@ -7,6 +7,7 @@ import { Save } from '@mui/icons-material';
 import { Input }   from '../../UI/Input';
 import { PasswordInput } from '../../UI/PasswordInput';
 import { Button }  from '../../UI/Button';
+import PrivateDetails from './PrivateDetails';
 import {
   CHANGE_EMAIL_MUTATION,
   CHANGE_PASSWORD_MUTATION,
@@ -146,6 +147,8 @@ const AccountSettings = ({ profile, onUpdate, showToast }) => {
           </div>
         )}
       </div>
+
+      <PrivateDetails showToast={showToast} />
 
       {/* ── Şifre ── */}
       <div className="settings-group">

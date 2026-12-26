@@ -32,6 +32,7 @@ const policies = {
   login: [20, 15 * 60000, 10], googleAuth: [20, 15 * 60000],
   sendRegistrationCode: [5, 15 * 60000, 3], register: [15, 15 * 60000, 5],
   forgotPassword: [5, 15 * 60000, 3], resetPassword: [10, 15 * 60000],
+  completeGoogleRegistration: [10, 15 * 60000], requestEmailCode: [5, 15 * 60000], confirmEmailCode: [10, 15 * 60000], updateBirthDate: [10, 15 * 60000],
   changePassword: [10, 15 * 60000], changeEmail: [10, 15 * 60000],
   verifySessionAccessCode: [10, 15 * 60000], sendSuggestion: [5, 15 * 60000],
   checkUsernameAvailability: [60, 10 * 60000],

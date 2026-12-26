@@ -60,7 +60,10 @@ router.post('/callback', async (req, res) => {
     }
     if (typeof credential !== 'string' || credential.length > 8192) return res.status(400).json({ error: 'BAD_REQUEST' });
     await consumeRate('google-callback', req.ip || req.socket.remoteAddress, 20, 15 * 60000);
-    const { token, user, loginNonce, isNewAccount } = await UserService.authenticateWithGoogleCredential(credential, { requireNonce: true });
+    const { token, user, loginNonce, registrationToken, fullName } = await UserService.authenticateWithGoogleCredential(credential, { requireNonce: true });
+
+    // Somebody new: the web page asks for the birth date before an account exists.
+    if (registrationToken) return res.redirect(`${clientUrl}/auth/callback#registration=${encodeURIComponent(registrationToken)}&name=${encodeURIComponent(fullName)}&nonce=${encodeURIComponent(loginNonce)}`);
 
     // Frontend'e göndereceğimiz kullanıcı verisini daralt (parola vb. hassas alanlar hariç)
     const userPayload = {
@@ -76,7 +79,7 @@ router.post('/callback', async (req, res) => {
 
     // Frontend'deki /auth/callback route'una yönlendir; o sayfa
     // token'ı okuyup AuthContext.login() ile localStorage'a yazacak.
-    return res.redirect(`${clientUrl}/auth/callback#token=${encodeURIComponent(token)}&user=${encodedUser}&nonce=${encodeURIComponent(loginNonce)}&newAccount=${isNewAccount === true}`);
+    return res.redirect(`${clientUrl}/auth/callback#token=${encodeURIComponent(token)}&user=${encodedUser}&nonce=${encodeURIComponent(loginNonce)}`);
   } catch (err) {
     console.error('GOOGLE_CALLBACK_FAILED');
     return res.redirect(`${clientUrl}/login?error=${failureCode(err)}`);

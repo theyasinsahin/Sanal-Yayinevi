@@ -73,7 +73,7 @@ const Map<String, LegalDocument> legalDocuments = {
       "İletişim formu",
       "İletişim formundaki ad soyad, e-posta adresi, konu ve mesaj, talebi yanıtlamak amacıyla sunucudan yapılandırılmış e-posta hizmetine iletilir. Bu yeni akış mesajı ayrıca bir iletişim koleksiyonuna kaydetmez; e-posta kutusunda ve servis kayıtlarında saklama oluşabilir. Hassas bilgi paylaşmamanız önerilir.",
     ),
-    // TODO(KVKK): kaldırılan basım fonundan kalan kayıtların saklama süresi ve abonelik ödemelerinde işlenecek veriler yazılacak.
+    // TODO(KVKK): kaldırılan basım fonundan kalan kayıtların saklama süresi ve abonelik ödemelerinde işlenecek veriler, doğum tarihinin amacı (13 ve 18 yaş sınırı) ile günlük okuma kaydı yazılacak.
     (
       "İşlem ve güvenlik kayıtları",
       "Form isteklerinde kötüye kullanımı sınırlamak için IP bazlı sayaçlar sunucu belleğinde kısa süreli tutulur. Barındırma hizmetlerinin ayrıca tuttuğu kayıtlar kendi hizmet yapılandırmalarıyla birlikte incelenmelidir.",

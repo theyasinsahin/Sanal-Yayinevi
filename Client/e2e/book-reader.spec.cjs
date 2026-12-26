@@ -111,6 +111,7 @@ test('a direct locked chapter returns to that chapter after verified registratio
   await page.getByLabel('Kullanıcı Adı').fill('okur');
   await page.getByLabel(/^E-Posta/).fill('reader@example.test');
   await page.getByLabel(/^Şifre/).fill('Correct!123');
+  await page.getByLabel(/^Doğum tarihin/).fill('1990-05-20');
   await page.getByRole('checkbox', { name: /Kullanım Koşulları/ }).click();
   const terms = page.getByRole('dialog');
   await terms.getByRole('region', { name: 'Kullanım koşulları metni' }).evaluate(body => { body.scrollTop = body.scrollHeight; });
