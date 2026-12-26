@@ -17,7 +17,7 @@ const estimate = (values = {}) => ({ __typename: 'Estimate', enabled: true, sour
 const variables = { bookId: 'b1' };
 const reads = (current, guess) => [{ request: { query: api.MANUSCRIPT_REVIEW, variables }, result: { data: { manuscriptReview: current } } }, { request: { query: api.MANUSCRIPT_REVIEW_ESTIMATE, variables }, result: { data: { manuscriptReviewEstimate: guess } } }];
 const show = (mocks, element = <ManuscriptReview bookId="b1" />) => render(<MockedProvider mocks={mocks}><MemoryRouter>{element}</MemoryRouter></MockedProvider>);
-const open = summary => { const details = screen.getByText(summary).closest('details'); details.open = true; fireEvent(details, new Event('toggle')); };
+const open = () => { const details = screen.getByRole('group'); details.open = true; fireEvent(details, new Event('toggle')); };
 
 test('asks for consent once, before the first request', async () => {
   const consented = jest.fn(() => ({ data: { setManuscriptReviewConsent: consent(true) } }));
@@ -67,7 +67,7 @@ test('an editor reads the report and saves scores in the same rubric', async () 
   const scores = ['PLOT', 'CHARACTER', 'LANGUAGE', 'ORIGINALITY', 'MARKET'].map(key => ({ key, score: 4 }));
   const [read] = reads(review({ costUsd: 0.1234 }));
   show([read, { request: { query: api.SAVE_MANUSCRIPT_EDITOR_SCORE, variables: { reviewId: 'r1', note: 'İyi', scores } }, result: saved }, read], <AdminManuscriptReview bookId="b1" />);
-  open('Yapay zekâ ön değerlendirmesi');
+  open();
   expect(await screen.findByText(/0,1234 USD/)).toBeInTheDocument();
   ['Kurgu', 'Karakter', 'Dil', 'Özgünlük', 'Pazar uygunluğu'].forEach(label => fireEvent.change(screen.getByLabelText(label), { target: { value: '4' } }));
   fireEvent.change(screen.getByLabelText(/^Not/), { target: { value: 'İyi' } });
@@ -79,11 +79,11 @@ test('an editor reads the report and saves scores in the same rubric', async () 
 test('a publisher reads a shared report, and a refusal shows nothing of it', async () => {
   const mock = answer => ({ request: { query: api.PUBLISHER_MANUSCRIPT_REVIEW, variables }, ...answer });
   const { unmount } = show([mock({ result: { data: { publisherManuscriptReview: { __typename: 'PublisherReview', bookId: 'b1', title: 'Fener', finishedAt: '2026-12-26T20:05:00.000Z', metrics, ...common, genres: ['Roman'], audience: 'Yetişkin', contentWarnings: ['Şiddet'] } } } })], <PublisherManuscriptReview bookId="b1" />);
-  open('Yazarın paylaştığı ön değerlendirme');
+  open();
   expect(await screen.findByText(/İçerik uyarısı: Şiddet/)).toBeInTheDocument();
   unmount();
   show([mock({ error: new Error('Bu rapora erişemezsin.') })], <PublisherManuscriptReview bookId="b1" />);
-  open('Yazarın paylaştığı ön değerlendirme');
+  open();
   expect(await screen.findByRole('alert')).toHaveTextContent('Bu rapora erişemezsin.');
   expect(screen.queryByText('Özet')).not.toBeInTheDocument();
 });
