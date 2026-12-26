@@ -32,7 +32,7 @@ Yalnızca yazar istekte bulunabilir, çünkü onay ona aittir. Gizli bölümler 
 | --- | --- | --- |
 | `AI_MANUSCRIPT_REVIEW_ENABLED` | kapalı | Özelliği açar |
 | `MANUSCRIPT_REVIEW_MAX_USD` | 0,5 | Kitap başına en yüksek maliyet |
-| `MANUSCRIPT_REVIEWS_PER_MONTH` | 5 | Bir yazarın 30 günde değerlendirebileceği farklı metin |
+| `MANUSCRIPT_REVIEWS_PER_MONTH` | 2 | Bir yazarın 30 günde değerlendirebileceği farklı metin |
 
 ### Ortak yapay zekâ ayarları
 | Değişken | Varsayılan | Anlamı |

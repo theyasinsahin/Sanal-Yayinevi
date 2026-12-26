@@ -16,6 +16,7 @@ import { REVIEW_JOB, reviewCost } from './manuscript/reviewJob.js';
 import { manuscriptOf } from './manuscript/text.js';
 import { digitalState } from './bookPublicationService.js';
 import { requirePublisher } from './publisherService.js';
+import * as entitlements from './entitlementService.js';
 
 const MOST_TRIES = 3, MONTH = 30 * 24 * 60 * 60 * 1000;
 const fail = (message, code = 'BAD_USER_INPUT') => new GraphQLError(message, { extensions: { code } });
@@ -107,8 +108,9 @@ export async function setManuscriptReviewConsent({ user }, { accept, version }) 
 }
 
 /** Starts a review of the current text, or returns the earlier one of the same text. */
-export async function requestManuscriptReview({ user }, { bookId }) {
-  const book = await bookFor(user, bookId);
+export async function requestManuscriptReview(context, { bookId }) {
+  const { user } = context, book = await bookFor(user, bookId);
+  await entitlements.require(context, 'AUTHOR_MANUSCRIPT_REVIEW');
   if (!aiFeatureEnabled('MANUSCRIPT_REVIEW')) throw fail('Ön değerlendirme şu anda kapalı.', 'FEATURE_DISABLED');
   const consent = await activeConsent(book.authorId);
   if (!consent) throw fail('Ön değerlendirme için önce onay vermelisin.', 'CONSENT_REQUIRED');

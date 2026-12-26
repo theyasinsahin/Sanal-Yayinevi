@@ -21,6 +21,8 @@ const SessionSchema = new mongoose.Schema({
     required: true,
     default: 'OPEN',
   },
+  // BETA is the one private room an author opens for the test readers of a manuscript.
+  purpose: { type: String, enum: ['ROOM', 'BETA'], default: 'ROOM' },
   // Sadece PRIVATE tipinde kullanılır, bcrypt ile hashlenmiş
   accessCode: {
     type: String,
@@ -53,5 +55,6 @@ const SessionSchema = new mongoose.Schema({
 // Liste sayfası için: aktif + yeni olanlar önce
 SessionSchema.index({ isActive: 1, createdAt: -1 });
 SessionSchema.index({ isDeleted: 1 });
+SessionSchema.index({ createdBy: 1 }, { name: 'one_open_beta_room', unique: true, partialFilterExpression: { purpose: 'BETA', isActive: true, isDeleted: false } });
 
 export default mongoose.model('Session', SessionSchema);

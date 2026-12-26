@@ -8,7 +8,8 @@ import Comment from '../src/models/comment.js';
 import Genre from '../src/models/genre.js';
 import ReadingProgress from '../src/models/readingProgress.js';
 import PrintedBookReading from '../src/models/printedBookReading.js';
-import { getBookReaders, getReadingShelf } from '../src/services/readingShelfService.js';
+import { bookReaderTotals, getBookReaders, getReadingShelf } from '../src/services/readingShelfService.js';
+import { onSale, subscription } from './subscriptionFixtures.js';
 
 let author, reader, other, admin, published, draft;
 beforeAll(connect);
@@ -90,6 +91,23 @@ describe('who read my book', () => {
     expect(page.items[1].reader).toMatchObject({ username: 'reader' });
     expect(JSON.stringify(page.items[0])).not.toMatch(/other|Reader Two/);
   });
+
+  test('the totals stay free while the list of names needs the package', () => onSale(async () => {
+    await progress(reader, published, { isCompleted: true }); await progress(other, published);
+    const id = { bookId: String(published._id) };
+    expect(await bookReaderTotals(context(author), id)).toEqual({ total: 2, finished: 1 });
+    await expect(getBookReaders(context(author), id)).rejects.toMatchObject({ extensions: { code: 'ENTITLEMENT_REQUIRED', entitlement: 'AUTHOR_NAMED_READERS', plans: ['AUTHOR', 'BUNDLE'] } });
+    // Somebody else learns nothing about the book, not even that a package would help.
+    await expect(getBookReaders(context(reader), id)).rejects.toMatchObject({ extensions: { code: 'FORBIDDEN' } });
+    await expect(bookReaderTotals(context(reader), id)).rejects.toMatchObject({ extensions: { code: 'FORBIDDEN' } });
+    await expect(bookReaderTotals(context(null), id)).rejects.toMatchObject({ extensions: { code: 'UNAUTHENTICATED' } });
+    await User.updateOne({ _id: other._id }, { 'privacySettings.authorCanSeeReading': false });
+    await subscription(author, 'AUTHOR');
+    const page = await getBookReaders(context(author), id);
+    expect(page.items.map(item => item.reader?.username ?? null).sort()).toEqual([null, 'reader']);
+    expect(JSON.stringify(page)).not.toMatch(/other|Reader Two/);
+    expect((await getBookReaders(context(admin), id)).total).toBe(2);
+  }));
 
   test('the author, deleted and suspended readers do not count', async () => {
     await progress(author, published); await progress(reader, published); await progress(other, published);

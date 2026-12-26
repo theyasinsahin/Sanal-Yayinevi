@@ -13,7 +13,7 @@ import { updateDigitalStatus } from '../src/services/bookPublicationService.js';
 import { createSharedHighlight, getSharedHighlights } from '../src/services/sharedHighlightService.js';
 import { createQuote } from '../src/services/quoteService.js';
 import { getRecommendations } from '../src/services/recommendationService.js';
-import { getBookReaders } from '../src/services/readingShelfService.js';
+import { bookReaderTotals } from '../src/services/readingShelfService.js';
 import { startReadingSession, reportReadingTime } from '../src/services/readingService.js';
 import { addSessionEntry } from '../src/services/sessionService.js';
 
@@ -61,8 +61,7 @@ test('simple recommendations', async () => {
 
 test('the author sees how many people read and finished the book', async () => {
   await ReadingProgress.create({ userId: reader._id, bookId: book._id, isCompleted: true, completedChapters: [chapter._id] });
-  const readers = await getBookReaders({ user: author }, { bookId: book.id });
-  expect(readers).toMatchObject({ total: 1, finished: 1 });
+  expect(await bookReaderTotals({ user: author }, { bookId: book.id })).toEqual({ total: 1, finished: 1 });
 });
 
 test('writing in a room', async () => {

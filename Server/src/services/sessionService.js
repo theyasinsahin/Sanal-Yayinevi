@@ -6,6 +6,8 @@ import { notifyUser } from './notificationService.js';
 import { notifyMentions } from './mentionService.js';
 import { notifyAuthorSubscribers } from './authorSubscriptionService.js';
 import { inactiveUserIds } from '../utils/activeUsers.js';
+import * as entitlements from './entitlementService.js';
+import Book from '../models/book.js';
 import Session from '../models/session.js';
 import SessionEntry from '../models/sessionEntry.js';
 import User from '../models/user.js';
@@ -90,7 +92,25 @@ export const createSession = async (userId, input) => {
   if (user?.sessionCreationAccess?.status !== 'APPROVED') {
     throw new Error('Oda açmak için yönetici onaylı oda açma izni gerekir.');
   }
+  return openSession(userId, input);
+};
 
+const betaRoomError = (message, code) => new GraphQLError(message, { extensions: { code } });
+/** The one private room of an author for test readers. The package replaces the administrator's permission. */
+export async function createBetaRoom(context, input) {
+  const userId = context.user?._id || context.user?.id;
+  await entitlements.require(context, 'AUTHOR_BETA_ROOM');
+  if (input.type !== 'PRIVATE') throw betaRoomError('Beta okur odası özel oda olmalı.', 'BAD_USER_INPUT');
+  if (!await Book.exists({ authorId: userId, isDeleted: false, kind: { $ne: 'PRINTED' } })) throw betaRoomError('Beta okur odası için önce bir kitap oluştur.', 'BAD_USER_INPUT');
+  await Session.init(); // The index is what keeps two requests at once from opening two rooms.
+  try { return await openSession(userId, input, 'BETA'); }
+  catch (error) {
+    if (error.code === 11000 && error.keyPattern?.createdBy) throw betaRoomError('Zaten açık bir beta okur odan var. Yenisini açmak için önce onu kapat.', 'CONFLICT');
+    throw error;
+  }
+}
+
+async function openSession(userId, input, purpose = 'ROOM') {
   const { type, accessCode, tags } = input;
   // Only open rooms are public; the texts of closed ones are looked at when somebody reports them.
   const check = type === 'OPEN' ? moderate('SESSION', { title: input.title, description: input.description }, { maskPersonalInfo: input.maskPersonalInfo, holdable: false }) : null;
@@ -108,6 +128,7 @@ export const createSession = async (userId, input) => {
     description: description ?? '',
     coverImageUrl: normalizeSessionCover(input.coverImageUrl),
     type,
+    purpose,
     createdBy: userId,
     tags: tags ?? [],
   };
@@ -132,10 +153,12 @@ export const createSession = async (userId, input) => {
   }
 
   return Session.findById(session._id).populate('createdBy', 'username fullName profilePicture');
-};
+}
 
-export const getSessions = async (limit = 20, offset = 0) => {
-  return Session.find({ isActive: true, isDeleted: false, createdBy: { $nin: await inactiveUserIds() } })
+export const getSessions = async (limit = 20, offset = 0, viewerId = null) => {
+  // The name of a beta room can give away an unpublished book, so only its owner finds it in the list.
+  const listed = { $or: [{ purpose: { $ne: 'BETA' } }, ...(viewerId ? [{ createdBy: viewerId }] : [])] };
+  return Session.find({ isActive: true, isDeleted: false, createdBy: { $nin: await inactiveUserIds() }, ...listed })
     .populate('createdBy', 'username fullName profilePicture')
     .sort({ createdAt: -1 })
     .skip(offset)

@@ -7,9 +7,14 @@ import { ENTITLEMENTS, PLANS, plansWith } from '../src/config/plans.js';
 
 // Which root field refuses without the right. A stage that adds the feature moves its keys from PENDING to GUARDS;
 // a key in neither list, or a guard that is not in the schema, fails here.
-const GUARDS = {};
+const GUARDS = {
+  AUTHOR_NAMED_READERS: ['getBookReaders'],
+  AUTHOR_CHAPTER_ANALYTICS: ['bookReaderInsights'],
+  AUTHOR_MANUSCRIPT_REVIEW: ['requestManuscriptReview'],
+  AUTHOR_BETA_ROOM: ['createSession'],
+};
 const PENDING = {
-  3: ['AUTHOR_NAMED_READERS', 'AUTHOR_CHAPTER_ANALYTICS', 'AUTHOR_MANUSCRIPT_REVIEW', 'AUTHOR_PRINT_EXPORT', 'AUTHOR_BETA_ROOM', 'AUTHOR_SCHEDULED_CHAPTERS'],
+  3: ['AUTHOR_PRINT_EXPORT', 'AUTHOR_SCHEDULED_CHAPTERS'],
   4: ['AUTHOR_PUBLISHER_REQUESTS'],
   6: ['HOST_MULTI_ROOMS', 'HOST_PRIVATE_ROOMS', 'HOST_SCHEDULE', 'HOST_COHOST', 'HOST_ROOM_STATS', 'HOST_ARCHIVE', 'HOST_ROOM_PAGE'],
   7: ['READER_UNDERLINE', 'READER_QUOTE_NOTEBOOK', 'READER_WEEKLY_REPORT', 'READER_AI_RECOMMENDATIONS', 'READER_GOALS', 'READER_OFFLINE', 'READER_THEMES'],

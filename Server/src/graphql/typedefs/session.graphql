@@ -6,12 +6,19 @@ enum SessionType {
   PRIVATE
 }
 
+enum SessionPurpose {
+  ROOM
+  "A private room for the test readers of an author. Not in the public list."
+  BETA
+}
+
 type Session {
   id: ID!
   title: String!
   description: String
   coverImageUrl: String!
   type: SessionType!
+  purpose: SessionPurpose!
   createdBy: User!
   isActive: Boolean!
   tags: [String]
@@ -39,6 +46,8 @@ input CreateSessionInput {
   description: String
   coverImageUrl: String
   type: SessionType!
+  "BETA needs AUTHOR_BETA_ROOM instead of the room permission, must be PRIVATE, and only one may be open."
+  purpose: SessionPurpose = ROOM
   accessCode: String
   tags: [String]
   maskPersonalInfo: Boolean = false

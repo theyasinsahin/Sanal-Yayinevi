@@ -23,6 +23,8 @@ import { manuscriptMetrics } from '../src/services/manuscript/metrics.js';
 import { reviewCost } from '../src/services/manuscript/reviewJob.js';
 import { manuscriptParts } from '../src/services/manuscript/text.js';
 import { deleteAccountCompletely } from '../src/services/userService.js';
+import Subscription from '../src/models/subscription.js';
+import { onSale, subscription } from './subscriptionFixtures.js';
 
 jest.setTimeout(60000);
 let writer, admin, publisher, other, book, genres, warnings;
@@ -197,6 +199,26 @@ describe('limits', () => {
     await Chapter.updateOne({ title: 'Bir' }, { content: '<p>Başka metin.</p>' });
     expect(code(await request())).toBe('RATE_LIMITED');
   });
+
+  test('two texts in 30 days by default, whatever happens to the rest', async () => {
+    await reviewed();
+    for (const [text, expected] of [['İkinci', undefined], ['Üçüncü', 'RATE_LIMITED']]) {
+      await Chapter.updateOne({ title: 'Bir' }, { content: `<p>${text} metin.</p>` });
+      expect(code(await request())).toBe(expected);
+    }
+  });
+
+  test('a new review needs the author package; an earlier report stays readable without it', () => onSale(async () => {
+    ok(await consent());
+    expect(code(await request())).toBe('ENTITLEMENT_REQUIRED');
+    expect(await ManuscriptReview.countDocuments()).toBe(0);
+    const paid = await subscription(writer, 'AUTHOR');
+    await reviewed();
+    await Subscription.updateOne({ _id: paid._id }, { status: 'EXPIRED', open: false });
+    expect(ok(await view()).state).toBe('DONE');
+    await Chapter.updateOne({ title: 'Bir' }, { content: '<p>Yeni metin.</p>' });
+    expect(code(await request())).toBe('ENTITLEMENT_REQUIRED');
+  }));
 
   test('switched off, nothing can be started but earlier reports stay readable', async () => {
     await reviewed();

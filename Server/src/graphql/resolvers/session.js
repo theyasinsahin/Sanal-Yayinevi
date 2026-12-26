@@ -55,8 +55,8 @@ export default {
     // Oturum listesi — girişsiz de görülebilir. Sadece yazı ekleme
     // (addSessionEntry) ve oturum açma (createSession) gibi Mutation'lar
     // giriş gerektiriyor, aşağıda değişmedi.
-    getSessions: async (_, { limit = 20, offset = 0 }) => {
-      const sessions = await SessionService.getSessions(limit, offset);
+    getSessions: async (_, { limit = 20, offset = 0 }, { user }) => {
+      const sessions = await SessionService.getSessions(limit, offset, user?._id);
       return sessions.map(serializeSession);
     },
 
@@ -87,9 +87,9 @@ export default {
       return serializeSession(await SessionService.updateSessionCover(user, sessionId, coverImageUrl));
     },
     // --- Aşağıdaki tüm Mutation'lar giriş gerektirmeye devam ediyor ---
-    createSession: async (_, { input }, { user }) => {
-      if (!user) throw new Error('Giriş yapmalısınız.');
-      const session = await SessionService.createSession(user._id, input);
+    createSession: async (_, { input }, context) => {
+      if (!context.user) throw new Error('Giriş yapmalısınız.');
+      const session = await (input.purpose === 'BETA' ? SessionService.createBetaRoom(context, input) : SessionService.createSession(context.user._id, input));
       return serializeSession(session);
     },
 
@@ -149,6 +149,7 @@ export default {
   // Field resolver — Session.createdBy populate edilmemişse DB'den çek
   Session: {
     coverImageUrl: sessionCover,
+    purpose: parent => parent.purpose || 'ROOM',
     id: (parent) => parent._id?.toString() ?? parent.id,
 
     createdBy: async (parent, _, { User }) => {
