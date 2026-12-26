@@ -33,6 +33,7 @@ import './src/services/insights/commentSummaries.js';
 import './src/services/manuscript/reviewJob.js';
 import { startScheduler } from './src/services/scheduler.js';
 import './src/services/subscriptionJobs.js';
+import './src/services/authorJobs.js';
 import subscriptionRoutes, { subscriptionWebhook } from './src/routes/subscriptionRoutes.js';
 import { startKeepAlive, KEEP_ALIVE_PATH } from './src/services/keepAlive.js';
 import { validateServerEnvironment, startupFailure, requireDatabaseTransactions } from './src/config/startup.js';

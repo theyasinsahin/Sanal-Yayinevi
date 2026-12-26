@@ -11,7 +11,10 @@ const TICK_MS = 60000;
 const jobs = new Map();
 
 export const hourly = now => now.toISOString().slice(0, 13);
-/** `key(now)` names the slot, or returns null when nothing is due. */
+/**
+ * `key(now)` names the slot, or returns null when nothing is due. A job without `key` runs on every tick of every server
+ * and leaves no record; it must claim each piece of its work itself.
+ */
 export function defineScheduledJob(name, { key, run }) { jobs.set(name, { key, run }); }
 
 async function claim(name, key, now) {
@@ -28,16 +31,17 @@ export async function runDueJobs({ now = new Date(), only = [...jobs.keys()] } =
   await JobRun.init();
   const finished = [];
   for (const name of only) {
-    const job = jobs.get(name), key = job.key(now);
-    if (!key) continue;
+    const job = jobs.get(name), key = job.key?.(now);
+    if (job.key && !key) continue;
     // One broken job must not stop the others.
     try {
+      if (!job.key) { await job.run(now); finished.push(name); continue; }
       const run = await claim(name, key, now);
       if (!run) continue;
       const finish = state => JobRun.updateOne({ _id: run._id, leaseId: run.leaseId }, { $set: { state, finishedAt: new Date() } });
       try { await job.run(now); await finish('DONE'); finished.push(name); }
       catch (error) { console.error('Scheduled job failed:', name, error.name); await finish('FAILED'); }
-    } catch (error) { console.error('Scheduled job could not be claimed:', name, error.name); }
+    } catch (error) { console.error('Scheduled job could not run:', name, error.name); }
   }
   return finished;
 }

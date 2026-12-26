@@ -1,4 +1,4 @@
-import { canReadChapter } from '../utils/chapterAccess.js';
+import { canReadChapter, canSeeChapter } from '../utils/chapterAccess.js';
 import mongoose from 'mongoose';
 import ReadingProgress from '../models/readingProgress.js';
 import Chapter from '../models/chapter.js';
@@ -12,7 +12,7 @@ export async function readerChapters(userId, bookId) {
   const book = user && await findBookById(bookId, { viewer: user });
   if (!book || (book.status === 'DRAFT' && String(book.authorId) !== String(userId) && user.role !== 'ADMIN')) throw new Error('Kitap bulunamadı veya bu kitaba erişiminiz yok.');
   const chapters = await Chapter.find({ bookId, isDeleted: false, authorId: { $nin: await inactiveUserIds() } }).select('-content').sort({ createdAt: 1, _id: 1 }).exec();
-  return chapters.map(chapter => Object.assign(chapter, { canReadContent: canReadChapter(chapter, book, user) }));
+  return chapters.filter(chapter => canSeeChapter(chapter, book, user)).map(chapter => Object.assign(chapter, { canReadContent: canReadChapter(chapter, book, user) }));
 }
 
 export async function getReadingProgress(userId, bookId) {

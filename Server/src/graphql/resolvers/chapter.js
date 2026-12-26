@@ -1,19 +1,17 @@
-import User from '../../models/user.js';
 import * as ChapterService from '../../services/chapterService.js';
 import { getLoaders } from '../loaders.js';
-import { chapterAccessStatus, registrationGateEnabled } from '../../utils/chapterAccess.js';
+import { canSeeChapter, chapterAccessStatus, registrationGateEnabled } from '../../utils/chapterAccess.js';
 import { chapterWordCount } from '../../utils/chapterLength.js';
 import * as BookService from '../../services/bookService.js';
-import * as BookFollowService from '../../services/bookFollowService.js';
-import { notifyAuthorSubscribers } from '../../services/authorSubscriptionService.js';
-import { digitalState } from '../../services/bookPublicationService.js';
+import { announceChapter } from '../../services/chapterAnnouncements.js';
+import * as schedule from '../../services/chapterScheduleService.js';
 import { assertContentAccess } from '../../utils/printedBooks.js';
 import { cleanRichText } from '../../security/richText.js';
 import { canReadBook } from '../../utils/bookAccess.js';
 
 async function visibleChapters(chapters, context = {}) {
   const books = await getLoaders(context).books.loadMany(chapters.map(chapter => chapter.bookId));
-  return chapters.filter((chapter, index) => canReadBook(books[index], context.user));
+  return chapters.filter((chapter, index) => canReadBook(books[index], context.user) && canSeeChapter(chapter, books[index], context.user));
 }
 
 
@@ -59,21 +57,16 @@ export default {
     authorId: user._id
   });
 
-  // Takipçilere bildirim gönder — await etmiyoruz, kullanıcıyı bekletmesin
-  BookFollowService.notifyBookFollowers(bookId, title, book.title, chapter.id)
-    .catch(err => console.error('Bildirim gönderilemedi:', err));
-
-  // Readers who rang the bell hear about visible chapters of published books; those who already follow
-  // the book get the existing notice above, so they are skipped here.
-  if (isHidden !== true && digitalState(book) === 'PUBLISHED') {
-    User.find({ followedBooks: bookId }).select('_id').lean()
-      .then(followers => notifyAuthorSubscribers(book.authorId, 'newChapter', { subjectId: chapter.id, bookId, skipUserIds: followers.map(follower => follower._id),
-        title: `${book.title} — yeni bölüm`, message: `"${title}" bölümü eklendi.`, meta: { chapterId: String(chapter.id), chapterTitle: title, bookTitle: book.title } }))
-      .catch(err => console.error('Yazar zili bildirimi gönderilemedi:', err.message));
+  // Takipçilere bildirim gönder — await etmiyoruz, kullanıcıyı bekletmesin. Gizli bölüm okurlara açılınca duyurulur.
+  if (isHidden !== true) {
+    announceChapter(chapter, book).catch(err => console.error('Bölüm bildirimi gönderilemedi:', err.message));
   }
 
   return chapter;
 },
+
+        scheduleChapter: (_, args, context) => schedule.scheduleChapter(context, args),
+        cancelChapterSchedule: (_, args, context) => schedule.cancelChapterSchedule(context, args),
 
         updateChapter: async (_, { chapterId, title, content, pageCount, isHidden }, { user }) => {
             if (!user) throw new Error("Giriş yapmalısınız.");

@@ -9,6 +9,8 @@ import { cleanRichText } from '../security/richText.js';
 import { digitalState } from './bookPublicationService.js';
 import { screenChapter } from './moderation/screening.js';
 import { recordChapter } from './moderation/cases.js';
+import { NOT_WAITING } from '../utils/chapterAccess.js';
+import { announceOnce } from './chapterAnnouncements.js';
 import { paginate } from '../security/pagination.js';
 
 // --- OKUMA İŞLEMLERİ ---
@@ -33,8 +35,9 @@ export const findAllChapters = async (options = {}) => {
 };
 
 // Helper: Kitabın toplam sayfa sayısını güncelle (silinmemiş bölümler üzerinden)
-const updateBookTotalPageCount = async (bookId) => {
-  const chapters = await Chapter.find({ bookId, isDeleted: false, authorId: { $nin: await inactiveUserIds() } });
+export const updateBookTotalPageCount = async (bookId) => {
+  // Bekleyen bölümler okurlara sayfa sayısından da belli olmaz.
+  const chapters = await Chapter.find({ bookId, isDeleted: false, ...NOT_WAITING, authorId: { $nin: await inactiveUserIds() } });
   const totalPages = chapters.reduce((sum, ch) => sum + (ch.pageCount || 0), 0);
   await Book.findOneAndUpdate({ _id: bookId, kind: { $ne: 'PRINTED' } }, { pageCount: totalPages });
 };
@@ -46,7 +49,7 @@ const screenPublished = (book, chapter) => (book && digitalState(book) === 'PUBL
 export const createChapter = async (data) => {
   data = { ...data, content: cleanRichText(data.content) };
   const book = await Book.findById(data.bookId), screened = screenPublished(book, data);
-  const newChapter = await Chapter.create(data);
+  const newChapter = await Chapter.create({ ...data, ...(data.isHidden && { announcePending: true }) });
   if (screened) await recordChapter(newChapter, book, screened);
   await recordWriting(data.authorId, newChapter._id, '', data.content);
 
@@ -71,13 +74,14 @@ export const updateChapter = async (chapterId, data) => {
   const screened = changed ? screenPublished(book, { title: previous.title, content: previous.content, isHidden: previous.isHidden, ...data }) : null;
   const updatedChapter = await Chapter.findOneAndUpdate(
     { _id: chapterId, isDeleted: false },
-    { ...data, ...(typeof data.content === 'string' ? { wordCount: chapterWordCount(data.content) } : previous?.wordCount == null ? { wordCount: chapterWordCount(previous?.content) } : {}) },
+    { ...data, ...(data.isHidden === false && { $unset: { publishAt: 1, scheduleState: 1 } }), ...(typeof data.content === 'string' ? { wordCount: chapterWordCount(data.content) } : previous?.wordCount == null ? { wordCount: chapterWordCount(previous?.content) } : {}) },
     { returnDocument: 'after', runValidators: true }
   );
   if (updatedChapter) {
     if (screened) await recordChapter(updatedChapter, book, screened);
     await recordWriting(updatedChapter.authorId, chapterId, previous?.content, updatedChapter.content);
     await updateBookTotalPageCount(updatedChapter.bookId);
+    if (!updatedChapter.isHidden && updatedChapter.announcePending) await announceOnce(updatedChapter, book);
   }
   return updatedChapter;
 };

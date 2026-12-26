@@ -36,7 +36,7 @@ async function readableRoom(sessionId, viewer) {
 const bookIsReadable = async (id, viewer) => canReadBook(await Book.findById(id).lean(), viewer);
 
 const TEXT_HOLD = { held: { moderationState: HELD }, open: { moderationState: 'VISIBLE' } };
-const CHAPTER_HOLD = { held: { isHidden: true, heldByReview: true }, open: { isHidden: false, heldByReview: false } };
+const CHAPTER_HOLD = { held: { isHidden: true, heldByReview: true, publishAt: null, scheduleState: null }, open: { isHidden: false, heldByReview: false } };
 
 /**
  * What can be reported and moderated. `resource` is the name in the admin data screen, whose audited writes carry out

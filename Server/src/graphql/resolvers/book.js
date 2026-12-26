@@ -10,6 +10,7 @@ import { isPrintedBook } from '../../utils/printedBooks.js';
 import { getLoaders, selectedFields } from '../loaders.js';
 import { digitalState, updateDigitalStatus, writingState } from '../../services/bookPublicationService.js';
 import { onBookPublished } from '../../services/scoreAwards.js';
+import { canSeeChapter } from '../../utils/chapterAccess.js';
 
 export default {
   Query: {
@@ -129,7 +130,8 @@ export default {
             getLoaders(context).books.prime(parent.id || parent._id, parent);
             const query = context.Chapter.find({ bookId: parent.id, isDeleted: false, authorId: { $nin: await getLoaders(context).inactiveIds() } }).sort({ createdAt: 1, _id: 1 });
             if (info && !selectedFields(info).has('content')) query.select('-content');
-            return await query.exec();
+            const chapters = await query.exec();
+            return chapters.filter(chapter => canSeeChapter(chapter, parent, context.user));
          } catch (e) { return [] }
     },
 
