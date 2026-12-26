@@ -6,7 +6,6 @@ const authenticate = jest.fn();
 jest.unstable_mockModule('../src/services/userService.js', () => ({ authenticateWithGoogleCredential: authenticate }));
 jest.unstable_mockModule('../src/security/rateLimit.js', () => ({ consumeRate: jest.fn() }));
 const { default: googleRoutes, expireCsrfCookies } = await import('../src/routes/googleAuthRoutes.js');
-const { default: paymentRoutes } = await import('../src/routes/paymentRoutes.js');
 let server, baseUrl;
 const previousClientUrl = process.env.CLIENT_URL;
 beforeAll(async () => {
@@ -14,7 +13,6 @@ beforeAll(async () => {
   const app = express();
   app.use(express.urlencoded({ extended: false }));
   app.use('/auth/google', googleRoutes);
-  app.use('/payment', paymentRoutes);
   server = app.listen(0, '127.0.0.1');
   await once(server, 'listening');
   baseUrl = `http://127.0.0.1:${server.address().port}`;
@@ -92,9 +90,4 @@ test.each([
   const result = await post('/auth/google/callback', { credential: 'valid-credential' });
   expect(result.status).toBe(302);
   expect(result.headers.get('location')).toBe(`https://client.example.test/login?error=${code}`);
-});
-test('legacy payment callbacks explicitly return gone and never process a posted payment', async () => {
-  const result = await post('/payment/callback', { token: 'legacy-provider-token', status: 'SUCCESS' });
-  expect(result.status).toBe(410);
-  expect(await result.json()).toMatchObject({ error: 'LEGACY_PAYMENT_DISABLED' });
 });

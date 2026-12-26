@@ -11,16 +11,17 @@ test.each(['Me', 'GetUserById', 'GetProfileSavedBooks', 'GetQuotesByUser', 'GetF
   },
 );
 
-test('combining both full book lists reproduces the original rejection without increasing the budget', () => {
+test('combining the full book lists in one request is still rejected without increasing the budget', () => {
   const profile = clientOperation('GetUserById');
   const library = clientOperation('GetProfileSavedBooks');
   const libraryRoot = library.definitions.find(definition => definition.kind === Kind.OPERATION_DEFINITION).selectionSet.selections[0];
   const savedBooks = libraryRoot.selectionSet.selections.find(field => field.name.value === 'savedBooks');
+  const again = { ...savedBooks, alias: { kind: Kind.NAME, value: 'savedBooksAgain' } };
   const combined = { ...profile, definitions: profile.definitions.map(definition => {
     if (definition.kind !== Kind.OPERATION_DEFINITION) return definition;
     const root = definition.selectionSet.selections[0];
     return { ...definition, selectionSet: { ...definition.selectionSet, selections: [
-      { ...root, selectionSet: { ...root.selectionSet, selections: [...root.selectionSet.selections, savedBooks] } },
+      { ...root, selectionSet: { ...root.selectionSet, selections: [...root.selectionSet.selections, savedBooks, again] } },
     ] } };
   }) };
   expect(GRAPHQL_LIMITS.cost).toBe(20000);

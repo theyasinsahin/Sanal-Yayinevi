@@ -22,7 +22,7 @@ import Bookmark from "./bookmark.js";
 import pointEvent from "./pointEvent.js";
 
 export default {ClassificationTerm, User, Book, PrintedBookReading, Chapter,
-    Comment, Genre, Quote, 
+    Comment, Genre, Quote,
     QuoteComment, UserScore, UserBadge, 
     Badge, Notification, UserPreference, 
     ReadingProgress, Conversation, Message, 

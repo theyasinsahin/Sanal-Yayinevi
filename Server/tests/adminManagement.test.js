@@ -258,4 +258,3 @@ test('legacy user deactivation and genre mutations use current authorization and
   expect(created.body.singleResult.errors).toBeUndefined(); expect(created.body.singleResult.data.createGenre.iconUrl).toBe('');
   expect(await AdminAudit.countDocuments()).toBe(2);
 });
-
