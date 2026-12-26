@@ -14,6 +14,12 @@ export const settings = Object.freeze({
   get aiCallDays() { return positive('AI_CALL_CACHE_DAYS', 30); },
   // Numbers of a chapter stay hidden from its author below this many distinct readers.
   get insightsMinReaders() { return Math.ceil(positive('READER_INSIGHTS_MIN_READERS', 5)); },
+  // A median reading speed above this many words a minute marks a chapter as skimmed.
+  get insightsSkimWordsPerMinute() { return positive('READER_INSIGHTS_SKIM_WPM', 500); },
+  // Comments are summarised again after this many new ones, or after a week if anything changed.
+  get insightsNewComments() { return Math.ceil(positive('READER_INSIGHTS_NEW_COMMENTS', 5)); },
+  // The most one run of comment summaries may cost for one book, in US dollars. Longer discussions are sampled.
+  get insightsRunUsd() { return positive('READER_INSIGHTS_RUN_USD', 0.02); },
   // This many different people reporting one short text hides it until an administrator decides.
   get reportsToHold() { return Math.ceil(positive('MODERATION_REPORTS_TO_HOLD', 3)); },
   // Short texts wait this long for others, because one request can check many of them.

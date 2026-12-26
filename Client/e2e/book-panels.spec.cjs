@@ -1,0 +1,53 @@
+const { test, expect } = require('@playwright/test');
+
+const user = { __typename: 'User', id: 'writer', username: 'yazar', fullName: 'Test Yazar', email: 'writer@example.test', role: 'USER', profilePicture: '' };
+const at = '2026-12-24T09:00:00.000Z';
+const empty = names => Object.fromEntries(names.split(' ').map(name => [name, null]));
+const book = { ...empty('isbn printedAuthor publisher publicationYear publicationStatus purchaseUrl originalTitle translator preparedBy editionNumber coverDesigner pageDesigner printingPlace publicationEvidenceUrl reviewNote canEditContent submittedBy myClaim myEditRequest publishDate format targetAudience stats fundingTarget currentFunding'),
+  __typename: 'Book', id: 'b1', publicPath: '/kitap/deniz-feneri', kind: 'DIGITAL', title: 'Deniz Feneri', description: 'Bir roman', imageUrl: '', genres: [], classificationTags: [], narrativeFeatures: [], contentWarnings: [], classificationStatus: 'COMPLETE',
+  pageCount: 1, authorId: user.id, author: user, commentCount: 0, likedBy: [], comments: [], tags: [], backerCount: 0, status: 'WRITING', digitalStatus: 'PUBLISHED', writingStatus: 'WRITING', editLocked: false,
+  chapters: [{ __typename: 'Chapter', id: 'ch1', title: 'Fırtına', content: '<p>Gece boyunca rüzgâr dinmedi.</p>', music: null, isHidden: false, canReadContent: true, accessStatus: 'READABLE', wordCount: 4, createdAt: at, pageCount: 1 }] };
+
+const hidden = empty('readers estimatedReaders completedReaders lossRate averageSeconds medianSeconds secondsPerWord skimmed activity summary');
+const summary = { __typename: 'ReaderCommentSummary', themes: ['Fırtına sahnesi', 'Fener bekçisinin geçmişi'], praise: ['Deniz betimlemeleri canlı bulunmuş.'], criticism: ['Bir okur orta bölümü yavaş bulmuş.'],
+  confusionPoints: [{ __typename: 'ReaderConfusion', paragraphIndex: 6, note: 'Kapıyı kimin açtığı anlaşılmamış.' }], sentiment: { __typename: 'ReaderSentiment', positive: 0.7, mixed: 0.2, negative: 0.1 },
+  representativeQuotes: ['Rüzgârı içimde duydum.'], commentCount: 48, readCount: 48, generatedAt: at };
+const paragraphs = [[2, 1, 0], [6, 9, 3], [7, 4, 5], [15, 2, 1], [22, 1, 1], [30, 0, 2]].map(([paragraphIndex, comments, quotes]) => ({ __typename: 'ParagraphActivity', paragraphIndex, comments, quotes, excerpt: 'Fenerin ışığı bir an söndü, sonra kapı ağır ağır açıldı.' }));
+const readers = [420, 388, 301, 296, 240, 4, 212];
+const insights = { __typename: 'BookReaderInsights', minReaders: 5, readers: 431, summariesEnabled: true, generatedAt: at, summary, chapters: readers.map((count, index) => ({ __typename: 'ChapterReaderInsight', chapterId: `ch${index + 1}`, order: index + 1,
+  title: ['Fırtına', 'Fenerin Bekçisi ve Unutulmuş Mektupların Uzun Hikâyesi', 'Liman', 'Mektup', 'Sis', 'Gece Nöbeti', 'Dönüş'][index], wordCount: 2400, ...hidden, enoughData: count > 4,
+  ...(count > 4 && { readers: count, estimatedReaders: index ? null : 35, completedReaders: count - 20, lossRate: index && index !== 6 ? 1 - count / readers[index - 1] : null, averageSeconds: 700, medianSeconds: index === 3 ? 95 : 610, secondsPerWord: 0.25, skimmed: index === 3,
+    activity: { __typename: 'ChapterActivity', paragraphCount: 34, commentCount: 19, quoteCount: 12, unplacedCount: 2, paragraphs }, summary: index ? null : summary }) })) };
+
+async function mockApi(page, answers) {
+  await page.addInitScript(user => {
+    localStorage.setItem('token', `fixture.${btoa(JSON.stringify({ exp: Math.floor(Date.now() / 1000) + 3600 }))}.fixture`);
+    localStorage.setItem('user', JSON.stringify(user)); localStorage.setItem('userId', user.id);
+  }, user);
+  await page.route('**/*', async route => {
+    const request = route.request(), url = new URL(request.url());
+    if (url.hostname === '127.0.0.1' && url.port === '3100') return route.continue();
+    if (url.hostname !== '127.0.0.1' || url.port !== '5001') return route.abort();
+    const headers = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': 'POST, OPTIONS' };
+    if (request.method() === 'OPTIONS') return route.fulfill({ status: 204, headers });
+    const { operationName, variables } = request.postDataJSON();
+    const common = { GetBookById: { getBookById: book }, Me: { me: user }, ChapterWarningSuggestions: { chapterWarningSuggestions: [] }, GetUnreadNotificationCount: { getUnreadNotificationCount: 0 }, GetUnreadMessageCount: { getUnreadMessageCount: 0 } };
+    return route.fulfill({ headers, json: { data: answers[operationName]?.(variables) || common[operationName] || {} } });
+  });
+}
+const fits = async page => expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+
+test('an author reads the reader insights next to the editor', async ({ page }, testInfo) => {
+  await mockApi(page, { BookReaderInsights: () => ({ bookReaderInsights: insights }) });
+  await page.goto('/dashboard/b1');
+  await page.getByRole('button', { name: 'Okur Analizi' }).click();
+  const panel = page.getByRole('region', { name: 'Okur Analizi', exact: true });
+  await expect(panel.getByRole('row', { name: /Gece Nöbeti/ })).toContainText('Yeterli veri yok');
+  await expect(panel).toContainText('Rüzgârı içimde duydum.');
+  await fits(page);
+  await page.screenshot({ path: testInfo.outputPath('okur-analizi.png') });
+  await panel.getByRole('heading', { name: 'Bölüm ayrıntısı' }).scrollIntoViewIfNeeded();
+  await page.screenshot({ path: testInfo.outputPath('okur-analizi-ayrinti.png') });
+  await page.getByRole('button', { name: 'Yazı', exact: true }).click();
+  await expect(page.locator('.ql-editor')).toContainText('Gece boyunca rüzgâr dinmedi.');
+});

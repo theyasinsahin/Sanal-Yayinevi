@@ -3,7 +3,7 @@ import { hasChapterContent } from '../../utils/chapterContent';
 import ClassificationEditor from '../../components/Books/Classification/ClassificationEditor';
 import BookCoverChanger from '../../components/Books/BookCoverChanger';
 import { bookPath, readerPath } from '../../utils/publicPaths';
-import React, { useState, useEffect, useLayoutEffect, useRef, useMemo, useCallback } from 'react';
+import React, { Suspense, lazy, useState, useEffect, useLayoutEffect, useRef, useMemo, useCallback } from 'react';
 import { useParams, Link, useNavigate, useBlocker } from 'react-router-dom';
 import ReactQuill from 'react-quill';
 import 'react-quill/dist/quill.snow.css';
@@ -45,6 +45,9 @@ import CompactNumber from '../../components/UI/CompactNumber';
 
 import { useAuth } from '../../context/AuthContext';
 import './BookDashboard.css';
+
+const ReaderInsights = lazy(() => import('../../components/ReaderInsights'));
+const VIEWS = [['write', 'Yazı'], ['insights', 'Okur Analizi']];
 
 // Bölüm satırı damgası: kitap taslaksa hepsi taslak; yayındaki kitapta gizli bölümler ayrılır.
 const CHAPTER_STAMPS = { draft: 'Taslak', hidden: 'Gizli', live: 'Yayında' };
@@ -218,6 +221,9 @@ const BookDashboard = () => {
   const togglePublish = () => {
      setPendingStatus((book.digitalStatus || (book.status === 'DRAFT' ? 'DRAFT' : 'PUBLISHED')) === 'DRAFT' ? 'WRITING' : 'DRAFT');
   };
+  const [view, setView] = useState('write');
+  // Unsaved text is stored before the editor leaves the page.
+  const openView = id => runAfterSaving(() => setView(id));
   // There is no separate "finish writing" step: applying for the support fund marks the book complete first.
   const openFunding = () => {
     if (isCompleted) runAfterSaving(() => navigate(`/print/${bookId}`));
@@ -254,6 +260,7 @@ const BookDashboard = () => {
   };
 
   const handleChapterSelect = chapterId => {
+    setView('write');
     if (chapterId === selectedChapter) { setIsMobileSidebarOpen(false); return; }
     runAfterSaving(() => { manager.select(chapterId); setIsMobileSidebarOpen(false); });
   };
@@ -262,6 +269,7 @@ const BookDashboard = () => {
   // field focused; testers typed their story into the old title box or pressed an empty "+ Ekle".
   const addNewChapter = async () => {
     if (!bookId) return;
+    setView('write');
     await runAfterSaving(async () => {
       const response = await addChapter({ variables: { bookId, title: `${chapters.length + 1}. Bölüm`, content: '', userId: user?.id, ...(newChapterHidden ? { isHidden: true } : {}) } });
       const id = response?.data?.createChapter?.id;
@@ -522,7 +530,11 @@ const BookDashboard = () => {
             </div>
           </section>
         )}
-        {selectedChapter ? (
+        {book.kind !== 'PRINTED' && <nav className="dashboard-views" aria-label="Kitap paneli bölümleri">{VIEWS.map(([id, label]) =>
+          <button key={id} type="button" aria-current={view === id ? 'page' : undefined} onClick={() => openView(id)}>{label}</button>)}</nav>}
+        {view !== 'write' ? (
+          <div className="dashboard-panel"><Suspense fallback={<p role="status">Yükleniyor…</p>}><ReaderInsights bookId={book.id} /></Suspense></div>
+        ) : selectedChapter ? (
           <>
             <header className="editor-topbar">
               <div className="topbar-left">

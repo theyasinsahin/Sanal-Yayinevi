@@ -630,3 +630,11 @@
   .editor-topbar .editor-topbar-actions { grid-area: actions; gap: 0.35rem; }
   .editor-topbar .dashboard-save-button { min-width: 0; padding: 0.4rem 0.6rem; letter-spacing: 0.06em; }
 }
+
+/* Yazı masasının görünümleri: metin ve kitap hakkındaki paneller */
+.dashboard-views { display: flex; gap: 0.25rem; flex-shrink: 0; padding: 0 1rem; overflow-x: auto; background: var(--paper-light); border-bottom: 1px solid var(--rule); }
+.dashboard-views button { min-height: 40px; padding: 0 0.7rem; border: 0; border-bottom: 3px solid transparent; background: none; color: var(--ink-muted); font: 600 0.85rem var(--font-ui); white-space: nowrap; cursor: pointer; }
+.dashboard-views button:hover { color: var(--ink); }
+.dashboard-views button[aria-current] { color: var(--ink); border-bottom-color: var(--accent); }
+.dashboard-views button:focus-visible { outline: 2px solid var(--accent-strong); outline-offset: -2px; }
+.dashboard-panel { flex: 1 1 auto; min-height: 0; overflow-y: auto; background: var(--paper); }

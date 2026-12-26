@@ -17,6 +17,7 @@ jest.mock('react-quill', () => function Editor({ value, onChange, readOnly }) {
   return <textarea aria-label="Editor" value={value} readOnly={readOnly} onChange={event => onChange(event.target.value, {}, 'user')} />;
 });
 jest.mock('../../utils/htmlPageSplitter', () => ({ parseContentToPages: content => Array(content ? 3 : 0).fill('page') }));
+jest.mock('../../components/ReaderInsights', () => ({ __esModule: true, default: ({ bookId }) => <div>Okurlar: {bookId}</div> }));
 jest.mock('../../components/Books/CostCalculatorModal', () => ({ CostCalculatorModal: ({ pageCount }) => <div data-testid="cost-pages">{pageCount}</div> }));
 
 const deferred = () => { let resolve, reject; const promise = new Promise((a, b) => { resolve = a; reject = b; }); return { promise, resolve, reject }; };
@@ -55,6 +56,17 @@ describe('book editor autosave integration', () => {
     ], { initialEntries: ['/write/book'] });
   });
   afterEach(async () => { cleanup(); await settle(); router.dispose(); jest.restoreAllMocks(); jest.useRealTimers(); });
+
+  test('opening the reader insights stores the text first and a chapter leads back to the editor', async () => {
+    render(<RouterProvider router={router} />); await settle();
+    edit('changed');
+    fireEvent.click(screen.getByRole('button', { name: 'Okur Analizi' })); await settle();
+    expect(save).toHaveBeenCalledTimes(1);
+    expect(await screen.findByText('Okurlar: book')).toBeInTheDocument();
+    expect(screen.queryByLabelText('Editor')).not.toBeInTheDocument();
+    fireEvent.click(screen.getByText('First'));
+    expect(screen.getByLabelText('Editor')).toHaveValue('changed');
+  });
 
   test('hiding a chapter waits for pending text to save and preserves the editor draft', async () => {
     const pending = deferred(); save.mockReturnValueOnce(pending.promise);
