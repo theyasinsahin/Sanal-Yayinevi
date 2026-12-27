@@ -24,9 +24,13 @@ const GUARDS = {
   HOST_ROOM_PAGE: ['updateSessionPage'],
   READER_UNDERLINE: ['createSharedHighlight'],
   READER_QUOTE_NOTEBOOK: ['createSharedHighlight', 'saveNotebookEntry', 'saveNotebookCollection'],
+  READER_WEEKLY_REPORT: ['weeklyReport'],
+  READER_AI_RECOMMENDATIONS: ['personalRecommendations'],
+  READER_GOALS: ['setReadingGoal'],
+  READER_OFFLINE: ['offlineBook', 'offlineCheckIn'],
+  READER_THEMES: ['updateReaderAppearance'],
 };
 const PENDING = {
-  7: ['READER_WEEKLY_REPORT', 'READER_AI_RECOMMENDATIONS', 'READER_GOALS', 'READER_OFFLINE', 'READER_THEMES'],
   8: ['BUNDLE_BADGE', 'EARLY_ACCESS', 'ROADMAP_VOTE'],
 };
 

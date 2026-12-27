@@ -25,6 +25,8 @@ import ChapterReaderStat from '../models/chapterReaderStat.js';
 import BookExport from '../models/bookExport.js';
 import ReadingDay from '../models/readingDay.js';
 import SharedHighlight from '../models/sharedHighlight.js';
+import ReadingGoal from '../models/readingGoal.js';
+import { erasePersonalRecommendations } from './personalRecommendationService.js';
 import WeeklyReport from '../models/weeklyReport.js';
 import { eraseNotebook } from './notebookService.js';
 import HighlightMute from '../models/highlightMute.js';
@@ -293,6 +295,8 @@ export async function eraseLinkedRecords(objectId) {
     SharedHighlight.deleteMany({ ownerId: objectId }),
     eraseNotebook(objectId),
     WeeklyReport.deleteMany({ userId: objectId }),
+    ReadingGoal.deleteMany({ userId: objectId }),
+    erasePersonalRecommendations(objectId),
     HighlightMute.deleteMany({ $or: [{ userId: objectId }, { mutedUserId: objectId }] }),
     UserBlock.deleteMany({ $or: [{ blockerId: objectId }, { blockedId: objectId }] }),
     SharedHighlight.updateMany({ $or: [{ recipients: objectId }, { hiddenBy: objectId }] }, { $pull: { recipients: objectId, hiddenBy: objectId } }),

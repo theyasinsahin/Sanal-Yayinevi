@@ -87,6 +87,11 @@ const User = new mongoose.Schema({
   birthDateSource: { type: String, enum: ['DEFAULT', 'USER'] },
   birthDateCorrectedAt: { type: Date, default: null },
   personalRecommendations: { type: Boolean, default: false },
+  // The look of the reader in the Reader package (readerAppearanceService).
+  readerAppearance: { type: new mongoose.Schema({
+    background: { type: String, enum: ['PAPER', 'SEPIA', 'GRAY', 'NIGHT'], default: 'PAPER' }, font: { type: String, enum: ['LITERATA', 'COURIER', 'BASKERVILLE', 'INTER'], default: 'LITERATA' },
+    spacing: { type: String, enum: ['TIGHT', 'NORMAL', 'WIDE'], default: 'NORMAL' }, width: { type: String, enum: ['NARROW', 'NORMAL', 'WIDE'], default: 'NORMAL' },
+  }, { _id: false }) },
 
   // ── Soft-delete ──────────────────────────────────────────────────
   isDeleted:  { type: Boolean, default: false },
