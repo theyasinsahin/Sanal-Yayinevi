@@ -2,6 +2,7 @@ import { connect, clearDatabase, closeDatabase } from './db.js';
 import { member } from './subscriptionFixtures.js';
 import { code, DAY, ok, priceRow, run } from './publishingFixtures.js';
 import AdminAudit from '../src/models/adminAudit.js';
+import Genre from '../src/models/genre.js';
 import Publisher from '../src/models/publisher.js';
 import PublisherPriceTable from '../src/models/publisherPriceTable.js';
 
@@ -30,10 +31,23 @@ test('an administrator creates and changes a publisher, and every step is in the
   expect(audit[2]).toMatchObject({ actorId: admin._id, recordId: made.id, fields: ['isActive'], reason: 'Ortaklık kaydı' });
 });
 
+test('the genres of a publisher are read by name, and its prices one publisher at a time', async () => {
+  const [novel, crime] = await Genre.create([{ name: 'Roman', slug: 'roman' }, { name: 'Polisiye', slug: 'polisiye' }]);
+  const made = await create();
+  await Publisher.updateOne({ _id: made.id }, { genreIds: [novel._id, crime._id] });
+  const [item] = (await ok(run('{ adminPublishers { items { genres { id name } } } }', admin))).adminPublishers.items;
+  expect(item.genres.map(genre => genre.name)).toEqual(['Polisiye', 'Roman']);
+  const table = () => run('query($id: ID!) { adminPriceTable(publisherId: $id) { version rows { tiers { quantity } } } }', admin, { id: made.id });
+  expect((await ok(table())).adminPriceTable).toBeNull();
+  await ok(prices(editor));
+  expect((await ok(table())).adminPriceTable).toMatchObject({ version: 1, rows: [{ tiers: [{ quantity: 500 }, { quantity: 1000 }] }] });
+});
+
 test('nobody else manages partners', async () => {
   for (const user of [null, await member(), editor]) {
     expect(code(await save({ name: 'Sahte', shortName: 'Sahte' }, null, user))).toBe('FORBIDDEN');
     expect(code(await run('{ adminPublishers { total } }', user))).toBe('FORBIDDEN');
+    expect(code(await run('{ adminPriceTable(publisherId: "000000000000000000000001") { version } }', user))).toBe('FORBIDDEN');
   }
   expect(await Publisher.countDocuments()).toBe(0);
 });

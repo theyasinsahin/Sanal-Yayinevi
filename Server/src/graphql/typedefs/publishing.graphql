@@ -225,6 +225,8 @@ extend type Query {
   myPublisher: ManagedPublisher
   publisherRequests(status: OfferRequestStatus, page: Int = 1): PublisherRequestPage!
   adminPublishers(page: Int = 1): ManagedPublisherPage!
+  "The prices of one publisher: a whole page of them is over the query budget."
+  adminPriceTable(publisherId: ID!): PriceTable
   adminOfferRequests(status: OfferRequestStatus, page: Int = 1): AdminOfferRequestPage!
 }
 

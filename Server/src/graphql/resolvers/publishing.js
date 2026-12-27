@@ -8,7 +8,7 @@ import * as offers from '../../services/publisherOfferService.js';
 import * as fees from '../../services/successFeeService.js';
 import * as threads from '../../services/offerThreadService.js';
 
-const genres = ({ genreIds }) => genreIds.length ? Genre.find({ _id: { $in: genreIds } }).select('name').sort({ name: 1 }) : [];
+const genres = ({ genreIds }) => genreIds.length ? Genre.find({ _id: { $in: genreIds } }).select('name').sort({ name: 1 }).exec() : [];
 
 export default {
   PartnerPublisher: { genres },
@@ -30,6 +30,7 @@ export default {
     blockedPublishers: (_, __, context) => offers.blockedPublishers(context),
     adminPublisherOffers: (_, args, context) => offers.adminPublisherOffers(context, args),
     successFees: (_, args, context) => fees.successFees(context, args),
+    adminPriceTable: (_, args, context) => organisations.adminPriceTable(context, args),
     adminPublishers: (_, args, context) => organisations.adminPublishers(context, args),
     adminOfferRequests: (_, args, context) => requests.adminOfferRequests(context, args),
   },

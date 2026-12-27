@@ -69,6 +69,10 @@ export async function adminPublishers(context, { page = 1 } = {}) {
   const [items, total] = await Promise.all([Publisher.find().sort({ isActive: -1, name: 1, _id: 1 }).skip((page - 1) * PAGE_SIZE).limit(PAGE_SIZE).exec(), Publisher.countDocuments().exec()]);
   return { items: await Promise.all(items.map(item => managed(item, { admin: true }))), total, page, totalPages: Math.ceil(total / PAGE_SIZE) };
 }
+export async function adminPriceTable(context, { publisherId }, { now = new Date() } = {}) {
+  await requireAdmin(context);
+  return priceTableView(await latestPriceTable(id(publisherId)), now);
+}
 /** Sends a notice to every member. */
 export const notifyMembers = (publisher, notification, actorId) => Promise.all(publisher.memberIds.map(memberId => notifyUser(memberId, 'offerUpdate', notification, actorId)));
 

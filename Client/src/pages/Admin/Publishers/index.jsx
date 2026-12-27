@@ -10,7 +10,7 @@ import Feedback from '../../../components/UI/Feedback';
 import { Input } from '../../../components/UI/Input';
 import { Select } from '../../../components/UI/Select';
 import { Textarea } from '../../../components/UI/Textarea';
-import { ADMIN_OFFER_REQUESTS, ADMIN_PUBLISHERS, ADMIN_PUBLISHER_OFFERS, SAVE_PUBLISHER } from '../../../graphql/publishing';
+import { ADMIN_OFFER_REQUESTS, ADMIN_PRICE_TABLE, ADMIN_PUBLISHERS, ADMIN_PUBLISHER_OFFERS, SAVE_PUBLISHER } from '../../../graphql/publishing';
 import { GET_ALL_GENRES } from '../../../graphql/queries/genre';
 import { adminDate } from '../../../utils/admin';
 import { toMinor } from '../../../utils/money';
@@ -65,6 +65,13 @@ export function PublisherForm({ publisher, onSaved, onCancel }) {
   </form>;
 }
 
+function Prices({ publisher, refresh }) {
+  const { data, error, refetch } = useQuery(ADMIN_PRICE_TABLE, { variables: { publisherId: publisher.id }, fetchPolicy: 'network-only' });
+  if (error) return <Feedback error={error} />;
+  if (!data) return <p role="status">Fiyat tablosu yükleniyor…</p>;
+  return <PriceTableEditor publisher={{ ...publisher, priceTable: data.adminPriceTable }} admin onSaved={() => Promise.all([refetch(), refresh()])} />;
+}
+
 function PublisherCard({ publisher, refresh }) {
   const [part, setPart] = useState(''), [message, setMessage] = useState('');
   const show = value => { setPart(current => current === value ? '' : value); setMessage(''); };
@@ -75,7 +82,7 @@ function PublisherCard({ publisher, refresh }) {
     <Feedback message={message} />
     <div className="publishing-actions">{[['record', 'Kaydı düzenle'], ['prices', 'Fiyat tablosu'], ['templates', 'Anlaşma şablonları']].map(([value, label]) => <Button key={value} variant="outline" size="small" aria-expanded={part === value} onClick={() => show(value)}>{label}</Button>)}</div>
     {part === 'record' && <PublisherForm publisher={publisher} onSaved={() => { setPart(''); setMessage('Kayıt güncellendi.'); refresh(); }} onCancel={() => setPart('')} />}
-    {part === 'prices' && <PriceTableEditor publisher={publisher} admin onSaved={refresh} />}
+    {part === 'prices' && <Prices publisher={publisher} refresh={refresh} />}
     {part === 'templates' && <TemplatesEditor publisher={publisher} admin onSaved={refresh} />}
   </article>;
 }

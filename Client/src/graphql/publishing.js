@@ -175,15 +175,18 @@ export const MANAGED_PUBLISHER_FIELDS = gql`
     genres { id name }
     members { username fullName }
     dealTemplates { ...DealTemplateFields }
-    priceTable { version updatedAt validUntil expired rows { size pagesMin pagesMax paper cover innerColor tiers { quantity unitMinor totalMinor } } }
   }
+`;
+export const PRICE_TABLE_FIELDS = gql`
+  fragment PriceTableFields on PriceTable { version updatedAt validUntil expired rows { size pagesMin pagesMax paper cover innerColor tiers { quantity unitMinor totalMinor } } }
 `;
 export const PORTAL_FEATURES = gql`
   query PublisherPortalFeatures { appFeatures { publisherOffers } }
 `;
 export const MY_PUBLISHER = gql`
   ${MANAGED_PUBLISHER_FIELDS}
-  query MyPublisher { myPublisher { ...ManagedPublisherFields } }
+  ${PRICE_TABLE_FIELDS}
+  query MyPublisher { myPublisher { ...ManagedPublisherFields priceTable { ...PriceTableFields } } }
 `;
 export const PUBLISHER_REQUESTS = gql`
   query PublisherRequests($status: OfferRequestStatus, $page: Int) {
@@ -261,9 +264,13 @@ export const ADMIN_PUBLISHERS = gql`
   query AdminPublishers($page: Int) {
     adminPublishers(page: $page) {
       total page totalPages
-      items { ...ManagedPublisherFields contractVersion successFeeRule { kind amountMinor percent chargeAuthorFunded } }
+      items { ...ManagedPublisherFields priceTable { version updatedAt expired } contractVersion successFeeRule { kind amountMinor percent chargeAuthorFunded } }
     }
   }
+`;
+export const ADMIN_PRICE_TABLE = gql`
+  ${PRICE_TABLE_FIELDS}
+  query AdminPriceTable($publisherId: ID!) { adminPriceTable(publisherId: $publisherId) { ...PriceTableFields } }
 `;
 export const SAVE_PUBLISHER = gql`
   mutation SavePublisher($id: ID, $input: PublisherInput!, $reason: String!) { savePublisher(id: $id, input: $input, reason: $reason) { id name } }

@@ -12,6 +12,7 @@ import { resolve } from 'node:path';
 import mongoose from 'mongoose';
 import Book from '../models/book.js';
 import Chapter from '../models/chapter.js';
+import ChapterReaderStat from '../models/chapterReaderStat.js';
 import ComplimentaryGrant from '../models/complimentaryGrant.js';
 import Genre from '../models/genre.js';
 import OfferMessage from '../models/offerMessage.js';
@@ -36,7 +37,7 @@ import { books, demoEmailDomain, people, sessions } from '../data/demoContent.js
 import { refreshDiscovery } from '../services/publisherDiscoveryService.js';
 
 const DAY = 86400000, READERS = 130;
-const MODELS = [User, ComplimentaryGrant, Publisher, PublisherPriceTable, PrintInterest, ReadingProgress, ReadingDay, ReadingGoal, OfferRequest, OfferMessage, PublisherOffer, SuccessFee, RoadmapItem, RoadmapVote, SessionEvent, SessionNote];
+const MODELS = [User, ComplimentaryGrant, Publisher, PublisherPriceTable, PrintInterest, ReadingProgress, ReadingDay, ReadingGoal, OfferRequest, OfferMessage, PublisherOffer, SuccessFee, RoadmapItem, RoadmapVote, SessionEvent, SessionNote, ChapterReaderStat];
 // The demo's own records use d301…d312; these start at d340, so either set can be removed alone.
 const recordId = (kind, n) => new mongoose.Types.ObjectId(`d3${kind.toString(16).padStart(2, '0')}${n.toString(16).padStart(20, '0')}`);
 const oid = (Model, n) => recordId(0x40 + MODELS.indexOf(Model), n);
@@ -93,6 +94,10 @@ export async function seedDemoFeatures({ now = new Date() } = {}) {
 
   // ── one request in talks, one offer waiting for its author, one signed deal ──
   const liman = await Book.findById(bookId('liman')).lean(), chapters = await Chapter.find({ bookId: liman._id, isHidden: { $ne: true } }).sort({ createdAt: 1 }).lean();
+  // Fewer readers in every next chapter, for the author's reader analysis.
+  for (const [index, chapter] of chapters.entries()) for (let n = 1; n <= 40 - index * 9; n++) {
+    await put(ChapterReaderStat, index * 100 + n, { userId: n <= 3 ? member(['baris', 'zeynep', 'nehir'][n - 1]) : oid(User, n), bookId: liman._id, chapterId: chapter._id, firstReadAt: ago(n % 30 + 1), lastReadAt: ago(n % 30), seconds: 90 + n * 7 });
+  }
   await put(OfferRequest, 1, { bookId: liman._id, authorId: member('aylin'), publisherId: oid(Publisher, 1), status: 'REPLIED', open: true, createdAt: ago(5),
     specs: { size: 'CM_13_5X21', pages: 224, paper: 'ENZO', cover: 'KARTON', innerColor: 'BLACK', quantity: 500 },
     dossierSnapshot: { title: liman.title, authorName: 'Aylin Demir', summary: liman.description, genres: ['Edebî Kurgu', 'Dram'], wordCount: 61200, chapterCount: chapters.length,

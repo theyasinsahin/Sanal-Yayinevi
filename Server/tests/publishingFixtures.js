@@ -1,5 +1,4 @@
-import { graphql } from 'graphql';
-import schema from '../src/graphql/schema.js';
+import { apolloRun } from './apolloRun.js';
 import { member } from './subscriptionFixtures.js';
 import Book from '../src/models/book.js';
 import Chapter from '../src/models/chapter.js';
@@ -18,10 +17,10 @@ export function openPublishing() {
   names.forEach(name => { process.env[name] = 'true'; });
   return () => names.forEach((name, index) => { if (before[index] === undefined) delete process.env[name]; else process.env[name] = before[index]; });
 }
-export const run = async (source, user, variableValues) => graphql({ schema, source, variableValues, contextValue: { user: user && await User.findById(user.id), User, Chapter } });
+export const run = async (source, user, variableValues) => apolloRun({ source, variableValues, contextValue: { user: user && await User.findById(user.id), User, Chapter } });
 export const code = result => result.errors?.[0].extensions.code;
 /** The data, or the error as a failed test. */
-export const ok = async promise => { const result = await promise; if (result.errors) throw result.errors[0]; return result.data; };
+export const ok = async promise => { const result = await promise; if (result.errors) throw new Error(result.errors[0].message); return result.data; };
 export const adult = (extra = {}) => member({ birthDate: '1990-05-20', birthDateSource: 'USER', ...extra });
 /** An author with the author package. */
 export async function writer(extra) {
