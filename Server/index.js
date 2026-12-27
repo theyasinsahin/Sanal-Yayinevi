@@ -34,7 +34,7 @@ import './src/services/manuscript/reviewJob.js';
 import { startScheduler } from './src/services/scheduler.js';
 import './src/services/subscriptionJobs.js';
 import './src/services/authorJobs.js';
-import './src/services/offerRetention.js';
+import './src/services/offerJobs.js';
 import bookExportRoutes from './src/routes/bookExportRoutes.js';
 import subscriptionRoutes, { subscriptionWebhook } from './src/routes/subscriptionRoutes.js';
 import { startKeepAlive, KEEP_ALIVE_PATH } from './src/services/keepAlive.js';

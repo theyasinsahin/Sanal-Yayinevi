@@ -1,7 +1,7 @@
 enum DealType { TRADITIONAL CO_PUBLISHING AUTHOR_FUNDED }
 enum OfferSide { AUTHOR PUBLISHER SYSTEM }
 enum OfferRequestStatus { SENT VIEWED REPLIED DECLINED CONTACT_SHARED CLOSED }
-enum OfferThreadType { REQUEST }
+enum OfferThreadType { REQUEST OFFER }
 enum PublishingBlocker {
   "Not published, or not marked as finished."
   NOT_COMPLETED
@@ -149,6 +149,7 @@ type OfferRequest {
   estimate: PrintEstimate
   dossier: OfferDossier
   contact: OfferContact
+  deal: SignedDeal
   consentVersion: String
   consentAt: DateTime
   statusHistory: [OfferStep!]!
@@ -168,6 +169,7 @@ type PublisherRequest {
   estimate: PrintEstimate
   dossier: OfferDossier
   contact: OfferContact
+  deal: SignedDeal
   statusHistory: [OfferStep!]!
 }
 type PublisherRequestPage { items: [PublisherRequest!]! total: Int! page: Int! totalPages: Int! }

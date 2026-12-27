@@ -16,6 +16,7 @@ import { notifyUser } from './notificationService.js';
 import { defineThread, partyOf, screenOfferText } from './offerThreadService.js';
 import OfferMessage from '../models/offerMessage.js';
 import { blockersOf, openPublisher, ownBook, priceFor, specsFrom, visibleChapters } from './printEstimateService.js';
+import { dealView } from './successFeeService.js';
 import { interestCount } from './printInterestService.js';
 import { notifyMembers, publisherCard, requireMembership, requireOffersOpen } from './publisherOrgService.js';
 import { readerTotals } from './readingShelfService.js';
@@ -140,7 +141,7 @@ const dossierView = dossier => dossier && { title: dossier.title, authorName: do
 const contactView = share => share && { email: share.email, phone: share.phone, at: share.at };
 const respondBy = (request, publisher) => ['SENT', 'VIEWED'].includes(request.status) ? new Date(request.createdAt.getTime() + publisher.responseDays * DAY) : null;
 const common = request => ({ id: request.id, status: request.status, open: request.open, createdAt: request.createdAt, updatedAt: request.updatedAt, bookTitle: request.dossierSnapshot?.title || null,
-  specs: request.specs && specsFrom(request.specs), estimate: estimateView(request), dossier: dossierView(request.dossierSnapshot), contact: contactView(request.contactShare), statusHistory: history(request) });
+  specs: request.specs && specsFrom(request.specs), estimate: estimateView(request), dossier: dossierView(request.dossierSnapshot), contact: contactView(request.contactShare), deal: dealView(request.deal), statusHistory: history(request) });
 
 const authorView = (request, publisher) => ({ ...common(request), bookId: String(request.bookId), publisher: publisherCard(publisher), respondBy: respondBy(request, publisher), consentVersion: request.consent?.version, consentAt: request.consent?.at });
 /** No book id, no account id, no e-mail: only the dossier the author agreed to, and the contact details the author chose to share. */

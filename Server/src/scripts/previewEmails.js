@@ -14,6 +14,7 @@ const samples = {
   'package-renewal': templates.subscriptionNoticeEmail({ ...notice, kind: 'RENEWAL' }),
   'trial-end': templates.subscriptionNoticeEmail({ ...notice, kind: 'TRIAL_END' }),
   'payment-failed': templates.subscriptionNoticeEmail({ ...notice, kind: 'PAYMENT_FAILED' }),
+  'publisher-offer': templates.publisherOfferEmail({ publisher: 'Örnek Yayınları', bookTitle: 'Fener', validUntil: new Date('2027-03-01T09:00:00Z'), offerUrl: `${baseUrl}/dashboard/ornek?panel=publishing`, baseUrl }),
   'student-code': templates.codeEmail({ code: '123456', purpose: 'STUDENT', baseUrl }),
 };
 const directory = new URL('../../../email-previews/', import.meta.url);

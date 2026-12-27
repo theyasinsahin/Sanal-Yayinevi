@@ -106,6 +106,15 @@ export function subscriptionNoticeEmail({ kind, plan, period, amountMinor, date,
     text: `${texts.intro}\n\n${texts.more}\n\nAboneliğimi yönet:\n${url}` });
 }
 
+/** Tells an author about an offer. Service message: no advertising, and it says that nothing is binding. */
+export function publisherOfferEmail({ publisher, bookTitle, validUntil, offerUrl, baseUrl }) {
+  const url = safeUrl(offerUrl), intro = `${publisher}, "${bookTitle}" kitabın için seninle görüşmek istiyor.`;
+  const more = `Teklif bağlayıcı değildir. Kabul edersen yalnızca görüşme açılır, sözleşme imzalanmaz. Teklif ${longDate(validUntil)} tarihine kadar geçerli.`;
+  const quiet = 'Bu e-postaları istemiyorsan Ayarlar › Bildirimler bölümünden kapatabilirsin.';
+  return layout({ subject: 'Betik · Kitabın için bir görüşme teklifi var', preview: intro, category: 'YAYINEVİNDEN', title: 'Bir yayınevi seninle görüşmek istiyor.', baseUrl,
+    body: paragraph(intro) + paragraph(more) + button('Teklifi gör', url) + fallback(url) + note(quiet), text: `${intro}\n\n${more}\n\nTeklifi gör:\n${url}\n\n${quiet}` });
+}
+
 export function codeEmail({ code, purpose, baseUrl }) {
   const intro = { STUDENT: 'Betik’te öğrenci fiyatını kullanmak için bu okul adresini doğrulaman gerekiyor.', EMAIL: 'Betik hesabının e-posta adresini doğrulamak için bu kodu kullan.' }[purpose];
   return layout({ subject: 'Betik · Doğrulama kodun', preview: 'E-posta adresini doğrulamak için kodunu kullan.', category: 'DOĞRULAMA', title: 'Adresini doğrula.', baseUrl,

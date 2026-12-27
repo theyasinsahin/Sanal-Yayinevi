@@ -33,3 +33,12 @@ export const suggestedPages = (words, size) => {
   const [least, most] = PUBLISHER_LIMITS.pages, pages = Math.ceil(words / TRIM_SIZES[size].wordsPerPage);
   return Math.min(most, Math.max(least, pages + pages % 2));
 };
+
+/** Allowed steps of a publisher's offer. A talk that was opened can later be ended without changing the status. */
+export const OFFER_STEPS = Object.freeze({
+  VIEWED: ['SENT'], ACCEPTED_FOR_TALKS: ['SENT', 'VIEWED'], DECLINED: ['SENT', 'VIEWED'], EXPIRED: ['SENT', 'VIEWED'], WITHDRAWN: ['SENT', 'VIEWED'],
+});
+export const OFFER_STATUSES = Object.freeze(['SENT', ...Object.keys(OFFER_STEPS)]);
+export const OFFER_LIMITS = Object.freeze({ validDays: [3, 90], printRun: [50, 100000], rightsYears: [1, 20], perDay: 20 });
+export const FEE_STEPS = Object.freeze({ INVOICED: ['PENDING_INVOICE'], PAID: ['INVOICED'], WAIVED: ['PENDING_INVOICE', 'INVOICED'], PENDING_INVOICE: ['WAIVED'] });
+export const FEE_STATUSES = Object.freeze(['PENDING_INVOICE', 'INVOICED', 'PAID', 'WAIVED']);

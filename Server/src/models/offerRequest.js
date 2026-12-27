@@ -1,4 +1,5 @@
 import mongoose from 'mongoose';
+import DealSchema from './deal.js';
 import { REQUEST_STATUSES } from '../config/publishing.js';
 
 const plain = fields => new mongoose.Schema(fields, { _id: false });
@@ -17,6 +18,7 @@ const schema = new mongoose.Schema({
   }),
   consent: plain({ version: { type: String, required: true }, at: { type: Date, required: true } }),
   contactShare: plain({ email: String, phone: String, at: Date }),
+  deal: { type: DealSchema, default: undefined },
   status: { type: String, enum: REQUEST_STATUSES, default: 'SENT' },
   open: { type: Boolean, default: true },
   closedAt: { type: Date, default: null },
