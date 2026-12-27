@@ -7,7 +7,7 @@ import Quote from '../models/quote.js';
 import User from '../models/user.js';
 import UserPreference from '../models/userPreference.js';
 import ReadingProgress from '../models/readingProgress.js';
-import { readerChapters } from './readingProgressService.js';
+import { completionTime, readerChapters } from './readingProgressService.js';
 
 // --- AĞIRLIKLAR ---
 const W = {
@@ -191,9 +191,8 @@ export const markChapterAsRead = async (userId, bookId, chapterId) => {
     { upsert: true, returnDocument: 'after' }
   );
 
-  return ReadingProgress.findByIdAndUpdate(progress._id, [{ $set: {
-    isCompleted: chapters.length > 0 && chapters.every(chapter => chapter.canReadContent) ? { $setIsSubset: [chapters.map(chapter => chapter._id), { $ifNull: ['$completedChapters', []] }] } : false,
-  } }], { returnDocument: 'after', updatePipeline: true }).exec();
+  const completed = chapters.length > 0 && chapters.every(chapter => chapter.canReadContent) ? { $setIsSubset: [chapters.map(chapter => chapter._id), { $ifNull: ['$completedChapters', []] }] } : false;
+  return ReadingProgress.findByIdAndUpdate(progress._id, [{ $set: { isCompleted: completed, completedAt: completionTime(completed, new Date()) } }], { returnDocument: 'after', updatePipeline: true }).exec();
 };
 
 export const getReadingProgress = async (userId, bookId) => {

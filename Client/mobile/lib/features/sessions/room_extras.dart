@@ -34,9 +34,11 @@ class _RoomExtrasState extends State<RoomExtras> {
   Future<void> _load() async {
     try {
       final data = await context.services.api.run(
-        'query RoomExtras(\$sessionId: ID!, \$accessCode: String) { getSession(sessionId: \$sessionId) { id rules coHosts { id username fullName } } '
-        'sessionEvents(sessionId: \$sessionId, accessCode: \$accessCode) { $_eventFields } '
-        'sessionNotes(sessionId: \$sessionId, accessCode: \$accessCode) { id text publishedAt event { id title } } }',
+        '''query RoomExtras(\$sessionId: ID!, \$accessCode: String) {
+          getSession(sessionId: \$sessionId) { id rules coHosts { id username fullName } }
+          sessionEvents(sessionId: \$sessionId, accessCode: \$accessCode) { $_eventFields }
+          sessionNotes(sessionId: \$sessionId, accessCode: \$accessCode) { id text publishedAt event { id title } }
+        }''',
         variables: {'sessionId': widget.sessionId, 'accessCode': widget.accessCode},
       );
       if (!mounted) return;

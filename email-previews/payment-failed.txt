@@ -1,0 +1,13 @@
+Betik · Paket ödemen alınamadı
+
+BETİK
+Ödemen alınamadı.
+
+Okur paketinin ₺49,00 (aylık, KDV dahil) tutarındaki ödemesi alınamadı. Hakların 1 Şubat 2027 tarihine kadar açık kalacak.
+
+Ayarlar › Aboneliğim bölümünden ödemeyi yeniden deneyebilir ya da kartını yenileyebilirsin. Bir şey yapmazsan paketin bu tarihte kapanır; yazdıkların ve kayıtların silinmez.
+
+Aboneliğimi yönet:
+https://example.test/profile?sekme=settings&bolum=abonelik
+
+Betik · Her hikâye bir okurla büyür.

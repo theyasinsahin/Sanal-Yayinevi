@@ -38,6 +38,16 @@ export async function list(userId, { now = new Date(), session = null } = {}) {
   return rights;
 }
 
+/** Everyone who has a right through a package, a complimentary package or as an administrator, one by one. For scheduled work. */
+export async function* membersWith(key, { now = new Date() } = {}) {
+  const plans = plansWith(key), ids = new Set();
+  for (const [Model, field, filter] of [[User, '_id', { role: 'ADMIN', isDeleted: false, isActive: { $ne: false } }], [Subscription, 'userId', { open: true, plan: { $in: plans } }],
+    [ComplimentaryGrant, 'userId', { plan: { $in: plans }, revokedAt: null, startsAt: { $lte: now }, endsAt: { $gt: now } }]]) {
+    for await (const row of Model.find(filter).select(field).lean().cursor()) if (row[field]) ids.add(String(row[field]));
+  }
+  for (const userId of ids) if (await has(userId, key, { now })) yield userId;
+}
+
 export async function has(userId, key, options) {
   if (!ENTITLEMENTS.includes(key)) throw new Error(`Unknown entitlement: ${key}`);
   return (await list(userId, options)).has(key);

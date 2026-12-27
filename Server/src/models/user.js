@@ -26,6 +26,7 @@ const NotificationSettingsSchema = new mongoose.Schema({
   offerUpdate:      { type: Boolean, default: true },
   emailDigest:      { type: Boolean, default: false },
   emailOffers:      { type: Boolean, default: true },
+  emailWeeklyReport: { type: Boolean, default: true },
   emailMarketing:   { type: Boolean, default: false },
 }, { _id: false });
 

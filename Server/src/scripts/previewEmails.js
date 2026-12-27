@@ -1,10 +1,14 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import * as templates from '../emails/templates.js';
+import { weeklyReportEmail } from '../emails/weeklyReport.js';
 
 // Fully synthetic fixtures: never read .env, connect to SMTP or access a database.
 const baseUrl = 'https://example.test';
 const notice = { plan: 'Okur', period: 'MONTHLY', amountMinor: 4900, date: new Date('2027-02-01T09:00:00Z'), settingsUrl: `${baseUrl}/profile?sekme=settings&bolum=abonelik`, baseUrl };
+const week = { weekStart: new Date('2027-01-04T00:00:00+03:00'), imageUrl: `${baseUrl}/social-share/link-preview.jpg`, reportUrl: `${baseUrl}/karne/2027-01-04`, unsubscribeUrl: `${baseUrl}/api/reports/unsubscribe?token=example-preview-token`, baseUrl,
+  previous: { minutes: 180 }, suggestions: [{ title: 'Fener', author: 'Deniz Yılmaz', url: `${baseUrl}/book-detail/ornek` }],
+  data: { minutes: 240, books: 2, chapters: 9, activeDays: 5, streak: 8, points: 255, genres: [{ name: 'Roman', minutes: 160 }, { name: 'Şiir', minutes: 80 }], badges: [{ icon: '⏱️', name: 'Okur' }], near: [{ icon: '📚', name: 'Kitap Kurdu', remaining: 60, unit: 'dakika okuma' }], topLine: { text: 'Gece uzundu ve kimse uyumuyordu.', bookTitle: 'Fener', people: 2 } } };
 const samples = {
   registration: templates.registrationEmail({ code: '123456', username: 'Deniz', baseUrl }),
   'password-reset': templates.passwordResetEmail({ resetUrl: `${baseUrl}/reset-password/example-preview-token`, baseUrl }),
@@ -15,6 +19,8 @@ const samples = {
   'trial-end': templates.subscriptionNoticeEmail({ ...notice, kind: 'TRIAL_END' }),
   'payment-failed': templates.subscriptionNoticeEmail({ ...notice, kind: 'PAYMENT_FAILED' }),
   'publisher-offer': templates.publisherOfferEmail({ publisher: 'Örnek Yayınları', bookTitle: 'Fener', validUntil: new Date('2027-03-01T09:00:00Z'), offerUrl: `${baseUrl}/dashboard/ornek?panel=publishing`, baseUrl }),
+  'weekly-report': weeklyReportEmail(week),
+  'weekly-report-quiet': weeklyReportEmail({ ...week, suggestions: [], data: { ...week.data, minutes: 0, genres: [], topLine: null, points: 15 } }),
   'student-code': templates.codeEmail({ code: '123456', purpose: 'STUDENT', baseUrl }),
 };
 const directory = new URL('../../../email-previews/', import.meta.url);

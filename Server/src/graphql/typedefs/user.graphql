@@ -47,6 +47,8 @@ type NotificationSettings {
   offerUpdate: Boolean!
   emailDigest: Boolean!
   emailOffers: Boolean!
+  "Okur paketindeki haftalık karnenin e-postası"
+  emailWeeklyReport: Boolean!
   emailMarketing: Boolean!
 }
 
@@ -118,6 +120,7 @@ input NotificationSettingsInput {
   offerUpdate: Boolean
   emailDigest: Boolean
   emailOffers: Boolean
+  emailWeeklyReport: Boolean
   emailMarketing: Boolean
 }
 

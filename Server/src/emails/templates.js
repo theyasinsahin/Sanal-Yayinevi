@@ -1,18 +1,19 @@
 // Email clients need inline styles, presentation tables and system font fallbacks.
 // Dynamic content is escaped here; templates never accept caller-provided HTML.
-const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
+export const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
 const lines = value => escapeHtml(value).replace(/\r?\n/g, '<br>');
-function safeUrl(value) {
+export function safeUrl(value) {
   const url = new URL(value);
   if (!['https:', 'http:'].includes(url.protocol) || url.username || url.password) throw new Error('Geçersiz e-posta bağlantısı.');
   return url.href;
 }
-const paragraph = value => `<p style="margin:0 0 20px;font-size:16px;line-height:1.8;color:#4a4a4a;">${lines(value)}</p>`;
-const note = value => `<p style="margin:24px 0 0;font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:1.8;color:#6b6b6b;">${lines(value)}</p>`;
-const button = (label, url) => `<table role="presentation" cellspacing="0" cellpadding="0" style="margin:28px 0;"><tr><td bgcolor="#1a1a1a" style="border-radius:5px;text-align:center;mso-padding-alt:16px 26px;"><a href="${escapeHtml(safeUrl(url))}" style="display:inline-block;padding:16px 26px;border:1px solid #1a1a1a;border-radius:5px;color:#fafaf8;text-decoration:none;font-family:Arial,Helvetica,sans-serif;font-size:15px;font-weight:bold;line-height:1.4;">${escapeHtml(label)}</a></td></tr></table>`;
-const fallback = url => `<p style="font:12px/1.8 Arial,Helvetica,sans-serif;color:#6b6b6b;overflow-wrap:anywhere;word-break:break-word;">Bağlantıyı açamıyorsan bu adresi tarayıcına kopyalayabilirsin:<br><a href="${escapeHtml(safeUrl(url))}" style="color:#4a4a4a;text-decoration:underline;">${escapeHtml(safeUrl(url))}</a></p>`;
+export const paragraph = value => `<p style="margin:0 0 20px;font-size:16px;line-height:1.8;color:#4a4a4a;">${lines(value)}</p>`;
+export const note = value => `<p style="margin:24px 0 0;font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:1.8;color:#6b6b6b;">${lines(value)}</p>`;
+export const button = (label, url) => `<table role="presentation" cellspacing="0" cellpadding="0" style="margin:28px 0;"><tr><td bgcolor="#1a1a1a" style="border-radius:5px;text-align:center;mso-padding-alt:16px 26px;"><a href="${escapeHtml(safeUrl(url))}" style="display:inline-block;padding:16px 26px;border:1px solid #1a1a1a;border-radius:5px;color:#fafaf8;text-decoration:none;font-family:Arial,Helvetica,sans-serif;font-size:15px;font-weight:bold;line-height:1.4;">${escapeHtml(label)}</a></td></tr></table>`;
+export const fallback = url => `<p style="font:12px/1.8 Arial,Helvetica,sans-serif;color:#6b6b6b;overflow-wrap:anywhere;word-break:break-word;">Bağlantıyı açamıyorsan bu adresi tarayıcına kopyalayabilirsin:<br><a href="${escapeHtml(safeUrl(url))}" style="color:#4a4a4a;text-decoration:underline;">${escapeHtml(safeUrl(url))}</a></p>`;
 
-function layout({ subject, preview, category, title, body, text, baseUrl = process.env.CLIENT_URL }) {
+/** `reason` is the last line: why the member got this message. */
+export function layout({ subject, preview, category, title, body, text, baseUrl = process.env.CLIENT_URL, reason = 'Bu e-posta Betik üzerindeki bir işlem için gönderildi.' }) {
   let home = '';
   try { home = safeUrl(baseUrl); } catch { /* No fabricated brand URL. */ }
   const brand = '<span style="font:700 34px/1.2 Georgia,Times,serif;letter-spacing:-1px;color:#1a1a1a;">Betik<span style="color:#a89f8f;">.</span></span>';
@@ -32,7 +33,7 @@ function layout({ subject, preview, category, title, body, text, baseUrl = proce
 <h1 style="margin:0 0 24px;font:700 29px/1.35 Georgia,Times,serif;color:#1a1a1a;">${escapeHtml(title)}</h1>
 ${body}
 <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin-top:32px;border-top:1px solid #e8e4d8;"><tr><td style="padding-top:20px;font:italic 15px/1.7 Georgia,Times,serif;color:#6b6b6b;">Her hikâye bir okurla büyür.</td></tr></table>
-</td></tr><tr><td align="center" style="padding:24px 16px;font:12px/1.8 Arial,Helvetica,sans-serif;color:#6b6b6b;">Betik · Yazarların ve okurların buluşma yeri.<br>Bu e-posta Betik üzerindeki bir işlem için gönderildi.</td></tr>
+</td></tr><tr><td align="center" style="padding:24px 16px;font:12px/1.8 Arial,Helvetica,sans-serif;color:#6b6b6b;">Betik · Yazarların ve okurların buluşma yeri.<br>${escapeHtml(reason)}</td></tr>
 </table><!--[if mso]></td></tr></table><![endif]-->
 </td></tr></table></body></html>`,
   };

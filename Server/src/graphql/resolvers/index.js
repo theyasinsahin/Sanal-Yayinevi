@@ -17,6 +17,7 @@ import printedBookResolvers from './printedBook.js';
 import printedReadingResolvers from './printedReading.js';
 import bookExportResolvers from './bookExport.js';
 import notebookResolvers from './notebook.js';
+import weeklyReportResolvers from './weeklyReport.js';
 import readingShelfResolvers from './readingShelf.js';
 import communityResolvers from './community.js';
 import mobileAppResolvers from './mobileApp.js';
@@ -58,6 +59,7 @@ export default [
     readingShelfResolvers,
     bookExportResolvers,
     notebookResolvers,
+    weeklyReportResolvers,
     followRequestResolvers,
     userBlockResolvers,
     sharedHighlightResolvers,

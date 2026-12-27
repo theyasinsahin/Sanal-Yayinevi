@@ -6,6 +6,9 @@ import User from '../models/user.js';
 import { findBookById } from './bookService.js';
 import { inactiveUserIds } from '../utils/activeUsers.js';
 
+/** For an update pipeline: the moment a book was finished stays the first one while it is finished. */
+export const completionTime = (completed, now) => ({ $cond: [completed, { $cond: ['$isCompleted', '$completedAt', now] }, null] });
+
 export async function readerChapters(userId, bookId) {
   if (!mongoose.isObjectIdOrHexString(bookId)) throw new Error('Geçerli bir kitap seçmelisiniz.');
   const user = await User.findOne({ _id: userId, isDeleted: false, isActive: { $ne: false } }).exec();
@@ -35,8 +38,9 @@ export async function saveReadingProgress(userId, { bookId, chapterId, completed
   const completedChapters = chapters.filter(chapter => chapter.canReadContent && completed.has(String(chapter._id))).map(chapter => chapter._id);
   // A single document update keeps the position, checkboxes and completion flag
   // consistent. Unknown/deleted chapter IDs never enter the progress record.
-  return ReadingProgress.findOneAndUpdate({ userId, bookId }, { $set: {
-    lastChapterId: current._id, completedChapters, lastReadAt: new Date(),
-    isCompleted: chapters.length > 0 && completedChapters.length === chapters.length,
-  } }, { upsert: true, returnDocument: 'after', runValidators: true }).exec();
+  const isCompleted = chapters.length > 0 && completedChapters.length === chapters.length, now = new Date();
+  return ReadingProgress.findOneAndUpdate({ userId, bookId }, [{ $set: {
+    lastChapterId: current._id, completedChapters, lastReadAt: now, isCompleted, completedAt: completionTime(isCompleted, now),
+    createdAt: { $ifNull: ['$createdAt', now] }, updatedAt: now,
+  } }], { upsert: true, returnDocument: 'after', updatePipeline: true }).exec();
 }

@@ -37,7 +37,9 @@ import './src/services/authorJobs.js';
 import './src/services/offerJobs.js';
 import './src/services/sessionJobs.js';
 import bookExportRoutes from './src/routes/bookExportRoutes.js';
+import './src/services/readerJobs.js';
 import notebookRoutes from './src/routes/notebookRoutes.js';
+import reportRoutes from './src/routes/reportRoutes.js';
 import subscriptionRoutes, { subscriptionWebhook } from './src/routes/subscriptionRoutes.js';
 import { startKeepAlive, KEEP_ALIVE_PATH } from './src/services/keepAlive.js';
 import { validateServerEnvironment, startupFailure, requireDatabaseTransactions } from './src/config/startup.js';
@@ -93,6 +95,7 @@ const startServer = async () => {
     app.use('/api/subscriptions', subscriptionRoutes);
     app.use('/api/exports', bookExportRoutes);
     app.use('/api/notebook', notebookRoutes);
+    app.use('/api/reports', reportRoutes);
     // GraphQL answers on every other path, so an unknown REST address must stop here.
     app.use('/api', (_req, res) => res.status(404).json({ error: 'NOT_FOUND' }));
 

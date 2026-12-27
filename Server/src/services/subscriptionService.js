@@ -17,6 +17,7 @@ import { PERIODS, PLANS, PRICE_VARIANTS, priceOf } from '../config/plans.js';
 import { requireAdmin } from '../utils/adminAccess.js';
 import { actor, fail, id, page as pageNumber, text, transact } from '../utils/serviceGuards.js';
 import { requireAdult } from './birthDateService.js';
+import { serverUrl } from '../utils/serverUrl.js';
 import { accessEndsAt, DAY_MS, givesAccess } from './entitlementService.js';
 import { paymentProvider, priceKey } from './payments/index.js';
 
@@ -29,7 +30,6 @@ const BATCH = 100;
 const digest = value => createHash('sha256').update(value).digest('hex');
 const ready = () => Promise.all([Subscription, SubscriptionCheckout, SubscriptionEvent].map(model => model.init()));
 const renews = subscription => ['TRIALING', 'ACTIVE'].includes(subscription.status);
-const serverUrl = path => new URL(path, process.env.SERVER_URL || process.env.BACKEND_URL || process.env.API_URL || `http://localhost:${process.env.PORT || 5000}`).href;
 
 /** Stores a fact once. False when it was already known. */
 async function record(event, session = null) {
