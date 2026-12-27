@@ -32,7 +32,7 @@ async function mockServer(page) {
     const me = { __typename: 'User', ...user, birthDateNeeded: state.birthDateNeeded };
     const respond = {
       Me: () => ({ me }),
-      Packages: () => ({ plans }),
+      Packages: () => ({ appFeatures: { __typename: 'AppFeatures', packagePreview: false }, plans }),
       MyPackageState: () => ({ availableTrials: state.subscription ? [] : ['READER', 'AUTHOR', 'HOST', 'BUNDLE'], mySubscriptions: state.subscription ? [state.subscription] : [] }),
       CheckoutDetails: () => ({ plans, purchaseDocuments: documents, availableTrials: ['READER'], myStudentStatus: { __typename: 'StudentStatus', verified: false, expiresAt: null }, me }),
       UpdateBirthDate: () => { state.birthDateNeeded = false; return { updateBirthDate: { __typename: 'User', id: user.id, birthDate: variables.birthDate, birthDateNeeded: false, canCorrectBirthDate: true } }; },

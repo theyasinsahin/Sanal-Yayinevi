@@ -25,7 +25,7 @@ async function mockApplication(page, viewer = user) {
       GetQuotesByUser: { getQuotesByUser: [] }, GetFollowedBooks: { getFollowedBooks: [] },
       GetUserScore: { getUserScore: null }, GetUserBadges: { getUserBadges: [] },
       GetUnreadNotificationCount: { getUnreadNotificationCount: 0 }, GetUnreadMessageCount: { getUnreadMessageCount: 0 },
-      GetCommunityConfig: { getCommunityConfig: { email: '', phone: '', socials: {} } }, FooterFeatures: { appFeatures: { __typename: 'AppFeatures', subscriptions: false, roadmap: false } },
+      GetCommunityConfig: { getCommunityConfig: { email: '', phone: '', socials: {} } }, FooterFeatures: { appFeatures: { __typename: 'AppFeatures', subscriptions: false, packagePreview: false, roadmap: false } },
       Logout: { logout: { code: 200, message: 'Logged out' } },
     };
     if (!responses[operation]) unexpected.push(operation);

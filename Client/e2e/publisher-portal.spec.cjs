@@ -34,7 +34,7 @@ async function mockApplication(page, role = 'PUBLISHER') {
       }
       const responses = {
         GetUnreadNotificationCount: { getUnreadNotificationCount: 0 }, GetUnreadMessageCount: { getUnreadMessageCount: 0 },
-        GetCommunityConfig: { getCommunityConfig: { email: '', phone: '', socials: {} } }, FooterFeatures: { appFeatures: { __typename: 'AppFeatures', subscriptions: false, roadmap: false } },
+        GetCommunityConfig: { getCommunityConfig: { email: '', phone: '', socials: {} } }, FooterFeatures: { appFeatures: { __typename: 'AppFeatures', subscriptions: false, packagePreview: false, roadmap: false } },
       };
       return route.fulfill({ headers, json: { data: responses[operation] || {} } });
     }

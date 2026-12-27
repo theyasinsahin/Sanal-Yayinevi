@@ -23,6 +23,8 @@ Fiyatlar KDV dahildir ve kuruş cinsinden tam sayı olarak tutulur. Her pakette 
 
 `SUBSCRIPTIONS_ENABLED=false` iken bugün ücretsiz olan özellikler herkese açıktır (`FREE_UNTIL_SALE`; Okur Analizi ve dışa aktarma bunlara dahil değildir, ilk günden ücretlidir); ayda bir oda sınırı satıştan önce de geçerlidir ([ayrıntı](session-access.md)). Yeni ücretli özellikler yalnızca yöneticilere ve ücretsiz paket verilenlere açıktır. `/paketler` fiyat göstermez.
 
+**Paket önizlemesi:** `PACKAGE_PREVIEW_ENABLED=true` paketleri satış açılmadan gösterir ve üretimde kullanılabilir. `/paketler` kartları ve fiyatları gösterir, alt bilgide "Paketler" bağlantısı çıkar. Paket seçilince ödeme yerine `/paketler/test` ekranı açılır: bilgi istemez, sunucuya bir şey göndermez, hak vermez. Satış açılınca önizleme kendiliğinden kapanır.
+
 ## Satın alma ve yenileme
 
 1. Alıcı `/paketler/odeme` sayfasında fatura bilgisini girer, ön bilgilendirme ve cayma istisnası kutularını ayrı ayrı işaretler. Metnin sürümü ve zamanı abonelikle saklanır.
@@ -36,7 +38,7 @@ Kurallar:
 - Hatırlatma e-postası aylıkta 3 gün, yıllıkta 7 gün, deneme sonunda 2 gün önce gider.
 - Betik Yerlisi'ne geçince tekil paketlerin kalan ödenmiş günleri değerine göre güne çevrilip eklenir. Yerli açıkken tekil paket alınamaz.
 - Satın almak için 18 yaş ve gerçek doğum tarihi gerekir. Öğrenci fiyatı `edu.tr` adresine giden kodla açılır, bir yıl geçerlidir. Bitmeden 30 gün önce e-posta gider ve Aboneliğim ekranı yeniden doğrulama sunar. Doğrulanmazsa paket, doğrulamanın bittiği günden sonraki ilk yenilemeden itibaren normal fiyatla sürer (`studentPriceService.js`). E-posta ulaşmadıysa ya da yenilemeye 7 günden az kala gittiyse o yenilemede fiyat değişmez. Normal fiyata geçen biri öğrenci fiyatına, aboneliği iptal edip öğrenci fiyatıyla yeniden alarak döner.
-- Alt bilgideki "Paketler" bağlantısı yalnız satış açıkken görünür.
+- Alt bilgideki "Paketler" bağlantısı yalnız satış ya da önizleme açıkken görünür.
 - Hesap silinince abonelik iptal edilir, kişi bağı ve fatura bilgisi silinir, ödeme kaydı kalır.
 
 ## Paket çerçevesi
@@ -62,6 +64,7 @@ Uygulamada satın alma yoktur. Kilitli özellikte fiyat, paket adı ya da web ba
 | Değişken | Varsayılan | Açıklama |
 | --- | --- | --- |
 | `SUBSCRIPTIONS_ENABLED` | kapalı | Satışı açar. Yalnız sandbox yazıldığı için üretimde açıksa sunucu başlamaz. |
+| `PACKAGE_PREVIEW_ENABLED` | kapalı | Satıştan önce paketleri gösterir; ödeme yerine test ekranı çıkar. |
 | `EARLY_ACCESS_FEATURES` | boş | Yerli üyelere erken açılan bayraklar, virgülle |
 | `SUBSCRIPTION_PROVIDER` | iyzico | `fake`: yerel deneme sağlayıcısı, kart ve para yok |
 | `IYZICO_BASE_URL`, `IYZICO_API_KEY`, `IYZICO_SECRET_KEY`, `IYZICO_MERCHANT_ID` | yok | Yalnızca sandbox |
