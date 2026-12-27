@@ -9,7 +9,6 @@ import { accessEndsAt, DAY_MS } from './entitlementService.js';
 
 const DAYS_BEFORE = { MONTHLY: 3, YEARLY: 7 };
 const TRIAL_DAYS_BEFORE = 2;
-const BATCH = 200;
 
 async function send(subscription, kind, date) {
   const user = await User.findOne({ _id: subscription.userId, isDeleted: false, isActive: { $ne: false } }).select('email').lean();
@@ -28,7 +27,8 @@ export async function sendReminders({ now = new Date() } = {}) {
   await SubscriptionNotice.init();
   const soon = days => ({ $gt: now, $lte: new Date(now.getTime() + days * DAY_MS) });
   const due = async (filter, kind, date = item => item.currentPeriodEnd) => {
-    for (const item of await Subscription.find({ open: true, userId: { $ne: null }, ...filter }).sort({ currentPeriodEnd: 1 }).limit(BATCH)) await send(item, kind, date(item));
+    // No upper limit: with one, those already told would keep the rest from ever being reached.
+    for await (const item of Subscription.find({ open: true, userId: { $ne: null }, ...filter }).sort({ currentPeriodEnd: 1 }).cursor()) await send(item, kind, date(item));
   };
   for (const [period, days] of Object.entries(DAYS_BEFORE)) await due({ status: 'ACTIVE', period, currentPeriodEnd: soon(days) }, 'RENEWAL');
   await due({ status: 'TRIALING', currentPeriodEnd: soon(TRIAL_DAYS_BEFORE) }, 'TRIAL_END');

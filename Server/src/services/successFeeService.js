@@ -60,9 +60,10 @@ export async function confirmDealSigned(context, { parentType, parentId, confirm
 async function unrecorded(filter = {}) {
   const found = [];
   for (const [sourceType, { Model }] of Object.entries(SOURCES)) {
-    const records = await Model.find({ ...filter, 'deal.state': 'CONFIRMED' }).select('-dossierSnapshot.sampleChapters').limit(500).exec();
-    const known = new Set((await SuccessFee.distinct('sourceId', { sourceType, sourceId: { $in: records.map(record => record._id) } })).map(String));
-    found.push(...records.filter(record => !known.has(record.id)).map(record => ({ sourceType, record })));
+    // Recorded deals are left out by the query itself, so that they never use up the limit.
+    const recorded = await SuccessFee.distinct('sourceId', { sourceType });
+    const records = await Model.find({ ...filter, 'deal.state': 'CONFIRMED', _id: { $nin: recorded } }).select('-dossierSnapshot.sampleChapters').limit(500).exec();
+    found.push(...records.map(record => ({ sourceType, record })));
   }
   return found;
 }

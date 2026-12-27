@@ -6,6 +6,8 @@ const { connect, clearDatabase, closeDatabase } = await import('./db.js');
 const { DAY, member, subscription } = await import('./subscriptionFixtures.js');
 const { sendReminders } = await import('../src/services/subscriptionReminders.js');
 const { default: SubscriptionNotice } = await import('../src/models/subscriptionNotice.js');
+const { default: Subscription } = await import('../src/models/subscription.js');
+const { default: mongoose } = await import('mongoose');
 
 const now = new Date('2027-03-01T09:00:00Z');
 const after = days => new Date(now.getTime() + days * DAY);
@@ -59,4 +61,14 @@ test('a reminder that could not be delivered is tried again', async () => {
   await sendReminders({ now });
   expect(sent()).toHaveLength(2);
   expect(await SubscriptionNotice.countDocuments()).toBe(1);
+});
+
+test('everyone is told when a great many packages renew on the same day', async () => {
+  const user = await member(), one = await subscription(user, 'READER', { currentPeriodEnd: after(2) }), { _id, ...copy } = one.toObject();
+  await Subscription.collection.insertMany(Array.from({ length: 204 }, (_, index) => ({ ...copy, userId: new mongoose.Types.ObjectId(), providerRefs: { subscription: `bulk-${index}` } })));
+  const last = await subscription(await member(), 'READER', { currentPeriodEnd: after(2.5) });
+  await sendReminders({ now });
+  await sendReminders({ now });
+  expect(await SubscriptionNotice.countDocuments({ subscriptionId: last._id })).toBe(1);
+  expect(sent()).toHaveLength(2);
 });
