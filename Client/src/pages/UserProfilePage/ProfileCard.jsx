@@ -63,6 +63,7 @@ export default function ProfileCard({
           <p className="profile-handle">
             <span>@{profile.username}</span>
             {profile.isVerified && <span className="profile-verified"><Verified aria-hidden="true" />Doğrulanmış</span>}
+            {profile.bundleBadge && <span className="profile-yerli" title="Betik Yerlisi paketi üyesi">Yerli</span>}
           </p>
         </div>}
       </div>

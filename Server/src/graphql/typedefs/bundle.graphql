@@ -1,0 +1,57 @@
+enum RoadmapStatus {
+  PLANNED
+  BUILDING
+  DONE
+  "Administrators only."
+  ARCHIVED
+}
+
+type RoadmapItem {
+  id: ID!
+  title: String!
+  description: String!
+  status: RoadmapStatus!
+  votes: Int!
+  "Has the signed-in member voted for it?"
+  voted: Boolean!
+}
+
+type Roadmap {
+  "Voting is a right of the Betik Yerlisi package."
+  canVote: Boolean!
+  items: [RoadmapItem!]!
+}
+
+input RoadmapItemInput {
+  title: String!
+  description: String
+  status: RoadmapStatus!
+}
+
+"A feature that Betik Yerlisi members use before it opens for everybody."
+type EarlyAccessFeature {
+  feature: String!
+  name: String!
+  description: String!
+}
+
+extend type User {
+  "The “Yerli” badge of a Betik Yerlisi member who has not hidden it."
+  bundleBadge: Boolean!
+  "Null on every other profile."
+  bundleBadgeHidden: Boolean
+}
+
+extend type Query {
+  roadmap: Roadmap!
+  earlyAccess: [EarlyAccessFeature!]!
+  "Administrators only; archived items included."
+  adminRoadmap: [RoadmapItem!]!
+}
+
+extend type Mutation {
+  voteRoadmapItem(id: ID!, voted: Boolean!): RoadmapItem!
+  setBundleBadgeHidden(hidden: Boolean!): User!
+  "Administrators only. Without an id a new item is created."
+  saveRoadmapItem(id: ID, input: RoadmapItemInput!): RoadmapItem!
+}

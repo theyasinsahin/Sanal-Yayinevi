@@ -5,8 +5,8 @@ import ComplimentaryGrant from '../src/models/complimentaryGrant.js';
 import * as entitlements from '../src/services/entitlementService.js';
 import { ENTITLEMENTS, PLANS, plansWith } from '../src/config/plans.js';
 
-// Which root field refuses without the right. A stage that adds the feature moves its keys from PENDING to GUARDS;
-// a key in neither list, or a guard that is not in the schema, fails here.
+// Which root field refuses without the right. A key without a guard, or a guard that is not in the schema, fails here.
+// EARLY_ACCESS has no action of its own: `earlyAccess` lists what it opens and every such service asks requireFeature (bundle.test.js).
 const GUARDS = {
   AUTHOR_NAMED_READERS: ['getBookReaders'],
   AUTHOR_CHAPTER_ANALYTICS: ['bookReaderInsights'],
@@ -29,17 +29,17 @@ const GUARDS = {
   READER_GOALS: ['setReadingGoal'],
   READER_OFFLINE: ['offlineBook', 'offlineCheckIn'],
   READER_THEMES: ['updateReaderAppearance'],
-};
-const PENDING = {
-  8: ['BUNDLE_BADGE', 'EARLY_ACCESS', 'ROADMAP_VOTE'],
+  BUNDLE_BADGE: ['setBundleBadgeHidden'],
+  EARLY_ACCESS: ['earlyAccess'],
+  ROADMAP_VOTE: ['voteRoadmapItem'],
 };
 
 beforeAll(connect);
 afterAll(closeDatabase);
 afterEach(clearDatabase);
 
-test('every right in plans.js has a guard, or a stage that will add it', () => {
-  expect([...Object.keys(GUARDS), ...Object.values(PENDING).flat()].sort()).toEqual([...ENTITLEMENTS].sort());
+test('every right in plans.js has a guard', () => {
+  expect(Object.keys(GUARDS).sort()).toEqual([...ENTITLEMENTS].sort());
   const fields = { ...schema.getQueryType().getFields(), ...schema.getMutationType().getFields() };
   for (const names of Object.values(GUARDS)) for (const name of names) expect(fields[name]).toBeDefined();
 });

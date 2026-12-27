@@ -81,6 +81,8 @@ const PackagesPage = lazy(() => import('./pages/Packages'));
 const PackageCheckout = lazy(() => import('./pages/Packages/Checkout'));
 const SubscriptionResult = lazy(() => import('./pages/Packages/Result'));
 const AdminPublishers = lazy(() => import('./pages/Admin/Publishers'));
+const RoadmapPage = lazy(() => import('./pages/Roadmap'));
+const AdminRoadmap = lazy(() => import('./pages/Admin/Roadmap'));
 const AdminSuccessFees = lazy(() => import('./pages/Admin/SuccessFees'));
 const BeforeSigningPage = lazy(() => import('./pages/Community/BeforeSigning'));
 const AdminSubscriptions = lazy(() => import('./pages/Admin/Subscriptions'));
@@ -198,6 +200,7 @@ const router = createBrowserRouter([
       { path: '/defterim', element: <ProtectedRoute><NotebookPage /></ProtectedRoute> },
       { path: '/karne', element: <ProtectedRoute><WeeklyReportPage /></ProtectedRoute> },
       { path: '/karne/:week', element: <ProtectedRoute><WeeklyReportPage /></ProtectedRoute> },
+      { path: '/yol-haritasi', element: <RoadmapPage /> },
       { path: '/paketler', element: <PackagesPage /> },
       { path: '/paketler/odeme', element: <ProtectedRoute><PackageCheckout /></ProtectedRoute> },
       { path: '/abonelik/sonuc', element: <SubscriptionResult /> },
@@ -253,6 +256,7 @@ const router = createBrowserRouter([
       { path: '/admin/moderation', element: <AdminRoute><AdminModeration /></AdminRoute> },
       { path: '/admin/subscriptions', element: <AdminRoute><AdminSubscriptions /></AdminRoute> },
       { path: '/admin/publishers', element: <AdminRoute><AdminPublishers /></AdminRoute> },
+      { path: '/admin/roadmap', element: <AdminRoute><AdminRoadmap /></AdminRoute> },
       { path: '/admin/success-fees', element: <AdminRoute><AdminSuccessFees /></AdminRoute> },
       { path: '/admin/session-access', element: <AdminRoute><AdminSessionAccess /></AdminRoute> },
       { path: "*", element: <NotFoundPage /> }

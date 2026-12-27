@@ -53,6 +53,7 @@ import { sendPendingWelcome } from './betikAccountService.js';
 import { requireNewUsername, generateAvailableUsername, changeUsername, usernameTaken } from './usernameService.js';
 import { eraseOfferRecords } from './offerRetention.js';
 import PrintInterest from '../models/printInterest.js';
+import RoadmapVote from '../models/roadmapVote.js';
 
 const emailPattern = email => new RegExp(`^${email.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i');
 const tokenHash = value => crypto.createHash('sha256').update(value).digest('hex');
@@ -288,6 +289,7 @@ export async function eraseLinkedRecords(objectId) {
     BookExport.deleteMany({ authorId: objectId }),
     eraseRoomRecords(objectId),
     PrintInterest.deleteMany({ userId: objectId }),
+    RoadmapVote.deleteMany({ userId: objectId }),
     eraseOfferRecords(objectId),
     eraseModerationRecords(objectId),
     eraseManuscriptReviews(objectId),

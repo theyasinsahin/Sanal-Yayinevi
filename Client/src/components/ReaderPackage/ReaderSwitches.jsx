@@ -1,5 +1,6 @@
 import React from 'react';
 import { useMutation, useQuery } from '@apollo/client';
+import { BUNDLE_BADGE, SET_BUNDLE_BADGE_HIDDEN } from '../../graphql/bundle';
 import { READER_SETTINGS, SAVE_WEEKLY_REPORT_EMAIL, SET_PERSONAL_RECOMMENDATIONS } from '../../graphql/readerPackage';
 import { errorCode } from '../../utils/packages';
 import EntitlementCard from '../Packages/EntitlementCard';
@@ -26,6 +27,17 @@ export function WeeklyReportSwitch({ showToast }) {
     <Row label="Haftalık okuma karnesi" sub="Pazartesi sabahı geçen haftanın karnesi e-postana gelir. Kapatsan da karneni sitede görebilirsin." disabled={saving}
       checked={data.me.notificationSettings?.emailWeeklyReport !== false}
       onChange={event => change({ settings: { emailWeeklyReport: event.target.checked } }, event.target.checked ? 'Haftalık karne e-postayla gelecek.' : 'Haftalık karne e-postası kapatıldı.')} />
+  </div>;
+}
+
+/** The “Yerli” badge on the profile. Only members who have it see the switch. */
+export function BundleBadgeSwitch({ showToast }) {
+  const { data } = useQuery(BUNDLE_BADGE, { fetchPolicy: 'cache-and-network' });
+  const [change, saving] = useSwitch(SET_BUNDLE_BADGE_HIDDEN, showToast);
+  if (!data?.me || data.me.role === 'ADMIN' || !data.me.entitlements.includes('BUNDLE_BADGE')) return null;
+  return <div className="settings-group"><span className="settings-group-label">Betik Yerlisi</span>
+    <Row label="“Yerli” rozetini göster" sub="Profiline bakan herkes Betik Yerlisi paketinin üyesi olduğunu görür. Kapatırsan rozet kimseye görünmez." checked={!data.me.bundleBadgeHidden} disabled={saving}
+      onChange={event => change({ hidden: !event.target.checked }, event.target.checked ? '“Yerli” rozeti profilinde görünüyor.' : '“Yerli” rozeti gizlendi.')} />
   </div>;
 }
 

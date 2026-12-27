@@ -47,7 +47,7 @@ describe('buying', () => {
     expect(subscription.currentPeriodEnd).toEqual(addPeriod(now, 'MONTHLY'));
     expect(await events(subscription)).toEqual(['STARTED', 'PAYMENT']);
     expect((await buy(user, { plan: 'HOST' }, { now })).subscription.status).toBe('TRIALING');
-    expect(await service.availableTrials({ user })).toEqual(['AUTHOR']);
+    expect(await service.availableTrials({ user })).toEqual(['AUTHOR', 'BUNDLE']);
   });
 
   test('both consents are stored with their version and time, and the invoice with them', async () => {
@@ -63,7 +63,7 @@ describe('buying', () => {
     ['the student price is asked for another package', () => ({ plan: 'AUTHOR', variant: 'STUDENT' }), 'BAD_USER_INPUT'],
     ['the student price is asked for a year', () => ({ period: 'YEARLY', variant: 'STUDENT' }), 'BAD_USER_INPUT'],
     ['the student price is asked without a verified school address', () => ({ variant: 'STUDENT' }), 'STUDENT_REQUIRED'],
-    ['the bundle is not on sale yet', () => ({ plan: 'BUNDLE' }), 'FEATURE_DISABLED'],
+    ['the bundle has no student price', () => ({ plan: 'BUNDLE', variant: 'STUDENT' }), 'BAD_USER_INPUT'],
     ['the company has no tax number', () => ({ invoice: { ...invoice, type: 'COMPANY' } }), 'BAD_USER_INPUT'],
     ['the address is missing', () => ({ invoice: { ...invoice, address: '' } }), 'BAD_USER_INPUT'],
   ])('refuses when %s', async (_, choice, expected) => {

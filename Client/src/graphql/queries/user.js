@@ -36,6 +36,7 @@ export const GET_USER_BY_ID = gql`
           canMessage
           isSearchIndexable
           weeklyWritingWords
+          bundleBadge
           usernameChangeAvailableAt
           privacySettings { isProfilePublic isLibraryPublic isFollowListPublic allowMessages showInSearchEngines authorCanSeeReading showFriendHighlights }
           notificationSettings { newFollower mentionInSession mentionInComment bookComment bookLike quoteLike sessionReply }

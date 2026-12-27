@@ -35,6 +35,7 @@ function PackageCard({ item, period, user, trial, owned, included }) {
     <p className="package-card__price">{money(yearly ? item.yearlyMinor : item.monthlyMinor)} <small>/ {yearly ? 'yıl' : 'ay'}</small></p>
     <p className="package-card__note">{yearly ? `Ayda ${money(Math.round(item.yearlyMinor / 12))} eder.` : 'KDV dahil, istediğin zaman iptal et.'}</p>
     <ul>{rights.map(label => <li key={label}>{label}</li>)}</ul>
+    {item.code === 'BUNDLE' && item.onSale && <Link className="ui-text-link" to="/yol-haritasi">Yol haritasına bak</Link>}
     <div className="package-card__actions">
       {!item.onSale && <p role="note">Yakında</p>}
       {item.onSale && owned && <Link className="btn btn-outline btn-medium" to="/profile?sekme=settings&bolum=abonelik">Paketin açık, yönet</Link>}

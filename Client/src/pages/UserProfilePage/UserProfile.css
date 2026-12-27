@@ -105,6 +105,7 @@
   text-transform: uppercase;
 }
 .profile-verified svg { font-size: 0.85rem; }
+.profile-yerli { padding: 0.1rem 0.5rem; border: 1px solid var(--accent-strong); border-radius: var(--radius-sm); color: var(--accent-strong); font-size: 0.68rem; font-weight: 600; }
 
 .profile-bio {
   margin: 0;

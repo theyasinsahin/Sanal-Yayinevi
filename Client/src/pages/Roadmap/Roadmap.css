@@ -1,0 +1,10 @@
+.roadmap-page { min-height: 70vh; padding: calc(var(--navbar-height) + clamp(1.5rem, 4vw, 3rem)) 0 4rem; }
+.roadmap-page section { margin-top: 2.5rem; }
+.roadmap-page h2 { margin: 0 0 0.75rem; font-size: 1.35rem; }
+.roadmap-list { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--rule); }
+.roadmap-item { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem 1.5rem; padding: 1rem 0; border-bottom: 1px solid var(--rule); }
+.roadmap-item > div:first-child { min-width: 0; overflow-wrap: anywhere; }
+.roadmap-item h3 { margin: 0; font-size: 1.05rem; }
+.roadmap-item p { margin: 0.25rem 0 0; color: var(--ink-muted); }
+.roadmap-votes { display: flex; flex-shrink: 0; align-items: center; gap: 0.75rem; white-space: nowrap; }
+@media (max-width: 480px) { .roadmap-item { flex-direction: column; } }

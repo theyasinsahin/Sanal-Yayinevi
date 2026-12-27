@@ -114,5 +114,5 @@ test('rights are shown only to their owner; packages and features are public', a
   expect(closed.plans.map(plan => plan.onSale)).toEqual([false, false, false, false]);
   const open = await onSale(read);
   expect(open.plans[0]).toEqual({ code: 'READER', monthlyMinor: 4900, yearlyMinor: 44900, studentMonthlyMinor: 2900, trialDays: 7, onSale: true });
-  expect(open.plans.map(plan => plan.onSale)).toEqual([true, true, true, false]);
+  expect(open.plans.map(plan => plan.onSale)).toEqual([true, true, true, true]);
 });

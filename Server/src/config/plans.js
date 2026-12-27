@@ -9,12 +9,12 @@ const AUTHOR = ['AUTHOR_NAMED_READERS', 'AUTHOR_CHAPTER_ANALYTICS', 'AUTHOR_MANU
 const HOST = ['HOST_MULTI_ROOMS', 'HOST_PRIVATE_ROOMS', 'HOST_SCHEDULE', 'HOST_COHOST', 'HOST_ROOM_STATS', 'HOST_ARCHIVE', 'HOST_ROOM_PAGE'];
 
 const plan = value => Object.freeze({ ...value, prices: Object.freeze(value.prices), entitlements: Object.freeze(value.entitlements) });
-/** BUNDLE is defined but not sold until its own rights exist. */
+/** BUNDLE holds the rights of the other three and its own. */
 export const PLANS = Object.freeze({
   READER: plan({ name: 'Okur', prices: { MONTHLY: 4900, YEARLY: 44900, STUDENT_MONTHLY: 2900 }, entitlements: READER, onSale: true }),
   AUTHOR: plan({ name: 'Yazar', prices: { MONTHLY: 11900, YEARLY: 109900 }, entitlements: AUTHOR, onSale: true }),
   HOST: plan({ name: 'Ev Sahibi', prices: { MONTHLY: 9900, YEARLY: 89900 }, entitlements: HOST, onSale: true }),
-  BUNDLE: plan({ name: 'Betik Yerlisi', prices: { MONTHLY: 17900, YEARLY: 164900 }, entitlements: [...READER, ...AUTHOR, ...HOST, 'BUNDLE_BADGE', 'EARLY_ACCESS', 'ROADMAP_VOTE'], onSale: false }),
+  BUNDLE: plan({ name: 'Betik Yerlisi', prices: { MONTHLY: 17900, YEARLY: 164900 }, entitlements: [...READER, ...AUTHOR, ...HOST, 'BUNDLE_BADGE', 'EARLY_ACCESS', 'ROADMAP_VOTE'], onSale: true }),
 });
 export const PLAN_CODES = Object.freeze(Object.keys(PLANS));
 export const PERIODS = Object.freeze(['MONTHLY', 'YEARLY']);
