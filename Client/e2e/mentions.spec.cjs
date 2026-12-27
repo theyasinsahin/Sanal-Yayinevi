@@ -23,6 +23,7 @@ async function mockSession(page) {
       ResolvePublicRoute: { resolvePublicRoute: { __typename: 'PublicRoute', id: 'room', path: session.publicPath, chapterId: null } },
       Me: { me: user }, GetSession: { getSession: session }, GetSessionEntries: { getSessionEntries: [] },
       SearchMentionUsers: { searchMentionUsers: [recipient] }, GetSessionEntry: { getSessionEntry: entry },
+      SessionEvents: { sessionEvents: [] }, SessionNotes: { sessionNotes: [] }, MyEntitlements: { me: { __typename: 'User', id: user.id, entitlements: [] } },
       GetUnreadNotificationCount: { getUnreadNotificationCount: 1 }, GetUnreadMessageCount: { getUnreadMessageCount: 0 },
       GetCommunityConfig: { getCommunityConfig: { email: '', phone: '', socials: {} } },
       GetIncomingFollowRequests: { getIncomingFollowRequests: { total: 0, items: [] } },

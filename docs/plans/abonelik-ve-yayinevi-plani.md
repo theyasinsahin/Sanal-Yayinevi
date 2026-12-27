@@ -1,6 +1,6 @@
 # Abonelik paketleri ve yayınevi teklif sistemi: uygulama planı
 
-- **Durum:** Aşama 0. Yasin onaylamadan kod değişmez.
+- **Durum:** Aşama 1–10 bu dalda uygulandı (27 Aralık 2026). Aşağısı onaylanan plandır; güncel davranış özellik belgelerindedir.
 - **Taban:** `develop`, `9e12e5c` (PR #101 birleşmiş hali). Okur analizi, ön değerlendirme ve içerik denetimi bu tabanda var; bu görev onların üstüne kurulur.
 - **Kaynak:** 26 Aralık 2026 görev metni ve `betik-gelir-modeli-26-aralik.md`. Çelişirlerse görev metni geçerli.
 - **Ek:** [Kaldırma envanteri](abonelik-ve-yayinevi-envanter.md), dosya ve satır düzeyinde.

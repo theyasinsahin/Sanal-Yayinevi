@@ -38,6 +38,7 @@ async function mockCounts(page) {
       GetUserById: { getUserById: profile }, GetQuotesByUser: { getQuotesByUser: [quote] },
       GetUserScore: { getUserScore: { id: 'score', totalPoints: 2147483647, dailyPoints: 0, weeklyPoints: 0, monthlyPoints: 0, stats: null } },
       GetUserBadges: { getUserBadges: [] }, GetBookDetail: { getBookById: books[2] },
+      BookPrintInterest: { getBookById: { __typename: 'Book', id: books[2].id, printInterest: null } },
       GetCommentsByBookId: { getCommentsByBookId: [] }, GetQuotesByBook: { getQuotesByBook: [] },
       GetBookTopQuotes: { top: { __typename: 'QuotePage', total: 0, items: [] }, all: { __typename: 'QuotePage', total: 0 } },
       GetCommunityConfig: { getCommunityConfig: { email: '', phone: '', socials: {} } },
