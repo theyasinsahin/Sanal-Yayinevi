@@ -1,6 +1,7 @@
 import { featureEnabled } from '../../config/environment.js';
 import { PLAN_CODES, PLANS, TRIAL_DAYS } from '../../config/plans.js';
 import { LEGAL_DOCUMENTS, PURCHASE_CONSENTS } from '../../config/legalVersions.js';
+import { featureOpenFor } from '../../services/bundleService.js';
 import * as subscriptions from '../../services/subscriptionService.js';
 import * as students from '../../services/studentVerificationService.js';
 import * as complimentary from '../../services/complimentaryService.js';
@@ -9,7 +10,8 @@ const features = ['subscriptions', 'publisherOffers', 'printInterest', 'weeklyRe
 
 export default {
   Query: {
-    appFeatures: () => Object.fromEntries(features.map(name => [name, featureEnabled(name)])),
+    // A feature in early access is open for Betik Yerlisi members only.
+    appFeatures: async (_, __, context) => Object.fromEntries(await Promise.all(features.map(async name => [name, await featureOpenFor(context, name)]))),
     plans: () => PLAN_CODES.map(code => ({ code, name: PLANS[code].name, monthlyMinor: PLANS[code].prices.MONTHLY, yearlyMinor: PLANS[code].prices.YEARLY,
       studentMonthlyMinor: PLANS[code].prices.STUDENT_MONTHLY ?? null, trialDays: TRIAL_DAYS, entitlements: PLANS[code].entitlements,
       onSale: featureEnabled('subscriptions') && PLANS[code].onSale })),

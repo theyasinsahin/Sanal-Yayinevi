@@ -13,6 +13,7 @@ export default function ReaderTools() {
   const links = [
     (selling || can('READER_QUOTE_NOTEBOOK')) && { to: '/defterim', title: 'Alıntı defterim', text: 'Çizdiğin satırlar ve kaydettiğin alıntılar, notlarınla birlikte.' },
     features.weeklyReport && (selling || can('READER_WEEKLY_REPORT')) && { to: '/karne', title: 'Haftalık karnem', text: 'Geçen hafta ne kadar, neyi okudun?' },
+    features.yearInReview && { to: '/yilin', title: 'Yılın özeti', text: 'Bir yılda ne kadar, neyi okudun? Herkese ücretsiz.' },
     can('ROADMAP_VOTE') && { to: '/yol-haritasi', title: 'Yol haritası', text: 'Betik’e sırada ne eklensin? Oyunu ver.' },
   ].filter(Boolean);
   return <>

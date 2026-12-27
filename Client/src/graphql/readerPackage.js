@@ -60,6 +60,17 @@ export const REMOVE_READING_GOAL = gql`
   mutation RemoveReadingGoal($id: ID!) { removeReadingGoal(id: $id) { code message } }
 `;
 
+export const YEAR_IN_REVIEW = gql`
+  query YearInReviewPage($year: Int) {
+    yearInReviewYears
+    yearInReview(year: $year) {
+      year through final hasActivity minutes books chapters finishedBooks activeDays longestStreak points imageUrl authorImageUrl
+      genres { name minutes } topBooks { bookId title minutes } badges { name icon } topLine { text bookId bookTitle people }
+      quotes { text bookId bookTitle likes } author { chapters readers finished }
+    }
+  }
+`;
+
 /** What the reader's own profile offers: rights and switches in one question. */
 export const READER_TOOLS = gql`
   query ReaderTools { appFeatures { subscriptions weeklyReport aiRecommendations yearInReview } me { id entitlements } }

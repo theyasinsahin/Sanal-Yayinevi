@@ -1,7 +1,8 @@
 import express, { Router } from 'express';
 import { consumeRate } from '../security/rateLimit.js';
-import { weeklyReportImage } from '../services/recapImage.js';
+import { renderRecapImage, weeklyReportImage, yearCards } from '../services/recapImage.js';
 import { isUnsubscribeToken, reportByImageToken, unsubscribe } from '../services/weeklyReportService.js';
+import { yearByImageToken } from '../services/yearInReviewService.js';
 import { clientUrl } from '../utils/serverUrl.js';
 
 const router = Router(), TOKEN = /^[\w-]{32}$/u;
@@ -27,18 +28,24 @@ router.post('/unsubscribe', express.urlencoded({ extended: false, limit: '1kb' }
 });
 
 /** Whoever has the random address may see the picture; it says nothing about whose week it was. */
-router.get('/:file', async (req, res) => {
-  const token = /^(.+)\.png$/u.exec(req.params.file)?.[1];
+async function picture(req, res, token, draw) {
   if (!TOKEN.test(token || '')) return res.status(404).end();
   try {
     await consumeRate('report-image', ip(req), 120, 15 * 60000);
-    const report = await reportByImageToken(token);
-    if (!report) return res.status(404).end();
-    const image = await weeklyReportImage(report);
+    const image = await draw(token);
+    if (!image) return res.status(404).end();
     return res.set({ 'Content-Type': 'image/png', 'Cache-Control': 'public, max-age=86400', 'Cross-Origin-Resource-Policy': 'cross-origin' }).send(image);
   } catch (error) {
-    if (error.extensions?.code !== 'RATE_LIMITED') console.error('Weekly report image failed:', error.name);
+    if (error.extensions?.code !== 'RATE_LIMITED') console.error('Report image failed:', error.name);
     return res.status(error.extensions?.code === 'RATE_LIMITED' ? 429 : 503).end();
   }
-});
+}
+router.get('/yil/:token/:card.png', (req, res) => picture(req, res, req.params.token, async token => {
+  const record = Object.hasOwn(yearCards, req.params.card) && await yearByImageToken(token), card = record && yearCards[req.params.card](record);
+  return card && renderRecapImage(card);
+}));
+router.get('/:file', (req, res) => picture(req, res, /^(.+)\.png$/u.exec(req.params.file)?.[1], async token => {
+  const report = await reportByImageToken(token);
+  return report && weeklyReportImage(report);
+}));
 export default router;

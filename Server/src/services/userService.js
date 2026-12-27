@@ -28,6 +28,7 @@ import SharedHighlight from '../models/sharedHighlight.js';
 import ReadingGoal from '../models/readingGoal.js';
 import { erasePersonalRecommendations } from './personalRecommendationService.js';
 import WeeklyReport from '../models/weeklyReport.js';
+import YearInReview from '../models/yearInReview.js';
 import { eraseNotebook } from './notebookService.js';
 import HighlightMute from '../models/highlightMute.js';
 import { eraseRoomRecords } from './sessionHostService.js';
@@ -297,6 +298,7 @@ export async function eraseLinkedRecords(objectId) {
     SharedHighlight.deleteMany({ ownerId: objectId }),
     eraseNotebook(objectId),
     WeeklyReport.deleteMany({ userId: objectId }),
+    YearInReview.deleteMany({ userId: objectId }),
     ReadingGoal.deleteMany({ userId: objectId }),
     erasePersonalRecommendations(objectId),
     HighlightMute.deleteMany({ $or: [{ userId: objectId }, { mutedUserId: objectId }] }),

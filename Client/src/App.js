@@ -81,6 +81,7 @@ const PackagesPage = lazy(() => import('./pages/Packages'));
 const PackageCheckout = lazy(() => import('./pages/Packages/Checkout'));
 const SubscriptionResult = lazy(() => import('./pages/Packages/Result'));
 const AdminPublishers = lazy(() => import('./pages/Admin/Publishers'));
+const YearInReviewPage = lazy(() => import('./pages/YearInReview'));
 const RoadmapPage = lazy(() => import('./pages/Roadmap'));
 const AdminRoadmap = lazy(() => import('./pages/Admin/Roadmap'));
 const AdminSuccessFees = lazy(() => import('./pages/Admin/SuccessFees'));
@@ -200,6 +201,8 @@ const router = createBrowserRouter([
       { path: '/defterim', element: <ProtectedRoute><NotebookPage /></ProtectedRoute> },
       { path: '/karne', element: <ProtectedRoute><WeeklyReportPage /></ProtectedRoute> },
       { path: '/karne/:week', element: <ProtectedRoute><WeeklyReportPage /></ProtectedRoute> },
+      { path: '/yilin', element: <ProtectedRoute><YearInReviewPage /></ProtectedRoute> },
+      { path: '/yilin/:year', element: <ProtectedRoute><YearInReviewPage /></ProtectedRoute> },
       { path: '/yol-haritasi', element: <RoadmapPage /> },
       { path: '/paketler', element: <PackagesPage /> },
       { path: '/paketler/odeme', element: <ProtectedRoute><PackageCheckout /></ProtectedRoute> },

@@ -35,4 +35,11 @@ async function mockServer(browserPage, user, answers) {
 }
 const fits = async browserPage => expect(await browserPage.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
 
-module.exports = { at, later, typed, page, template, partner, printChoices, estimate, specs, dossier, terms, mockServer, fits };
+/** The fixed header must not cover the title of the page. */
+const clearOfHeader = async browserPage => {
+  await browserPage.evaluate(() => window.scrollTo(0, 0));
+  const [header, title] = await Promise.all([browserPage.locator('.navigation-bar').first().boundingBox(), browserPage.locator('.page-masthead__inner').first().boundingBox()]);
+  expect(title.y).toBeGreaterThanOrEqual(header.y + header.height);
+};
+
+module.exports = { clearOfHeader, at, later, typed, page, template, partner, printChoices, estimate, specs, dossier, terms, mockServer, fits };

@@ -1,5 +1,5 @@
 /* Okur paketi: defter, karne, hedefler, kişisel öneri ve okuma görünümü. */
-.reader-page { display: grid; gap: 1.5rem; padding: 2rem 0 4rem; color: var(--ink-soft); overflow-wrap: anywhere; }
+.reader-page { display: grid; gap: 1.5rem; min-height: 70vh; align-content: start; padding: calc(var(--navbar-height) + clamp(1.5rem, 4vw, 3rem)) 0 4rem; color: var(--ink-soft); overflow-wrap: anywhere; }
 .reader-page > *, .reader-section > * { min-width: 0; }
 .reader-section { min-width: 0; margin: 0 0 1.5rem; padding: 1rem 1.1rem; border: 1px solid var(--rule); border-radius: var(--radius-lg); background: var(--paper-raised); color: var(--ink-soft); }
 .reader-page .reader-section, .reader-page .page-masthead { margin-bottom: 0; }

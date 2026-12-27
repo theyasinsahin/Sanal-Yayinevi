@@ -43,3 +43,11 @@ export const weeklyReportImage = ({ data, weekStart }) => renderRecapImage({
   eyebrow: 'HAFTALIK OKUMA KARNESİ', title: weekLabel(weekStart), headline: [data.minutes, 'dakika okuma'],
   stats: [[data.books, 'kitap'], [data.chapters, 'bölüm'], [data.activeDays, 'aktif gün'], [data.points, 'puan']], bars: data.genres, barsTitle: 'Türlere göre',
 });
+
+/** The two cards of a year. Neither carries a name, a line or a book title. */
+export const yearCards = {
+  okur: ({ data, year }) => ({ eyebrow: 'YILIN ÖZETİ', title: `${year} okuma yılım`, headline: [data.minutes, 'dakika okuma'],
+    stats: [[data.books, 'kitap'], [data.activeDays, 'aktif gün'], [data.longestStreak, 'gün seri'], [data.badges.length, 'rozet']], bars: data.genres, barsTitle: 'En çok okuduğum türler' }),
+  yazar: ({ data, year }) => data.author?.readers ? { eyebrow: 'YILIN ÖZETİ', title: `${year} yazarlık yılım`, headline: [data.author.readers, 'okur'],
+    stats: [[data.author.finished, 'kez bitirildi'], [data.author.chapters, 'yeni bölüm']] } : null,
+};

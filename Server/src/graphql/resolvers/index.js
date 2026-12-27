@@ -18,6 +18,7 @@ import printedReadingResolvers from './printedReading.js';
 import bookExportResolvers from './bookExport.js';
 import notebookResolvers from './notebook.js';
 import weeklyReportResolvers from './weeklyReport.js';
+import yearInReviewResolvers from './yearInReview.js';
 import readerPackageResolvers from './readerPackage.js';
 import bundleResolvers from './bundle.js';
 import readingShelfResolvers from './readingShelf.js';
@@ -62,6 +63,7 @@ export default [
     bookExportResolvers,
     notebookResolvers,
     weeklyReportResolvers,
+    yearInReviewResolvers,
     readerPackageResolvers,
     bundleResolvers,
     followRequestResolvers,

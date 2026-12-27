@@ -1,5 +1,5 @@
 const { test, expect } = require('@playwright/test');
-const { at, fits, mockServer, typed } = require('./publishing-fixtures.cjs');
+const { at, clearOfHeader, fits, mockServer, typed } = require('./publishing-fixtures.cjs');
 
 const reader = typed('User', { id: 'reader', username: 'okur', fullName: 'Test Okur', email: 'reader@example.test', role: 'USER', profilePicture: '' });
 const READER = ['READER_UNDERLINE', 'READER_QUOTE_NOTEBOOK', 'READER_WEEKLY_REPORT', 'READER_GOALS', 'READER_THEMES'];
@@ -58,9 +58,9 @@ test('the notebook and the weekly report fit the screen', async ({ page }, testI
     Notebook: () => ({ notebook: typed('NotebookPage', { total: 2, page: 1, pages: 1, size: 2, writable: true, items: [entry(), entry({ id: 'n2', sourceId: 'q1', source: 'QUOTE', note: '', collectionIds: [] })] }), notebookCollections: [typed('NotebookCollection', { id: 'k1', name: 'Deniz', count: 1 })] }),
     WeeklyReportPage: () => ({ weeklyReportWeeks: ['2026-12-21', '2026-12-14'], weeklyReport: report }) }));
   await page.goto('/defterim'); await page.getByRole('button', { name: /^Notu düzenle/ }).first().click(); await expect(page.getByLabel('Notun')).toHaveValue('Kitabın bütün havası bu satırda.');
-  await fits(page); await page.screenshot({ path: testInfo.outputPath('defter.png'), fullPage: true });
+  await fits(page); await clearOfHeader(page); await page.screenshot({ path: testInfo.outputPath('defter.png'), fullPage: true });
   await page.goto('/karne'); await expect(page.getByRole('heading', { level: 1 })).toHaveText('21 - 27 Aralık 2026');
-  await fits(page); await page.screenshot({ path: testInfo.outputPath('karne.png'), fullPage: true });
+  await fits(page); await clearOfHeader(page); await page.screenshot({ path: testInfo.outputPath('karne.png'), fullPage: true });
 });
 
 test('goals stand on the own activity tab', async ({ page }, testInfo) => {

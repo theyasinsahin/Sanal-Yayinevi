@@ -1,5 +1,5 @@
 const { test, expect } = require('@playwright/test');
-const { typed, mockServer } = require('./publishing-fixtures.cjs');
+const { clearOfHeader, fits, mockServer, typed } = require('./publishing-fixtures.cjs');
 
 const user = typed('User', { id: 'reader', username: 'okur', fullName: 'Test Okur', email: 'reader@example.test', role: 'USER', profilePicture: '' });
 const item = (id, title, extra) => typed('RoadmapItem', { id, title, description: 'Yazarın kendi sesinden bölümler dinle; okurken kaldığın yerden devam et.', status: 'PLANNED', votes: 12, voted: false, ...extra });
@@ -20,6 +20,6 @@ for (const canVote of [true, false]) test(`the roadmap ${canVote ? 'takes a vote
     await expect(page.getByRole('complementary', { name: 'Paket gerekiyor' })).toContainText('Betik Yerlisi');
     await expect(page.getByRole('button', { name: /oy ver/ })).toHaveCount(0);
   }
-  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  await fits(page); await clearOfHeader(page);
   await page.screenshot({ path: testInfo.outputPath('roadmap.png'), fullPage: true });
 });

@@ -14,12 +14,13 @@ import { updateDigitalStatus } from '../src/services/bookPublicationService.js';
 import { createSharedHighlight, getSharedHighlights } from '../src/services/sharedHighlightService.js';
 import { createQuote } from '../src/services/quoteService.js';
 import { getRecommendations } from '../src/services/recommendationService.js';
+import { recordReadingDay } from '../src/services/readingDays.js';
+import { yearInReview } from '../src/services/yearInReviewService.js';
 import { bookReaderTotals } from '../src/services/readingShelfService.js';
 import { startReadingSession, reportReadingTime } from '../src/services/readingService.js';
 import { addSessionEntry } from '../src/services/sessionService.js';
 
 // What no package may ever lock. Runs with subscriptions on sale and members who have no package at all.
-// A later stage adds the year in review (9).
 let author, reader, book, chapter;
 beforeAll(async () => { process.env.SUBSCRIPTIONS_ENABLED = 'true'; await connect(); await scores.initializeScores(); await ReadingSession.init(); });
 afterAll(async () => { delete process.env.SUBSCRIPTIONS_ENABLED; await closeDatabase(); });
@@ -85,4 +86,12 @@ test('saying "Basılsa alırım", and answering an offer from a publisher', asyn
     expect((await ok(run('{ myPublisherOffers { total } }', writer))).myPublisherOffers.total).toBe(1);
     expect((await ok(run(`mutation { respondToOffer(id: "${id}", accept: true) { status } }`, writer))).respondToOffer.status).toBe('ACCEPTED_FOR_TALKS');
   } finally { close(); }
+});
+
+test('the year in review', async () => {
+  for (const flag of ['YEAR_IN_REVIEW_ENABLED', 'READING_HISTORY_ENABLED']) process.env[flag] = 'true';
+  try {
+    await recordReadingDay({ userId: reader._id, bookId: book._id, chapterId: chapter._id, seconds: 600, now: new Date('2027-05-05T12:00:00Z') });
+    expect((await yearInReview({ user: reader }, {}, { now: new Date('2027-12-27T12:00:00Z') })).data.minutes).toBe(10);
+  } finally { for (const flag of ['YEAR_IN_REVIEW_ENABLED', 'READING_HISTORY_ENABLED']) delete process.env[flag]; }
 });

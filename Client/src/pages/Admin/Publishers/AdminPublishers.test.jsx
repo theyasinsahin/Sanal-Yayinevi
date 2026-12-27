@@ -41,7 +41,7 @@ test('fees show what waits for a rule and change status with a reason', async ()
   render(<MemoryRouter><AdminSuccessFees /></MemoryRouter>);
   expect(screen.getByText(/Ada · Yayınevi masrafı üstlenir/)).toBeInTheDocument();
   type('Not (fatura numarası gibi)', 'FT-1'); type('Gerekçe *', 'Fatura kesildi');
-  fireEvent.click(screen.getByRole('button', { name: 'Durumu değiştir' })); 
+  fireEvent.click(screen.getByRole('button', { name: 'Durumu değiştir' }));
   expect(update).toHaveBeenCalledWith({ variables: { id: 'f1', status: 'INVOICED', note: 'FT-1', reason: 'Fatura kesildi' } });
   expect(await screen.findByText(/tahsilat yapılmaz/)).toBeInTheDocument();
 });

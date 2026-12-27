@@ -1,0 +1,50 @@
+# Yılın özeti: herkese ücretsiz, yalnızca kişinin kendi verisi, yalnızca kendisine.
+
+type YearQuote {
+  text: String!
+  bookId: ID
+  bookTitle: String!
+  likes: Int!
+}
+
+"Yazarın kitaplarını okuyanlar, yalnızca sayı olarak. 5’ten az okurda sayılar boş gelir."
+type AuthorYear {
+  chapters: Int!
+  readers: Int
+  finished: Int
+}
+
+type YearInReview {
+  year: Int!
+  "Sayılan son günün ertesi, İstanbul saatiyle gece yarısı"
+  through: DateTime!
+  "Yıl bittikten sonra bir kez daha hazırlanınca true"
+  final: Boolean!
+  hasActivity: Boolean!
+  minutes: Int!
+  genres: [RecapGenre!]!
+  topBooks: [RecapBook!]!
+  books: Int!
+  chapters: Int!
+  finishedBooks: Int!
+  activeDays: Int!
+  "Yılın içindeki en uzun kesintisiz seri"
+  longestStreak: Int!
+  points: Int!
+  badges: [RecapBadge!]!
+  "Yıl içinde çizdiği satırlardan en çok kişiyle paylaştığı"
+  topLine: RecapLine
+  "Kendi alıntılarından en çok beğenilenler; özel olanlar dahil"
+  quotes: [YearQuote!]!
+  author: AuthorYear
+  "Paylaşılabilir görsellerin rastgele adresleri"
+  imageUrl: String!
+  "Yazar kartı; yeterli okur yoksa boş"
+  authorImageUrl: String
+}
+
+extend type Query {
+  "year verilmezse en son açılan yıl."
+  yearInReview(year: Int): YearInReview!
+  yearInReviewYears: [Int!]!
+}
