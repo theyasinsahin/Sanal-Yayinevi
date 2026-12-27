@@ -6,7 +6,7 @@ import SocialLinks from './SocialLinks';
 import StoreLinks from './StoreLinks';
 import { Container } from '../../UI/Container';
 import Logo from '../../Logo';
-import { PACKAGES_ON_SALE } from '../../../graphql/subscription';
+import { FOOTER_FEATURES } from '../../../graphql/subscription';
 
 import './Footer.css';
 
@@ -33,10 +33,13 @@ const COLUMNS = [
   },
 ];
 
-/** Only while packages are on sale; until then nothing in the menu points to them. */
-function PackagesLink() {
-  const { data } = useQuery(PACKAGES_ON_SALE);
-  return data?.appFeatures?.subscriptions ? <li><Link to="/paketler">Paketler</Link></li> : null;
+/** Pages behind a feature flag; while it is closed nothing in the menu points to them. */
+function FeatureLinks() {
+  const { data } = useQuery(FOOTER_FEATURES), { subscriptions, roadmap } = data?.appFeatures || {};
+  return <>
+    {subscriptions && <li><Link to="/paketler">Paketler</Link></li>}
+    {roadmap && <li><Link to="/yol-haritasi">Yol Haritası</Link></li>}
+  </>;
 }
 
 const Footer = () => (
@@ -73,7 +76,7 @@ const Footer = () => (
               {column.links.map(link => (
                 <li key={link.to}><Link to={link.to}>{link.label}</Link></li>
               ))}
-              {column.title === 'Platform' && <PackagesLink />}
+              {column.title === 'Platform' && <FeatureLinks />}
             </ul>
           </nav>
         ))}

@@ -6,7 +6,7 @@ import * as subscriptions from '../../services/subscriptionService.js';
 import * as students from '../../services/studentVerificationService.js';
 import * as complimentary from '../../services/complimentaryService.js';
 
-const features = ['subscriptions', 'publisherOffers', 'printInterest', 'weeklyReport', 'aiRecommendations', 'yearInReview'];
+const features = ['subscriptions', 'publisherOffers', 'printInterest', 'weeklyReport', 'aiRecommendations', 'yearInReview', 'roadmap'];
 
 export default {
   Query: {

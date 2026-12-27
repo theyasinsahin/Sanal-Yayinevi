@@ -22,20 +22,20 @@ const FREE = [
   'Sınırsız okuma ve sınırsız kitap paylaşma', 'Alıntı paylaşma', 'Arkadaşlarının seninle paylaştığı altı çizili satırları görme',
   'Okuma puanı, rozetler ve sıralama', 'Okuduklarına benzer kitap önerileri', 'Yazarlara toplam okur ve bitiren sayısı',
   '“Basılsa alırım” demek', 'Odalara katılmak ve ayda bir oda açmak', 'Yayınevlerinden gelen teklifleri görmek',
+  'Yol haritasında oy vermek',
 ];
 const checkoutPath = (plan, period, student) => `/paketler/odeme?paket=${plan}&donem=${period === 'YEARLY' ? 'yillik' : 'aylik'}${student ? '&fiyat=ogrenci' : ''}`;
 
 function PackageCard({ item, period, user, trial, owned, included }) {
   const yearly = period === 'YEARLY';
   const to = student => { const path = checkoutPath(item.code, period, student); return user ? path : registrationUrl('login', { returnTo: path }); };
-  const rights = item.code === 'BUNDLE' ? ['Okur, Yazar ve Ev Sahibi paketlerindeki her şey', ...['BUNDLE_BADGE', 'EARLY_ACCESS', 'ROADMAP_VOTE'].map(key => ENTITLEMENT_LABELS[key])] : item.entitlements.map(key => ENTITLEMENT_LABELS[key]).filter(Boolean);
+  const rights = item.code === 'BUNDLE' ? ['Okur, Yazar ve Ev Sahibi paketlerindeki her şey', ...['BUNDLE_BADGE', 'EARLY_ACCESS'].map(key => ENTITLEMENT_LABELS[key])] : item.entitlements.map(key => ENTITLEMENT_LABELS[key]).filter(Boolean);
   return <article className={`package-card package-card--${item.code.toLowerCase()}${owned ? ' package-card--owned' : ''}`} aria-label={`${item.name} paketi`}>
     <h2>{item.name}</h2>
     <p className="package-card__pitch">{PITCH[item.code]}</p>
     <p className="package-card__price">{money(yearly ? item.yearlyMinor : item.monthlyMinor)} <small>/ {yearly ? 'yıl' : 'ay'}</small></p>
     <p className="package-card__note">{yearly ? `Ayda ${money(Math.round(item.yearlyMinor / 12))} eder.` : 'KDV dahil, istediğin zaman iptal et.'}</p>
     <ul className="package-checks">{rights.map(label => <li key={label}>{label}</li>)}</ul>
-    {item.code === 'BUNDLE' && item.onSale && <Link className="ui-text-link" to="/yol-haritasi">Yol haritasına bak</Link>}
     <div className="package-card__actions">
       {!item.onSale && <p role="note">Yakında</p>}
       {item.onSale && owned && <Link className="btn btn-outline btn-medium" to="/profile?sekme=settings&bolum=abonelik">Paketin açık, yönet</Link>}

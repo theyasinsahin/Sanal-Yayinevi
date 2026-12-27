@@ -300,7 +300,7 @@ describe('canceling and starting again', () => {
     // 15 days × 49 TL ÷ 179 TL, rounded up in the member's favour; the trial adds nothing.
     expect(bundle).toMatchObject({ plan: 'BUNDLE', status: 'ACTIVE', creditDays: 5 });
     for (const item of [reader, host]) expect(await reload(item)).toMatchObject({ open: false, status: 'EXPIRED' });
-    expect(await has('ROADMAP_VOTE')).toBe(true);
+    expect(await has('EARLY_ACCESS')).toBe(true);
   });
 });
 

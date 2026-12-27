@@ -19,8 +19,8 @@ test('prices, periods and rights match the decided packages', () => {
     READER: { MONTHLY: 4900, YEARLY: 44900, STUDENT_MONTHLY: 2900 }, AUTHOR: { MONTHLY: 11900, YEARLY: 109900 },
     HOST: { MONTHLY: 9900, YEARLY: 89900 }, BUNDLE: { MONTHLY: 17900, YEARLY: 164900 },
   });
-  expect(sorted(PLANS.BUNDLE.entitlements)).toEqual(sorted([...PLANS.READER.entitlements, ...PLANS.AUTHOR.entitlements, ...PLANS.HOST.entitlements, 'BUNDLE_BADGE', 'EARLY_ACCESS', 'ROADMAP_VOTE']));
-  expect(new Set(ENTITLEMENTS).size).toBe(24);
+  expect(sorted(PLANS.BUNDLE.entitlements)).toEqual(sorted([...PLANS.READER.entitlements, ...PLANS.AUTHOR.entitlements, ...PLANS.HOST.entitlements, 'BUNDLE_BADGE', 'EARLY_ACCESS']));
+  expect(new Set(ENTITLEMENTS).size).toBe(23);
 });
 
 describe('while subscriptions are switched off', () => {
@@ -69,8 +69,8 @@ test('a renewal that failed or was not heard of keeps three days, a cancellation
 test('credit days from an earlier package are used after the paid period', () => onSale(async () => {
   const user = await member(), end = new Date(Date.now() - DAY);
   await subscription(user, 'BUNDLE', { status: 'CANCELED', currentPeriodEnd: end, creditDays: 4 });
-  expect(await entitlements.has(user._id, 'ROADMAP_VOTE')).toBe(true);
-  expect(await entitlements.has(user._id, 'ROADMAP_VOTE', { now: new Date(end.getTime() + 4 * DAY) })).toBe(false);
+  expect(await entitlements.has(user._id, 'EARLY_ACCESS')).toBe(true);
+  expect(await entitlements.has(user._id, 'EARLY_ACCESS', { now: new Date(end.getTime() + 4 * DAY) })).toBe(false);
 }));
 
 test('closed accounts, unknown members and invalid ids have no rights', () => onSale(async () => {

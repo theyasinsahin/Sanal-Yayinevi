@@ -17,6 +17,7 @@ const FLAGS = Object.freeze({
   aiRecommendations: 'AI_RECOMMENDATIONS_ENABLED',
   yearInReview: 'YEAR_IN_REVIEW_ENABLED',
   readingHistory: 'READING_HISTORY_ENABLED',
+  roadmap: 'ROADMAP_ENABLED',
 });
 export const FEATURES = Object.freeze(Object.keys(FLAGS));
 /** Every product flag is read here; AI_RECOMMENDATIONS_ENABLED also joins the AI budget and startup checks (aiAndModeration.js). Only the exact text "true" opens one, so a typo keeps it closed. */

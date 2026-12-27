@@ -17,7 +17,7 @@ type RoadmapItem {
 }
 
 type Roadmap {
-  "Voting is a right of the Betik Yerlisi package."
+  "True for every signed-in member; no package is needed."
   canVote: Boolean!
   items: [RoadmapItem!]!
 }

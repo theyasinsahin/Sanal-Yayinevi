@@ -22,21 +22,22 @@ beforeEach(() => {
 });
 const show = element => render(<MemoryRouter>{element}</MemoryRouter>);
 
-test('a Yerli member votes and takes the vote back; an item in progress has no button', async () => {
+test('a member votes and takes the vote back; an item in progress has no button', async () => {
   show(<RoadmapPage />);
   expect(screen.getByRole('heading', { name: 'Üzerinde çalışıyoruz' })).toBeInTheDocument();
   await press('Okuma grupları: oy ver'); expect(calls.get(docs.VOTE_ROADMAP_ITEM)).toHaveBeenCalledWith({ variables: { id: 'b', voted: true } });
   await press('Sesli kitap: oyumu geri al'); expect(calls.get(docs.VOTE_ROADMAP_ITEM)).toHaveBeenLastCalledWith({ variables: { id: 'a', voted: false } });
   expect(screen.queryByRole('button', { name: /Yeni editör/ })).toBeNull();
-  expect(screen.queryByRole('complementary', { name: 'Paket gerekiyor' })).toBeNull();
+  expect(screen.queryByRole('link', { name: 'giriş yap' })).toBeNull();
 });
 
-test('everybody else reads the list beside the package card, and can still take back an old vote', () => {
-  answer.data.roadmap.canVote = false; answer.data.earlyAccess = [{ feature: 'yearInReview', name: 'Yılın özeti', description: 'Önce sana.' }];
+test('a visitor reads the list and is asked to sign in, not to buy a package', () => {
+  answer.data.roadmap.canVote = false; answer.data.roadmap.items[0].voted = false; answer.data.earlyAccess = [{ feature: 'yearInReview', name: 'Yılın özeti', description: 'Önce sana.' }];
   show(<RoadmapPage />);
-  expect(screen.getByRole('complementary', { name: 'Paket gerekiyor' })).toHaveTextContent('Betik Yerlisi');
+  expect(screen.getByRole('link', { name: 'giriş yap' })).toHaveAttribute('href', '/login?returnTo=%2Fyol-haritasi');
+  expect(screen.queryByRole('complementary', { name: 'Paket gerekiyor' })).toBeNull();
   expect(screen.getByRole('heading', { name: 'Yılın özeti' })).toBeInTheDocument();
-  expect(screen.getAllByRole('button')).toHaveLength(1); expect(screen.getByRole('button', { name: 'Sesli kitap: oyumu geri al' })).toBeInTheDocument();
+  expect(screen.queryByRole('button')).toBeNull();
 });
 
 test('closed, failed and empty are told apart', () => {

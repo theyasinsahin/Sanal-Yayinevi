@@ -1,5 +1,4 @@
 // What others see of a package (the frame around the profile picture, the "Yerli" badge) and early access.
-// Voting, the third right that only Betik Yerlisi has, is in roadmapService.
 import User from '../models/user.js';
 import { earlyFeatureNames, featureEnabled } from '../config/environment.js';
 import { EARLY_ACCESS } from '../config/earlyAccess.js';

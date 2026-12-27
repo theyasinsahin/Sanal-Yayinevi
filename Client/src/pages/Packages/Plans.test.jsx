@@ -42,6 +42,9 @@ describe('the package page', () => {
     expect(card('Okur').getAllByRole('link')).toHaveLength(1);
     expect(card('Okur').getByRole('link', { name: '7 gün ücretsiz dene' })).toHaveAttribute('href', '/paketler/odeme?paket=READER&donem=yillik');
     expect(screen.getByText('Sınırsız okuma ve sınırsız kitap paylaşma')).toBeInTheDocument();
+    // Voting on the roadmap is free, so no package lists it.
+    expect(screen.getByText('Yol haritasında oy vermek')).toBeInTheDocument();
+    expect(card('Betik Yerlisi').queryByText(/[Yy]ol harita/)).not.toBeInTheDocument();
   });
 
   test('an open package is managed, a used trial is not offered again', async () => {

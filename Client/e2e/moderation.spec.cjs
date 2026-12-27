@@ -45,7 +45,7 @@ async function mockApi(page) {
       ResolvePublicRoute: { resolvePublicRoute: { __typename: 'PublicRoute', id: 'room', path: session.publicPath, chapterId: null } },
       Me: { me: user }, GetSession: { getSession: session }, GetSessionEntries: { getSessionEntries: [entry] },
       GetUnreadNotificationCount: { getUnreadNotificationCount: 0 }, GetUnreadMessageCount: { getUnreadMessageCount: 0 },
-      GetCommunityConfig: { getCommunityConfig: { email: '', phone: '', socials: {} } }, PackagesOnSale: { appFeatures: { __typename: 'AppFeatures', subscriptions: false } },
+      GetCommunityConfig: { getCommunityConfig: { email: '', phone: '', socials: {} } }, FooterFeatures: { appFeatures: { __typename: 'AppFeatures', subscriptions: false, roadmap: false } },
       AddSessionEntry: { addSessionEntry: { ...entry, id: 'entry-2', content: 'Ara beni: [telefon gizlendi]', underReview: true, user } },
       ReportContent: { reportContent: { __typename: 'ReportResult', alreadyReported: false } },
       ModerationQueue: { moderationQueue: { __typename: 'ModerationPage', total: 1, page: 1, totalPages: 1, openCount: 1, appealedCount: 0, items: [moderationCase] } },

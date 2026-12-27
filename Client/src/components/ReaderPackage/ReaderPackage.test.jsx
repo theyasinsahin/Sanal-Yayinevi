@@ -46,6 +46,10 @@ describe('the corner on the own profile', () => {
     features.yearInReview = true; show(<ReaderTools />);
     expect(screen.getAllByRole('link').map(link => link.getAttribute('href'))).toEqual(['/defterim', '/karne']);
   });
+  test('the roadmap is there for every member when it is open', () => {
+    Object.assign(features, { subscriptions: false, weeklyReport: false, roadmap: true }); me.entitlements = []; goals = [];
+    show(<ReaderTools />); expect(screen.getByRole('link', { name: /Yol haritası/ })).toHaveAttribute('href', '/yol-haritasi');
+  });
   test('before packages are on sale nothing closed is advertised', () => {
     Object.assign(features, { subscriptions: false, weeklyReport: false }); me.entitlements = []; goals = [];
     const { container } = show(<ReaderTools />); expect(container).toBeEmptyDOMElement();

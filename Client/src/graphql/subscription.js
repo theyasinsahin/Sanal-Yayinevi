@@ -46,8 +46,8 @@ export const CLOSE_SUBSCRIPTION_ISSUE = gql`
   mutation CloseSubscriptionIssue($id: ID!, $reason: String!) { closeSubscriptionIssue(id: $id, reason: $reason) }
 `;
 
-export const PACKAGES_ON_SALE = gql`
-  query PackagesOnSale { appFeatures { subscriptions } }
+export const FOOTER_FEATURES = gql`
+  query FooterFeatures { appFeatures { subscriptions roadmap } }
 `;
 
 export const PACKAGES = gql`

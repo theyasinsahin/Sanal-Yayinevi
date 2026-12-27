@@ -105,7 +105,7 @@ Testler: yeni `removedFunding` (eski işlemler ve uçlar yok) ve `archivePrintFu
 | `READER` | 4900 | 44900 | 2900 | 7 `READER_*` |
 | `AUTHOR` | 11900 | 109900 | yok | 7 `AUTHOR_*` |
 | `HOST` | 9900 | 89900 | yok | 7 `HOST_*` |
-| `BUNDLE` | 17900 | 164900 | yok | Üçünün birleşimi, `BUNDLE_BADGE`, `EARLY_ACCESS`, `ROADMAP_VOTE` |
+| `BUNDLE` | 17900 | 164900 | yok | Üçünün birleşimi, `BUNDLE_BADGE`, `EARLY_ACCESS` |
 
 ### 4.2 `entitlementService`
 
@@ -143,7 +143,7 @@ Hakkın denetlendiği yer:
 | `HOST_SCHEDULE`, `HOST_COHOST`, `HOST_ROOM_STATS`, `HOST_ARCHIVE`, `HOST_ROOM_PAGE` | `scheduleSessionEvent`, `setSessionCoHosts`, `sessionStats`, `saveSessionNote`, `updateSessionPage` |
 | `BUNDLE_BADGE` | `User.isLocal` alanı |
 | `EARLY_ACCESS` | `earlyAccessFeatures` |
-| `ROADMAP_VOTE` | `voteRoadmapItem` |
+| (yok, 27.12.2026: oy verme herkese açık) | `voteRoadmapItem` |
 
 Bu tablo aynı zamanda bir testtir: yetki matrisi testi hak listesini `plans.js`'ten okur ve denetleyen işlemi olmayan hak bulursa düşer.
 
@@ -157,6 +157,7 @@ Bayraklar yalnız `config/environment.js` içinde okunur ve yalnız tam olarak `
 | `WEEKLY_REPORT_ENABLED` | Karne işi çalışmaz, sayfa görünmez |
 | `AI_RECOMMENDATIONS_ENABLED` | Pakette basit öneri gösterilir |
 | `YEAR_IN_REVIEW_ENABLED` | İş çalışmaz, sayfa görünmez |
+| `ROADMAP_ENABLED` | Yol haritası sayfası ve bağlantıları görünmez |
 
 `AI_RECOMMENDATIONS_ENABLED` ayrıca `aiAndModeration.js` içindeki özellik listesine bağlanır; böylece bütçe ve başlangıç kontrolleri ona da uygulanır.
 

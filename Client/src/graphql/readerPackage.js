@@ -73,7 +73,7 @@ export const YEAR_IN_REVIEW = gql`
 
 /** What the reader's own profile offers: rights and switches in one question. */
 export const READER_TOOLS = gql`
-  query ReaderTools { appFeatures { subscriptions weeklyReport aiRecommendations } me { id entitlements } }
+  query ReaderTools { appFeatures { subscriptions weeklyReport aiRecommendations roadmap } me { id entitlements } }
 `;
 export const READER_SETTINGS = gql`
   query ReaderSettings { appFeatures { subscriptions weeklyReport aiRecommendations } me { id entitlements personalRecommendations notificationSettings { emailWeeklyReport } } }

@@ -1,13 +1,11 @@
-// The roadmap: administrators list what may come next, Betik Yerlisi members say what they want first.
+// The roadmap: administrators list what may come next, members say what they want first.
 // A vote is a wish, not a promise; votes never give points.
 import AdminAudit from '../models/adminAudit.js';
 import RoadmapItem, { ROADMAP_STATUSES } from '../models/roadmapItem.js';
 import RoadmapVote from '../models/roadmapVote.js';
 import { featureEnabled } from '../config/environment.js';
-import { getLoaders } from '../graphql/loaders.js';
 import { requireAdmin } from '../utils/adminAccess.js';
 import { actor, fail, id, text, transact } from '../utils/serviceGuards.js';
-import * as entitlements from './entitlementService.js';
 
 const LIMIT = 100;
 const viewerId = context => context.user?._id || context.user?.id;
@@ -23,18 +21,20 @@ async function views(items, userId) {
     .sort((a, b) => ROADMAP_STATUSES.indexOf(a.status) - ROADMAP_STATUSES.indexOf(b.status) || b.votes - a.votes || b.createdAt - a.createdAt);
 }
 
-/** Anyone reads the roadmap once packages are on sale; before that, only members who may vote. */
+const requireOpen = () => { if (!featureEnabled('roadmap')) throw fail('Yol haritası henüz açık değil.', 'FEATURE_DISABLED'); };
+
+/** Anyone reads the roadmap and every member votes, with or without a package. */
 export async function roadmap(context) {
-  const userId = viewerId(context), canVote = Boolean(userId) && (await getLoaders(context).entitlements.load(String(userId))).has('ROADMAP_VOTE');
-  if (!featureEnabled('subscriptions') && !canVote) throw fail('Yol haritası henüz açık değil.', 'FEATURE_DISABLED');
+  requireOpen();
+  const userId = viewerId(context);
   const items = await RoadmapItem.find({ status: { $ne: 'ARCHIVED' } }).sort({ createdAt: -1 }).limit(LIMIT).exec();
-  return { canVote, items: await views(items, userId) };
+  return { canVote: Boolean(userId), items: await views(items, userId) };
 }
 
-/** Taking a vote back works after the package has ended; a new vote needs it, and an item that is still only planned. */
+/** A vote can always be taken back; a new one needs an item that is still only planned. */
 export async function voteRoadmapItem(context, { id: itemId, voted }) {
   const user = await actor(context);
-  if (voted) await entitlements.require(context, 'ROADMAP_VOTE');
+  if (voted) requireOpen();
   const item = await RoadmapItem.findOne({ _id: id(itemId), status: { $ne: 'ARCHIVED' } });
   if (!item) throw fail('Bu madde artık listede değil.', 'NOT_FOUND');
   if (!voted) await RoadmapVote.deleteOne({ itemId: item._id, userId: user._id });

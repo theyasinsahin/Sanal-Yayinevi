@@ -31,7 +31,6 @@ const GUARDS = {
   READER_THEMES: ['updateReaderAppearance'],
   BUNDLE_BADGE: ['setBundleBadgeHidden'],
   EARLY_ACCESS: ['earlyAccess'],
-  ROADMAP_VOTE: ['voteRoadmapItem'],
 };
 
 beforeAll(connect);

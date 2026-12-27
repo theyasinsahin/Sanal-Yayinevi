@@ -14,7 +14,7 @@ export const PLANS = Object.freeze({
   READER: plan({ name: 'Okur', prices: { MONTHLY: 4900, YEARLY: 44900, STUDENT_MONTHLY: 2900 }, entitlements: READER, onSale: true }),
   AUTHOR: plan({ name: 'Yazar', prices: { MONTHLY: 11900, YEARLY: 109900 }, entitlements: AUTHOR, onSale: true }),
   HOST: plan({ name: 'Ev Sahibi', prices: { MONTHLY: 9900, YEARLY: 89900 }, entitlements: HOST, onSale: true }),
-  BUNDLE: plan({ name: 'Betik Yerlisi', prices: { MONTHLY: 17900, YEARLY: 164900 }, entitlements: [...READER, ...AUTHOR, ...HOST, 'BUNDLE_BADGE', 'EARLY_ACCESS', 'ROADMAP_VOTE'], onSale: true }),
+  BUNDLE: plan({ name: 'Betik Yerlisi', prices: { MONTHLY: 17900, YEARLY: 164900 }, entitlements: [...READER, ...AUTHOR, ...HOST, 'BUNDLE_BADGE', 'EARLY_ACCESS'], onSale: true }),
 });
 export const PLAN_CODES = Object.freeze(Object.keys(PLANS));
 export const PERIODS = Object.freeze(['MONTHLY', 'YEARLY']);

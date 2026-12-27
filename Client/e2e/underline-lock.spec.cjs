@@ -7,7 +7,7 @@ const LINE = 'Bir fener bekçisi her gece denize bakar ve kimsenin duymadığı 
 const chapter = typed('Chapter', { id: 'c1', title: 'Fener', content: `<p>${LINE} Sabah olunca defteri kapatır, limana inerdi.</p><p>Limanda onu bekleyen kimse yoktu.</p>`, pageCount: 1, wordCount: 30, isHidden: false, canReadContent: true, accessStatus: 'READABLE', scheduledAt: null, music: null });
 const book = typed('Book', { id: 'book', publicPath: '/kitap/fener', title: 'Fener Bekçisi', kind: 'DIGITAL', status: 'WRITING', publicationStatus: null, authorId: 'author', author: typed('User', { id: 'author', username: 'yazar', fullName: 'Test Yazar', profilePicture: '' }),
   format: null, genres: [], classificationTags: [], narrativeFeatures: [], targetAudience: null, contentWarnings: [], classificationStatus: 'COMPLETE', chapters: [chapter] });
-const features = typed('AppFeatures', { subscriptions: true, weeklyReport: true, aiRecommendations: false, yearInReview: false });
+const features = typed('AppFeatures', { subscriptions: true, weeklyReport: true, aiRecommendations: false, yearInReview: false, roadmap: false });
 const answers = (rights, extra = {}) => {
   let look = null; const me = () => ({ me: typed('User', { id: 'reader', entitlements: rights, readerAppearance: look }) });
   return { ResolvePublicRoute: () => ({ resolvePublicRoute: typed('PublicRoute', { id: 'book', path: book.publicPath, chapterId: null }) }), GetBookReaderData: () => ({ getBookById: book }), GetReadingChapter: () => ({ getReadingChapter: chapter }),

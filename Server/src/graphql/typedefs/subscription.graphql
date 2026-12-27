@@ -18,6 +18,7 @@ type AppFeatures {
   weeklyReport: Boolean!
   aiRecommendations: Boolean!
   yearInReview: Boolean!
+  roadmap: Boolean!
 }
 
 "A package on sale. Prices are in kuruş, VAT included. The mobile apps never ask for this."

@@ -28,7 +28,6 @@ export const ENTITLEMENT_LABELS = {
   HOST_ROOM_PAGE: 'Odana özel sayfa',
   BUNDLE_BADGE: '“Yerli” rozeti',
   EARLY_ACCESS: 'Yeni özelliklere erken erişim',
-  ROADMAP_VOTE: 'Yol haritasında oy hakkı',
 };
 
 /** The packages that hold a right, for screens that know it is missing before the server has refused anything. */

@@ -7,7 +7,7 @@ Dört paket vardır: Okur, Yazar, Ev Sahibi ve üçünü birleştiren Betik Yerl
 | Okur (`READER`) | 49 TL | 449 TL | 29 TL (yalnız aylık) | [altını çizme](shared-underlines.md), [karne](weekly-report.md), defter, kişisel öneri, hedefler, çevrimdışı okuma, okuma görünümü |
 | Yazar (`AUTHOR`) | 119 TL | 1.099 TL | yok | [Yazar paketi](author-package.md), [yayınevine talep](publisher-offers.md) |
 | Ev Sahibi (`HOST`) | 99 TL | 899 TL | yok | [Odalar](session-access.md) |
-| Betik Yerlisi (`BUNDLE`) | 179 TL | 1.649 TL | yok | Üçünün hakları, "Yerli" rozeti, erken erişim, yol haritasında oy |
+| Betik Yerlisi (`BUNDLE`) | 179 TL | 1.649 TL | yok | Üçünün hakları, "Yerli" rozeti, erken erişim |
 
 Fiyatlar KDV dahildir ve kuruş cinsinden tam sayı olarak tutulur. Her pakette kişi başına bir kez 7 günlük deneme vardır.
 
@@ -47,7 +47,11 @@ Paketi olan üyenin profil fotoğrafının çevresinde ince bir çerçeve olur v
 
 - **"Yerli" rozeti:** Profilde adın yanında görünür. Paket çerçevesiyle birlikte gizlenir (aşağıda).
 - **Erken erişim:** Bitmiş ama bayrağı kapalı bir özellik `EARLY_ACCESS_FEATURES` ile Yerli üyelere açılır. Özelliğin `config/earlyAccess.js` içinde bir satırı olmalı ve servisi `requireFeature` sormalıdır. Bugün yalnızca `yearInReview` uygundur ve varsayılan olarak hiçbir özellik erken açık değildir.
-- **Yol haritası:** Yönetici maddeleri `/admin/roadmap` ekranında yazar. Herkes `/yol-haritasi` sayfasını okur, yalnızca Yerli üyeler "Oylamada" durumundaki maddelere oy verir. Üye başına madde başına bir oy vardır, geri alınabilir ve puan kazandırmaz. Arşivlenen madde listeden kalkar, oyları durur. Silinen madde oylarıyla birlikte kalıcı olarak gider; başlığı denetim kaydında kalır. Oylar hesapla birlikte silinir.
+
+## Yol haritası (paketlerin dışında)
+
+Yönetici maddeleri `/admin/roadmap` ekranında yazar. Herkes `/yol-haritasi` sayfasını okur; giriş yapan her üye, paketi olsun olmasın, "Oylamada" durumundaki maddelere oy verir. Üye başına madde başına bir oy vardır, geri alınabilir ve puan kazandırmaz. Arşivlenen madde listeden kalkar, oyları durur. Silinen madde oylarıyla birlikte kalıcı olarak gider; başlığı denetim kaydında kalır. Oylar hesapla birlikte silinir.
+Bayrak: `ROADMAP_ENABLED` (varsayılan kapalı); paket satışına bağlı değildir. Kapalıyken sayfa ve bağlantıları görünmez, verilmiş oy geri alınabilir.
 
 ## Mobil
 

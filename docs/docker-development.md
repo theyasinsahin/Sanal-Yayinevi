@@ -57,7 +57,7 @@ REACT_APP değişkenlerinin tarayıcı paketinden görülebildiğini unutmayın.
 
 ## Yeni özellikleri yerelde açma
 
-Abonelik, "Basılsa alırım", yayınevi teklifi, haftalık karne ve yılın özeti kapalı gelir.
+Abonelik, "Basılsa alırım", yayınevi teklifi, haftalık karne, yılın özeti ve yol haritası kapalı gelir.
 docker/.env.local dosyasına istediklerinizi ekleyip `./dev up` ile sunucuyu yeniden başlatın:
 
     SUBSCRIPTIONS_ENABLED=true
@@ -66,6 +66,7 @@ docker/.env.local dosyasına istediklerinizi ekleyip `./dev up` ile sunucuyu yen
     READING_HISTORY_ENABLED=true
     WEEKLY_REPORT_ENABLED=true
     YEAR_IN_REVIEW_ENABLED=true
+    ROADMAP_ENABLED=true
 
 Ödeme sağlayıcısı burada `fake` ile gelir: kart istemez, para çekmez. iyzico anahtarları bu ortama girmez,
 sunucu onlarla açılmaz. Sandbox, Docker dışında `Server/.env` ile denenir (docs/subscriptions.md).
