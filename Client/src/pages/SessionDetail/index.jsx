@@ -30,7 +30,8 @@ import SessionCover from '../../components/Sessions/SessionCover';
 import SessionCoverEditor from '../../components/Sessions/SessionCoverEditor';
 import FollowersOnlyNotice from '../../components/Sessions/FollowersOnlyNotice';
 
-import { useLazyQuery, useQuery } from '@apollo/client';
+import RoomPanels from '../../components/Sessions/Host/RoomPanels';
+import { useApolloClient, useLazyQuery, useQuery } from '@apollo/client';
 import { VERIFY_SESSION_ACCESS_CODE, GET_SESSION_ENTRY } from '../../graphql/queries/session';
 
 
@@ -101,7 +102,7 @@ const AccessCodeGate = ({ sessionId, onSuccess }) => {
 };
 
 // Tek bir yazı kartı — forum stili
-const EntryCard = ({ entry, isOwn, onDelete, onLike, currentUserId, index }) => {
+const EntryCard = ({ entry, isOwn, canRemove = isOwn, onDelete, onLike, currentUserId, index }) => {
   const targetRef = useContentTarget(`entry-${entry.id}`);
   const [showMenu, setShowMenu] = useState(false);
   const isLiked = entry.likedBy?.includes(currentUserId);
@@ -149,7 +150,7 @@ const EntryCard = ({ entry, isOwn, onDelete, onLike, currentUserId, index }) => 
           <span className="entry-card-date">{formattedDate}</span>
         </div>
 
-        {isOwn && (
+        {canRemove && (
           <div className="entry-card-menu-wrapper" ref={menuRef}>
             <button
               className="entry-card-menu-btn"
@@ -164,7 +165,7 @@ const EntryCard = ({ entry, isOwn, onDelete, onLike, currentUserId, index }) => 
                   className="entry-card-menu-item entry-card-menu-item--danger"
                   onClick={() => { onDelete(entry.id); setShowMenu(false); }}
                 >
-                  Yazıyı Sil
+                  {isOwn ? 'Yazıyı Sil' : 'Odadan Kaldır'}
                 </button>
               </div>
             )}
@@ -264,6 +265,7 @@ const SessionDetail = ({ resolvedId } = {}) => {
   const { showToast } = useToast();
   const currentUserId = currentUser?.id ?? currentUser?._id;
 
+  const client = useApolloClient();
   const [accessCode, setAccessCode] = useState(null);
   const [accessError, setAccessError] = useState('');
   const [editingCover, setEditingCover] = useState(false);
@@ -279,7 +281,7 @@ const SessionDetail = ({ resolvedId } = {}) => {
   }, [sessionId]);
 
 const { session, loading: sessionLoading, error: sessionError } = useGetSession(sessionId);
-  const canReadEntries = Boolean(session && (session.type !== 'PRIVATE' || accessCode || String(session.createdBy?.id) === String(currentUserId)));
+  const canReadEntries = Boolean(session && (session.type !== 'PRIVATE' || accessCode || session.viewerRole || String(session.createdBy?.id) === String(currentUserId)));
   const { entries, loading: entriesLoading, loadMore, hasMore } = useGetSessionEntries(sessionId, accessCode, canReadEntries);
   const targetEntryId = hash.match(/^#entry-([a-f\d]{24})$/i)?.[1];
   const { data: targetData, loading: targetLoading, error: targetError } = useQuery(GET_SESSION_ENTRY, {
@@ -414,7 +416,7 @@ const { session, loading: sessionLoading, error: sessionError } = useGetSession(
     );
   }
 
-  if (session.type === 'PRIVATE' && !accessCode) {
+  if (session.type === 'PRIVATE' && !accessCode && !session.viewerRole) {
     return (
       <MainLayout>
         <AccessCodeGate
@@ -511,6 +513,7 @@ const { session, loading: sessionLoading, error: sessionError } = useGetSession(
             </div>
           </div>
 
+          <RoomPanels session={session} accessCode={accessCode} signedIn={Boolean(currentUser)} onLeft={() => { client.cache.evict({ id: client.cache.identify({ __typename: 'Session', id: session.id }) }); navigate('/odalar'); }} />
           <div className="session-detail-divider" />
 
           {/* YAZMA ALANI — aktifse üstte göster */}
@@ -548,6 +551,7 @@ const { session, loading: sessionLoading, error: sessionError } = useGetSession(
                 entry={entry}
                 index={i}
                 isOwn={entry.user?.id === currentUserId}
+                canRemove={entry.user?.id === currentUserId || session.viewerRole === 'OWNER' || (session.viewerRole === 'COHOST' && entry.user?.id !== session.createdBy?.id)}
                 currentUserId={currentUserId}
                 onDelete={handleDeleteEntry}
                 onLike={handleLikeEntry}

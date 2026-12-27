@@ -56,6 +56,8 @@ String? notificationTarget(AppNotification notification, SessionUser? user) {
       return quoteId == null ? null : '/quotes/$quoteId${commentId != null ? '?comment=$commentId' : ''}';
     case 'QUOTE_LIKED':
       return quoteId == null ? null : '/quotes/$quoteId';
+    case 'SESSION_EVENT' || 'SESSION_COHOST':
+      return sessionId == null ? null : '/session/$sessionId';
     case 'SESSION_MENTION' || 'SESSION_REPLY':
       return sessionId == null ? null : '/session/$sessionId${entryId != null ? '?entry=$entryId' : ''}';
     case 'FOLLOW_REQUEST' || 'FOLLOW_REQUEST_ACCEPTED' || 'NEW_FOLLOWER':

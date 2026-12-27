@@ -533,3 +533,4 @@ min-height: calc(100vh - var(--navbar-height));
 .session-card-lock { padding: 0 1rem 1rem; }
 
 .sessions-beta-note { margin: 0; line-height: 1.55; color: var(--ink-soft); }
+.sessions-archive-link { margin: 0 0 1rem; }

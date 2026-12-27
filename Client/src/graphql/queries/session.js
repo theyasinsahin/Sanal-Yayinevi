@@ -61,6 +61,9 @@ export const GET_SESSION = gql`
     getSession(sessionId: $sessionId) {
       publicPath
       ...SessionFields
+      rules
+      viewerRole
+      coHosts { id username fullName profilePicture }
     }
   }
 `;

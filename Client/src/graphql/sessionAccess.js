@@ -2,7 +2,7 @@ import { gql } from '@apollo/client';
 
 const ACCESS_FIELDS = gql`
   fragment SessionAccessFields on SessionCreationAccess {
-    status reason requestedAt reviewedAt reviewNote revision
+    status reason requestedAt reviewedAt reviewNote revision closedAt
     user { id username fullName email }
   }
 `;
@@ -18,6 +18,18 @@ export const REQUEST_SESSION_ACCESS = gql`
   ${ACCESS_FIELDS}
   mutation RequestSessionAccess($reason: String!) {
     requestSessionCreationAccess(reason: $reason) { ...SessionAccessFields }
+  }
+`;
+
+export const CLOSED_HOSTS = gql`
+  ${ACCESS_FIELDS}
+  query ClosedSessionHosts { closedSessionHosts { ...SessionAccessFields } }
+`;
+
+export const SET_HOST_CLOSED = gql`
+  ${ACCESS_FIELDS}
+  mutation SetSessionHostClosed($username: String!, $closed: Boolean!, $reason: String!) {
+    setSessionHostClosed(username: $username, closed: $closed, reason: $reason) { ...SessionAccessFields }
   }
 `;
 

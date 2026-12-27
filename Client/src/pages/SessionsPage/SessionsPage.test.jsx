@@ -6,12 +6,15 @@ import SessionsPage, { CreateSessionModal } from './index';
 import { useAuth } from '../../context/AuthContext';
 import { useGetSessions, useCreateSession } from '../../hooks/useSessions';
 import { MY_ENTITLEMENTS } from '../../hooks/useEntitlement';
+import useSessionAllowance from '../../hooks/useSessionAllowance';
 import useSessionCreationAccess from '../../hooks/useSessionCreationAccess';
 import { GET_SOCIAL_SHARE } from '../../graphql/socialShare';
 import { DEFAULT_SESSION_COVER } from '../../components/Sessions/SessionCover';
 jest.mock('../../context/AuthContext', () => ({ useAuth: jest.fn() }));
 jest.mock('../../hooks/useSessions', () => ({ useGetSessions: jest.fn(), useCreateSession: jest.fn() }));
 jest.mock('../../hooks/useSessionCreationAccess', () => jest.fn());
+jest.mock('../../hooks/useSessionAllowance', () => jest.fn());
+jest.mock('../../components/Sessions/Host/Upcoming', () => () => null);
 jest.mock('../../components/Layout/MainLayout', () => ({ MainLayout: ({ children }) => <main>{children}</main> }));
 jest.mock('../../components/ImageUpload', () => ({ __esModule: true, default: ({ onUploadSuccess, onLoadingChange }) => <><button onClick={() => onUploadSuccess('https://res.cloudinary.com/dw1sepw7z/image/upload/cover.jpg')}>Fotoğraf seç</button><button onClick={() => onLoadingChange(true)}>Yükleme başlat</button></> }));
 const session = { id: 'session-one', publicPath: '/oturum/kitap-fuari', title: 'Kitap Fuarı', description: 'Etkinlik hakkında düşünceler.', coverImageUrl: '', type: 'OPEN', isActive: true, tags: ['fuar'], participantCount: 5, createdAt: '2026-01-01T12:00:00Z', createdBy: { id: 'organizer', username: 'organizer', fullName: 'Organizatör' } };
@@ -19,6 +22,7 @@ const Location = () => <output data-testid="location">{useLocation().pathname}</
 beforeEach(() => {
   useAuth.mockReturnValue({ user: { id: 'organizer' } });
   useSessionCreationAccess.mockReturnValue({ access: { status: 'APPROVED' }, loading: false, refetch: jest.fn() });
+  useSessionAllowance.mockReturnValue({ allowance: null, refetch: jest.fn() });
   useGetSessions.mockReturnValue({ sessions: [session], loading: false, hasMore: false });
   useCreateSession.mockReturnValue({ createSession: jest.fn(), loading: false });
   global.fetch = jest.fn().mockResolvedValue({ ok: true, blob: async () => new Blob(['photo'], { type: 'image/jpeg' }) });
@@ -180,4 +184,27 @@ describe('the beta room of an author', () => {
     unmount(); useAuth.mockReturnValue({ user: null }); show(opened);
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
+});
+
+const allowance = changes => useSessionAllowance.mockReturnValue({ refetch: jest.fn(), allowance: { canOpen: true, needsApproval: false, closed: false, unlimited: false, types: ['OPEN'], nextAt: null, ...changes } });
+test('without the host package only the public type can be chosen, and the page says where the others are', () => {
+  allowance(); show();
+  fireEvent.click(screen.getByRole('button', { name: '+ Oda Aç' }));
+  expect(screen.getByRole('button', { name: 'Takipçilere Özel' })).toBeDisabled();
+  expect(screen.getByRole('button', { name: 'Herkese Açık' })).toBeEnabled();
+  expect(screen.getByRole('link', { name: 'Ev Sahibi paketinde' })).toHaveAttribute('href', '/paketler');
+});
+test('a used monthly right shows the package card and the day of the next one', () => {
+  allowance({ canOpen: false, nextAt: '2026-12-31T21:00:00Z' }); show();
+  expect(screen.getByRole('complementary', { name: 'Paket gerekiyor' })).toHaveTextContent(/Bu ayki oda hakkını kullandın.*açılır/);
+  expect(screen.queryByRole('button', { name: '+ Oda Aç' })).not.toBeInTheDocument();
+});
+test('the package opens rooms without an approval; a closed right shows no form', () => {
+  useSessionCreationAccess.mockReturnValue({ access: { status: 'NONE' }, loading: false, refetch: jest.fn() });
+  allowance({ unlimited: true, types: ['OPEN', 'FOLLOWERS_ONLY', 'PRIVATE'] });
+  const view = show();
+  expect(screen.getByRole('button', { name: '+ Oda Aç' })).toBeInTheDocument();
+  view.unmount(); allowance({ canOpen: false, closed: true }); show();
+  expect(screen.getByText(/Oda açma iznin/)).toHaveTextContent('yönetici tarafından kapatıldı');
+  expect(screen.queryByRole('form', { name: 'Oda açma izni başvurusu' })).not.toBeInTheDocument();
 });

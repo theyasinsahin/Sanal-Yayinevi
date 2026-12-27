@@ -307,17 +307,28 @@ class _SessionAccessPanelState extends State<SessionAccessPanel> {
       key: _loader,
       pollEvery: const Duration(seconds: 30),
       load: () async {
-        final data = await context.services.api.run('query MySessionAccess { mySessionCreationAccess { $_accessFields } }');
-        return Map<String, dynamic>.from(data['mySessionCreationAccess'] as Map);
+        final data = await context.services.api.run(
+          'query MySessionAccess { mySessionCreationAccess { $_accessFields } sessionAllowance { canOpen closed types nextAt } }',
+        );
+        return {...Map<String, dynamic>.from(data['mySessionCreationAccess'] as Map), 'allowance': jsonMap(data['sessionAllowance'])};
       },
       errorBuilder: (context, error, retry) => Notice(errorMessage(error), error: true),
       builder: (context, access, loader) {
         final status = jsonString(access['status'], 'NONE');
-        if (status == 'APPROVED') {
+        final allowance = jsonMap(access['allowance']);
+        if (allowance != null && jsonBool(allowance['closed'])) return const Notice('Oturum açma iznin yönetici tarafından kapatıldı.');
+        final nextAt = parseApiDate(allowance?['nextAt']);
+        if (nextAt != null) return Notice('Bu ayki oturum hakkını kullandın. Yeni hakkın ${formatLongDate(nextAt)} günü açılır.');
+        if (allowance == null ? status == 'APPROVED' : jsonBool(allowance['canOpen'])) {
           return FilledButton.icon(
             onPressed: () async {
-              final created = await showCreateSessionSheet(context);
-              if (created != null) widget.onCreated();
+              final created = await showCreateSessionSheet(
+                context,
+                types: allowance == null ? null : [for (final type in allowance['types'] as List? ?? const []) '$type'],
+              );
+              if (created == null) return;
+              widget.onCreated();
+              await loader.reload(silent: true);
             },
             icon: const Icon(Icons.add, size: 18),
             label: const Text('OTURUM AÇ'),
@@ -368,18 +379,22 @@ class _SessionAccessPanelState extends State<SessionAccessPanel> {
 /// Create-session sheet (F-SESS-03). Server limits: title ≤150, description
 /// ≤500, private code 4–72 characters, cover must be a Cloudinary URL.
 /// With [beta], the one private room an author opens for test readers. Answers the id of the new room.
-Future<String?> showCreateSessionSheet(BuildContext context, {bool beta = false}) => showModalBottomSheet<String>(
+Future<String?> showCreateSessionSheet(BuildContext context, {bool beta = false, List<String>? types}) => showModalBottomSheet<String>(
   context: context,
   isScrollControlled: true,
   builder: (context) => Padding(
     padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
-    child: _CreateSessionForm(beta: beta),
+    child: _CreateSessionForm(beta: beta, types: types),
   ),
 );
 
 class _CreateSessionForm extends StatefulWidget {
-  const _CreateSessionForm({required this.beta});
+  const _CreateSessionForm({required this.beta, this.types});
   final bool beta;
+
+  /// What the member may open; null when the server has not said.
+  final List<String>? types;
+  bool allows(String type) => types?.contains(type) ?? true;
 
   @override
   State<_CreateSessionForm> createState() => _CreateSessionFormState();
@@ -485,12 +500,13 @@ class _CreateSessionFormState extends State<_CreateSessionForm> {
           if (!widget.beta)
             LabeledField(
               label: 'Oturum türü',
+              hint: widget.allows('PRIVATE') ? null : 'Takipçilere özel ve kodlu oturumlar hesabında açık değil.',
               child: SegmentedButton<String>(
                 showSelectedIcon: false,
-                segments: const [
-                  ButtonSegment(value: 'OPEN', label: Text('Herkese Açık')),
-                  ButtonSegment(value: 'FOLLOWERS_ONLY', label: Text('Takipçilere')),
-                  ButtonSegment(value: 'PRIVATE', label: Text('Özel')),
+                segments: [
+                  const ButtonSegment(value: 'OPEN', label: Text('Herkese Açık')),
+                  ButtonSegment(value: 'FOLLOWERS_ONLY', label: const Text('Takipçilere'), enabled: widget.allows('FOLLOWERS_ONLY')),
+                  ButtonSegment(value: 'PRIVATE', label: const Text('Özel'), enabled: widget.allows('PRIVATE')),
                 ],
                 selected: {_type},
                 onSelectionChanged: (selection) => setState(() => _type = selection.first),

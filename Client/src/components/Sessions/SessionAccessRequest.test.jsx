@@ -9,7 +9,7 @@ import { MY_SESSION_ACCESS, REQUEST_SESSION_ACCESS } from '../../graphql/session
 
 jest.mock('../../context/AuthContext', () => ({ useAuth: jest.fn() }));
 const user = { __typename: 'User', id: 'member', fullName: 'Üye', username: 'member', email: 'member@example.test' };
-const access = (status = 'NONE', extra = {}) => ({ __typename: 'SessionCreationAccess', user, status, reason: '', requestedAt: null, reviewedAt: null, reviewNote: '', revision: 0, ...extra });
+const access = (status = 'NONE', extra = {}) => ({ __typename: 'SessionCreationAccess', user, status, reason: '', requestedAt: null, reviewedAt: null, reviewNote: '', revision: 0, closedAt: null, ...extra });
 const state = value => ({ request: { query: MY_SESSION_ACCESS }, result: { data: { mySessionCreationAccess: value } } });
 function Panel() {
   const { user: currentUser } = useAuth();

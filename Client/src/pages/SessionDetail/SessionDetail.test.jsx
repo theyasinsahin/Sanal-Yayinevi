@@ -11,6 +11,7 @@ const mockAdd = jest.fn(), mockDelete = jest.fn(), mockLike = jest.fn(), mockClo
 jest.mock('../../context/AuthContext', () => ({ useAuth: () => ({ user: mockUser }) }));
 jest.mock('../../context/ToastContext', () => ({ useToast: () => ({ showToast: mockToast }) }));
 jest.mock('../../components/Layout/MainLayout', () => ({ MainLayout: ({ children }) => <main>{children}</main> }));
+jest.mock('../../components/Sessions/Host/RoomPanels', () => ({ signedIn }) => <p>{signedIn ? 'Araçlar: üye' : 'Araçlar: ziyaretçi'}</p>);
 jest.mock('../../components/Sharing/SocialShareButton', () => () => null);
 jest.mock('../../hooks/useSessions', () => ({
   useGetSession: () => ({ session: mockSession, error: mockError, loading: mockLoading }),
@@ -129,4 +130,16 @@ test('private room content stays behind the code gate until successful verificat
   expect(await screen.findByText('A thoughtful entry')).toBeInTheDocument();
   compose('Private thought'); fireEvent.click(screen.getByRole('button', { name: 'Paylaş' }));
   await waitFor(() => expect(mockAdd).toHaveBeenCalledWith('Private thought', 'secret'));
+});
+
+test('a co-host enters a private room without the code and may take out texts, but not the owner’s', () => {
+  mockSession = { ...mockSession, type: 'PRIVATE', viewerRole: 'COHOST' };
+  const by = (id, person) => ({ ...mockEntries[0], id, content: `Yazı ${id}`, user: { id: person, username: person, fullName: person } });
+  mockEntries = [by('a', 'owner'), by('b', 'someone')];
+  show();
+  expect(screen.getByText('Araçlar: üye')).toBeInTheDocument();
+  expect(screen.getAllByRole('button', { name: 'Seçenekler' })).toHaveLength(1);
+  fireEvent.click(screen.getByRole('button', { name: 'Seçenekler' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Odadan Kaldır' }));
+  expect(mockDelete).toHaveBeenCalledWith('b');
 });

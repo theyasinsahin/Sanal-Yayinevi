@@ -22,6 +22,8 @@ export function notificationTarget(notification, user) {
     case 'AUTHOR_NEW_BOOK':
     case 'AUTHOR_CAMPAIGN': return bookId ? `/book-detail/${bookId}` : null;
     case 'AUTHOR_NEW_CHAPTER': return bookId ? `/book-reader/${bookId}${chapterId ? `?chapter=${chapterId}` : ''}` : null;
+    case 'SESSION_EVENT':
+    case 'SESSION_COHOST':
     case 'AUTHOR_ROOM': return sessionId ? `/sessions/${sessionId}` : null;
     case 'BOOK_LIKED': return bookId ? `/book-detail/${bookId}` : null;
     case 'COMMENT_RECEIVED':
