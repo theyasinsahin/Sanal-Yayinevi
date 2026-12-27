@@ -32,6 +32,7 @@
 .package-free ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: 0 2rem; margin-bottom: 0; }
 
 .package-checkout { max-width: 640px; margin: 0 auto; }
+.package-preview-note { margin-bottom: 1.5rem; }
 .package-summary, .package-fieldset, .entitlement-card { margin: 0 0 1.5rem; padding: 1.25rem; border: 1px solid var(--rule-strong); border-radius: 18px; background: var(--paper-raised); }
 .package-summary p { margin: 0.35rem 0; line-height: 1.6; }
 .package-summary { border-top: 3px solid var(--accent); }

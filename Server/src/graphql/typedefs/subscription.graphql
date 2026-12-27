@@ -19,6 +19,8 @@ type AppFeatures {
   aiRecommendations: Boolean!
   yearInReview: Boolean!
   roadmap: Boolean!
+  "Packages can be looked at before the sale: a test screen stands in for the payment."
+  packagePreview: Boolean!
 }
 
 "A package on sale. Prices are in kuruş, VAT included. The mobile apps never ask for this."

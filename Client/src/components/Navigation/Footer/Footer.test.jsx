@@ -5,13 +5,17 @@ import { MemoryRouter } from 'react-router-dom';
 import Footer from './index';
 import { FOOTER_FEATURES } from '../../../graphql/subscription';
 
-const show = (subscriptions, roadmap = false) => render(<MockedProvider mocks={[{ request: { query: FOOTER_FEATURES }, result: { data: { appFeatures: { __typename: 'AppFeatures', subscriptions, roadmap } } } }]}><MemoryRouter><Footer /></MemoryRouter></MockedProvider>);
+const show = (subscriptions, roadmap = false, packagePreview = false) => render(<MockedProvider mocks={[{ request: { query: FOOTER_FEATURES }, result: { data: { appFeatures: { __typename: 'AppFeatures', subscriptions, packagePreview, roadmap } } } }]}><MemoryRouter><Footer /></MemoryRouter></MockedProvider>);
 jest.mock('./SocialLinks', () => () => null);
 jest.mock('./StoreLinks', () => () => null);
 jest.mock('./Newsletter', () => () => null);
 
 test('packages are linked while they are on sale', async () => {
   show(true);
+  expect(await screen.findByRole('link', { name: 'Paketler' })).toHaveAttribute('href', '/paketler');
+});
+test('packages are linked while only their preview is open', async () => {
+  show(false, false, true);
   expect(await screen.findByRole('link', { name: 'Paketler' })).toHaveAttribute('href', '/paketler');
 });
 test('the roadmap is linked when it is open, whether packages are on sale or not', async () => {

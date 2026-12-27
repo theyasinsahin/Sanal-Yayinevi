@@ -5,6 +5,7 @@ import { connect, clearDatabase, closeDatabase } from './db.js';
 import { DAY, member, onSale, subscription } from './subscriptionFixtures.js';
 import ComplimentaryGrant from '../src/models/complimentaryGrant.js';
 import * as entitlements from '../src/services/entitlementService.js';
+import { subscriptionConfigProblems } from '../src/services/payments/config.js';
 import { createLoaders } from '../src/graphql/loaders.js';
 import { ENTITLEMENTS, FREE_UNTIL_SALE, PLANS } from '../src/config/plans.js';
 
@@ -114,4 +115,25 @@ test('rights are shown only to their owner; packages and features are public', a
   const open = await onSale(read);
   expect(open.plans[0]).toEqual({ code: 'READER', monthlyMinor: 4900, yearlyMinor: 44900, studentMonthlyMinor: 2900, trialDays: 7, onSale: true });
   expect(open.plans.map(plan => plan.onSale)).toEqual([true, true, true, true]);
+});
+
+test('the package preview shows packages without a sale, a right or a payment', async () => {
+  const user = await member(), before = await rights(user);
+  const read = async () => (await graphql({ schema, source: '{ appFeatures { subscriptions packagePreview } plans { onSale } }', contextValue: {} })).data;
+  expect((await read()).appFeatures).toEqual({ subscriptions: false, packagePreview: false });
+  process.env.PACKAGE_PREVIEW_ENABLED = 'true';
+  try {
+    const shown = await read();
+    expect(shown.appFeatures).toEqual({ subscriptions: false, packagePreview: true });
+    expect(shown.plans.map(plan => plan.onSale)).toEqual([false, false, false, false]);
+    expect(await rights(user)).toEqual(before);
+    const invoice = 'invoice: { type: INDIVIDUAL, name: "Ada Yazar", address: "Örnek Mahallesi 1, Ankara" }';
+    const refused = await graphql({ schema, source: `mutation { startSubscription(plan: READER, period: MONTHLY, consents: [], ${invoice}) { url } }`, contextValue: { user } });
+    expect(refused.errors[0].extensions.code).toBe('FEATURE_DISABLED');
+    // Production starts with the preview, and still refuses the sale itself.
+    expect(subscriptionConfigProblems({ NODE_ENV: 'production', PACKAGE_PREVIEW_ENABLED: 'true' })).toEqual([]);
+    expect(subscriptionConfigProblems({ NODE_ENV: 'production', PACKAGE_PREVIEW_ENABLED: 'true', SUBSCRIPTIONS_ENABLED: 'true' })).toHaveLength(1);
+    // A real sale replaces the preview.
+    expect((await onSale(read)).appFeatures).toEqual({ subscriptions: true, packagePreview: false });
+  } finally { delete process.env.PACKAGE_PREVIEW_ENABLED; }
 });
