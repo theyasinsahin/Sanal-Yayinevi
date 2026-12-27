@@ -111,6 +111,17 @@ Bu komutlar açık kalır; testlerden çıkmak için `Ctrl+C` kullanın. Kapsam 
 
 Sunucu testleri işlemleri gerçek şema ve geçici MongoDB üzerinde yürütür. İstemci testlerinde Apollo'nun gerçek önbelleği ve `MockedProvider` kullanılır; sayfaya özgü testlerde bağımsız veri hook'ları gerektiğinde kontrollü sınırlar olarak değiştirilir. HTML sayfalama testindeki `innerText` desteği JSDOM için sağlanır; bu, gerçek piksel ölçümü değildir.
 
+## Paketler, teklifler ve zamanlı işler
+
+- Testler gerçek iyzico, yapay zekâ ya da SMTP'ye istek atmaz. Ödeme `fakeProvider` ile, yapay zekâ `AI_PROVIDER=fake` ile, zaman servislere verilen `now` ile denenir. Yenileme, iptal ve deneme bitimi saat ilerletilerek sınanır.
+- `entitlementMatrix`: her hak sekiz durumda; denetimi olmayan hak testi düşürür. `freeForever`: hiçbir pakete giremeyecek özellikler. `featureFlags`: bayrakların yalnız `config/environment.js` içinde okunması.
+- `offerPrivacy`: yayınevine giden yanıtlarda okur kimliği ve özel içerik taraması. `birthDate`: doğum tarihinin hiçbir herkese açık yanıtta olmaması.
+- Hazır veri: `tests/subscriptionFixtures.js` (`member`, `subscription`, `buy`, `onSale`), `tests/publishingFixtures.js`, `tests/sessionFixtures.js`.
+- E-posta taslakları: `npm.cmd --prefix Server run mail:preview` (`email-previews/` klasörü, e-posta gönderilmez).
+- iyzico sandbox denemesi elle yapılır: [abonelik paketleri](subscriptions.md#doğrulama).
+
+Mobil: `Client/mobile` içinde `flutter analyze` ve `flutter test`.
+
 ## Gerçek tarayıcı testleri
 
 ```powershell

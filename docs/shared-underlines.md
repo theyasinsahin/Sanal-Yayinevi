@@ -4,6 +4,8 @@ Dal: `feature/shared-underlines`
 
 Bir okur kitapta bir satırın altını çizip takip ettiği en fazla 10 kişiye gösterebilir. Çizgi herkese açık değildir ve bildirim göndermez.
 
+Çizmek Okur paketindedir (`READER_UNDERLINE`). Satış kapalıyken herkese açıktır. Size paylaşılan çizgileri görmek, gizlemek ve kendi çizgilerinizi silmek her zaman ücretsizdir; paket bitince çizgiler silinmez. "Yalnız kendime çiz" seçeneği alıcısız çizgi oluşturur, alıntı defterinde not alınabilir ve `READER_QUOTE_NOTEBOOK` ister. [Paketler](subscriptions.md)
+
 ## Davranış
 
 1. Okuyucuda metin seçilince açılan pencerede **Arkadaşa çiz** sekmesi vardır (yalnız giriş yapmış okurlar). Seçim tek bir paragrafın içinde, 3–500 karakter olmalıdır. Kişiler yalnız takip edilenlerden seçilir (ortak kişi seçici).

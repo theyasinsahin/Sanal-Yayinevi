@@ -1,6 +1,6 @@
 # Yazar paketi özellikleri
 
-Yetkiler `config/entitlements.js` içindedir. Satış kapalıyken kurallar için abonelik planına bakın: [plan](plans/abonelik-ve-yayinevi-plani.md). Paket bitince hiçbir kayıt silinmez; yalnızca yeni işlem açılamaz.
+Paketler, haklar ve satış kapalıyken geçerli kurallar: [abonelik paketleri](subscriptions.md). Paket bitince hiçbir kayıt silinmez; yalnızca yeni işlem açılamaz.
 
 ## Okur listesi
 

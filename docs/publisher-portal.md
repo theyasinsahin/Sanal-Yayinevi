@@ -2,16 +2,20 @@
 
 ## Tasarım ve kapsam
 
-`PUBLISHER`, üye özelliklerini koruyan ve `/publisher` portalına erişebilen ek bir roldür. Adminler de portalı kullanabilir. Kitap keşfi salt okunurdur; yayınevi hesaplarına moderasyon veya rol atama yetkisi verilmez.
+`PUBLISHER`, üye özelliklerini koruyan ve `/publisher` portalına erişebilen ek bir roldür. Adminler de portalı kullanabilir. Yayınevi hesaplarına moderasyon veya rol atama yetkisi verilmez.
 
-İlk sürüm bütün herkese açık dijital eserleri kapsar. Henüz yayınevi kuruluşu/kitap sahipliği ilişkisi bulunmadığından kitaplara yayınevi mülkiyeti veya münhasır erişim atamaz. İlgili içerikler kitap/yazar aramasıyla bulunur.
+Portalın iki yüzü vardır:
+
+- **Katalog:** Bütün herkese açık dijital eserler, salt okunur. Rolü olan herkes görür; kitaplara mülkiyet ya da münhasır erişim vermez.
+- **Yayınevi masası:** `PUBLISHER_OFFERS_ENABLED` açıkken ve hesap bir yayınevine üyeyse keşif, teklif gönderme, gelen talepler, fiyat tablosu ve anlaşma şablonları. Kurallar: [yayınevi teklif sistemi](publisher-offers.md). Üyeliği yönetici `/admin/publishers` ekranında verir.
 
 ## Rol atama ve erişim
 
 1. Admin hesabıyla **Yönetim → Kullanıcılar** ekranını açın.
 2. Mevcut hesabın **Rol** alanını **Yayınevi sahibi (`PUBLISHER`)** seçin ve gerekçeyle kaydedin.
 3. Rol değişikliği mevcut admin altyapısıyla işlem geçmişine yazılır ve `authVersion` artırılarak önceki oturumlar geçersiz kılınır. Kullanıcı tekrar giriş yapmalıdır.
-4. Masaüstü ve mobil menüdeki **Yayınevi Portalı** bağlantısını kullanın.
+4. Teklif sistemi kullanılacaksa hesabı **Yönetim → Yayınevleri** ekranında bir yayınevine üye yapın.
+5. Masaüstü ve mobil menüdeki **Yayınevi Portalı** bağlantısını kullanın.
 
 Kayıt ve profil düzenleme API'leri rol seçimine izin vermez. Rolün kaldırılması, hesabın pasifleştirilmesi veya silinmesi sonraki sunucu isteğinde erişimi keser. Arayüz rolü oturum doğrulamasındaki `me.role` değerinden alır. Portal yanıtları Apollo önbelleğine kaydedilmez; istek hatasında önceki portal içeriği gizlenir.
 

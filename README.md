@@ -11,7 +11,7 @@ Betik, yazarların kitaplarını dijital ortamda yazıp yayımlayabildiği, okur
 
 Yazarlar eserlerini bölüm bölüm yayımlar, okurların ilgisini görür ve yazımı tamamladıklarında eserlerini tamamlandı olarak işaretler. Yayınevi hesapları herkese açık eserleri ayrı bir portaldan inceler.
 
-**Ödeme durumu:** Betik şu anda ödeme almaz. Kitap desteği, ön sipariş ve basım fonu 26 Aralık 2026'da kaldırıldı; belgeleri [arşivde](docs/archive/print-funding.md), kodu `archive/print-funding-2026-12` etiketindedir. Yerine gelecek abonelik paketleri ve yayınevi teklifleri için [plan](docs/plans/abonelik-ve-yayinevi-plani.md) aşama aşama uygulanır.
+**Ödeme durumu:** Betik şu anda ödeme almaz. Kitap desteği, ön sipariş ve basım fonu 26 Aralık 2026'da kaldırıldı; belgeleri [arşivde](docs/archive/print-funding.md), kodu `archive/print-funding-2026-12` etiketindedir. Yerine gelen abonelik paketleri yazıldı, ama yalnız iyzico sandbox ile çalışır ve üretimde kapalıdır.
 
 ### Öne Çıkan Özellikler
 
@@ -90,6 +90,8 @@ Testler: [test kılavuzu](docs/testing.md). Kaynak güvenlik denetimi, kalan ris
 Kitap yazma/yayınlama, mobil editör, bildirim ve mesaj araması düzenlemeleri: [akış raporu](docs/book-authoring-reader-report.md). Son toplu kontroller ve dal güncellemesi: [3 Kasım teslim kaydı](docs/release-readiness-2026-11-03.md).
 
 Okur analizi, yapay zekâ ön değerlendirmesi ve içerik denetimi (yapay zekâ varsayılan olarak kapalıdır): [okur analizi](docs/reader-insights.md), [ön değerlendirme](docs/manuscript-review.md), [içerik denetimi](docs/content-moderation.md).
+
+Paketler ve yayınevleri (hepsi varsayılan olarak kapalıdır): [abonelik paketleri](docs/subscriptions.md), [Yazar paketi](docs/author-package.md), [odalar](docs/session-access.md), [haftalık karne](docs/weekly-report.md), ["Basılsa alırım"](docs/print-interest.md), [yayınevi teklifleri](docs/publisher-offers.md), [yılın özeti](docs/year-in-review.md). Açmadan önce bekleyenler: [hukuk, KVKK ve muhasebe listesi](docs/legal-todo.md).
 
 Bölümlere MP3 müzik ekleme, yerel demo ve Cloudinary kurulumu: [bölüm müziği](docs/chapter-music.md).
 
