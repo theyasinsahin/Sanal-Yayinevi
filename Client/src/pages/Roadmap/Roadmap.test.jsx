@@ -67,6 +67,6 @@ test('the frame switch is there for every member with a package, and for whoever
   const showToast = jest.fn(); answer = { data: { me: { id: 'u', role: 'USER', packageFrame: 'READER', bundleBadgeHidden: false } } };
   const { unmount } = show(<BundleBadgeSwitch showToast={showToast} />); screen.getByLabelText('Paket çerçevemi göster').click(); await settle();
   expect(calls.get(docs.SET_BUNDLE_BADGE_HIDDEN)).toHaveBeenCalledWith({ variables: { hidden: true } }); expect(showToast).toHaveBeenCalledWith('Paket çerçeven gizlendi.', 'success'); unmount();
-  Object.assign(answer.data.me, { packageFrame: null, bundleBadgeHidden: true }); const hidden = show(<BundleBadgeSwitch showToast={showToast} />); expect(screen.getByLabelText('Paket çerçevemi göster')).not.toBeChecked(); hidden.unmount();
+  Object.assign(answer.data.me, { packageFrame: null, bundleBadgeHidden: true }); const view = show(<BundleBadgeSwitch showToast={showToast} />); expect(screen.getByLabelText('Paket çerçevemi göster')).not.toBeChecked(); view.unmount();
   answer.data.me.bundleBadgeHidden = false; expect(show(<BundleBadgeSwitch showToast={showToast} />).container).toBeEmptyDOMElement();
 });
