@@ -55,6 +55,23 @@ ayar dosyası bu konteynerlerin dosya sisteminde bulunmaz. Düzenleme çalışma
 konteynerinden yapılır; Node bağımlılık volume'ları yazılabilir kalır.
 REACT_APP değişkenlerinin tarayıcı paketinden görülebildiğini unutmayın.
 
+## Yeni özellikleri yerelde açma
+
+Abonelik, "Basılsa alırım", yayınevi teklifi, haftalık karne ve yılın özeti kapalı gelir.
+docker/.env.local dosyasına istediklerinizi ekleyip `./dev up` ile sunucuyu yeniden başlatın:
+
+    SUBSCRIPTIONS_ENABLED=true
+    PRINT_INTEREST_ENABLED=true
+    PUBLISHER_OFFERS_ENABLED=true
+    READING_HISTORY_ENABLED=true
+    WEEKLY_REPORT_ENABLED=true
+    YEAR_IN_REVIEW_ENABLED=true
+
+Ödeme sağlayıcısı burada `fake` ile gelir: kart istemez, para çekmez. iyzico sandbox için
+SUBSCRIPTION_PROVIDER=iyzico ile sandbox değerlerini yazın (Server/.env.example).
+Karne e-postaları gönderilmez, artifacts/development/mail klasörüne yazılır.
+Bu bayraklar üretimde kapalı kalır.
+
 ## Örnek hesaplar ve veriler
 
 Yerel hesaplar admin@betik-dev.invalid, author@betik-dev.invalid,
