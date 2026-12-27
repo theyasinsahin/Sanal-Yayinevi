@@ -57,6 +57,10 @@ class AuthController extends ChangeNotifier {
   /// Why the last session ended; shown once on the login screen.
   String? signedOutNotice;
 
+  /// The last session ended only because its time was over, not by signing out
+  /// or a refusal: the owner of the device is still the same person.
+  bool ranOut = false;
+
   /// Bumped whenever the signed-in identity changes (login, logout, token
   /// replacement). The subscription socket and per-user caches listen to it.
   final ValueNotifier<int> sessionEpoch = ValueNotifier<int>(0);
@@ -89,6 +93,7 @@ class AuthController extends ChangeNotifier {
       _session = stored;
       _armTimers();
     } else if (stored != null) {
+      ranOut = true;
       await _store.clear();
     }
     _initialising = false;
@@ -292,11 +297,12 @@ class AuthController extends ChangeNotifier {
 
   void _expire(String token) {
     if (_session?.token != token) return;
-    unawaited(_signOutLocally(notice: 'Oturum süreniz doldu. Lütfen yeniden giriş yapın.'));
+    unawaited(_signOutLocally(notice: 'Oturum süreniz doldu. Lütfen yeniden giriş yapın.', timeOver: true));
   }
 
-  Future<void> _signOutLocally({String? notice}) async {
+  Future<void> _signOutLocally({String? notice, bool timeOver = false}) async {
     if (_session == null) return;
+    ranOut = timeOver;
     _session = null;
     signedOutNotice = notice;
     _expiryTimer?.cancel();

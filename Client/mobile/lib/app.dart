@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 
 import 'core/app_services.dart';
 import 'core/auth/auth_controller.dart';
+import 'core/offline_library.dart';
 import 'core/release/release_gate.dart';
 import 'core/theme/app_theme.dart';
 import 'core/widgets/ui.dart';
@@ -37,6 +38,7 @@ class _BetikAppState extends State<BetikApp> {
         Provider<AppServices>.value(value: services),
         ChangeNotifierProvider<AuthController>.value(value: services.auth),
         ChangeNotifierProvider<BadgeController>.value(value: services.badges),
+        ChangeNotifierProvider<OfflineLibrary>.value(value: services.offline),
         ChangeNotifierProvider<ReadingPreferences>.value(value: services.readingPreferences),
         ChangeNotifierProvider<FeedFilters>(create: (_) => FeedFilters()),
       ],

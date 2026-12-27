@@ -13,6 +13,7 @@ import 'config/app_config.dart';
 import 'network/api_error.dart';
 import 'network/graphql_client.dart';
 import 'network/subscription_client.dart';
+import 'offline_library.dart';
 import 'release/release_gate.dart';
 
 /// Device-local key/value store (reading progress, font size, unsent
@@ -226,6 +227,7 @@ class AppServices with WidgetsBindingObserver {
     required this.local,
     required this.google,
     required this.release,
+    required this.offline,
   }) {
     readingPreferences = ReadingPreferences(local);
     badges = BadgeController(this);
@@ -238,6 +240,7 @@ class AppServices with WidgetsBindingObserver {
   final LocalStore local;
   final GoogleIdTokenSource google;
   final ReleaseGate release;
+  final OfflineLibrary offline;
   final IntentStore intents = IntentStore();
   late final ReadingPreferences readingPreferences;
   late final BadgeController badges;
@@ -255,6 +258,7 @@ class AppServices with WidgetsBindingObserver {
     SubscriptionClient? subscriptions,
     GoogleIdTokenSource? google,
     String? appVersion,
+    OfflineLibrary? offline,
   }) async {
     final resolvedConfig = config ?? AppConfig.fromEnvironment();
     final auth = AuthController(store: sessionStore ?? SecureSessionStore());
@@ -268,7 +272,9 @@ class AppServices with WidgetsBindingObserver {
       local: localStore ?? PrefsLocalStore(await SharedPreferences.getInstance()),
       google: google ?? PluginGoogleIdTokenSource(resolvedConfig),
       release: ReleaseGate(api: client, installedVersion: appVersion ?? await _installedVersion()),
+      offline: offline ?? OfflineLibrary(api: client),
     );
+    await services.offline.open();
     await auth.initialise();
     auth.sessionEpoch.addListener(services._onSessionChanged);
     services._onSessionChanged();
@@ -293,6 +299,7 @@ class AppServices with WidgetsBindingObserver {
     subscriptions.reset();
     badges.start();
     invalidateData();
+    unawaited(offline.onSession(userId: auth.userId, ranOut: auth.ranOut));
     // Signed out (logout, expiry, revoked token): forget the Google account
     // too, so the next Google sign-in offers the account chooser.
     if (!auth.isSignedIn) unawaited(google.signOut());
@@ -304,6 +311,7 @@ class AppServices with WidgetsBindingObserver {
       auth.onAppResumed();
       subscriptions.resume();
       badges.start();
+      if (auth.isSignedIn) unawaited(offline.checkIn());
       if (release.installedVersion.isNotEmpty) unawaited(release.refresh());
     } else if (state == AppLifecycleState.paused || state == AppLifecycleState.detached) {
       auth.onAppPaused();
@@ -319,6 +327,7 @@ class AppServices with WidgetsBindingObserver {
     api.close();
     auth.dispose();
     dataEpoch.dispose();
+    offline.dispose();
   }
 
   // Small JSON helpers for the local store.

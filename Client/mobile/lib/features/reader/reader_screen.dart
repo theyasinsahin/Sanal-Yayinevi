@@ -19,6 +19,7 @@ import '../../core/widgets/ui.dart';
 import '../share/share_sheet.dart';
 import 'html_view.dart';
 import 'reader_chrome.dart';
+import 'reader_look.dart';
 import 'reader_progress.dart';
 import 'reader_widgets.dart';
 import 'reading_tracker.dart';
@@ -86,6 +87,7 @@ class _ReaderScreenState extends State<ReaderScreen> with WidgetsBindingObserver
 
   late final AppServices _services = context.services;
   late final ReadingPreferences _prefs = _services.readingPreferences;
+  ReaderLook _look = const ReaderLook();
 
   // Fullscreen reading: `_chromeApplied` is what the system bars currently
   // reflect, `_chromeVisible` is the toolbar a tap reveals temporarily and
@@ -156,6 +158,7 @@ class _ReaderScreenState extends State<ReaderScreen> with WidgetsBindingObserver
     if (!_started) {
       _started = true;
       _loadBook(countView: true);
+      unawaited(_loadLook());
     }
   }
 
@@ -643,6 +646,12 @@ class _ReaderScreenState extends State<ReaderScreen> with WidgetsBindingObserver
           message: errorMessage(_bookError!),
           onRetry: notFound ? null : () => _loadBook(),
           retryLabel: 'Tekrar dene',
+          extra: _services.offline.has(widget.bookId)
+              ? TextButton(
+                  onPressed: () => context.pushReplacement('/offline/${widget.bookId}'),
+                  child: const Text('Çevrimdışı kopyayı aç'),
+                )
+              : null,
         ),
       );
     }
@@ -678,7 +687,7 @@ class _ReaderScreenState extends State<ReaderScreen> with WidgetsBindingObserver
         },
         child: SingleChildScrollView(
           controller: _scroll,
-          padding: const EdgeInsets.fromLTRB(18, 14, 18, 40),
+          padding: EdgeInsets.fromLTRB(_look.margin, 14, _look.margin, 40),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -688,14 +697,10 @@ class _ReaderScreenState extends State<ReaderScreen> with WidgetsBindingObserver
               Text(
                 'Bölüm ${_index + 1} / ${_chapters.length}',
                 textAlign: TextAlign.center,
-                style: serif(size: 15, color: BetikColors.graphite),
+                style: _look.heading(15, weight: FontWeight.w400),
               ),
               const SizedBox(height: 4),
-              Text(
-                current.title,
-                textAlign: TextAlign.center,
-                style: serif(size: 24, weight: FontWeight.w700, height: 1.25),
-              ),
+              Text(current.title, textAlign: TextAlign.center, style: _look.heading(24, height: 1.25)),
               if (current.isHidden)
                 Padding(
                   padding: const EdgeInsets.only(top: 6),
@@ -746,15 +751,24 @@ class _ReaderScreenState extends State<ReaderScreen> with WidgetsBindingObserver
             _goTo(index);
           },
           onToggle: _toggleCompleted,
+          onLook: _userId == null ? null : _chooseLook,
         ),
         body: ReaderChromeScope(
           onTap: immersive ? _toggleChrome : null,
           hasSelection: () => _selectedText.isNotEmpty,
-          child: immersive ? _immersiveBody(reading, bar) : reading,
+          child: ReaderLookScope(look: _look, child: immersive ? _immersiveBody(reading, bar) : reading),
         ),
       ),
     );
   }
+
+  Future<void> _loadLook() async {
+    if (!(_services.auth.user?.can('READER_THEMES') ?? false)) return;
+    final look = await fetchReaderLook(_services.api);
+    if (mounted && look != null) setState(() => _look = look);
+  }
+
+  Future<void> _chooseLook() => showReaderLookSheet(context, look: _look, onChanged: (look) => setState(() => _look = look));
 
   AppBar _appBar(Book book, ReadingPreferences prefs) => AppBar(
     title: Text(book.title, maxLines: 1, overflow: TextOverflow.ellipsis),
@@ -1121,6 +1135,7 @@ class _ChapterDrawer extends StatelessWidget {
     required this.showHidden,
     required this.onSelect,
     required this.onToggle,
+    this.onLook,
   });
   final Book book;
   final List<Chapter> chapters;
@@ -1129,6 +1144,7 @@ class _ChapterDrawer extends StatelessWidget {
   final bool showHidden;
   final ValueChanged<int> onSelect;
   final ValueChanged<Chapter> onToggle;
+  final VoidCallback? onLook;
 
   @override
   Widget build(BuildContext context) {
@@ -1153,6 +1169,16 @@ class _ChapterDrawer extends StatelessWidget {
                     icon: const Icon(Icons.arrow_back, size: 18),
                     label: const Text('Kitap Detayına Dön'),
                   ),
+                  if (onLook != null)
+                    TextButton.icon(
+                      style: TextButton.styleFrom(padding: EdgeInsets.zero),
+                      onPressed: () {
+                        Navigator.of(context).pop();
+                        onLook!();
+                      },
+                      icon: const Icon(Icons.palette_outlined, size: 18),
+                      label: const Text('Okuma görünümü'),
+                    ),
                   Text(book.title, style: serif(size: 18, weight: FontWeight.w700)),
                   const SizedBox(height: 8),
                   Text('${chapters.length} bölümden $done tanesi okundu', style: sans(size: 12.5, color: BetikColors.ashGray)),

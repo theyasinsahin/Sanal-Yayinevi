@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/ui.dart';
+import 'reader_look.dart';
 
 /// Renders one sanitised top-level chapter node as native widgets
 /// (F-READ-13). Supports the whole allow-list of the web sanitiser:
@@ -39,11 +40,13 @@ class _HtmlBlockState extends State<HtmlBlock> {
     _recognizers.clear();
   }
 
-  TextStyle get _base => serif(size: widget.fontSize, height: 1.75, color: BetikColors.charcoal);
+  late ReaderLook _look;
+  TextStyle get _base => _look.text(widget.fontSize);
 
   @override
   Widget build(BuildContext context) {
     _disposeRecognizers();
+    _look = ReaderLookScope.of(context);
     return _block(widget.node, _base);
   }
 
@@ -112,25 +115,13 @@ class _HtmlBlockState extends State<HtmlBlock> {
         }
         return textBlock(style);
       case 'h1':
-        return textBlock(
-          serif(size: widget.fontSize * 1.7, weight: FontWeight.w700, height: 1.3),
-          padding: const EdgeInsets.only(top: 10, bottom: 6),
-        );
+        return textBlock(_look.heading(widget.fontSize * 1.7, height: 1.3), padding: const EdgeInsets.only(top: 10, bottom: 6));
       case 'h2':
-        return textBlock(
-          serif(size: widget.fontSize * 1.4, weight: FontWeight.w700, height: 1.3),
-          padding: const EdgeInsets.only(top: 10, bottom: 6),
-        );
+        return textBlock(_look.heading(widget.fontSize * 1.4, height: 1.3), padding: const EdgeInsets.only(top: 10, bottom: 6));
       case 'h3':
-        return textBlock(
-          serif(size: widget.fontSize * 1.2, weight: FontWeight.w700, height: 1.35),
-          padding: const EdgeInsets.only(top: 8, bottom: 4),
-        );
+        return textBlock(_look.heading(widget.fontSize * 1.2, height: 1.35), padding: const EdgeInsets.only(top: 8, bottom: 4));
       case 'h4':
-        return textBlock(
-          serif(size: widget.fontSize * 1.05, weight: FontWeight.w700, height: 1.4),
-          padding: const EdgeInsets.only(top: 8, bottom: 4),
-        );
+        return textBlock(_look.heading(widget.fontSize * 1.05, height: 1.4), padding: const EdgeInsets.only(top: 8, bottom: 4));
       case 'blockquote':
         return Container(
           margin: const EdgeInsets.symmetric(vertical: 8),
@@ -143,7 +134,7 @@ class _HtmlBlockState extends State<HtmlBlock> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [for (final child in node.nodes) _block(child, style.copyWith(fontStyle: FontStyle.italic))],
                 )
-              : textBlock(style.copyWith(fontStyle: FontStyle.italic, color: BetikColors.graphite)),
+              : textBlock(style.copyWith(fontStyle: FontStyle.italic, color: _look.soft)),
         );
       case 'ul' || 'ol':
         return _list(node, style, ordered: tag == 'ol');
@@ -277,7 +268,7 @@ class _HtmlBlockState extends State<HtmlBlock> {
         case 's' || 'strike':
           next = style.copyWith(decoration: _decoration(style, TextDecoration.lineThrough));
         case 'code':
-          next = style.copyWith(fontFamily: 'monospace', backgroundColor: BetikColors.agedPaper, fontSize: (style.fontSize ?? 16) * 0.9);
+          next = style.copyWith(fontFamily: 'monospace', backgroundColor: _look.inset, fontSize: (style.fontSize ?? 16) * 0.9);
         case 'sub':
           next = style.copyWith(fontSize: (style.fontSize ?? 16) * 0.75, fontFeatures: const [FontFeature.subscripts()]);
         case 'sup':
@@ -287,7 +278,7 @@ class _HtmlBlockState extends State<HtmlBlock> {
           // The website shows editor links in the browser's default blue and
           // opens them in the same tab (Stage 2 B-07); here they follow the
           // product palette and open in the system browser.
-          next = style.copyWith(color: BetikColors.rust, decoration: _decoration(style, TextDecoration.underline));
+          next = style.copyWith(color: _look.link, decoration: _decoration(style, TextDecoration.underline));
           final recognizer = TapGestureRecognizer()..onTap = () => openExternal(context, href);
           _recognizers.add(recognizer);
           spans.add(TextSpan(style: next, recognizer: recognizer, children: _inline(node.nodes, next)));

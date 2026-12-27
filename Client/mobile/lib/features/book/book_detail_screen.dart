@@ -14,6 +14,7 @@ import '../printed/printed_detail.dart';
 import '../share/share_sheet.dart';
 import '../shell/shell.dart';
 import 'classification_fields.dart';
+import '../reader/offline_screens.dart';
 import 'comments.dart';
 import 'print_interest.dart';
 
@@ -367,6 +368,7 @@ class _DigitalHeaderState extends State<_DigitalHeader> {
               ),
             ],
           ),
+        if (!book.isDraft && context.auth.isSignedIn) ...[const SizedBox(height: 8), OfflineBookButton(bookId: book.id)],
         const SizedBox(height: 18),
         Text('Özet', style: serif(size: 20, weight: FontWeight.w700)),
         const SizedBox(height: 6),

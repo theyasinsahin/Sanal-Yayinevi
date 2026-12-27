@@ -16,6 +16,7 @@ import 'features/notifications/notifications_screen.dart';
 import 'features/printed/printed_books_screen.dart';
 import 'features/profile/profile_screen.dart';
 import 'features/quotes/quotes_screen.dart';
+import 'features/reader/offline_screens.dart';
 import 'features/reader/reader_chrome.dart';
 import 'features/reader/reader_screen.dart';
 import 'features/score/leaderboard_screen.dart';
@@ -129,6 +130,11 @@ GoRouter buildRouter(AppServices services) {
           focusCommentId: query(state, 'comment'),
           scrollToComments: query(state, 'comments') != null || query(state, 'comment') != null,
         ),
+      ),
+      GoRoute(path: '/offline', builder: (_, _) => const OfflineBooksScreen()),
+      GoRoute(
+        path: '/offline/:bookId',
+        builder: (_, state) => OfflineReaderScreen(bookId: param(state, 'bookId')),
       ),
       GoRoute(
         path: '/reader/:bookId',
