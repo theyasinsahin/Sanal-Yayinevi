@@ -32,6 +32,7 @@ describe('book editor autosave integration', () => {
   beforeEach(() => {
     jest.useFakeTimers();
     window.scrollTo = jest.fn();
+    localStorage.removeItem('betik:dashboard-panels');
     jest.spyOn(window, 'confirm').mockReturnValue(true);
     book = { id: 'book', title: 'Book', status: 'DRAFT', chapters: [
       { id: 'a', title: 'First', content: 'original', pageCount: 1 },
@@ -83,6 +84,7 @@ describe('book editor autosave integration', () => {
     expect(screen.getByRole('region', { name: 'Zamanlı yayın' })).toHaveTextContent('kendiliğinden yayınlanacak');
     fireEvent.click(screen.getByRole('button', { name: 'Dışa Aktar' })); await settle();
     expect(await screen.findByText('Dosyalar: book')).toBeInTheDocument();
+    fireEvent.click(screen.getByText('Kitap ayarları'));
     expect(screen.getByRole('link', { name: 'Beta okur odası aç' })).toHaveAttribute('href', '/odalar?yeni=beta');
     unmount(); book = { ...book, status: 'DRAFT', digitalStatus: 'DRAFT' };
     render(<RouterProvider router={router} />); await settle();
@@ -226,6 +228,9 @@ describe('book editor autosave integration', () => {
   test('published books offer drafting and an own action that marks the writing as completed', async () => {
     book.status = 'WRITING';
     render(<RouterProvider router={router} />);
+    // A published book opens on the text; its status stays in the top bar and leads to the actions.
+    expect(screen.queryByRole('region', { name: 'Yayın yönetimi' })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Yayında: yayın panelini göster' }));
     const bar = screen.getByRole('region', { name: 'Yayın yönetimi' });
     expect(bar).toHaveTextContent('Kitabınız okuyuculara görünüyor');
     expect(bar).not.toHaveTextContent(/Destek|kampanya/i);
@@ -240,18 +245,39 @@ describe('book editor autosave integration', () => {
     expect(screen.getByLabelText('Editor')).toBeInTheDocument();
   });
 
-  test('the chapter panel and the publication bar can be hidden and stay hidden', () => {
+  test('the chapter panel is hidden from its own header, comes back from the top bar and keeps the focus', () => {
     const { unmount } = render(<RouterProvider router={router} />);
-    fireEvent.click(screen.getByRole('button', { name: 'Yayın panelini gizle' }));
+    const panel = screen.getByRole('complementary', { name: 'Kitap paneli' });
+    fireEvent.click(within(panel).getByRole('button', { name: 'Paneli gizle' }));
+    const show = within(screen.getByRole('navigation', { name: 'Yazı masası gezinmesi' })).getByRole('button', { name: 'Paneli göster' });
+    expect(show).toHaveAttribute('aria-expanded', 'false'); expect(show).toHaveFocus();
+    unmount();
+    render(<RouterProvider router={router} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Paneli göster' }));
+    expect(screen.queryByRole('button', { name: 'Paneli göster' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Paneli gizle' })).toHaveFocus();
+  });
+
+  test('the publication bar is open for a draft, and the choice of the author is remembered', () => {
+    const { unmount } = render(<RouterProvider router={router} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Taslak: yayın panelini gizle' }));
     expect(screen.queryByRole('region', { name: 'Yayın yönetimi' })).not.toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Paneli gizle' }));
-    expect(screen.getByRole('button', { name: 'Paneli göster' })).toHaveAttribute('aria-expanded', 'false');
-    expect(JSON.parse(localStorage.getItem('betik:dashboard-panels'))).toEqual({ sidebar: false, publish: false });
     unmount();
     render(<RouterProvider router={router} />);
     expect(screen.queryByRole('region', { name: 'Yayın yönetimi' })).not.toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Yayın panelini göster' })).toHaveAttribute('aria-expanded', 'false');
-    localStorage.removeItem('betik:dashboard-panels');
+    expect(screen.getByRole('button', { name: 'Taslak: yayın panelini göster' })).toHaveAttribute('aria-expanded', 'false');
+  });
+
+  test('chapters come right after the book and can be opened from the keyboard; rarer settings are folded', async () => {
+    render(<RouterProvider router={router} />);
+    const panel = screen.getByRole('complementary', { name: 'Kitap paneli' });
+    expect(within(panel).getByRole('link', { name: 'Beta okur odası aç', hidden: true })).not.toBeVisible();
+    const second = within(panel).getByRole('button', { name: 'Second' });
+    expect(within(panel).getByRole('button', { name: 'First' })).toHaveAttribute('aria-current', 'true');
+    fireEvent.click(second); await settle();
+    expect(second).toHaveAttribute('aria-current', 'true');
+    // Deleting is not next to the eye button of a row any more.
+    expect(within(panel).queryByRole('button', { name: /bölümünü sil/ })).not.toBeInTheDocument();
   });
 
   test.each([[[]], [[{ id: 'a', title: 'Empty', content: '<p>&nbsp;<br></p>' }]]])('empty books cannot be published and editing text enables publication', async chapters => {
@@ -290,7 +316,7 @@ describe('book editor autosave integration', () => {
   test('deleting a chapter waits for the pending save and removes the editor', async () => {
     const pending = deferred(); save.mockReturnValueOnce(pending.promise);
     render(<RouterProvider router={router} />);
-    edit('last text'); fireEvent.click(screen.getByRole('button', { name: 'First bölümünü sil' }));
+    edit('last text'); fireEvent.click(screen.getByLabelText('Bölüm işlemleri')); fireEvent.click(screen.getByRole('button', { name: 'First bölümünü sil' }));
     expect(remove).not.toHaveBeenCalled();
     await act(async () => pending.resolve({ data: { updateChapter: { pageCount: 3 } } }));
     expect(remove).toHaveBeenCalledWith({ variables: { id: 'a' } });
@@ -320,6 +346,7 @@ describe('book editor autosave integration', () => {
   test('marking the writing as completed first stores unsaved text, and a completed book stays editable', async () => {
     book.status = 'WRITING';
     const { unmount } = render(<RouterProvider router={router} />);
+    fireEvent.click(screen.getByRole('button', { name: /yayın panelini göster/ }));
     edit('longer text'); fireEvent.click(screen.getByRole('button', { name: 'Yazımı tamamlandı olarak işaretle' }));
     fireEvent.click(within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Evet, tamamlandı' })); await settle();
     expect(save).toHaveBeenCalledTimes(1);
