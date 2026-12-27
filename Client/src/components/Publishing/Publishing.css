@@ -41,7 +41,7 @@
 .publishing-logo { width: 56px; height: 56px; flex: none; object-fit: contain; border-radius: var(--radius-md); background: var(--paper); border: 1px solid var(--rule); }
 .publishing-partner { display: flex; gap: 0.9rem; align-items: flex-start; }
 .publishing-partner > div { flex: 1; min-width: 0; }
-.publishing details summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 600; color: var(--ink); }
+.publishing details summary { min-height: 44px; line-height: 44px; cursor: pointer; font-weight: 600; color: var(--ink); }
 .publishing-sample { white-space: pre-line; line-height: 1.7; }
 .publishing-tabs { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0 0 1.5rem; }
 .publishing-tabs button { min-height: 44px; padding: 0.5rem 1rem; border: 1px solid var(--rule-strong); border-radius: 10px; background: transparent; color: var(--ink); font: inherit; cursor: pointer; }

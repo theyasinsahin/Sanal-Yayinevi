@@ -1,0 +1,13 @@
+Betik · Öğrenci doğrulaman 1 Şubat 2027 tarihinde bitiyor
+
+BETİK
+Öğrenci fiyatın için yeniden doğrulama gerekiyor.
+
+Okul e-postanla yaptığın doğrulama 1 Şubat 2027 tarihinde bitiyor. Öğrenciysen Ayarlar › Aboneliğim bölümünden yeniden doğrula, fiyatın değişmesin.
+
+Yeniden doğrulamazsan Okur paketin kapanmaz. Bu tarihten sonraki ilk yenilemeden itibaren normal fiyatla devam eder: ₺49,00 (aylık, KDV dahil). İstemezsen Ayarlar › Aboneliğim bölümünden tek adımda iptal edebilirsin.
+
+Aboneliğimi yönet:
+https://example.test/profile?sekme=settings&bolum=abonelik
+
+Betik · Her hikâye bir okurla büyür.

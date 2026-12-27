@@ -44,7 +44,8 @@ const oid = (Model, n) => recordId(0x40 + MODELS.indexOf(Model), n);
 const member = key => recordId(1, people.findIndex(person => person.key === key) + 1);
 const bookId = key => recordId(2, books.findIndex(book => book.key === key) + 1);
 const roomId = title => recordId(8, sessions.findIndex(session => session.title.startsWith(title)) + 1);
-const put = (Model, n, doc) => Model.updateOne({ _id: oid(Model, n) }, { $setOnInsert: doc }, { upsert: true, runValidators: true, setDefaultsOnInsert: true });
+// Mongoose would write today as the creation date.
+const put = (Model, n, doc) => { const at = doc.createdAt || new Date(); return Model.updateOne({ _id: oid(Model, n) }, { $setOnInsert: { ...doc, ...(Model.schema.options.timestamps && { createdAt: at, updatedAt: at }) } }, { upsert: true, timestamps: false, runValidators: true, setDefaultsOnInsert: true }); };
 
 export async function removeDemoFeatures() {
   const range = { $gte: recordId(0x40, 0), $lt: recordId(0x40 + MODELS.length, 0) }, removed = {};
@@ -54,7 +55,7 @@ export async function removeDemoFeatures() {
   return removed;
 }
 
-const priceRows = Object.keys(TRIM_SIZES).slice(0, 3).flatMap((size, sizeIndex) => Object.keys(PAPERS).slice(0, 3).flatMap((paper, paperIndex) => [[48, 160], [161, 320], [321, 640]].map(([pagesMin, pagesMax], step) => ({
+const priceRows = Object.keys(TRIM_SIZES).slice(0, 3).flatMap((size, sizeIndex) => Object.keys(PAPERS).slice(0, 3).flatMap((paper, paperIndex) => [[16, 160], [161, 320], [321, 640]].map(([pagesMin, pagesMax], step) => ({
   size, paper, cover: 'KARTON', innerColor: 'BLACK', pagesMin, pagesMax,
   tiers: [100, 250, 500, 1000].map((quantity, tier) => { const unitMinor = 6200 + sizeIndex * 700 + paperIndex * 500 + step * 2600 - tier * 1100; return { quantity, unitMinor, totalMinor: unitMinor * quantity }; }),
 }))));
