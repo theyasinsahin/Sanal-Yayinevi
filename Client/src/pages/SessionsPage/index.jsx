@@ -347,8 +347,6 @@ const SessionsPage = () => {
               </Button>
             ) : allowance?.closed ? (
               <p className="sessions-access-cta" role="status">Oda açman yönetici tarafından kapatıldı. Bir yanlışlık olduğunu düşünüyorsan <Link to="/contact">bize yaz</Link>.</p>
-            ) : allowance?.nextAt ? (
-              <EntitlementCard entitlement="HOST_MULTI_ROOMS" title="Bu ayki odanı açtın"><p>Yeni odanı {nextRoomDay(allowance.nextAt)} itibarıyla açabilirsin. Kapatılan ve silinen odalar da sayılır. Beklemeden yeni oda açmak pakete dahil.</p></EntitlementCard>
             ) : !user ? (
               <div className="sessions-access-cta"><p>Herkes ayda bir oda açabilir.</p><Link to="/login" className="ui-text-link">Oda açmak için giriş yap</Link></div>
             ) : allowanceError && !allowance ? (
@@ -356,6 +354,7 @@ const SessionsPage = () => {
             ) : null}
           </PageMasthead>
 
+          {allowance?.nextAt && !canCreate && <EntitlementCard entitlement="HOST_MULTI_ROOMS" title="Bu ayki odanı açtın"><p>Yeni odanı {nextRoomDay(allowance.nextAt)} itibarıyla açabilirsin. Kapatılan ve silinen odalar da sayılır. Beklemeden yeni oda açmak pakete dahil.</p></EntitlementCard>}
           <RoomsIntro />
           <Upcoming signedIn={Boolean(user)} />
           {user && (params.get('arsiv') ? <Archive /> : <p className="sessions-archive-link"><Link to="/odalar?arsiv=1">Kapanan odalarım</Link></p>)}
