@@ -15,6 +15,13 @@ Gerçek kişi, kitap, ISBN veya ödeme kaydı **yoktur**.
 metninden birebir kesilir) ve yeniden paylaşımlar, 6 okuma odası (herkese açık, takipçilere özel, özel), 4 mesajlaşma,
 bildirimler, puan olayları (günlük/haftalık/aylık liderlik), rozetler, okuma ilerlemesi ve ayraçlar, gizli profilli bir okur.
 
+## Paketler ve yayınevi görüşmeleri
+`./dev features` (önce `./dev demo`) yeni ekranları doldurur, `./dev features --remove` yalnız bu kayıtları siler:
+hediye paketler (`aylin` Yazar, `baris` Okur, `selin` Ev Sahibi, `zeynep` Betik Yerlisi; `kerem` ve `cem` paketsiz),
+fiyat listesi olan ortak yayınevi (`golge`), süren bir talep, `kerem`'i bekleyen bir teklif, başarı bedeli, giriş yapamayan 130 örnek okurun
+"Basılsa alırım" işaretleri, okuma günleri, oda takvimi ve yol haritası. Gerekli bayraklar: docs/docker-development.md.
+Yılın özeti için ayrıca `./dev year baris.tan`.
+
 ## Giriş
 E-postalar `ad@betik-ornek.test` biçimindedir: `aylin`, `kerem`, `selin`, `mert`, `deniz`, `ela` (yazarlar),
 `baris`, `cem`, `nehir`, `zeynep`, `onur` (okurlar, `onur` gizli profil), `golge` (yayınevi, `/publisher`).

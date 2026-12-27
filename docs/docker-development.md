@@ -67,8 +67,8 @@ docker/.env.local dosyasına istediklerinizi ekleyip `./dev up` ile sunucuyu yen
     WEEKLY_REPORT_ENABLED=true
     YEAR_IN_REVIEW_ENABLED=true
 
-Ödeme sağlayıcısı burada `fake` ile gelir: kart istemez, para çekmez. iyzico sandbox için
-SUBSCRIPTION_PROVIDER=iyzico ile sandbox değerlerini yazın (Server/.env.example).
+Ödeme sağlayıcısı burada `fake` ile gelir: kart istemez, para çekmez. iyzico anahtarları bu ortama girmez,
+sunucu onlarla açılmaz. Sandbox, Docker dışında `Server/.env` ile denenir (docs/subscriptions.md).
 Karne e-postaları gönderilmez, artifacts/development/mail klasörüne yazılır.
 Bu bayraklar üretimde kapalı kalır.
 

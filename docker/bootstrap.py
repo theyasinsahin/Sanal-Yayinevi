@@ -15,8 +15,7 @@ settings_keys = [
     "DEV_EXTERNAL_INTEGRATIONS",
     "SUBSCRIPTIONS_ENABLED", "PRINT_INTEREST_ENABLED", "PUBLISHER_OFFERS_ENABLED",
     "WEEKLY_REPORT_ENABLED", "YEAR_IN_REVIEW_ENABLED", "READING_HISTORY_ENABLED",
-    "EARLY_ACCESS_FEATURES", "SUBSCRIPTION_PROVIDER", "IYZICO_BASE_URL", "IYZICO_API_KEY",
-    "IYZICO_SECRET_KEY", "IYZICO_MERCHANT_ID", "IYZICO_PLAN_CODES",
+    "EARLY_ACCESS_FEATURES", "SUBSCRIPTION_PROVIDER",
 ]
 if any(key in os.environ for key in settings_keys):
     raise SystemExit("Unset exported application settings; Docker development reads only docker/.env.local.")
