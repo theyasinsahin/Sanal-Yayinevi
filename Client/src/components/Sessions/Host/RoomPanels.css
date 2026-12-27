@@ -23,7 +23,7 @@
 .room-inline { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0 0.75rem; }
 .room-inline .input-wrapper { flex: 1 1 12rem; margin-bottom: 0; }
 .room-tabs { display: flex; flex-wrap: wrap; gap: 0.4rem; }
-.room-tabs + * { margin-top: 1rem; }
+.room-section .room-tabs + * { margin-top: 1rem; }
 .room-tabs button { min-height: 44px; padding: 0.5rem 1rem; border: 1px solid var(--rule-strong); border-radius: 10px; background: transparent; color: var(--ink); font: inherit; cursor: pointer; }
 .room-tabs button[aria-expanded='true'] { background: var(--ink); color: var(--paper); }
 .room-tabs button:focus-visible, .room-scroll:focus-visible, .room-field input:focus-visible { outline: 2px solid var(--ember-deep); outline-offset: 2px; }
