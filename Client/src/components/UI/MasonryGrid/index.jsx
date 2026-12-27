@@ -18,17 +18,20 @@ export function assignColumns(heights, count, kept = []) {
  */
 export default function MasonryGrid({ className = '', children }) {
   const grid = useRef(null);
-  const layout = useRef({ items: [], columns: [], count: 0 });
+  const layout = useRef({ items: [], columns: [], count: 0, width: 0 });
 
   const arrange = useCallback(() => {
     const element = grid.current;
     if (!element) return;
-    const items = [...element.children], style = getComputedStyle(element);
+    const items = [...element.children], width = element.clientWidth;
+    // A card placed in a later column would keep that column alive after the grid became narrower.
+    if (width !== layout.current.width) items.forEach(item => { item.style.gridColumn = ''; });
+    const style = getComputedStyle(element);
     const count = style.gridTemplateColumns.split(' ').filter(value => parseFloat(value) > 0).length;
     if (count < 2) {
       element.classList.remove('is-masonry');
       items.forEach(item => { item.style.gridColumn = ''; item.style.gridRow = ''; });
-      layout.current = { items, columns: [], count };
+      layout.current = { items, columns: [], count, width };
       return;
     }
     element.classList.add('is-masonry');
@@ -39,16 +42,17 @@ export default function MasonryGrid({ className = '', children }) {
     const same = previous.count === count && previous.items.every((item, index) => item === items[index]);
     const columns = assignColumns(spans, count, same ? previous.columns : []);
     items.forEach((item, index) => { item.style.gridColumn = String(columns[index] + 1); item.style.gridRow = `span ${spans[index]}`; });
-    layout.current = { items, columns, count };
+    layout.current = { items, columns, count, width };
   }, []);
 
   useLayoutEffect(() => {
     arrange();
-    if (typeof ResizeObserver === 'undefined') return undefined;
-    const observer = new ResizeObserver(arrange);
-    observer.observe(grid.current);
-    [...grid.current.children].forEach(item => observer.observe(item));
-    return () => observer.disconnect();
+    // Runs before the observer in the same frame, so a new window width is already laid out there.
+    window.addEventListener('resize', arrange);
+    // Only the cards: arrange changes the height of the grid, and watching that would be a loop.
+    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(arrange);
+    [...grid.current.children].forEach(item => observer?.observe(item));
+    return () => { window.removeEventListener('resize', arrange); observer?.disconnect(); };
   }, [arrange, children]);
 
   return <div ref={grid} className={`masonry-grid ${className}`.trim()}>{children}</div>;
