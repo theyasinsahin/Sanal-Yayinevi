@@ -28,9 +28,9 @@ export function Dossier({ dossier }) {
       <div><dt>Kelime</dt><dd>{dossier.wordCount.toLocaleString('tr-TR')}</dd></div><div><dt>Bölüm</dt><dd>{dossier.chapterCount}</dd></div>
       <div><dt>Okur</dt><dd>{dossier.readerCount.toLocaleString('tr-TR')}</dd></div>
       <div><dt>Bitirme oranı</dt><dd>{dossier.completionRate == null ? 'Yeterli okur yok' : percent(dossier.completionRate)}</dd></div>
-      <div><dt>Basılsa alırım diyen</dt><dd>{dossier.interestCount.toLocaleString('tr-TR')}</dd></div>
+      <div><dt>Basılmasını istiyorum diyen</dt><dd>{dossier.interestCount.toLocaleString('tr-TR')}</dd></div>
     </dl>
-    <p className="publishing-note">Sayılar {day(dossier.takenAt)} gününe aittir. “Basılsa alırım” ilgi göstergesidir, satış değildir.</p>
+    <p className="publishing-note">Sayılar {day(dossier.takenAt)} gününe aittir. “Basılmasını istiyorum” ilgi göstergesidir, satış değildir.</p>
     {dossier.sampleChapters.map((chapter, index) => <details key={index}><summary>{chapter.title}</summary><div className="publishing-sample">{chapter.text}</div></details>)}
   </section>;
 }

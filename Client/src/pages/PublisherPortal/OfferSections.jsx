@@ -19,7 +19,7 @@ import OfferForm from './OfferForm';
 import '../../components/Publishing/Publishing.css';
 
 const SECTIONS = [['kesif', 'Keşif'], ['teklifler', 'Teklifler'], ['talepler', 'Gelen talepler'], ['fiyatlar', 'Fiyat tablosu'], ['sablonlar', 'Anlaşma şablonları'], ['katalog', 'Bütün kitaplar']];
-const SORTS = [{ value: 'INTEREST', label: 'Basılsa alırım sayısına göre' }, { value: 'COMPLETION', label: 'Bitirme oranına göre' }, { value: 'NEWEST', label: 'En yeniler' }];
+const SORTS = [{ value: 'INTEREST', label: 'Basılmasını istiyorum sayısına göre' }, { value: 'COMPLETION', label: 'Bitirme oranına göre' }, { value: 'NEWEST', label: 'En yeniler' }];
 const SETUP = { PARTNERSHIP: 'ortaklık sözleşmesi', ACTIVE: 'kaydın açılması', TRADITIONAL_TEMPLATE: 'masrafı yayınevinin üstlendiği bir anlaşma şablonu', MEMBER: 'kayda bağlı bir hesap' };
 
 const Pages = ({ list, page, setPage }) => list.totalPages > 1 && <nav className="publisher-pagination" aria-label="Sayfalar"><Button variant="outline" disabled={page <= 1} onClick={() => setPage(page - 1)}>Önceki</Button><span>Sayfa {page} / {list.totalPages}</span><Button variant="outline" disabled={page >= list.totalPages} onClick={() => setPage(page + 1)}>Sonraki</Button></nav>;
@@ -32,7 +32,7 @@ function Discovery({ canOffer, openOffer }) {
   const apply = values => { setPage(1); setMessage(''); setFilter(current => ({ ...current, ...values })); };
   return <section aria-label="Keşif">
     <h2>Tamamlanmış kitaplar</h2>
-    <p className="publishing-note">Sayılar saatte bir yenilenir. “Basılsa alırım” ilgi göstergesidir, satış ya da ön sipariş değildir. Tek tek okurlar hakkında bilgi verilmez.</p>
+    <p className="publishing-note">Sayılar saatte bir yenilenir. “Basılmasını istiyorum” ilgi göstergesidir, satış ya da ön sipariş değildir. Tek tek okurlar hakkında bilgi verilmez.</p>
     <form className="publishing-fields" onSubmit={event => { event.preventDefault(); apply({ search: draft.trim() }); }}>
       <Input name="discovery-search" type="search" label="Kitap veya yazar" maxLength={100} value={draft} onChange={event => setDraft(event.target.value)} />
       <Select name="discovery-genre" label="Tür" value={filter.genreId} onChange={event => apply({ genreId: event.target.value })} options={[{ value: '', label: 'Bütün türler' }, ...genres.filter(genre => genre.isActive).map(genre => ({ value: genre.id, label: genre.name }))]} />
@@ -47,7 +47,7 @@ function Discovery({ canOffer, openOffer }) {
       <div className="publisher-cover">{book.imageUrl ? <img src={book.imageUrl} alt="" loading="lazy" /> : <span aria-hidden="true">B</span>}</div>
       <div className="publisher-book-info"><h3><Link to={book.urlSlug ? `/kitap/${encodeURIComponent(book.urlSlug)}` : `/book-detail/${book.id}`}>{book.title}</Link></h3>
         <p className="publisher-author">{book.authorName}</p><p className="publisher-muted">{book.genres.join(', ')}</p>
-        <dl className="publishing-facts"><div><dt>Basılsa alırım</dt><dd>{book.interestCount.toLocaleString('tr-TR')}</dd></div><div><dt>Okur</dt><dd>{book.readerCount.toLocaleString('tr-TR')}</dd></div>
+        <dl className="publishing-facts"><div><dt>Basılmasını istiyorum</dt><dd>{book.interestCount.toLocaleString('tr-TR')}</dd></div><div><dt>Okur</dt><dd>{book.readerCount.toLocaleString('tr-TR')}</dd></div>
           <div><dt>Bitirme</dt><dd>{book.completionRate == null ? '—' : percent(book.completionRate)}</dd></div></dl>
         {book.hasManuscriptReview && <PublisherManuscriptReview bookId={book.id} />}
         {book.openOfferId ? <Button variant="outline" size="small" onClick={() => openOffer(book.openOfferId)}>Açık teklifinizi görün</Button>
@@ -145,7 +145,7 @@ export default function OfferSections({ catalog }) {
   if (error && !data) return <p role="alert">{error.message} <Button variant="link" onClick={() => refetch().catch(() => {})}>Tekrar dene</Button></p>;
   if (!publisher) return <><p className="ui-notice">Hesabınız henüz bir yayınevi kaydına bağlı değil. Teklif gönderip almak için Betik yönetimiyle görüşün.</p>{catalog}</>;
   return <div className="publishing publisher-offers">
-    <div className="publishing-partner">{publisher.logoUrl && <img className="publishing-logo" src={publisher.logoUrl} alt="" />}<div><h2>{publisher.name}</h2><p className="publishing-note">Talep için gereken “Basılsa alırım” sayısı {publisher.interestThreshold}, yanıt süreniz {publisher.responseDays} gün. Değiştirmek için Betik yönetimiyle görüşün.</p></div></div>
+    <div className="publishing-partner">{publisher.logoUrl && <img className="publishing-logo" src={publisher.logoUrl} alt="" />}<div><h2>{publisher.name}</h2><p className="publishing-note">Talep için gereken “Basılmasını istiyorum” sayısı {publisher.interestThreshold}, yanıt süreniz {publisher.responseDays} gün. Değiştirmek için Betik yönetimiyle görüşün.</p></div></div>
     {publisher.setupNeeded.length > 0 && <p className="ui-notice">Yazarlar sizi henüz görmüyor. Eksik: {publisher.setupNeeded.map(step => SETUP[step]).join(', ')}.</p>}
     <nav className="publishing-tabs" aria-label="Portal bölümleri">{SECTIONS.map(([id, label]) => <button key={id} type="button" aria-current={section === id ? 'page' : undefined} onClick={() => go({ bolum: id })}>{label}</button>)}</nav>
     {section === 'kesif' && <Discovery canOffer={!publisher.setupNeeded.length} openOffer={id => go({ bolum: 'teklifler', teklif: id })} />}

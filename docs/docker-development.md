@@ -57,7 +57,7 @@ REACT_APP değişkenlerinin tarayıcı paketinden görülebildiğini unutmayın.
 
 ## Yeni özellikleri yerelde açma
 
-Abonelik, "Basılsa alırım", yayınevi teklifi, haftalık karne, yılın özeti ve yol haritası kapalı gelir.
+Abonelik, "Basılmasını istiyorum", yayınevi teklifi, haftalık karne, yılın özeti ve yol haritası kapalı gelir.
 docker/.env.local dosyasına istediklerinizi ekleyip `./dev up` ile sunucuyu yeniden başlatın:
 
     SUBSCRIPTIONS_ENABLED=true

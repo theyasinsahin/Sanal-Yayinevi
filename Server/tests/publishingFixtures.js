@@ -34,7 +34,7 @@ export async function finishedBook(author, extra = {}, chapters = ['Birinci böl
   for (const text of chapters) made.push(await Chapter.create({ bookId: book._id, authorId: author._id, title: `Bölüm ${made.length + 1}`, content: `<p>${text}</p>` }));
   return { book, chapters: made };
 }
-/** People who said "Basılsa alırım", written straight to the database. */
+/** People who said "Basılmasını istiyorum", written straight to the database. */
 export async function interested(book, amount, extra = {}) {
   const people = await User.insertMany(Array.from({ length: amount }, () => { const name = `okur${++count}`; return { username: name, fullName: `Okur Kişi ${count}`, email: `${name}@okur.test`, password: 'hash', isVerified: true, ...extra }; }));
   await PrintInterest.insertMany(people.map(user => ({ bookId: book._id, userId: user._id })));

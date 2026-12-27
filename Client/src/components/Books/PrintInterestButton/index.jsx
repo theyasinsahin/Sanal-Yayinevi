@@ -1,12 +1,13 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useMutation, useQuery } from '@apollo/client';
-import { MenuBookOutlined } from '@mui/icons-material';
 import { PRINT_INTEREST, SET_PRINT_INTEREST } from '../../../graphql/publishing';
 import { useAuth } from '../../../context/AuthContext';
 import { useRegistration, useRestoredRegistration } from '../../../hooks/useRegistration';
-import '../BookFollowButton/BookFollowButton.css';
+import './PrintInterestButton.css';
 
-/** "Basılsa alırım": interest without any obligation. Only finished, published books have it. */
+/**
+ * "Bu kitabın basılmasını istiyorum": interest without any obligation. Only finished, published books have it.
+ */
 export default function PrintInterestButton({ bookId, own = false }) {
   const { user } = useAuth();
   const requestRegistration = useRegistration();
@@ -24,11 +25,13 @@ export default function PrintInterestButton({ bookId, own = false }) {
     try { await save({ variables: { bookId, interested: !interest.mine } }); } catch (error) { setFailure(error.message); }
   };
   const count = interest.count.toLocaleString('tr-TR');
-  return <div className="detail-follow-row print-interest">
-    {!own && <button ref={button} type="button" className={`book-follow-btn book-follow-btn--prominent${interest.mine ? ' following' : ''}`} aria-pressed={interest.mine} disabled={loading} onClick={toggle}>
-      <MenuBookOutlined fontSize="small" aria-hidden="true" /><span>Basılsa alırım</span></button>}
-    <span className="detail-follow-hint">{interest.count > 0 ? `${count} kişi basılsa alırım dedi. ` : ''}{own
-      ? 'Bu bir ilgi göstergesidir, satış ya da ön sipariş değildir.' : 'Ön sipariş değildir, seni hiçbir şeye bağlamaz. İstediğin zaman geri alabilirsin.'}</span>
-    {failure && <span role="alert" className="detail-follow-hint">{failure}</span>}
-  </div>;
+  return <section className="print-interest" aria-labelledby="print-interest-title">
+    <h2 id="print-interest-title">Bu kitabın basılmasını istiyorum</h2>
+    <p id="print-interest-note">
+      {interest.count > 0 && <><strong>{count} okur</strong> basılı kitabı görmek istiyor. </>}
+      Bu ücretsiz ilgi bildirimi ödeme veya teslimat hakkı oluşturmaz.</p>
+    {!own && <button ref={button} type="button" className={`btn btn-medium ${interest.mine ? 'btn-outline' : 'btn-primary'}`} aria-describedby="print-interest-note" disabled={loading} onClick={toggle}>
+      {interest.mine ? 'Basım ilgimi geri çek' : 'Basılmasını istiyorum'}</button>}
+    {failure && <p role="alert" className="print-interest__error">{failure}</p>}
+  </section>;
 }

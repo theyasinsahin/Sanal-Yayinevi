@@ -182,7 +182,7 @@ export default function StoryScene({ step = 0, progressRef, subscribe, className
       <rect className="scene-bar" x="492" y={top + 30} width={[52, 60, 44][index]} height="6" rx="3" />
     </g>)}
 
-    {/* 03 — “Basılsa alırım” fişi: çizgiler okurları temsil eder, sayı yazmaz */}
+    {/* 03 — “Basılmasını istiyorum” fişi: çizgiler okurları temsil eder, sayı yazmaz */}
     <g data-part="receipt" {...partAttrs('receipt', initial.receipt)}>
       <path className="scene-slip" d={RECEIPT_EDGE} />
       <text className="scene-label" x="58" y="176" fontSize="18">BASILSA</text>

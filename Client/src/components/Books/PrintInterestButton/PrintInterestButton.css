@@ -1,0 +1,8 @@
+/* "Bu kitabın basılmasını istiyorum": tamamlanan kitabın içindekilerinden önceki kutu */
+.print-interest { display: flex; flex-direction: column; align-items: flex-start; gap: 0.6rem; padding: clamp(1.1rem, 3vw, 1.5rem); border: 1px solid var(--rule); border-radius: var(--radius-lg); background: var(--paper-raised); }
+.print-interest h2, .print-interest p { margin: 0; }
+.print-interest h2 { font-size: var(--fs-h3); line-height: 1.25; }
+.print-interest p { max-width: 60ch; line-height: 1.6; color: var(--ink-soft); }
+.print-interest strong { color: var(--ink); }
+.print-interest .btn { margin-top: 0.4rem; }
+.print-interest .print-interest__error { color: var(--accent-strong); }

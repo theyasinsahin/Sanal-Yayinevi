@@ -41,7 +41,7 @@ type PartnerPublisher {
   logoUrl: String!
   intro: String!
   genres: [Genre!]!
-  "How many people must have said \"Basılsa alırım\" first."
+  "How many people must have said \"Basılmasını istiyorum\" first."
   interestThreshold: Int!
   responseDays: Int!
   dealTemplates: [DealTemplate!]!
@@ -127,7 +127,7 @@ type OfferDossier {
   readerCount: Int!
   "Percent; null when there are too few readers."
   completionRate: Int
-  "People who said \"Basılsa alırım\": interest without obligation, not sales."
+  "People who said \"Basılmasını istiyorum\": interest without obligation, not sales."
   interestCount: Int!
   takenAt: DateTime!
 }

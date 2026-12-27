@@ -11,7 +11,7 @@ Betik yazar ile yayınevini tanıştırır ve veri sağlar. Para toplamaz, sözl
 ## Yazardan yayınevine (Yazar paketi)
 
 1. **Hesaplayıcı:** Ebat, sayfa, kâğıt, kapak ve adet seçilir. Yalnızca tablodaki değerler kullanılır, ara değer uydurulmaz. Sonuçta "tahmini, bağlayıcı değil" ve tablonun tarihi yazar.
-2. **Koşullar:** Kitap tamamlanmış ve yayında, telif sorunu yok, "basılsa alırım" sayısı seçilen yayınevinin eşiğine ulaşmış, yazar 18 yaşında.
+2. **Koşullar:** Kitap tamamlanmış ve yayında, telif sorunu yok, "basılmasını istiyorum" sayısı seçilen yayınevinin eşiğine ulaşmış, yazar 18 yaşında.
 3. **Onay:** Yazar her yayınevi için dosya aktarımını ayrıca onaylar; onayın sürümü saklanır. Dosyada özet, en çok 3 örnek bölüm, okur sayısı, bitirme oranı ve talep sayısı vardır. Okur kimliği yoktur; 5 okurun altında oran boş kalır.
 4. **Durumlar:** `SENT → VIEWED → REPLIED → CONTACT_SHARED → CLOSED` ya da `DECLINED`. İletişim bilgisi yalnızca yazar paylaşınca açılır.
 

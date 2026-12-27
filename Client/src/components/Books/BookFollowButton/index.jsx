@@ -53,7 +53,7 @@ const BookFollowButton = ({ bookId, prominent = false }) => {
         ? <Notifications fontSize="small" /> 
         : <NotificationsOutlined fontSize="small" />
       }
-      <span>{isFollowing ? 'Kitabı Takip Ediyorsun' : 'Kitabı Takip Et'}</span>
+      <span>{isFollowing ? 'Takip Ediyorsun' : 'Kitabı Takip Et'}</span>
     </button>
   );
 };

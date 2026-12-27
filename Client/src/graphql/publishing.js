@@ -1,6 +1,6 @@
 import { gql } from '@apollo/client';
 
-// "Basılsa alırım", requests to partner publishers and their offers. Prices are in kuruş, VAT included.
+// "Basılmasını istiyorum", requests to partner publishers and their offers. Prices are in kuruş, VAT included.
 export const PRINT_INTEREST = gql`
   query BookPrintInterest($bookId: ID!) { getBookById(id: $bookId) { id printInterest { count mine } } }
 `;

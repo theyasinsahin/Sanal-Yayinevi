@@ -21,10 +21,11 @@ beforeEach(() => {
 test('says that the answer binds nobody and can be taken back', async () => {
   interest = { count: 1240, mine: true };
   render(<PrintInterestButton bookId="b1" />);
-  expect(screen.getByText(/1\.240 kişi basılsa alırım dedi/)).toBeInTheDocument();
-  expect(screen.getByText(/Ön sipariş değildir, seni hiçbir şeye bağlamaz/)).toBeInTheDocument();
-  expect(screen.getByRole('button', { name: 'Basılsa alırım' })).toHaveAttribute('aria-pressed', 'true');
-  await press('Basılsa alırım');
+  expect(screen.getByText('1.240 okur')).toBeInTheDocument();
+  expect(screen.getByText(/ödeme veya teslimat hakkı oluşturmaz/)).toBeInTheDocument();
+  const button = screen.getByRole('button', { name: 'Basım ilgimi geri çek' });
+  expect(button).toHaveAccessibleDescription(/1\.240 okur basılı kitabı görmek istiyor/);
+  await press('Basım ilgimi geri çek');
   expect(save).toHaveBeenCalledWith({ variables: { bookId: 'b1', interested: false } });
 });
 test('nothing is shown for a book that cannot have it', () => {
@@ -34,17 +35,18 @@ test('nothing is shown for a book that cannot have it', () => {
 });
 test('a visitor is asked to sign up first', async () => {
   mockUser = null; render(<PrintInterestButton bookId="b1" />);
-  await press('Basılsa alırım');
+  await press('Basılmasını istiyorum');
   expect(mockRegistration).toHaveBeenCalledWith({ action: 'interest', bookId: 'b1' });
   expect(save).not.toHaveBeenCalled();
 });
 test('the author sees the number without a button', () => {
   interest = { count: 12, mine: false }; render(<PrintInterestButton bookId="b1" own />);
   expect(screen.queryByRole('button')).not.toBeInTheDocument();
-  expect(screen.getByText(/12 kişi/)).toHaveTextContent('satış ya da ön sipariş değildir');
+  expect(screen.getByText('12 okur')).toBeInTheDocument();
+  expect(screen.getByText(/ödeme veya teslimat hakkı oluşturmaz/)).toBeInTheDocument();
 });
 test('a refusal is said aloud', async () => {
   save.mockRejectedValue(new Error('Önce e-posta adresini doğrula.')); render(<PrintInterestButton bookId="b1" />);
-  await press('Basılsa alırım');
+  await press('Basılmasını istiyorum');
   expect(screen.getByRole('alert')).toHaveTextContent('Önce e-posta adresini doğrula.');
 });
