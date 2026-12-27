@@ -5,7 +5,7 @@ export BETIK_WORKSPACE_PATH="$(pwd -P)"
 export LOCAL_UID="$(id -u)"
 export LOCAL_GID="$(id -g)"
 export DOCKER_GID="$(stat -c %g /var/run/docker.sock 2>/dev/null || printf 1000)"
-mkdir -p artifacts/development/mail
+mkdir -p artifacts/development/mail Server/node_modules Client/node_modules
 development() {
   docker compose -p betik-dev --env-file docker/.env.local -f compose.yaml "$@"
 }
