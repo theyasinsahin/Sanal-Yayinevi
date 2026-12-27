@@ -53,7 +53,7 @@ async function mockReader(page, { draft = false, username = user.username, parag
       GetBookDetail: { getBookById: currentBook }, GetBookById: { getBookById: currentBook },
       GetBookViewer: { getUserById: { __typename: 'User', ...sessionUser, savedBooks: [] } },
       GetCommentsByBookId: { getCommentsByBookId: [] }, IsFollowingBook: { isFollowingBook: false },
-      GetCommunityConfig: { getCommunityConfig: { email: '', phone: '', socials: {} } },
+      GetCommunityConfig: { getCommunityConfig: { email: '', phone: '', socials: {} } }, PackagesOnSale: { appFeatures: { __typename: 'AppFeatures', subscriptions: false } },
       GetReadingChapter: { getReadingChapter: accessibleChapters.find(chapter => chapter.id === variables.chapterId) },
       CheckUsernameAvailability: { checkUsernameAvailability: { __typename: 'UsernameAvailability', username: variables.username, available: true, reason: null, suggestions: [] } },
       SendRegistrationCode: { sendRegistrationCode: { __typename: 'Status', code: 200, message: 'Kod gönderildi.' } },

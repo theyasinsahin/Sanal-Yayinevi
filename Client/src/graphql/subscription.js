@@ -46,6 +46,10 @@ export const CLOSE_SUBSCRIPTION_ISSUE = gql`
   mutation CloseSubscriptionIssue($id: ID!, $reason: String!) { closeSubscriptionIssue(id: $id, reason: $reason) }
 `;
 
+export const PACKAGES_ON_SALE = gql`
+  query PackagesOnSale { appFeatures { subscriptions } }
+`;
+
 export const PACKAGES = gql`
   query Packages {
     plans { code name monthlyMinor yearlyMinor studentMonthlyMinor trialDays entitlements onSale }
@@ -71,7 +75,7 @@ export const CHECKOUT_DETAILS = gql`
 
 const PACKAGE_SUBSCRIPTION_FIELDS = gql`
   fragment PackageSubscriptionFields on PackageSubscription {
-    id plan period variant priceMinor status open currentPeriodEnd trialEndsAt creditDays renewsAt accessEndsAt canRetryPayment
+    id plan period variant priceMinor status open currentPeriodEnd trialEndsAt creditDays renewsAt renewalMinor studentUntil accessEndsAt canRetryPayment
   }
 `;
 

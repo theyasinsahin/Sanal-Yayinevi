@@ -3,7 +3,7 @@ import mongoose from 'mongoose';
 // One e-mail per subscription, kind and period, however often the job runs. Kept 13 months.
 const schema = new mongoose.Schema({
   subscriptionId: { type: mongoose.Schema.Types.ObjectId, ref: 'Subscription', required: true },
-  kind: { type: String, enum: ['RENEWAL', 'TRIAL_END', 'PAYMENT_FAILED'], required: true },
+  kind: { type: String, enum: ['RENEWAL', 'TRIAL_END', 'PAYMENT_FAILED', 'STUDENT_END'], required: true },
   periodEnd: { type: Date, required: true },
   sentAt: { type: Date, required: true },
 });

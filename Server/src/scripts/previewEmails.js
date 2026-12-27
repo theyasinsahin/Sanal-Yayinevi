@@ -18,6 +18,7 @@ const samples = {
   'package-renewal': templates.subscriptionNoticeEmail({ ...notice, kind: 'RENEWAL' }),
   'trial-end': templates.subscriptionNoticeEmail({ ...notice, kind: 'TRIAL_END' }),
   'payment-failed': templates.subscriptionNoticeEmail({ ...notice, kind: 'PAYMENT_FAILED' }),
+  'student-price-ending': templates.subscriptionNoticeEmail({ ...notice, kind: 'STUDENT_END' }),
   'publisher-offer': templates.publisherOfferEmail({ publisher: 'Örnek Yayınları', bookTitle: 'Fener', validUntil: new Date('2027-03-01T09:00:00Z'), offerUrl: `${baseUrl}/dashboard/ornek?panel=publishing`, baseUrl }),
   'weekly-report': weeklyReportEmail(week),
   'weekly-report-quiet': weeklyReportEmail({ ...week, suggestions: [], data: { ...week.data, minutes: 0, genres: [], topLine: null, points: 15 } }),

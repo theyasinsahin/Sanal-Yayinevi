@@ -71,6 +71,18 @@ describe('iyzico subscriptions', () => {
     expect(PRICE_LIST.find(price => price.key === 'READER_MONTHLY_STUDENT_TRIAL').amountMinor).toBe(2900);
   });
 
+  test('a price change starts with the next period, and one whose answer was lost is found again', async () => {
+    answer({ status: 'success', data: { referenceCode: 'yeni', parentReferenceCode: 'eski' } });
+    expect(await iyzicoProvider.changePrice('eski', 'READER_MONTHLY_STANDARD')).toBe('yeni');
+    expect(calls).toHaveLength(1);
+    expect(calls[0].body).toMatchObject({ subscriptionReferenceCode: 'eski', newPricingPlanReferenceCode: 'plan-READER_MONTHLY_STANDARD', upgradePeriod: 'NEXT_PERIOD', useTrial: false });
+    const items = [{ referenceCode: 'baska', parentReferenceCode: 'x', pricingPlanReferenceCode: 'plan-READER_MONTHLY_STANDARD' }];
+    answer(body => body.parentReferenceCode ? { status: 'success', data: { items } } : { status: 'failure' });
+    await expect(iyzicoProvider.changePrice('eski', 'READER_MONTHLY_STANDARD')).rejects.toMatchObject({ extensions: { code: 'PROVIDER_REFUSED' } });
+    items.push({ referenceCode: 'yeni', parentReferenceCode: 'eski', pricingPlanReferenceCode: 'plan-READER_MONTHLY_STANDARD' });
+    expect(await iyzicoProvider.changePrice('eski', 'READER_MONTHLY_STANDARD')).toBe('yeni');
+  });
+
   test('a checkout sends our plan code and nothing but the buyer', async () => {
     answer({ status: 'success', token: 'belirtec', checkoutFormContent: '<script>1</script>' });
     const page = await iyzicoProvider.startCheckout({ checkoutId: 'c1', priceKey: 'READER_MONTHLY_STANDARD_TRIAL', callbackUrl: 'https://api.example.test/geri', buyer: { name: 'Ada', email: 'ada@example.test', address: 'Örnek Mahallesi 1' } });

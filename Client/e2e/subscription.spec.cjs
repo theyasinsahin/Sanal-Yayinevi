@@ -24,7 +24,7 @@ async function mockServer(page) {
     }
     if (url.pathname === '/fake-pay/done') {
       state.subscription = { __typename: 'PackageSubscription', id: 'sub-1', plan: state.started.plan, period: state.started.period, variant: 'STANDARD', priceMinor: 4900, status: 'TRIALING', open: true,
-        currentPeriodEnd: '2027-01-10T09:00:00.000Z', trialEndsAt: '2027-01-10T09:00:00.000Z', creditDays: 0, renewsAt: '2027-01-10T09:00:00.000Z', accessEndsAt: '2027-01-13T09:00:00.000Z', canRetryPayment: false, events: [] };
+        currentPeriodEnd: '2027-01-10T09:00:00.000Z', trialEndsAt: '2027-01-10T09:00:00.000Z', creditDays: 0, renewsAt: '2027-01-10T09:00:00.000Z', accessEndsAt: '2027-01-13T09:00:00.000Z', canRetryPayment: false, renewalMinor: 4900, studentUntil: null, events: [] };
       return route.fulfill({ contentType: 'text/html', body: '<script>location.replace("http://127.0.0.1:3100/abonelik/sonuc?durum=basarili&paket=READER")</script>' });
     }
     const { query, operationName, variables = {} } = request.postDataJSON();

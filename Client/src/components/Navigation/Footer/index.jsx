@@ -1,10 +1,12 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
+import { useQuery } from '@apollo/client';
 import Newsletter from './Newsletter';
 import SocialLinks from './SocialLinks';
 import StoreLinks from './StoreLinks';
 import { Container } from '../../UI/Container';
 import Logo from '../../Logo';
+import { PACKAGES_ON_SALE } from '../../../graphql/subscription';
 
 import './Footer.css';
 
@@ -30,6 +32,12 @@ const COLUMNS = [
     ],
   },
 ];
+
+/** Only while packages are on sale; until then nothing in the menu points to them. */
+function PackagesLink() {
+  const { data } = useQuery(PACKAGES_ON_SALE);
+  return data?.appFeatures?.subscriptions ? <li><Link to="/paketler">Paketler</Link></li> : null;
+}
 
 const Footer = () => (
   <footer className="footer">
@@ -65,6 +73,7 @@ const Footer = () => (
               {column.links.map(link => (
                 <li key={link.to}><Link to={link.to}>{link.label}</Link></li>
               ))}
+              {column.title === 'Platform' && <PackagesLink />}
             </ul>
           </nav>
         ))}

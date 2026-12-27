@@ -7,6 +7,7 @@ Koddaki metinler yer tutucudur. Aşağıdakiler tamamlanmadan ilgili bayrak üre
 | Metin | Yeri | Bekleyen bayrak |
 | --- | --- | --- |
 | Ön bilgilendirme formu, mesafeli satış sözleşmesi, abonelik koşulları | `config/legalVersions.js`, kullanım koşulları (web ve mobil) | `SUBSCRIPTIONS_ENABLED` |
+| Öğrenci doğrulaması bitince normal fiyata geçiş: sözleşmedeki maddesi ve bildirim süresi (kodda 30 gün önce) | `config/legalVersions.js` | `SUBSCRIPTIONS_ENABLED` |
 | Cayma hakkı istisnası onayı (md. 15/ğ) | `config/legalVersions.js` | `SUBSCRIPTIONS_ENABLED` |
 | 13 (kayıt), 18 (satın alma, profilleme, yayınevine talep) yaş kuralları | kullanım koşulları | `SUBSCRIPTIONS_ENABLED` |
 | Yayınevi ortaklık sözleşmesi özeti, teklif ve komisyon koşulları | `legalDocuments.js` | `PUBLISHER_OFFERS_ENABLED` |

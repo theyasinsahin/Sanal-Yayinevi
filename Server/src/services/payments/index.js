@@ -2,6 +2,7 @@
 //   startCheckout({ checkoutId, priceKey, callbackUrl, buyer }) → { token, pageContent }
 //   retrieveCheckout(token)      → { state: SUCCESS | FAILED | UNFINISHED, subscription }
 //   retrieveSubscription(ref)    → { ref, customer, priceKey, status, startedAt, trialEndsAt, orders: [{ ref, status: PAID | WAITING | FAILED, currency, amountMinor, startAt, endAt }] }
+//   changePrice(ref, priceKey)   → the ref of the successor, which charges the new price from the next period on
 //   cancel(ref), retryPayment(orderRef), verifyWebhook(body, signature) → { eventId, type, subscription, order }
 import { fakeProvider } from './fakeProvider.js';
 import { iyzicoProvider } from './iyzicoProvider.js';

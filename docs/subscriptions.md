@@ -35,7 +35,8 @@ Kurallar:
 - İptal tek adımdır ve dönem sonunda geçerlidir. Alınamayan ödemede haklar 3 gün daha sürer.
 - Hatırlatma e-postası aylıkta 3 gün, yıllıkta 7 gün, deneme sonunda 2 gün önce gider.
 - Betik Yerlisi'ne geçince tekil paketlerin kalan ödenmiş günleri değerine göre güne çevrilip eklenir. Yerli açıkken tekil paket alınamaz.
-- Satın almak için 18 yaş ve gerçek doğum tarihi gerekir. Öğrenci fiyatı `edu.tr` adresine giden kodla açılır, bir yıl geçerlidir.
+- Satın almak için 18 yaş ve gerçek doğum tarihi gerekir. Öğrenci fiyatı `edu.tr` adresine giden kodla açılır, bir yıl geçerlidir. Bitmeden 30 gün önce e-posta gider ve Aboneliğim ekranı yeniden doğrulama sunar. Doğrulanmazsa paket, doğrulamanın bittiği günden sonraki ilk yenilemeden itibaren normal fiyatla sürer (`studentPriceService.js`). E-posta ulaşmadıysa ya da yenilemeye 7 günden az kala gittiyse o yenilemede fiyat değişmez. Normal fiyata geçen biri öğrenci fiyatına, aboneliği iptal edip öğrenci fiyatıyla yeniden alarak döner.
+- Alt bilgideki "Paketler" bağlantısı yalnız satış açıkken görünür.
 - Hesap silinince abonelik iptal edilir, kişi bağı ve fatura bilgisi silinir, ödeme kaydı kalır.
 
 ## Betik Yerlisi'nin kendi hakları
@@ -75,6 +76,6 @@ Son komut gerçek sandbox anahtarı ister ve otomatik testlerin parçası değil
 
 - iyzico aboneliği gerçek sandbox'ta henüz denenmedi; bütün testler sahte sağlayıcıyla çalışır. Canlı ödeme kodu yoktur.
 - E-fatura kesilmez; fatura alanları yalnızca kaydedilir.
-- Öğrenci doğrulaması bir yıl sonra bittiğinde açık öğrenci aboneliği aynı fiyatla yenilenir. Kural Yasin'in kararını bekliyor.
+- iyzico'daki dönem sonu fiyat değişikliği (`upgrade`) sandbox'ta denenmelidir: `npm run iyzico:verify -- fiyat <abonelik> READER_MONTHLY_STANDARD`.
 - Ücretli (biletli) oda yoktur. Ev sahibine para aktarmak iyzico pazaryeri, alt üye işyeri ve vergi düzeni ister.
 - Hukuk, KVKK ve muhasebe için bekleyenler: [liste](legal-todo.md).

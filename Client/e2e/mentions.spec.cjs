@@ -25,7 +25,7 @@ async function mockSession(page) {
       SearchMentionUsers: { searchMentionUsers: [recipient] }, GetSessionEntry: { getSessionEntry: entry },
       SessionEvents: { sessionEvents: [] }, SessionNotes: { sessionNotes: [] }, MyEntitlements: { me: { __typename: 'User', id: user.id, entitlements: [] } },
       GetUnreadNotificationCount: { getUnreadNotificationCount: 1 }, GetUnreadMessageCount: { getUnreadMessageCount: 0 },
-      GetCommunityConfig: { getCommunityConfig: { email: '', phone: '', socials: {} } },
+      GetCommunityConfig: { getCommunityConfig: { email: '', phone: '', socials: {} } }, PackagesOnSale: { appFeatures: { __typename: 'AppFeatures', subscriptions: false } },
       GetIncomingFollowRequests: { getIncomingFollowRequests: { total: 0, items: [] } },
       MarkNotificationsRead: { markNotificationsRead: true },
       GetNotifications: { getNotifications: [{ __typename: 'Notification', id: 'notice', type: 'SESSION_MENTION',

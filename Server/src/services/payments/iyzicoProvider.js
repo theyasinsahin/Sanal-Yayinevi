@@ -59,6 +59,17 @@ export const iyzicoProvider = {
     return readSubscription(record);
   },
 
+  async changePrice(ref, priceKey) {
+    const plan = iyzicoPlanCodes()[priceKey];
+    if (!plan) throw fail('Bu paketin ödeme planı hazır değil.', 'PAYMENTS_DISABLED');
+    const result = await iyzicoRequest('subscription', 'upgrade', { locale: 'tr', subscriptionReferenceCode: ref, newPricingPlanReferenceCode: plan, upgradePeriod: 'NEXT_PERIOD', useTrial: false });
+    if (result.status === 'success' && result.data?.referenceCode) return result.data.referenceCode;
+    // Refused, perhaps because an earlier request went through and only its answer was lost.
+    const { data } = accepted(await iyzicoRequest('subscription', 'search', { locale: 'tr', page: 1, count: 10, parentReferenceCode: ref }));
+    const successor = data?.items?.find(item => item.parentReferenceCode === ref && item.pricingPlanReferenceCode === plan);
+    if (!successor) throw fail('iyzico fiyat değişikliğini kabul etmedi.', 'PROVIDER_REFUSED');
+    return successor.referenceCode;
+  },
   async cancel(ref) { accepted(await iyzicoRequest('subscription', 'cancel', { subscriptionReferenceCode: ref })); },
   async retryPayment(order) { accepted(await iyzicoRequest('subscriptionPayment', 'retry', { locale: 'tr', referenceCode: order })); },
   verifyWebhook: (body, signature) => readWebhook(body, signature, { secretKey: process.env.IYZICO_SECRET_KEY, merchantId: process.env.IYZICO_MERCHANT_ID }),

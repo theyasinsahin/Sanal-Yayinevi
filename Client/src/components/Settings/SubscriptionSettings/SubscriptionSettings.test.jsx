@@ -5,7 +5,7 @@ import { MemoryRouter } from 'react-router-dom';
 import SubscriptionSettings from './index';
 import { CANCEL_SUBSCRIPTION, MY_SUBSCRIPTIONS, RETRY_SUBSCRIPTION_PAYMENT } from '../../../graphql/subscription';
 
-const base = { __typename: 'PackageSubscription', id: 's1', plan: 'READER', period: 'MONTHLY', variant: 'STANDARD', priceMinor: 4900, status: 'ACTIVE', open: true, currentPeriodEnd: '2027-02-01T09:00:00Z', trialEndsAt: null, creditDays: 0, renewsAt: '2027-02-01T09:00:00Z', accessEndsAt: '2027-02-04T09:00:00Z', canRetryPayment: false,
+const base = { __typename: 'PackageSubscription', id: 's1', plan: 'READER', period: 'MONTHLY', variant: 'STANDARD', priceMinor: 4900, status: 'ACTIVE', open: true, currentPeriodEnd: '2027-02-01T09:00:00Z', trialEndsAt: null, creditDays: 0, renewsAt: '2027-02-01T09:00:00Z', accessEndsAt: '2027-02-04T09:00:00Z', canRetryPayment: false, renewalMinor: 4900, studentUntil: null,
   events: [{ __typename: 'PackageSubscriptionEvent', id: 'e1', type: 'PAYMENT', amountMinor: 4900, periodEnd: '2027-02-01T09:00:00Z', at: '2027-01-01T09:00:00Z' }] };
 const canceled = { ...base, status: 'CANCELED', renewsAt: null, accessEndsAt: '2027-02-01T09:00:00Z' };
 const list = (items, gifts = []) => ({ request: { query: MY_SUBSCRIPTIONS }, result: { data: { mySubscriptions: items, myComplimentaryPackages: gifts } } });
@@ -43,4 +43,16 @@ test('without a package it points to them', async () => {
   show([list([])]);
   expect(await screen.findByText('Açık bir paketin yok.')).toBeInTheDocument();
   expect(screen.getByRole('link', { name: 'Paketlere bak' })).toHaveAttribute('href', '/paketler');
+});
+
+test('a student is told what follows the verification and can renew it here', async () => {
+  const student = { ...base, variant: 'STUDENT', priceMinor: 2900, studentUntil: new Date(Date.now() + 20 * 86400000).toISOString() };
+  const { unmount } = show([list([student])]);
+  expect(await screen.findByText('Açık. 1 Şubat 2027 tarihinde ₺49,00 ile yenilenir.')).toBeInTheDocument();
+  expect(screen.getByText(/Doğrulamazsan paketin sonraki yenilemeden itibaren normal fiyatla sürer/)).toBeInTheDocument();
+  expect(screen.getByLabelText('Okul e-postan (edu.tr)')).toBeInTheDocument();
+  unmount();
+  show([list([{ ...student, renewalMinor: 2900, studentUntil: new Date(Date.now() + 90 * 86400000).toISOString() }])]);
+  expect(await screen.findByText('Açık. 1 Şubat 2027 tarihinde ₺29,00 ile yenilenir.')).toBeInTheDocument();
+  expect(screen.queryByLabelText('Okul e-postan (edu.tr)')).not.toBeInTheDocument();
 });

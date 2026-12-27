@@ -6,6 +6,7 @@
 //   npm run iyzico:verify -- odeme <fiyat> [e-posta] Writes a payment page to a file; open it and pay with a test card.
 //                                                   Pay twice with the same address to see if a second package is allowed.
 //   npm run iyzico:verify -- sonuc <belirteç>       How the payment ended, and the subscription as Betik reads it.
+//   npm run iyzico:verify -- fiyat <abonelik> <fiyat>  Moves to another price from the next period on, then shows old and new.
 //   npm run iyzico:verify -- iptal <abonelik>       Cancels, then shows whether it ended at once or at the end of the period.
 import 'dotenv/config';
 import { writeFile } from 'node:fs/promises';
@@ -42,6 +43,7 @@ const commands = {
     const result = await iyzicoProvider.retrieveCheckout(token);
     show(result.subscription ? { ...result, kayit: await iyzicoProvider.retrieveSubscription(result.subscription) } : result);
   },
+  async fiyat(ref, priceKey) { const next = await iyzicoProvider.changePrice(ref, priceKey); show({ eski: await iyzicoProvider.retrieveSubscription(ref), yeni: await iyzicoProvider.retrieveSubscription(next) }); },
   async iptal(ref) { await iyzicoProvider.cancel(ref); show(await iyzicoProvider.retrieveSubscription(ref)); },
 };
 

@@ -142,6 +142,10 @@ type PackageSubscription {
   "When the rights close, credit and payment grace included; empty once they have."
   accessEndsAt: DateTime
   canRetryPayment: Boolean!
+  "What the next charge will be; empty when it will not renew."
+  renewalMinor: Int
+  "Student price only: the end of the verification."
+  studentUntil: DateTime
   events: [PackageSubscriptionEvent!]
 }
 

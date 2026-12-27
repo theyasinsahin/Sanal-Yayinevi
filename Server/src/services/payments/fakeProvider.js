@@ -23,8 +23,9 @@ const charge = (record, startAt) => record.orders.push({ ref: randomUUID(), stat
 /** Charges every period that has begun, until a charge is declined or the subscription is canceled. */
 function advance(record) {
   const now = clock();
-  if (record.status === 'CANCELED') return;
-  if (!record.orders.length && record.trialEndsAt <= now) charge(record, record.trialEndsAt);
+  if (['CANCELED', 'UPGRADED'].includes(record.status)) return;
+  const first = record.firstChargeAt || record.trialEndsAt;
+  if (!record.orders.length && first <= now) charge(record, first);
   let last = record.orders.at(-1);
   while (last?.status === 'PAID' && last.endAt <= now) { charge(record, last.endAt); last = record.orders.at(-1); }
   record.status = last?.status === 'FAILED' ? 'UNPAID' : 'ACTIVE';
@@ -49,6 +50,16 @@ export const fakeProvider = {
     reachable();
     const record = known(ref); advance(record);
     return { ref, customer: record.customer, priceKey: record.priceKey, status: record.status, startedAt: record.startedAt, trialEndsAt: record.trialEndsAt, orders: record.orders.map(order => ({ ...order })) };
+  },
+  async changePrice(ref, priceKey) {
+    reachable();
+    const record = known(ref); advance(record);
+    if (record.successor) return record.successor;
+    if (record.status === 'CANCELED') throw fail('Abonelik iptal edilmiş.', 'PROVIDER_REFUSED');
+    const price = PRICE_LIST.find(item => item.key === priceKey), successor = randomUUID();
+    subscriptions.set(successor, { ...record, priceKey, amountMinor: price.amountMinor, orders: [], firstChargeAt: record.orders.at(-1)?.endAt || record.trialEndsAt });
+    Object.assign(record, { status: 'UPGRADED', successor });
+    return successor;
   },
   async cancel(ref) { reachable(); const record = known(ref); advance(record); record.status = 'CANCELED'; },
   async retryPayment(order) {

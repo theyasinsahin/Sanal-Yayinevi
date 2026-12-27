@@ -74,6 +74,7 @@ export default function PackageCheckout() {
       <section className="package-summary" aria-label="Seçtiğin paket">
         <p className="package-summary__name">{item.name} · {student ? 'Öğrenci, aylık' : yearly ? 'Yıllık' : 'Aylık'} · {money(price)}</p>
         <p>{trial ? `İlk ${item.trialDays} gün ücretsiz. Deneme bitince ${money(price)} çekilir, ondan önce iptal edersen ücret ödemezsin.` : `${money(price)} bugün çekilir.`} İptal edene kadar her {yearly ? 'yıl' : 'ay'} yenilenir. Fiyata KDV dahil.</p>
+        {student && <p>Öğrenci doğrulaması bir yıl geçerlidir. Bitmeden bir ay önce haber veririz; yeniden doğrulamazsan paketin {money(item.monthlyMinor)} normal fiyatla sürer.</p>}
         <Link className="ui-text-link" to="/paketler">Paketi değiştir</Link>
       </section>
       {unverified && <StudentVerification onVerified={refetch} />}

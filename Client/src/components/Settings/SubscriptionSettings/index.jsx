@@ -3,20 +3,24 @@ import { Link } from 'react-router-dom';
 import { useMutation, useQuery } from '@apollo/client';
 import { Button } from '../../UI/Button';
 import Feedback from '../../UI/Feedback';
+import StudentVerification from '../../Packages/StudentVerification';
 import { CANCEL_SUBSCRIPTION, MY_SUBSCRIPTIONS, RETRY_SUBSCRIPTION_PAYMENT } from '../../../graphql/subscription';
 import { money } from '../../../utils/money';
 import { PACKAGE_NAMES, PERIOD_NAMES } from '../../../utils/packages';
 import '../../Packages/Packages.css';
 
 const day = value => new Intl.DateTimeFormat('tr-TR', { dateStyle: 'long', timeZone: 'Europe/Istanbul' }).format(new Date(value));
-const EVENTS = { STARTED: 'Abonelik başladı', TRIAL_STARTED: 'Ücretsiz deneme başladı', PAYMENT: 'Ödeme alındı', PAYMENT_FAILED: 'Ödeme alınamadı', CANCELED: 'İptal edildi', REPLACED: 'Yerine yeni abonelik başladı', EXPIRED: 'Sona erdi' };
+const EVENTS = { STARTED: 'Abonelik başladı', TRIAL_STARTED: 'Ücretsiz deneme başladı', PAYMENT: 'Ödeme alındı', PAYMENT_FAILED: 'Ödeme alınamadı', CANCELED: 'İptal edildi', REPLACED: 'Yerine yeni abonelik başladı', EXPIRED: 'Sona erdi', PRICE_CHANGED: 'Normal fiyata geçti' };
 const STATUS = {
-  TRIALING: item => `Ücretsiz deneme. ${day(item.trialEndsAt)} tarihinde bitince ${money(item.priceMinor)} çekilir.`,
-  ACTIVE: item => `Açık. ${day(item.renewsAt)} tarihinde ${money(item.priceMinor)} ile yenilenir.`,
+  TRIALING: item => `Ücretsiz deneme. ${day(item.trialEndsAt)} tarihinde bitince ${money(item.renewalMinor ?? item.priceMinor)} çekilir.`,
+  ACTIVE: item => `Açık. ${day(item.renewsAt)} tarihinde ${money(item.renewalMinor ?? item.priceMinor)} ile yenilenir.`,
   PAST_DUE: item => `Ödeme alınamadı. Paketin ${day(item.accessEndsAt)} tarihine kadar açık.`,
   CANCELED: item => `İptal edildi, yenilenmeyecek. Paketin ${day(item.accessEndsAt)} tarihine kadar açık.`,
   EXPIRED: () => 'Sona erdi.',
 };
+const MONTH = 30 * 86400000;
+/** Shown for the last month of the verification, and until the price has changed. */
+const studentEnds = item => item.variant === 'STUDENT' && ['TRIALING', 'ACTIVE'].includes(item.status) && item.studentUntil && new Date(item.studentUntil) - Date.now() <= MONTH;
 const resumePath = item => `/paketler/odeme?paket=${item.plan}&donem=${item.period === 'YEARLY' ? 'yillik' : 'aylik'}${item.variant === 'STUDENT' ? '&fiyat=ogrenci' : ''}&yenile=${item.id}`;
 
 function Subscription({ item, refresh }) {
@@ -39,8 +43,10 @@ function Subscription({ item, refresh }) {
       {['CANCELED', 'PAST_DUE'].includes(item.status) && <Link className="btn btn-outline btn-medium" to={resumePath(item)}>{item.status === 'CANCELED' ? 'Yeniden başlat' : 'Kartını yenile'}</Link>}
       {canCancel && <Button variant="outline" onClick={act(cancel, 'Aboneliğin iptal edildi.')} isLoading={canceling}>İptal et</Button>}
     </div>}
+    {studentEnds(item) && <><p className="ui-notice">Öğrenci doğrulaman {day(item.studentUntil)} tarihinde {new Date(item.studentUntil) > new Date() ? 'bitiyor' : 'bitti'}. Yeniden doğrularsan fiyatın değişmez. Doğrulamazsan paketin sonraki yenilemeden itibaren normal fiyatla sürer.</p>
+      <StudentVerification onVerified={refresh} /></>}
     <Feedback error={error} message={message} />
-    {item.events?.length > 0 && <details><summary>Geçmiş</summary><ul>{item.events.map(event => <li key={event.id}>{day(event.at)} · {EVENTS[event.type] || event.type}{event.amountMinor && ['PAYMENT', 'PAYMENT_FAILED'].includes(event.type) ? ` · ${money(event.amountMinor)}` : ''}</li>)}</ul></details>}
+    {item.events?.length > 0 && <details><summary>Geçmiş</summary><ul>{item.events.map(event => <li key={event.id}>{day(event.at)} · {EVENTS[event.type] || event.type}{event.amountMinor && ['PAYMENT', 'PAYMENT_FAILED', 'PRICE_CHANGED'].includes(event.type) ? ` · ${money(event.amountMinor)}` : ''}</li>)}</ul></details>}
   </article>;
 }
 

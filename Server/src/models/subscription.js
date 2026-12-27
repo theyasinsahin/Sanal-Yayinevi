@@ -9,6 +9,8 @@ const schema = new mongoose.Schema({
   period: { type: String, enum: PERIODS, required: true },
   priceVariant: { type: String, enum: PRICE_VARIANTS, default: 'STANDARD' },
   priceMinor: { type: Number, required: true, min: 1 },
+  // Set when the price changed along the way: the period from which priceMinor counts.
+  priceFrom: { type: Date, default: null },
   status: { type: String, enum: SUBSCRIPTION_STATUSES, required: true },
   // False once it can never give a right again; keeps one live record per member and package.
   open: { type: Boolean, default: true },

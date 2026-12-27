@@ -1,6 +1,6 @@
 import mongoose from 'mongoose';
 
-export const SUBSCRIPTION_EVENTS = ['STARTED', 'TRIAL_STARTED', 'PAYMENT', 'PAYMENT_FAILED', 'CANCELED', 'REPLACED', 'EXPIRED', 'PROBLEM', 'NOTIFICATION'];
+export const SUBSCRIPTION_EVENTS = ['STARTED', 'TRIAL_STARTED', 'PAYMENT', 'PAYMENT_FAILED', 'CANCELED', 'REPLACED', 'EXPIRED', 'PROBLEM', 'NOTIFICATION', 'PRICE_CHANGED'];
 // What happened, once each: eventId is unique, so a repeated notification or a second query of the same payment adds nothing.
 // Never holds the provider's message or anything about the card.
 const schema = new mongoose.Schema({

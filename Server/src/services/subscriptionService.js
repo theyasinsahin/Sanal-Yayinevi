@@ -20,6 +20,8 @@ import { requireAdult } from './birthDateService.js';
 import { serverUrl } from '../utils/serverUrl.js';
 import { accessEndsAt, DAY_MS, givesAccess } from './entitlementService.js';
 import { paymentProvider, priceKey } from './payments/index.js';
+import { moveToStandard, studentTerms } from './studentPriceService.js';
+import { record } from './subscriptionEvents.js';
 
 const PAGE_MINUTES = 30;
 // Long enough for the slowest answer about a payment page that was opened at the last minute.
@@ -30,12 +32,6 @@ const BATCH = 100;
 const digest = value => createHash('sha256').update(value).digest('hex');
 const ready = () => Promise.all([Subscription, SubscriptionCheckout, SubscriptionEvent].map(model => model.init()));
 const renews = subscription => ['TRIALING', 'ACTIVE'].includes(subscription.status);
-
-/** Stores a fact once. False when it was already known. */
-async function record(event, session = null) {
-  const { upsertedCount } = await SubscriptionEvent.updateOne({ eventId: event.eventId }, { $setOnInsert: { processedAt: new Date(), ...event } }, { upsert: true, session });
-  return upsertedCount === 1;
-}
 
 // ── Buying ───────────────────────────────────────────────────────────────────
 
@@ -180,7 +176,11 @@ export const checkoutByToken = token => (typeof token === 'string' && token.leng
 
 /** Brings one record up to date with the provider. */
 export async function reconcile(subscription, { now = new Date() } = {}) {
-  const snapshot = await paymentProvider(subscription.provider).retrieveSubscription(subscription.providerRefs.subscription);
+  const answer = await paymentProvider(subscription.provider).retrieveSubscription(subscription.providerRefs.subscription);
+  // The move to the standard price reached the provider, but its answer never reached us.
+  if (answer.status === 'UPGRADED' && subscription.priceVariant === 'STUDENT') return moveToStandard(subscription);
+  // Payments from before a price change were made at the old price and are recorded already.
+  const snapshot = { ...answer, orders: answer.orders.filter(order => !subscription.priceFrom || !order.startAt || order.startAt.getTime() + TOLERANCE_MS >= subscription.priceFrom.getTime()) };
   const key = [false, true].map(trial => priceKey({ plan: subscription.plan, period: subscription.period, variant: subscription.priceVariant, trial }));
   const problem = key.includes(snapshot.priceKey) ? mismatch(snapshot.priceKey, subscription.priceMinor, snapshot) : 'PLAN';
   if (problem) {
@@ -306,15 +306,16 @@ export async function expireDue({ now = new Date() } = {}) {
 
 // ── Showing it ───────────────────────────────────────────────────────────────
 
-const view = subscription => ({ id: subscription.id, plan: subscription.plan, period: subscription.period, variant: subscription.priceVariant, priceMinor: subscription.priceMinor,
+const view = async subscription => { const student = await studentTerms(subscription); return { id: subscription.id, plan: subscription.plan, period: subscription.period, variant: subscription.priceVariant, priceMinor: subscription.priceMinor,
   status: subscription.status, open: subscription.open, currentPeriodEnd: subscription.currentPeriodEnd, trialEndsAt: subscription.trialEndsAt, creditDays: subscription.creditDays,
   renewsAt: subscription.open && renews(subscription) ? subscription.currentPeriodEnd : null, accessEndsAt: subscription.open ? accessEndsAt(subscription) : null,
-  canRetryPayment: subscription.open && subscription.status === 'PAST_DUE' && Boolean(subscription.providerRefs.failedOrder) });
+  canRetryPayment: subscription.open && subscription.status === 'PAST_DUE' && Boolean(subscription.providerRefs.failedOrder),
+  renewalMinor: subscription.open && renews(subscription) ? student.renewalMinor : null, studentUntil: subscription.open ? student.until : null }; };
 export async function mySubscriptions(context) {
   const user = await actor(context);
   const items = await Subscription.find({ userId: user._id }).sort({ open: -1, createdAt: -1 }).limit(50);
   const events = await SubscriptionEvent.find({ subscriptionId: { $in: items.map(item => item._id) }, type: { $nin: ['NOTIFICATION', 'PROBLEM'] } }).sort({ createdAt: -1, _id: -1 }).limit(200).lean();
-  return items.map(item => ({ ...view(item), events: events.filter(event => String(event.subscriptionId) === item.id).map(event => ({ id: String(event._id), type: event.type, amountMinor: event.amountMinor, periodEnd: event.periodEnd, at: event.createdAt })) }));
+  return Promise.all(items.map(async item => ({ ...await view(item), events: events.filter(event => String(event.subscriptionId) === item.id).map(event => ({ id: String(event._id), type: event.type, amountMinor: event.amountMinor, periodEnd: event.periodEnd, at: event.createdAt })) })));
 }
 
 /** What needs an administrator: payments that opened nothing and cancellations the provider has not taken. */
