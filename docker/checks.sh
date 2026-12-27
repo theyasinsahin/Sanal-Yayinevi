@@ -12,13 +12,20 @@ test ! -S /var/run/docker.sock
 mkdir -p /artifacts
 target="${1:-unit}"
 if [[ $# -gt 0 ]]; then shift; fi
+# One Jest process keeps the ES modules of every file it has run, and the whole server suite no longer
+# fits in its memory. Four processes one after another run the same files, each once.
+server_tests() {
+  local part failed=0
+  for part in 1 2 3 4; do npm --prefix Server run test:ci -- --shard="$part/4" || failed=1; done
+  return "$failed"
+}
 case "$target" in
   lint)
     npm --prefix Server run lint
     npm --prefix Client run lint
     npm --prefix Client run lint:colors
     ;;
-  server) npm --prefix Server run test:ci -- "$@" ;;
+  server) if [[ $# -gt 0 ]]; then npm --prefix Server run test:ci -- "$@"; else server_tests; fi ;;
   fresh)
     # Real ephemeral replica-set workflow: bootstrap -> options -> book -> chapter -> publication.
     # No development volume or real email/provider is used.
@@ -29,7 +36,7 @@ case "$target" in
     npm --prefix Server run lint
     npm --prefix Client run lint
     npm --prefix Client run lint:colors
-    npm --prefix Server run test:ci
+    server_tests
     npm --prefix Client run test:ci
     ;;
   browser)

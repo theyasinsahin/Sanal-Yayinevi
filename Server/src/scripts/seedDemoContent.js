@@ -5,7 +5,7 @@
 //   ./dev demo --remove   delete exactly the demo records and nothing else
 //
 // Every demo document has an _id in a reserved range (first byte 0xd3), so removal never
-// touches real data. No payment, campaign or ledger records are created.
+// touches real data. No payment records are created.
 import '../config/environment.js';
 import { fileURLToPath } from 'node:url';
 import { resolve } from 'node:path';
@@ -117,7 +117,6 @@ export async function seedDemoContent(password) {
       usersBooks: authorsBooks.get(person.key) || [],
       savedBooks: (saved[person.key] || []).map(bookId), followedBooks: (followedBooks[person.key] || []).map(bookId),
       ...(person.privateProfile ? { privacySettings: { isProfilePublic: false, isLibraryPublic: false, isFollowListPublic: false, allowMessages: 'followers', showInSearchEngines: false } } : {}),
-      ...(person.salon ? { sessionCreationAccess: { status: 'APPROVED', reason: 'Örnek hesap', requestedAt: joined, reviewedAt: joined, revision: 1 } } : {}),
     });
   }
 

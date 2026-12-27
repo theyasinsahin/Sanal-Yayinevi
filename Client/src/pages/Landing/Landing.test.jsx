@@ -8,10 +8,9 @@ import { GET_BOOK_FEED } from '../../graphql/queries/book';
 
 jest.mock('../../components/Layout/MainLayout', () => ({ MainLayout: ({ children }) => <main>{children}</main> }));
 jest.mock('../../components/Landing/HowItWorks', () => () => null);
-jest.mock('../../components/Landing/TrustedPublishers', () => () => null);
-// 3D kitap ve kampanya vitrini kendi testlerinde; burada katalog davranışı ölçülür
+jest.mock('../../components/Landing/PublisherOffers', () => () => null);
+// 3D kitap kendi testinde; burada katalog davranışı ölçülür
 jest.mock('../../components/Landing/HeroBook3D', () => () => null);
-jest.mock('../../components/Landing/CampaignShowcase', () => () => null);
 jest.mock('../../components/Books/BookCard', () => ({ book, skeleton }) => skeleton
   ? <div data-testid="book-skeleton" />
   : <a href={book.publicPath} data-testid="book-card">{book.title}</a>);
@@ -20,7 +19,7 @@ const book = (id, title, likes, views = 0, author = null) => ({
   __typename: 'Book', format: null, genres: [], classificationTags: [], narrativeFeatures: [], targetAudience: null, contentWarnings: [], classificationStatus: 'NEEDS_REVIEW', likedByViewer: false, id, publicPath: `/kitap/${id}`, title, description: '', imageUrl: '', pageCount: 10,
   status: 'WRITING', kind: 'DIGITAL', publishDate: null, printedAuthor: null, publisher: null,
   publicationYear: null, isbn: null, author, classification: null,
-  stats: { __typename: 'BookStats', likes, views }, commentCount: 0, currentFunding: 0, fundingTarget: 0, backerCount: 0, fundingSummary: null,
+  stats: { __typename: 'BookStats', likes, views }, commentCount: 0,
 });
 const books = [
   book('popular', 'En Sevilen Roman', 12, 100),
@@ -38,6 +37,12 @@ const show = (mocks = [response(books)]) => render(
   <MockedProvider mocks={mocks}><MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}><LandingPage /></MemoryRouter></MockedProvider>
 );
 const search = value => fireEvent.change(screen.getByRole('searchbox'), { target: { value } });
+
+test('the browser tab says only Betik', async () => {
+  show();
+  await screen.findByText('En Sevilen Roman');
+  expect(document.title).toBe('Betik');
+});
 
 test('retains the introduction and requests a bounded page sorted by server popularity', async () => {
   show();

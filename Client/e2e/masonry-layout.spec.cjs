@@ -8,11 +8,11 @@ const quotes = [long, 'Değiştirebilir ki…', 'Yağmurlu bir kasım sabahıyd�
   likedBy: [], isRepost: false, repostComment: '', repostedBy: [], createdAt: '2026-11-01T12:00:00.000Z', isSpoiler: false, user, book, originalQuote: null, commentCount: 0,
 }));
 const sessions = ['Haydi dökülün', long, 'Sizden bu oda altında şemsiye betimlemenizi istiyorum', ''].map((description, index) => ({
-  __typename: 'Session', id: `room-${index}`, publicPath: `/oturum/oda-${index}`, title: `Oda ${index}`, coverImageUrl: '', description, type: index % 2 ? 'OPEN' : 'PRIVATE',
-  tags: index === 1 ? ['kitap', 'fikir'] : [], isActive: true, participantCount: 3, createdAt: '2026-11-01T12:00:00.000Z', createdBy: user, viewerCanEnter: true, participants: [],
+  __typename: 'Session', purpose: 'ROOM', id: `room-${index}`, publicPath: `/oturum/oda-${index}`, title: `Oda ${index}`, coverImageUrl: '', description, type: index === 2 ? 'FOLLOWERS_ONLY' : index % 2 ? 'OPEN' : 'PRIVATE',
+  tags: index === 1 ? ['kitap', 'fikir'] : [], isActive: true, participantCount: 3, createdAt: '2026-11-01T12:00:00.000Z', createdBy: user, viewerCanEnter: index !== 2, participants: [],
 }));
 const profile = { ...user, email: '', role: 'USER', bio: '', usersBooks: [], followers: [], following: [], followStatus: 'NONE', canViewProfile: true, canViewLibrary: true,
-  canViewFollowList: true, canMessage: false, isSearchIndexable: true, weeklyWritingWords: 0, privacySettings: null, notificationSettings: null, authorSettings: null, createdAt: '2026-11-01T12:00:00.000Z' };
+  canViewFollowList: true, canMessage: false, isSearchIndexable: true, weeklyWritingWords: 0, bundleBadge: false, packageFrame: null, privacySettings: null, notificationSettings: null, authorSettings: null, createdAt: '2026-11-01T12:00:00.000Z' };
 
 test.beforeEach(async ({ page }) => {
   await page.route('**/*', async route => {
@@ -54,6 +54,18 @@ for (const [name, path, selector] of [
     if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/${name.replace(' ', '-')}-${isMobile ? 'mobile' : 'desktop'}.png`, fullPage: true });
   });
 }
+
+test('rooms: opening the note of a locked room and a narrower window raise no layout error', async ({ page, isMobile }) => {
+  await page.addInitScript(() => { window.pageErrors = []; window.addEventListener('error', event => { if (event.message) window.pageErrors.push(event.message); }); });
+  await page.goto('/odalar');
+  await page.getByText('Oda 2', { exact: true }).click();
+  await expect(page.getByText(/takipçilerine açık/)).toBeVisible();
+  if (!isMobile) {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await expect.poll(async () => (await columnGaps(page, '.sessions-grid')).columns).toBe(1);
+  }
+  expect(await page.evaluate(() => window.pageErrors)).toEqual([]);
+});
 
 test('the logo returns to the top of the home page', async ({ page }) => {
   await page.goto('/');

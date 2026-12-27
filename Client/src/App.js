@@ -14,7 +14,8 @@ import { GraphQLWsLink } from "@apollo/client/link/subscriptions";
 import { createClient } from "graphql-ws";                         
 import { getMainDefinition } from "@apollo/client/utilities";      
 import { createAuthLink } from './utils/authLink';
-import { createBrowserRouter, RouterProvider, Navigate, Outlet } from "react-router-dom";
+import { createPersonalInfoLink } from './utils/personalInfoLink';
+import { createBrowserRouter, RouterProvider, Navigate, Outlet, useParams } from "react-router-dom";
 
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { FiltersProvider } from "./context/FiltersContext";
@@ -25,6 +26,7 @@ import ScrollToTop from './components/ScrollToTop';
 import InstallPrompt from './components/InstallPrompt';
 import PersonalFoxes from './components/PersonalFoxes';
 import RegistrationPrompt from './components/Registration/RegistrationPrompt';
+import PersonalInfoPrompt from './components/Moderation/PersonalInfoPrompt';
 import { sessionToken } from './utils/authSession';
 
 import LandingPage from "./pages/Landing";
@@ -55,13 +57,7 @@ const UserProfilePage = lazy(() => import('./pages/UserProfilePage'));
 const LoginPage = lazy(() => import('./pages/Auth/Login'));
 const RegisterPage = lazy(() => import('./pages/Auth/Register'));
 const GoogleCallback = lazy(() => import('./pages/Auth/GoogleCallback'));
-const DonationPage = lazy(() => import('./pages/DonationPage'));
-const PrintApplicationPage = lazy(() => import('./pages/PrintApplication'));
-const FundingHistoryPage = lazy(() => import('./pages/FundingHistory'));
 const PublisherPortal = lazy(() => import('./pages/PublisherPortal'));
-const AdminPrintFundingPage = lazy(() => import('./pages/Admin/PrintFunding'));
-const PaymentSuccess = lazy(() => import('./pages/PaymentResult/PaymentSuccess'));
-const PaymentFailure = lazy(() => import('./pages/PaymentResult/PaymentFailure'));
 const ForgotPasswordPage = lazy(() => import('./pages/Auth/ForgotPassword'));
 const ResetPasswordPage = lazy(() => import('./pages/Auth/ResetPassword'));
 const QuotesPage = lazy(() => import('./pages/QuotesPage'));
@@ -71,13 +67,26 @@ const LeaderboardPage = lazy(() => import('./pages/LeaderboardPage'));
 const MessagesPage = lazy(() => import('./pages/MessagesPage'));
 const SessionsPage = lazy(() => import('./pages/SessionsPage'));
 const SessionDetail = lazy(() => import('./pages/SessionDetail'));
+const NotebookPage = lazy(() => import('./pages/Notebook'));
+const WeeklyReportPage = lazy(() => import('./pages/WeeklyReport'));
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage'));
 const AdminDashboard = lazy(() => import('./pages/Admin/Dashboard'));
 const AdminUsers = lazy(() => import('./pages/Admin/Users'));
 const AdminBooks = lazy(() => import('./pages/Admin/Books'));
 const AdminPrintedBooks = lazy(() => import('./pages/Admin/PrintedBooks'));
-const AdminTransactions = lazy(() => import('./pages/Admin/Transactions'));
 const AdminData = lazy(() => import('./pages/Admin/Data'));
+const AdminModeration = lazy(() => import('./pages/Admin/Moderation'));
+const ModerationDecisions = lazy(() => import('./pages/ModerationDecisions'));
+const PackagesPage = lazy(() => import('./pages/Packages'));
+const PackageCheckout = lazy(() => import('./pages/Packages/Checkout'));
+const SubscriptionResult = lazy(() => import('./pages/Packages/Result'));
+const AdminPublishers = lazy(() => import('./pages/Admin/Publishers'));
+const YearInReviewPage = lazy(() => import('./pages/YearInReview'));
+const RoadmapPage = lazy(() => import('./pages/Roadmap'));
+const AdminRoadmap = lazy(() => import('./pages/Admin/Roadmap'));
+const AdminSuccessFees = lazy(() => import('./pages/Admin/SuccessFees'));
+const BeforeSigningPage = lazy(() => import('./pages/Community/BeforeSigning'));
+const AdminSubscriptions = lazy(() => import('./pages/Admin/Subscriptions'));
 const AdminSessionAccess = lazy(() => import('./pages/Admin/SessionAccess'));
 
 // --- APOLLO SETUP ---
@@ -114,7 +123,7 @@ const splitLink = split(
 );
 
 const client = new ApolloClient({
-  link: createAuthLink().concat(splitLink),
+  link: createAuthLink().concat(createPersonalInfoLink()).concat(splitLink),
   cache: new InMemoryCache({ typePolicies: { AdminRecord: { keyFields: false } } }),
 });
 
@@ -147,6 +156,7 @@ const ProtectedRoute = ({ children }) => {
 const RootLayout = () => (
   <>
     <RegistrationPrompt />
+    <PersonalInfoPrompt />
     <ScrollToTop />
     <ScoreUpdates reconnect={reconnectSubscriptions} />
     <PageBoundary><Outlet /></PageBoundary>
@@ -155,6 +165,8 @@ const RootLayout = () => (
     <InstallPrompt />
   </>
 );
+
+const BookRedirect = () => <Navigate to={`/book-detail/${encodeURIComponent(useParams().bookId)}`} replace />;
 
 // --- ROUTER ---
 const router = createBrowserRouter([
@@ -167,6 +179,7 @@ const router = createBrowserRouter([
       { path: "/printed-books", element: <PrintedBooksPage /> },
       { path: "/about", element: <AboutPage /> },
       { path: "/contact", element: <ContactPage /> },
+      { path: "/imza-oncesi", element: <BeforeSigningPage /> },
       { path: "/terms", element: <LegalPage kind="terms" /> },
       { path: "/privacy", element: <LegalPage kind="privacy" /> },
       { path: "/newsletter", element: <NewsletterPage /> },
@@ -184,8 +197,16 @@ const router = createBrowserRouter([
       { path: "/dashboard/:bookId",
         element: <ProtectedRoute><BookDashboard /></ProtectedRoute>
       },
-      { path: '/print/:bookId', element: <ProtectedRoute><PrintApplicationPage /></ProtectedRoute> },
-      { path: '/funding-history', element: <ProtectedRoute><FundingHistoryPage /></ProtectedRoute> },
+      { path: '/denetim-kararlari', element: <ProtectedRoute><ModerationDecisions /></ProtectedRoute> },
+      { path: '/defterim', element: <ProtectedRoute><NotebookPage /></ProtectedRoute> },
+      { path: '/karne', element: <ProtectedRoute><WeeklyReportPage /></ProtectedRoute> },
+      { path: '/karne/:week', element: <ProtectedRoute><WeeklyReportPage /></ProtectedRoute> },
+      { path: '/yilin', element: <ProtectedRoute><YearInReviewPage /></ProtectedRoute> },
+      { path: '/yilin/:year', element: <ProtectedRoute><YearInReviewPage /></ProtectedRoute> },
+      { path: '/yol-haritasi', element: <RoadmapPage /> },
+      { path: '/paketler', element: <PackagesPage /> },
+      { path: '/paketler/odeme', element: <ProtectedRoute><PackageCheckout /></ProtectedRoute> },
+      { path: '/abonelik/sonuc', element: <SubscriptionResult /> },
       { path: '/publisher', element: <PublisherRoute><PublisherPortal /></PublisherRoute> },
       { path: "/profile",
         element: <ProtectedRoute><UserProfilePage /></ProtectedRoute>
@@ -201,9 +222,9 @@ const router = createBrowserRouter([
       { path: "/sifremi-unuttum", element: <ForgotPasswordPage /> },
       { path: "/forgot-password", element: <Navigate to="/sifremi-unuttum" replace /> },
       { path: "/reset-password/:token", element: <ResetPasswordPage /> },
-      { path: "/donate/:bookId", element: <ProtectedRoute><DonationPage /></ProtectedRoute> },
-      { path: "/payment/success", element: <ProtectedRoute><PaymentSuccess /></ProtectedRoute> },
-      { path: "/payment/failure", element: <PaymentFailure /> },
+      // Addresses of the removed print funding pages that were shared outside still open the book.
+      { path: "/donate/:bookId", element: <BookRedirect /> },
+      { path: "/print/:bookId", element: <BookRedirect /> },
       { path: "/quotes", element: <QuotesPage /> },
       { path: '/quotes/:quoteId', element: <QuoteDetail /> },
       { path: '/quotes/book/:bookId', element: <BookQuotesPage /> },
@@ -235,11 +256,12 @@ const router = createBrowserRouter([
         element: <AdminRoute><AdminBooks /></AdminRoute>
       },
       { path: '/admin/printed-books', element: <AdminRoute><AdminPrintedBooks /></AdminRoute> },
-      { path: '/admin/print-funding', element: <AdminRoute><AdminPrintFundingPage /></AdminRoute> },
+      { path: '/admin/moderation', element: <AdminRoute><AdminModeration /></AdminRoute> },
+      { path: '/admin/subscriptions', element: <AdminRoute><AdminSubscriptions /></AdminRoute> },
+      { path: '/admin/publishers', element: <AdminRoute><AdminPublishers /></AdminRoute> },
+      { path: '/admin/roadmap', element: <AdminRoute><AdminRoadmap /></AdminRoute> },
+      { path: '/admin/success-fees', element: <AdminRoute><AdminSuccessFees /></AdminRoute> },
       { path: '/admin/session-access', element: <AdminRoute><AdminSessionAccess /></AdminRoute> },
-      { path: "/admin/transactions",
-        element: <AdminRoute><AdminTransactions /></AdminRoute>
-      },
       { path: "*", element: <NotFoundPage /> }
     ]
   }

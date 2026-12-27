@@ -50,7 +50,7 @@ export const getOrCreateConversation = async (userIdA, userIdB) => {
   })
   .populate('participants', 'username fullName profilePicture isOfficial')
   .populate({
-    path: 'lastMessage',
+    path: 'lastMessage', match: { isDeleted: { $ne: true } },
     populate: { path: 'senderId', select: 'username profilePicture' },
   });
 
@@ -67,7 +67,7 @@ export const getOrCreateConversation = async (userIdA, userIdB) => {
     conversation = await Conversation.findById(conversation._id)
       .populate('participants', 'username fullName profilePicture isOfficial')
       .populate({
-        path: 'lastMessage',
+        path: 'lastMessage', match: { isDeleted: { $ne: true } },
         populate: { path: 'senderId', select: 'username profilePicture' },
       });
   }
@@ -80,7 +80,7 @@ export const getConversationById = async (conversationId, userId) => {
   return Conversation.findById(conversationId)
     .populate('participants', 'username fullName profilePicture isOfficial')
     .populate({
-      path: 'lastMessage',
+      path: 'lastMessage', match: { isDeleted: { $ne: true } },
       populate: { path: 'senderId', select: 'username profilePicture' },
     });
 };
@@ -89,7 +89,7 @@ export const getUserConversations = async (userId) => {
   return Conversation.find({ participants: userId })
     .populate('participants', 'username fullName profilePicture isOfficial')
     .populate({
-      path: 'lastMessage',
+      path: 'lastMessage', match: { isDeleted: { $ne: true } },
       populate: { path: 'senderId', select: 'username profilePicture' },
     })
     .sort({ updatedAt: -1 });

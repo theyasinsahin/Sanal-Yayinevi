@@ -6,6 +6,7 @@ import { useLazyQuery } from '@apollo/client';
 import QuotePopup from '../Quote/QuotePopup';
 import MutedSendersList from './MutedSendersList';
 import { SEARCH_FOLLOWED_PEOPLE } from '../../graphql/userBlock';
+import { MY_ENTITLEMENTS } from '../../hooks/useEntitlement';
 import { CREATE_SHARED_HIGHLIGHT, GET_MUTED_HIGHLIGHT_SENDERS, UNMUTE_HIGHLIGHT_SENDER } from '../../graphql/sharedHighlight';
 
 let mockUser;
@@ -81,6 +82,22 @@ test('a server refusal is shown and the form stays usable', async () => {
   fireEvent.click(screen.getByRole('button', { name: 'Çiz ve paylaş' }));
   expect(await screen.findByRole('alert')).toHaveTextContent('en fazla 10 kişiyle');
   expect(screen.getByRole('button', { name: 'Çiz ve paylaş' })).toBeEnabled();
+});
+
+const rights = entitlements => ({ request: { query: MY_ENTITLEMENTS }, maxUsageCount: 5, result: { data: { me: { id: 'me', entitlements } } } });
+const openLine = async () => { select(['p1', 5], ['p1', 23]); fireEvent.click(await screen.findByRole('button', { name: 'Arkadaşa çiz' })); };
+test('without the Reader package the package card takes the place of the form', async () => {
+  open([search([]), rights([])]); await openLine();
+  expect(await screen.findByRole('complementary', { name: 'Paket gerekiyor' })).toHaveTextContent('Arkadaşlarının seninle paylaştığı satırları paketin olmadan da görürsün.');
+  expect(screen.queryByRole('button', { name: 'Çiz ve paylaş' })).not.toBeInTheDocument();
+});
+test('with the notebook a line can be kept for oneself; without it that is not offered', async () => {
+  const anchor = { paragraphIndex: 1, start: 5, end: 23, text: 'uzundu ve kimse uy', prefix: 'Gece ', suffix: 'umuyordu.' };
+  const { unmount } = open([search([]), rights(['READER_UNDERLINE', 'READER_QUOTE_NOTEBOOK']), { request: { query: CREATE_SHARED_HIGHLIGHT, variables: { chapterId: 'chapter', anchor, recipientIds: [] } }, result: { data: { createSharedHighlight: { id: 'l1', mine: true, recipients: [] } } } }]);
+  await openLine(); fireEvent.click(screen.getByRole('button', { name: 'Yalnız kendime çiz' }));
+  expect(await screen.findByText('Satırın altını kendin için çizdin.')).toBeInTheDocument(); unmount(); document.body.innerHTML = '';
+  open([search([]), rights(['READER_UNDERLINE'])]); await openLine();
+  await waitFor(() => expect(screen.queryByRole('button', { name: 'Yalnız kendime çiz' })).not.toBeInTheDocument()); expect(screen.getByRole('button', { name: 'Çiz ve paylaş' })).toBeInTheDocument();
 });
 
 test('guests are only offered to save a quote', async () => {

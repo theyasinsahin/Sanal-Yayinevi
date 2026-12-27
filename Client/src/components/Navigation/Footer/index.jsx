@@ -1,10 +1,12 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
+import { useQuery } from '@apollo/client';
 import Newsletter from './Newsletter';
 import SocialLinks from './SocialLinks';
 import StoreLinks from './StoreLinks';
 import { Container } from '../../UI/Container';
 import Logo from '../../Logo';
+import { FOOTER_FEATURES } from '../../../graphql/subscription';
 
 import './Footer.css';
 
@@ -30,6 +32,15 @@ const COLUMNS = [
     ],
   },
 ];
+
+/** Pages behind a feature flag; while it is closed nothing in the menu points to them. */
+function FeatureLinks() {
+  const { data } = useQuery(FOOTER_FEATURES), { subscriptions, roadmap } = data?.appFeatures || {};
+  return <>
+    {subscriptions && <li><Link to="/paketler">Paketler</Link></li>}
+    {roadmap && <li><Link to="/yol-haritasi">Yol Haritası</Link></li>}
+  </>;
+}
 
 const Footer = () => (
   <footer className="footer">
@@ -65,6 +76,7 @@ const Footer = () => (
               {column.links.map(link => (
                 <li key={link.to}><Link to={link.to}>{link.label}</Link></li>
               ))}
+              {column.title === 'Platform' && <FeatureLinks />}
             </ul>
           </nav>
         ))}
@@ -82,7 +94,7 @@ const Footer = () => (
         <p className="copyright-text">
           &copy; {new Date().getFullYear()} Betik. Tüm hakları saklıdır.
         </p>
-        <p className="footer-colophon">Yaz · Oku · Destekle · Bastır</p>
+        <p className="footer-colophon">Yaz · Oku · Paylaş · Bastır</p>
       </div>
 
     </Container>

@@ -4,6 +4,7 @@ import { useMutation } from '@apollo/client';
 import { Save } from '@mui/icons-material';
 import { Button } from '../../UI/Button';
 import { UPDATE_PRIVACY_SETTINGS_MUTATION } from '../../../graphql/mutations/user';
+import { BundleBadgeSwitch, PersonalRecommendationsSwitch } from '../../ReaderPackage/ReaderSwitches';
 import MutedSendersList from '../../SharedHighlight/MutedSendersList';
 import BlockedUsersList from '../../Block/BlockedUsersList';
 
@@ -137,7 +138,8 @@ const PrivacySettings = ({ profile, onUpdate, showToast }) => {
           <div className="settings-row-info">
             <span className="settings-row-label">Yazar Beni Görebilsin</span>
             <span className="settings-row-sublabel">
-              Bir kitabı okuduğunuzda yazarı adınızı görebilir. Kapalıysa okuyucu sayısına yine dahilsiniz, ama yazara "Gizli okur" olarak görünürsünüz.
+              {/* TODO(KVKK): the disclosure text for this choice is written by the lawyer, see docs/plans. */}
+              Açıkken Yazar paketi olan bir yazar, kitabını okuduğunuzu adınızla görür: kaç bölüm okuduğunuzu, bitirip bitirmediğinizi ve son okuma tarihinizi. Kapalıyken okur sayısına yine katılırsınız, ama yazar sizi yalnızca "Gizli okur" olarak görür. Bu ayar yayınevlerine hiçbir şey göstermez.
             </span>
           </div>
           <div className="settings-row-control">
@@ -178,6 +180,8 @@ const PrivacySettings = ({ profile, onUpdate, showToast }) => {
         </div>
       </div>
 
+      <BundleBadgeSwitch showToast={showToast} />
+      <PersonalRecommendationsSwitch showToast={showToast} />
       <MutedSendersList showToast={showToast} />
       <BlockedUsersList showToast={showToast} />
 

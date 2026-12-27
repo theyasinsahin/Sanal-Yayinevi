@@ -1,4 +1,5 @@
 import mongoose from 'mongoose';
+import { moderationStateField } from '../utils/moderationVisibility.js';
 
 const schema = new mongoose.Schema({
   userId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
@@ -9,6 +10,7 @@ const schema = new mongoose.Schema({
   readAt: { type: Date, required: true, default: Date.now },
   isDeleted: { type: Boolean, default: false },
   deletedAt: { type: Date, default: null },
+  moderationState: moderationStateField,
   adminArchiveId: { type: mongoose.Schema.Types.ObjectId, ref: 'AdminAudit' },
 }, { timestamps: true });
 schema.index({ userId: 1, bookId: 1 }, { unique: true });

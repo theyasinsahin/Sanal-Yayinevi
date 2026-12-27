@@ -1,0 +1,67 @@
+type ReaderSentiment { positive: Float!, mixed: Float!, negative: Float! }
+type ReaderConfusion { "Zero-based; missing when the comments point at no single paragraph." paragraphIndex: Int, note: String! }
+
+"What public comments say, written by a language model. Without user names."
+type ReaderCommentSummary {
+  themes: [String!]!
+  praise: [String!]!
+  criticism: [String!]!
+  confusionPoints: [ReaderConfusion!]!
+  sentiment: ReaderSentiment!
+  representativeQuotes: [String!]!
+  commentCount: Int!
+  "Smaller than commentCount when a sample was read."
+  readCount: Int!
+  generatedAt: DateTime!
+}
+
+type ParagraphActivity { paragraphIndex: Int!, excerpt: String!, comments: Int!, quotes: Int! }
+"Public comments and quotes of one chapter. Paragraphs without any are left out."
+type ChapterActivity {
+  paragraphCount: Int!
+  commentCount: Int!
+  quoteCount: Int!
+  "Counted for the chapter, but their paragraph is unknown or no longer in the text."
+  unplacedCount: Int!
+  paragraphs: [ParagraphActivity!]!
+}
+
+"When enoughData is false every number about readers is missing, not zero."
+type ChapterReaderInsight {
+  "Not `id`: client caches would merge it with the chapter itself."
+  chapterId: ID!
+  order: Int!
+  title: String!
+  wordCount: Int!
+  enoughData: Boolean!
+  "Readers with measured reading time."
+  readers: Int
+  "Further readers known only from old reading positions."
+  estimatedReaders: Int
+  "Readers who ticked the chapter, or passed it by opening a later one."
+  completedReaders: Int
+  "Share of the previous chapter's readers who did not come this far, 0 to 1."
+  lossRate: Float
+  averageSeconds: Int
+  medianSeconds: Int
+  secondsPerWord: Float
+  skimmed: Boolean
+  activity: ChapterActivity
+  summary: ReaderCommentSummary
+}
+
+type BookReaderInsights {
+  minReaders: Int!
+  "Missing below minReaders."
+  readers: Int
+  summariesEnabled: Boolean!
+  chapters: [ChapterReaderInsight!]!
+  "Comments on the book page, which belong to no chapter."
+  summary: ReaderCommentSummary
+  generatedAt: DateTime!
+}
+
+extend type Query {
+  "Only for the author of the book and administrators."
+  bookReaderInsights(bookId: ID!): BookReaderInsights!
+}

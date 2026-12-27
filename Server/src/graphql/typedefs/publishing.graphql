@@ -1,0 +1,247 @@
+enum DealType { TRADITIONAL CO_PUBLISHING AUTHOR_FUNDED }
+enum OfferSide { AUTHOR PUBLISHER SYSTEM }
+enum OfferRequestStatus { SENT VIEWED REPLIED DECLINED CONTACT_SHARED CLOSED }
+enum OfferThreadType { REQUEST OFFER }
+enum PublishingBlocker {
+  "Not published, or not marked as finished."
+  NOT_COMPLETED
+  "An unsettled copyright complaint, or something of the book was taken down."
+  RIGHTS_ISSUE
+}
+
+type PrintChoice { code: String! label: String! }
+type PrintChoices {
+  sizes: [PrintChoice!]!
+  papers: [PrintChoice!]!
+  covers: [PrintChoice!]!
+  innerColors: [PrintChoice!]!
+  pagesMin: Int!
+  pagesMax: Int!
+}
+
+type DealTemplate {
+  id: ID!
+  type: DealType!
+  typeLabel: String!
+  title: String!
+  summary: String!
+  royaltyPercent: Float!
+  "The author's part of the printing cost; 0 in TRADITIONAL deals."
+  authorCostPercent: Float!
+}
+
+"A combination the publisher has a price for. Carries no price."
+type PrintOption { size: String! pagesMin: Int! pagesMax: Int! paper: String! cover: String! innerColor: String! quantities: [Int!]! }
+
+"A partner publisher as authors see it."
+type PartnerPublisher {
+  id: ID!
+  name: String!
+  shortName: String!
+  logoUrl: String!
+  intro: String!
+  genres: [Genre!]!
+  "How many people must have said \"Basılsa alırım\" first."
+  interestThreshold: Int!
+  responseDays: Int!
+  dealTemplates: [DealTemplate!]!
+  thresholdReached: Boolean
+  openRequestId: ID
+  pricesValidUntil: DateTime
+  pricesExpired: Boolean
+  options: [PrintOption!]
+}
+
+type PriceTier { quantity: Int! unitMinor: Int! totalMinor: Float! }
+type PriceRow { size: String! pagesMin: Int! pagesMax: Int! paper: String! cover: String! innerColor: String! tiers: [PriceTier!]! }
+"Kuruş, VAT included. Every save makes a new version."
+type PriceTable { version: Int! updatedAt: DateTime! validUntil: DateTime! expired: Boolean! rows: [PriceRow!]! }
+
+type PublisherMember { username: String! fullName: String! }
+enum SuccessFeeKind { FIXED PERCENT_OF_FIRST_PRINT }
+type SuccessFeeRule { kind: SuccessFeeKind! amountMinor: Float percent: Float chargeAuthorFunded: Boolean! }
+enum PublisherSetupStep { PARTNERSHIP ACTIVE TRADITIONAL_TEMPLATE MEMBER }
+
+"A publisher for its own members and for administrators."
+type ManagedPublisher {
+  id: ID!
+  name: String!
+  shortName: String!
+  logoUrl: String!
+  intro: String!
+  genres: [Genre!]!
+  interestThreshold: Int!
+  responseDays: Int!
+  isPartner: Boolean!
+  isActive: Boolean!
+  "What is missing before authors can see this publisher."
+  setupNeeded: [PublisherSetupStep!]!
+  members: [PublisherMember!]!
+  dealTemplates: [DealTemplate!]!
+  priceTable: PriceTable
+  "Administrators only."
+  contractVersion: String
+  "Administrators only."
+  successFeeRule: SuccessFeeRule
+}
+type ManagedPublisherPage { items: [ManagedPublisher!]! total: Int! page: Int! totalPages: Int! }
+
+type SuggestedPages { size: String! pages: Int! }
+type SampleChapterChoice { id: ID! title: String! }
+type LegalDocument { version: String! title: String! body: String! }
+"The publisher tab of a book, for its author."
+type AuthorPublishing {
+  interestCount: Int!
+  wordCount: Int!
+  blockers: [PublishingBlocker!]!
+  suggestedPages: [SuggestedPages!]!
+  chapters: [SampleChapterChoice!]!
+  sampleLimit: Int!
+  "Asked again for every publisher."
+  consent: LegalDocument!
+  publishers: [PartnerPublisher!]!
+}
+
+type DealCost { template: DealTemplate! authorCostMinor: Float! }
+"An estimate, never a binding price. Kuruş, VAT included."
+type PrintEstimate {
+  priceTableVersion: Int!
+  priceTableDate: DateTime!
+  validUntil: DateTime!
+  unitMinor: Int!
+  totalMinor: Float!
+  deals: [DealCost!]
+}
+
+type PrintSpecs { size: String! pages: Int! paper: String! cover: String! innerColor: String! quantity: Int! }
+type SampleChapter { title: String! text: String! }
+"The copy the publisher gets. Totals only: nothing about a single reader."
+type OfferDossier {
+  title: String!
+  authorName: String!
+  summary: String!
+  genres: [String!]!
+  wordCount: Int!
+  chapterCount: Int!
+  sampleChapters: [SampleChapter!]!
+  readerCount: Int!
+  "Percent; null when there are too few readers."
+  completionRate: Int
+  "People who said \"Basılsa alırım\": interest without obligation, not sales."
+  interestCount: Int!
+  takenAt: DateTime!
+}
+type OfferContact { email: String! phone: String! at: DateTime! }
+type OfferStep { status: String! at: DateTime! by: OfferSide! }
+
+type OfferRequest {
+  id: ID!
+  status: OfferRequestStatus!
+  open: Boolean!
+  createdAt: DateTime!
+  updatedAt: DateTime!
+  "When the publisher has promised to answer; null once it has."
+  respondBy: DateTime
+  bookId: ID!
+  bookTitle: String
+  publisher: PartnerPublisher!
+  specs: PrintSpecs
+  estimate: PrintEstimate
+  dossier: OfferDossier
+  contact: OfferContact
+  deal: SignedDeal
+  consentVersion: String
+  consentAt: DateTime
+  statusHistory: [OfferStep!]!
+}
+type OfferRequestPage { items: [OfferRequest!]! total: Int! page: Int! totalPages: Int! }
+
+"The same request as the publisher sees it: no account, no book id, contact details only when the author shared them."
+type PublisherRequest {
+  id: ID!
+  status: OfferRequestStatus!
+  open: Boolean!
+  createdAt: DateTime!
+  updatedAt: DateTime!
+  respondBy: DateTime
+  bookTitle: String
+  specs: PrintSpecs
+  estimate: PrintEstimate
+  dossier: OfferDossier
+  contact: OfferContact
+  deal: SignedDeal
+  statusHistory: [OfferStep!]!
+}
+type PublisherRequestPage { items: [PublisherRequest!]! total: Int! page: Int! totalPages: Int! }
+
+type OfferMessage { id: ID! side: OfferSide! mine: Boolean! text: String! createdAt: DateTime! }
+type OfferMessagePage { items: [OfferMessage!]! total: Int! page: Int! totalPages: Int! }
+
+type AdminOfferRequest { id: ID! status: OfferRequestStatus! createdAt: DateTime! updatedAt: DateTime! bookTitle: String publisherName: String! authorUsername: String }
+type AdminOfferRequestPage { items: [AdminOfferRequest!]! total: Int! page: Int! totalPages: Int! }
+
+input PrintSpecsInput { size: String! pages: Int! paper: String! cover: String! innerColor: String! quantity: Int! }
+input PriceTierInput { quantity: Int! unitMinor: Int! }
+input PriceRowInput { size: String! pagesMin: Int! pagesMax: Int! paper: String! cover: String! innerColor: String! tiers: [PriceTierInput!]! }
+input DealTemplateInput { id: ID type: DealType! title: String! summary: String royaltyPercent: Float! authorCostPercent: Float }
+input SuccessFeeRuleInput { kind: SuccessFeeKind! amountMinor: Int percent: Float chargeAuthorFunded: Boolean }
+input PublisherInput {
+  name: String
+  shortName: String
+  logoUrl: String
+  intro: String
+  genreIds: [ID!]
+  interestThreshold: Int
+  responseDays: Int
+  isPartner: Boolean
+  contractVersion: String
+  isActive: Boolean
+  "Replaces the member list. Every account must have the PUBLISHER role."
+  memberUsernames: [String!]
+  successFeeRule: SuccessFeeRuleInput
+}
+"Consent is given for one publisher; the id has to match."
+input DossierConsentInput { publisherId: ID! version: String! }
+input OfferRequestInput {
+  bookId: ID!
+  publisherId: ID!
+  specs: PrintSpecsInput!
+  "The version the author saw, so that prices cannot change unnoticed."
+  priceTableVersion: Int!
+  sampleChapterIds: [ID!]!
+  message: String
+  consent: DossierConsentInput!
+}
+
+extend type Query {
+  printChoices: PrintChoices!
+  authorPublishing(bookId: ID!): AuthorPublishing!
+  "Needs AUTHOR_PUBLISHER_REQUESTS."
+  estimatePrint(bookId: ID!, publisherId: ID!, specs: PrintSpecsInput!): PrintEstimate!
+  myOfferRequests(bookId: ID, page: Int = 1): OfferRequestPage!
+  myOfferRequest(id: ID!): OfferRequest!
+  offerMessages(parentType: OfferThreadType!, parentId: ID!, page: Int = 1): OfferMessagePage!
+  "The signed-in member's publisher; null when the account belongs to none."
+  myPublisher: ManagedPublisher
+  publisherRequests(status: OfferRequestStatus, page: Int = 1): PublisherRequestPage!
+  adminPublishers(page: Int = 1): ManagedPublisherPage!
+  "The prices of one publisher: a whole page of them is over the query budget."
+  adminPriceTable(publisherId: ID!): PriceTable
+  adminOfferRequests(status: OfferRequestStatus, page: Int = 1): AdminOfferRequestPage!
+}
+
+extend type Mutation {
+  savePublisher(id: ID, input: PublisherInput!, reason: String!): ManagedPublisher!
+  "Members edit their own publisher; administrators name one and give a reason."
+  savePriceTable(publisherId: ID, baseVersion: Int!, validUntil: DateTime!, rows: [PriceRowInput!]!, reason: String): PriceTable!
+  saveDealTemplates(publisherId: ID, templates: [DealTemplateInput!]!, reason: String): [DealTemplate!]!
+  "Needs AUTHOR_PUBLISHER_REQUESTS and a consent for this publisher."
+  sendOfferRequest(input: OfferRequestInput!): OfferRequest!
+  "Opens a request for the publisher and marks it as seen."
+  openPublisherRequest(id: ID!): PublisherRequest!
+  declineOfferRequest(id: ID!, message: String): PublisherRequest!
+  "The author's own choice; at least one of the two."
+  shareOfferContact(parentType: OfferThreadType!, parentId: ID!, email: String, phone: String): OfferContact!
+  closeOfferRequest(id: ID!): ID!
+  sendOfferMessage(parentType: OfferThreadType!, parentId: ID!, text: String!): OfferMessage!
+}

@@ -30,6 +30,16 @@ String? notificationTarget(AppNotification notification, SessionUser? user) {
   switch (notification.type) {
     case 'POINTS_EARNED':
       return null;
+    case 'AI_BUDGET':
+      return isAdmin ? '/admin' : null;
+    case 'MANUSCRIPT_REVIEW':
+      return bookId == null ? null : '/dashboard/$bookId/review';
+    case 'PRINT_INTEREST':
+      return bookId == null ? null : '/dashboard/$bookId/publishing';
+    case 'OFFER_UPDATE':
+      final offerId = segment(meta['offerId']), requestId = segment(meta['requestId']);
+      if (bookId == null) return null;
+      return '/dashboard/$bookId/publishing${offerId != null ? '/offer/$offerId' : (requestId != null ? '/request/$requestId' : '')}';
     case 'BOOK_REVIEW':
       return isAdmin ? '/admin/printed-books' : (bookId != null ? '/book/$bookId' : '/printed-books');
     case 'NEW_CHAPTER':
@@ -46,20 +56,28 @@ String? notificationTarget(AppNotification notification, SessionUser? user) {
       return quoteId == null ? null : '/quotes/$quoteId${commentId != null ? '?comment=$commentId' : ''}';
     case 'QUOTE_LIKED':
       return quoteId == null ? null : '/quotes/$quoteId';
+    case 'SESSION_EVENT' || 'SESSION_COHOST':
+      return sessionId == null ? null : '/session/$sessionId';
     case 'SESSION_MENTION' || 'SESSION_REPLY':
       return sessionId == null ? null : '/session/$sessionId${entryId != null ? '?entry=$entryId' : ''}';
     case 'FOLLOW_REQUEST' || 'FOLLOW_REQUEST_ACCEPTED' || 'NEW_FOLLOWER':
       return userId == null ? null : '/user/$userId';
     case 'BADGE_EARNED':
       return '/profile';
-    case 'PRINT_UPDATE':
-      if (bookId != null) return meta['authorId'] == user?.id ? '/print/$bookId' : '/book/$bookId';
-      return isAdmin ? '/admin/print-funding' : '/funding-history';
-    case 'FUNDING_RECEIVED':
-      return bookId != null ? '/print/$bookId' : '/funding-history';
+    // Kept for notifications sent by the removed print funding system.
+    case 'PRINT_UPDATE' || 'FUNDING_RECEIVED':
+      return bookId == null ? null : '/book/$bookId';
     default:
       return null;
   }
+}
+
+/// Decisions about the member's own content are shown, and appealed, only on
+/// the website.
+String? moderationDecisionUrl(AppNotification notification, String webUrl) {
+  final caseId = notification.meta['caseId'];
+  if (notification.type != 'MODERATION' || webUrl.isEmpty) return null;
+  return '$webUrl/denetim-kararlari${caseId is String && caseId.isNotEmpty ? '#karar-${Uri.encodeComponent(caseId)}' : ''}';
 }
 
 /// Bildirimler (F-NOT-01/02/03). The backend has no push channel: this is
@@ -111,6 +129,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                 for (final notification in notifications)
                   () {
                     final target = notificationTarget(notification, services.auth.user);
+                    final decisionUrl = moderationDecisionUrl(notification, services.config.webUrl);
                     return ListTile(
                       leading: CircleAvatar(
                         backgroundColor: BetikColors.agedPaper,
@@ -126,7 +145,11 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                       subtitle: Text(notification.message, style: sans(size: 13, color: BetikColors.graphite, height: 1.35)),
                       trailing: Text(relativeShort(notification.createdAt), style: sans(size: 12, color: BetikColors.ashGray)),
                       tileColor: notification.isRead ? null : BetikColors.sepiaLight,
-                      onTap: target == null ? null : () => context.push(target),
+                      onTap: decisionUrl != null
+                          ? () => openExternal(context, decisionUrl)
+                          : target == null
+                          ? null
+                          : () => context.push(target),
                     );
                   }(),
             ],

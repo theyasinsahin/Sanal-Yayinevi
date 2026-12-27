@@ -92,15 +92,6 @@
   outline-offset: 2px;
 }
 
-.funding-sort-hint {
-  margin-top: 0.75rem;
-  font-family: var(--font-body);
-  font-size: 0.85rem;
-  font-style: italic;
-  line-height: 1.5;
-  color: var(--ink-soft);
-}
-
 /* Sınıflandırma filtreleri panelin içinde sade görünür */
 .feed-filters .classification-fields { margin-bottom: 1.5rem; }
 

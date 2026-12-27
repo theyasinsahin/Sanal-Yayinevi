@@ -133,7 +133,7 @@ test('approval lists an edition without a Betik author and hides applicant evide
   expect((await printed.getPrintedBooks({ search: '[' })).total).toBe(0);
   expect(await books.findAllBooks()).toHaveLength(0);
   await expect(chapters.Mutation.createChapter(null, { bookId: book.id, title: 'Unauthorized', content: 'text' }, context(user))).rejects.toThrow('yazar yetkisi');
-  await expect(bookResolvers.Mutation.updateBookStatus(null, { bookId: book.id, status: 'WRITING' }, context(user))).rejects.toThrow('fonlama');
+  await expect(bookResolvers.Mutation.updateBookStatus(null, { bookId: book.id, status: 'WRITING' }, context(user))).rejects.toThrow('taslak akışına');
   await expect(bookResolvers.Mutation.updateBook(null, { bookId: book.id, title: 'Changed' }, context(admin))).rejects.toThrow('künye');
 });
 

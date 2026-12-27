@@ -15,10 +15,10 @@ jest.mock('@react-oauth/google', () => ({ GoogleLogin: () => null }));
 beforeEach(() => { mockLogin.mockReset(); mockUser = null; sessionStorage.clear(); localStorage.clear(); });
 afterEach(() => jest.restoreAllMocks());
 const show = (element, mocks = [], initial = '/auth') => render(<MockedProvider mocks={mocks}><MemoryRouter initialEntries={[initial]} future={{ v7_startTransition: true, v7_relativeSplatPath: true }}><Routes><Route path="/auth" element={element} /><Route path="/profile" element={<h1>Profile destination</h1>} /><Route path="/login" element={<h1>Login destination</h1>} /><Route path="/book-reader/book" element={<h1>Reader destination</h1>} /></Routes></MemoryRouter></MockedProvider>);
-const fields = { fullName: 'Reader Name', username: 'reader', email: 'reader@test.com', password: 'GoodPass1!' };
+const fields = { fullName: 'Reader Name', username: 'reader', email: 'reader@test.com', password: 'GoodPass1!', birthDate: '1990-05-20' };
 const change = (label, value) => fireEvent.change(screen.getByLabelText(label), { target: { value } });
 const fillRegistration = (password = fields.password) => {
-  change(/^Tam Adınız/, fields.fullName); change(/^Kullanıcı Adı/, fields.username); change(/^E-Posta/, fields.email); change(/^Şifre/, password);
+  change(/^Tam Adınız/, fields.fullName); change(/^Kullanıcı Adı/, fields.username); change(/^E-Posta/, fields.email); change(/^Şifre/, password); change(/^Doğum tarihin/, fields.birthDate);
   acceptTerms();
 };
 // Ticking the box opens the terms; acceptance happens in the dialog (jsdom has no layout, so the text counts as read).
@@ -209,12 +209,19 @@ test('an incomplete registration lists every problem and focuses the first field
   change(/^E-Posta/, 'not-an-email');
   fireEvent.click(screen.getByRole('button', { name: 'Doğrulama Kodu Gönder' }));
   const summary = screen.getByRole('alert');
-  for (const text of ['Tam adını yaz.', 'En az 3 karakterlik', 'Geçerli bir e-posta', 'Şifreniz gereken koşulları sağlamıyor', 'kullanım koşullarını okuyup kabul et']) expect(summary).toHaveTextContent(text);
+  for (const text of ['Tam adını yaz.', 'En az 3 karakterlik', 'Geçerli bir e-posta', 'Şifreniz gereken koşulları sağlamıyor', 'Doğum tarihini gir.', 'kullanım koşullarını okuyup kabul et']) expect(summary).toHaveTextContent(text);
   await waitFor(() => expect(screen.getByLabelText(/^Tam Adınız/)).toHaveFocus());
   expect(screen.getByLabelText(/^E-Posta/)).toHaveAttribute('aria-invalid', 'true');
   fireEvent.click(within(summary).getByRole('button', { name: /Geçerli bir e-posta/ }));
   expect(screen.getByLabelText(/^E-Posta/)).toHaveFocus();
   expect(screen.getByText(/işaretli alanlar zorunludur/)).toBeInTheDocument();
+});
+test('nobody under thirteen gets as far as the code', async () => {
+  show(<Register />); fillRegistration();
+  change(/^Doğum tarihin/, `${new Date().getFullYear() - 12}-01-01`);
+  fireEvent.click(screen.getByRole('button', { name: 'Doğrulama Kodu Gönder' }));
+  expect(screen.getByRole('alert')).toHaveTextContent('en az 13 yaşında');
+  await waitFor(() => expect(screen.getByLabelText(/^Doğum tarihin/)).toHaveFocus());
 });
 test('a server rejection moves focus to the message', async () => {
   show(<Register />, [codeMock(400, 'Username is taken')]); fillRegistration();

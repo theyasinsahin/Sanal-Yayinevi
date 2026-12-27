@@ -1,0 +1,7 @@
+.moderation-decisions { padding: 2rem 0 4rem; }
+.moderation-decision { margin: 1.25rem 0; padding: 1.25rem 1.4rem; border: 1px solid var(--rule); border-radius: var(--radius-lg); background: var(--paper-raised); overflow-wrap: anywhere; }
+.moderation-decision:focus { outline: 2px solid var(--accent); outline-offset: 3px; }
+.moderation-decision header, .moderation-decision__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; }
+.moderation-decision h2 { margin: 0; font-size: 1.2rem; }
+.moderation-decision time { margin-left: auto; color: var(--ink-muted); font-size: 0.85rem; }
+.moderation-decision blockquote { max-height: 12rem; margin: 1rem 0; padding: 0.7rem 1rem; overflow: auto; white-space: pre-wrap; border-left: 3px solid var(--rule-strong); background: var(--paper-deep); }

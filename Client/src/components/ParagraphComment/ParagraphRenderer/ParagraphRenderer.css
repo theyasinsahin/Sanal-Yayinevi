@@ -85,7 +85,7 @@
 }
 
 .paragraph-content p {
-  line-height: 1.8;
+  line-height: var(--reader-leading, 1.8);
 }
 
 /* Reader text is justified like a printed page; Turkish hyphenation keeps the gaps small. */

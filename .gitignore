@@ -3,9 +3,7 @@
 .env
 .env.*
 !.env.example
-!.env.print.example
 *.log
-.print-sandbox/
 docs/security/.asvs-source.json
 security-*.json
 
@@ -22,7 +20,6 @@ Server/dist/
 Server/coverage/
 Server/.env
 Server/.env.example
-Server/.env.print.local
 Server/classification-report-*.json
 
 todolist.txt

@@ -5,12 +5,9 @@ import { validateServerEnvironment } from '../src/config/startup.js';
 
 const base = { MONGO_URI: 'mongodb://localhost:27017/test', JWT_SECRET: 'x'.repeat(40) };
 
-test('defaults accept every version and hide funding only in production', () => {
+test('defaults accept every version', () => {
   expect(getMobileAppConfig({ NODE_ENV: 'development' })).toEqual({
-    minimumVersion: '1.0.0', latestVersion: '1.0.0', fundingEnabled: true, androidStoreUrl: '', iosStoreUrl: '' });
-  expect(getMobileAppConfig({ NODE_ENV: 'production' }).fundingEnabled).toBe(false);
-  expect(getMobileAppConfig({ NODE_ENV: 'production', MOBILE_FUNDING_ENABLED: 'true' }).fundingEnabled).toBe(true);
-  expect(getMobileAppConfig({ NODE_ENV: 'development', MOBILE_FUNDING_ENABLED: 'false' }).fundingEnabled).toBe(false);
+    minimumVersion: '1.0.0', latestVersion: '1.0.0', androidStoreUrl: '', iosStoreUrl: '' });
 });
 
 test('configured versions and store links are returned, latest never trails the minimum', () => {
@@ -37,15 +34,14 @@ test('versions compare numerically, not as text', () => {
 
 test('startup rejects malformed release settings with readable messages', () => {
   expect(mobileConfigProblems({})).toEqual([]);
-  expect(validateServerEnvironment({ ...base, MOBILE_MIN_VERSION: '1.0.0', MOBILE_LATEST_VERSION: '1.1.0', MOBILE_FUNDING_ENABLED: 'true' })).toEqual({ port: 5000 });
+  expect(validateServerEnvironment({ ...base, MOBILE_MIN_VERSION: '1.0.0', MOBILE_LATEST_VERSION: '1.1.0' })).toEqual({ port: 5000 });
   expect(() => validateServerEnvironment({ ...base, MOBILE_MIN_VERSION: '1.0' })).toThrow(/MOBILE_MIN_VERSION/);
   expect(() => validateServerEnvironment({ ...base, MOBILE_MIN_VERSION: '2.0.0', MOBILE_LATEST_VERSION: '1.0.0' })).toThrow(/büyük olamaz/);
-  expect(() => validateServerEnvironment({ ...base, MOBILE_FUNDING_ENABLED: 'yes' })).toThrow(/MOBILE_FUNDING_ENABLED/);
   expect(() => validateServerEnvironment({ ...base, MOBILE_ANDROID_STORE_URL: 'https://example.com' })).toThrow(/MOBILE_ANDROID_STORE_URL/);
 });
 
 test('the public query resolves without a signed-in user', async () => {
-  const result = await graphql({ schema, source: '{ mobileAppConfig { minimumVersion latestVersion fundingEnabled androidStoreUrl iosStoreUrl } }', contextValue: {} });
+  const result = await graphql({ schema, source: '{ mobileAppConfig { minimumVersion latestVersion androidStoreUrl iosStoreUrl } }', contextValue: {} });
   expect(result.errors).toBeUndefined();
-  expect(result.data.mobileAppConfig).toMatchObject({ minimumVersion: expect.stringMatching(/^\d+\.\d+\.\d+$/), fundingEnabled: expect.any(Boolean) });
+  expect(result.data.mobileAppConfig).toMatchObject({ minimumVersion: expect.stringMatching(/^\d+\.\d+\.\d+$/) });
 });

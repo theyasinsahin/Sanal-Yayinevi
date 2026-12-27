@@ -16,6 +16,8 @@ type ParagraphComment {
   createdAt: String
   visibility: ParagraphCommentVisibility!
   isSpoiler: Boolean!
+  "True only for the writer of a text that waits for review; others do not see such texts at all."
+  underReview: Boolean!
   "Özel yorumda yazarın seçtiği kişiler. Yalnız yazara dolu gelir."
   visibleTo: [PickablePerson!]!
 }
@@ -47,6 +49,7 @@ type Mutation {
     "Özel yorumu görecek kişiler (takip edilenler, en fazla 10). Boşsa yalnız yazar görür."
     recipientIds: [ID!] = []
     isSpoiler: Boolean = false
+    maskPersonalInfo: Boolean = false
   ): ParagraphComment!
 
   deleteParagraphComment(id: ID!): Status!

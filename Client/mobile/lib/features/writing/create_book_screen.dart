@@ -7,10 +7,11 @@ import '../../core/app_services.dart';
 import '../../core/models/models.dart';
 import '../../core/network/api_error.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/widgets/moderation.dart';
 import '../../core/widgets/ui.dart';
 import '../book/classification_fields.dart';
 import '../discovery/feed_screen.dart';
-import '../funding/funding_shared.dart' show Notice;
+import '../../core/widgets/panels.dart';
 import '../shell/shell.dart';
 import 'image_upload.dart';
 
@@ -66,9 +67,10 @@ class _CreateBookScreenState extends State<CreateBookScreen> {
       return;
     }
     try {
-      final data = await context.services.api.run(
-        r'''mutation CreateBook($title: String!, $classification: ClassificationInput!, $description: String!, $imageUrl: String!) {
-          createBook(title: $title, classification: $classification, description: $description, imageUrl: $imageUrl) { id title }
+      final data = await runPublishing(
+        context,
+        r'''mutation CreateBook($title: String!, $classification: ClassificationInput!, $description: String!, $imageUrl: String!, $maskPersonalInfo: Boolean) {
+          createBook(title: $title, classification: $classification, description: $description, imageUrl: $imageUrl, maskPersonalInfo: $maskPersonalInfo) { id title }
         }''',
         variables: {
           'title': _title.text.trim(),

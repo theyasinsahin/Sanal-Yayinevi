@@ -1,33 +1,15 @@
-enum SessionAccessStatus {
-  NONE
-  PENDING
-  APPROVED
-  REJECTED
-}
-
-type SessionCreationAccess {
+type SessionHostAccess {
   user: User!
-  status: SessionAccessStatus!
-  reason: String!
-  requestedAt: String
-  reviewedAt: String
-  reviewNote: String!
-  revision: Int!
-}
-
-type SessionAccessRequestPage {
-  items: [SessionCreationAccess!]!
-  total: Int!
-  page: Int!
-  totalPages: Int!
+  "Set when an administrator closed room opening for this member, whatever package they have."
+  closedAt: String
 }
 
 extend type Query {
-  mySessionCreationAccess: SessionCreationAccess!
-  sessionAccessRequests(status: SessionAccessStatus = PENDING, page: Int = 1): SessionAccessRequestPage!
+  "Administrators only."
+  closedSessionHosts: [SessionHostAccess!]!
 }
 
 extend type Mutation {
-  requestSessionCreationAccess(reason: String!): SessionCreationAccess!
-  reviewSessionCreationAccess(userId: ID!, revision: Int!, approve: Boolean!, note: String): SessionCreationAccess!
+  "Administrators only; the reason is kept in the audit log."
+  setSessionHostClosed(username: String!, closed: Boolean!, reason: String!): SessionHostAccess!
 }

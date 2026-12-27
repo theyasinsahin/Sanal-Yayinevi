@@ -16,11 +16,10 @@ jest.mock('@apollo/client', () => ({ ...jest.requireActual('@apollo/client'), us
 jest.mock('../../context/AuthContext', () => ({ useAuth: jest.fn() }));
 jest.mock('../../components/Layout/MainLayout', () => ({ MainLayout: ({ children }) => <main>{children}</main> }));
 jest.mock('../../components/Books/BookFollowButton', () => () => null);
-jest.mock('../../components/Books/BackersSection', () => () => null);
 jest.mock('../../components/Comments/CommentList', () => () => null);
 jest.mock('../../components/Quote/QuoteCard', () => ({ quote }) => <p data-testid="quote-card">{quote.text}</p>);
 jest.mock('../../components/Messaging/ShareModal', () => ({ __esModule: true, default: ({ attachedBookId, currentUserId }) => <div role="dialog" aria-label="Betik mesajı">{attachedBookId} / {currentUserId}</div> }));
-jest.mock('@mui/icons-material', () => Object.fromEntries(['AddPhotoAlternate', 'ArrowBack', 'FavoriteBorder', 'Favorite', 'BookmarkBorder', 'Bookmark', 'MenuBook', 'Edit', 'Delete', 'CardGiftcard', 'Comment', 'CheckCircle', 'Error', 'Info', 'Close', 'Warning'].map(name => [name, () => null])));
+jest.mock('@mui/icons-material', () => Object.fromEntries(['FlagOutlined', 'AddPhotoAlternate', 'ArrowBack', 'FavoriteBorder', 'Favorite', 'BookmarkBorder', 'Bookmark', 'MenuBook', 'Edit', 'Delete', 'CardGiftcard', 'Comment', 'CheckCircle', 'Error', 'Info', 'Close', 'Warning'].map(name => [name, () => null])));
 
 const baseBook = { id: 'book-1', kind: 'DIGITAL', title: 'Paylaşılacak kitap', description: 'Kitabın tanıtım metni.', status: 'WRITING', authorId: 'author', author: { id: 'author', username: 'author', fullName: 'Yazar' }, chapters: [], likedBy: [], stats: { likes: 0 }, pageCount: 200, imageUrl: '', tags: [], commentCount: 0 };
 let book, topQuotes;
@@ -114,7 +113,7 @@ test('an author with no chapter content is sent to write instead of publishing',
   expect(within(box).getByRole('link', { name: 'Bölüm yaz' })).toHaveAttribute('href', '/dashboard/book-1');
 });
 
-test.each([['Taslağa Çek', 'DRAFT'], ['Destek Fonu İçin Başvur', 'COMPLETED']])('published book detail exposes %s and sends the intended status', async (label, status) => {
+test.each([['Taslağa Çek', 'DRAFT'], ['Yazımı tamamlandı olarak işaretle', 'COMPLETED']])('published book detail exposes %s and sends the intended status', async (label, status) => {
   useAuth.mockReturnValue({ user: { id: 'author' } });
   book = { ...baseBook, chapters: [{ id: 'chapter', title: 'Bölüm', wordCount: 5 }] };
   const updateStatus = jest.fn().mockResolvedValue({ data: {} });
@@ -122,16 +121,17 @@ test.each([['Taslağa Çek', 'DRAFT'], ['Destek Fonu İçin Başvur', 'COMPLETED
   show();
   expect(screen.getByRole('region', { name: 'Yayın yönetimi' })).toContainElement(screen.getByRole('button', { name: label }));
   fireEvent.click(screen.getByRole('button', { name: label }));
-  fireEvent.click(within(screen.getByRole('alertdialog')).getByRole('button', { name: status === 'COMPLETED' ? 'Devam et' : /^Evet/ }));
+  fireEvent.click(within(screen.getByRole('alertdialog')).getByRole('button', { name: /^Evet/ }));
   await waitFor(() => expect(updateStatus).toHaveBeenCalledWith({ variables: { bookId: book.id, status } }));
 });
 
-test('completed books prominently link their author to the support-fund application', () => {
+test('completed books say so and offer the author nothing to pay for or apply to', () => {
   useAuth.mockReturnValue({ user: { id: 'author' } });
   book = { ...baseBook, status: 'COMPLETED', writingStatus: 'COMPLETED' };
   show();
-  expect(screen.getByRole('region', { name: 'Yayın yönetimi' })).toContainElement(screen.getByRole('link', { name: /Destek Fonu İçin Başvur/ }));
-  expect(screen.getByRole('link', { name: /Destek Fonu İçin Başvur/ })).toHaveAttribute('href', '/print/book-1');
+  expect(screen.getByRole('region', { name: 'Yayın yönetimi' })).toHaveTextContent('Yazımı tamamlandı');
+  expect(screen.queryByRole('button', { name: /tamamlandı olarak işaretle/ })).not.toBeInTheDocument();
+  expect(screen.queryByText(/Destek|fon/i)).not.toBeInTheDocument();
 });
 
 test.each(['DIGITAL', 'PRINTED'])('%s book detail opens social/story options without copying a link on click', async kind => {
@@ -230,12 +230,12 @@ test('wide screens put the CSS 3D book into the cover page instead of a second c
   }
 });
 
-test('the first screen carries the read, support and save actions with the blurb', () => {
+test('the first screen carries the read and save actions with the blurb', () => {
   book = { ...baseBook, description: 'Kısa tanıtım.', publishDate: '2026-03-14T00:00:00.000Z' };
   show();
   const hero = screen.getByRole('region', { name: 'Kitabın başlık sayfası' });
   expect(within(hero).getByRole('link', { name: 'Kitabı Oku' })).toBeInTheDocument();
-  expect(within(hero).getByRole('link', { name: 'Destek Ol' })).toBeInTheDocument();
+  expect(within(hero).queryByRole('link', { name: /Destek/ })).not.toBeInTheDocument();
   expect(within(hero).getByRole('button', { name: 'Beğen' })).toBeInTheDocument();
   // O4: the save button carries a visible word so it is not mistaken for comments.
   expect(within(hero).getByRole('button', { name: 'Kitaplığıma kaydet' })).toHaveTextContent('Kaydet');

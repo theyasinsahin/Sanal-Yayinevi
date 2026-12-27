@@ -1,0 +1,70 @@
+# Haftalık okuma karnesi: yalnızca kişinin kendi verisi, yalnızca kendisine.
+
+type RecapGenre {
+  name: String!
+  minutes: Int!
+}
+
+type RecapBook {
+  "Kitap artık açılamıyorsa boş gelir."
+  bookId: ID
+  title: String!
+  minutes: Int!
+}
+
+type RecapBadge {
+  name: String!
+  icon: String!
+}
+
+type RecapNearBadge {
+  name: String!
+  icon: String!
+  remaining: Int!
+  unit: String!
+}
+
+type RecapLine {
+  text: String!
+  bookId: ID
+  bookTitle: String!
+  "Satırı kaç kişiyle paylaştığı"
+  people: Int!
+}
+
+type WeeklyComparison {
+  minutes: Int!
+  chapters: Int!
+  activeDays: Int!
+  points: Int!
+}
+
+type WeeklyReport {
+  "Haftanın pazartesisi, YYYY-AA-GG"
+  week: String!
+  minutes: Int!
+  "Birden çok türü olan kitabın süresi türlere eşit bölünür; toplamı okunan dakikaya eşittir."
+  genres: [RecapGenre!]!
+  topBooks: [RecapBook!]!
+  books: Int!
+  chapters: Int!
+  activeDays: Int!
+  "Haftanın son okuma gününde biten kesintisiz seri; önceki haftalardan sürebilir."
+  streak: Int!
+  points: Int!
+  badges: [RecapBadge!]!
+  near: [RecapNearBadge!]!
+  "O hafta çizdiği satırlardan en çok kişiyle paylaştığı"
+  topLine: RecapLine
+  hasActivity: Boolean!
+  previous: WeeklyComparison
+  "Paylaşılabilir görselin rastgele adresi"
+  imageUrl: String!
+}
+
+extend type Query {
+  "READER_WEEKLY_REPORT ister; hazır karneler paket bitince de okunur. week verilmezse son biten hafta."
+  weeklyReport(week: String): WeeklyReport!
+  "Hazır karnelerin haftaları, yeniden eskiye"
+  weeklyReportWeeks: [String!]!
+}

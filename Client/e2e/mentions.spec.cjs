@@ -3,8 +3,8 @@ const { test, expect } = require('@playwright/test');
 const user = { __typename: 'User', id: 'writer', username: 'yazar', fullName: 'Test Yazar', email: 'writer@example.test', role: 'USER', profilePicture: '' };
 const recipient = { __typename: 'MentionUser', id: 'reader', username: 'okur.test', fullName: 'Test Okur', profilePicture: '' };
 const targetId = '0123456789abcdef01234567';
-const entry = { __typename: 'SessionEntry', id: targetId, sessionId: 'room', content: 'Bu ileti içinde @yazar etiketlendi.', likedBy: [], likeCount: 0, createdAt: '2026-11-01T12:00:00.000Z', user };
-const session = { __typename: 'Session', id: 'room', publicPath: '/oturum/kitap-sohbeti', title: 'Kitap sohbeti', description: 'Birlikte okuyalım.', coverImageUrl: '', type: 'OPEN', isActive: true, tags: [], participantCount: 1, createdAt: entry.createdAt, updatedAt: entry.createdAt, createdBy: user };
+const entry = { __typename: 'SessionEntry', id: targetId, sessionId: 'room', content: 'Bu ileti içinde @yazar etiketlendi.', likedBy: [], likeCount: 0, underReview: false, createdAt: '2026-11-01T12:00:00.000Z', user };
+const session = { __typename: 'Session', purpose: 'ROOM', id: 'room', publicPath: '/oturum/kitap-sohbeti', title: 'Kitap sohbeti', description: 'Birlikte okuyalım.', coverImageUrl: '', type: 'OPEN', isActive: true, tags: [], participantCount: 1, createdAt: entry.createdAt, updatedAt: entry.createdAt, createdBy: user };
 
 async function mockSession(page) {
   await page.addInitScript(user => {
@@ -23,8 +23,9 @@ async function mockSession(page) {
       ResolvePublicRoute: { resolvePublicRoute: { __typename: 'PublicRoute', id: 'room', path: session.publicPath, chapterId: null } },
       Me: { me: user }, GetSession: { getSession: session }, GetSessionEntries: { getSessionEntries: [] },
       SearchMentionUsers: { searchMentionUsers: [recipient] }, GetSessionEntry: { getSessionEntry: entry },
+      SessionEvents: { sessionEvents: [] }, SessionNotes: { sessionNotes: [] }, MyEntitlements: { me: { __typename: 'User', id: user.id, entitlements: [] } },
       GetUnreadNotificationCount: { getUnreadNotificationCount: 1 }, GetUnreadMessageCount: { getUnreadMessageCount: 0 },
-      GetCommunityConfig: { getCommunityConfig: { email: '', phone: '', socials: {} } },
+      GetCommunityConfig: { getCommunityConfig: { email: '', phone: '', socials: {} } }, FooterFeatures: { appFeatures: { __typename: 'AppFeatures', subscriptions: false, roadmap: false } },
       GetIncomingFollowRequests: { getIncomingFollowRequests: { total: 0, items: [] } },
       MarkNotificationsRead: { markNotificationsRead: true },
       GetNotifications: { getNotifications: [{ __typename: 'Notification', id: 'notice', type: 'SESSION_MENTION',

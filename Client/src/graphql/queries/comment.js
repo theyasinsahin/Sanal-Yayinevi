@@ -18,6 +18,7 @@ export const GET_COMMENTS_BY_BOOK_ID = gql`
       id
       content
       isSpoiler
+      underReview
       date
       parentId
       userId {

@@ -19,7 +19,6 @@
   flex-shrink: 0;
   overflow-y: auto;
 }
-.dashboard-sidebar-mobile-header,
 .dashboard-sidebar-backdrop,
 .dashboard-empty-action { display: none; }
 .book-summary {
@@ -33,12 +32,6 @@
 .book-details-mini { overflow: hidden; min-width: 0; }
 .truncate { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sidebar-actions { padding: 1rem; display: flex; flex-direction: column; gap: 0.5rem; }
-.dashboard-sidebar .divider {
-  flex-shrink: 0;
-  height: 1px;
-  background-color: var(--paper-deep);
-  margin: 0 1rem;
-}
 .chapters-section {
   flex: 1 1 auto;
   min-height: 180px;
@@ -67,21 +60,7 @@
 .chapter-row:hover { background-color: var(--paper); }
 .chapter-row.active { background-color: var(--wine-soft); color: var(--wine); font-weight: 500; }
 .chapter-row-content { display: flex; align-items: center; gap: 0.5rem; overflow: hidden; min-width: 0; }
-.folder-icon { color: var(--ink-soft); flex-shrink: 0; }
-.chapter-row.active .folder-icon { color: var(--wine); }
 .chapter-title-text { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 0.9rem; }
-.delete-btn {
-  opacity: 0;
-  background: none;
-  border: none;
-  color: var(--danger);
-  cursor: pointer;
-  transition: opacity 0.2s;
-  padding: 0.3rem;
-  flex-shrink: 0;
-}
-.chapter-row:hover .delete-btn,
-.delete-btn:focus-visible { opacity: 1; }
 .dashboard-main {
   flex: 1 1 0;
   min-width: 0;
@@ -107,6 +86,8 @@
 .dashboard-publish-bar p { margin: .2rem 0 0; font-size: .8rem; }
 .dashboard-publish-bar .btn { flex-shrink: 0; min-height: 40px; padding: .45rem .75rem; text-transform: none; letter-spacing: 0; }
 .dashboard-publish-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+.dashboard-done { display: inline-flex; align-items: center; gap: .4rem; min-height: 40px; padding: 0 .85rem; border-radius: var(--radius-md); background: var(--accent-soft); color: var(--accent-strong); font-size: .85rem; font-weight: 600; white-space: nowrap; }
+.dashboard-done svg { font-size: 1.1rem; }
 .dashboard-publish-mobile-status { display: none; }
 .editor-topbar {
   min-height: 56px;
@@ -235,16 +216,6 @@
     z-index: 51;
     cursor: pointer;
   }
-  .dashboard-sidebar-mobile-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
-    padding: 0.8rem 1rem;
-    background: var(--paper-light);
-    border-bottom: 1px solid var(--rule);
-    flex-shrink: 0;
-  }
   .dashboard-mobile-icon-button {
     display: inline-flex;
     align-items: center;
@@ -298,7 +269,6 @@
   .dashboard-main .ql-editor { padding: 1rem 0.5rem !important; }
   .dashboard-main .ql-tooltip { max-width: calc(100vw - 32px); }
   .dashboard-sidebar .chapters-section { min-height: 160px; }
-  .dashboard-sidebar .delete-btn { opacity: 1; }
   .dashboard-sidebar .status-management-panel { margin-top: 0; }
   .dashboard-empty-action { margin-top: 0.5rem; }
   /* A short visual viewport includes the space above the editor in the same
@@ -416,12 +386,12 @@
 }
 .chapter-row:hover { background-color: var(--paper-raised); }
 .chapter-row.active { color: var(--ink); background-color: var(--paper-raised); border-left: 4px solid var(--accent); box-shadow: var(--shadow-md); }
-.chapter-row.active .folder-icon { color: var(--accent-strong); }
 .chapter-row-content { flex: 1 1 auto; }
 .chapter-row .chapter-title-text { font-family: var(--font-body); }
-.chapter-stamp { flex-shrink: 0; padding: 0.1em 0.4em 0.05em; font-size: 0.62rem; transform: rotate(-3deg); }
+.chapter-stamp { flex-shrink: 0; padding: 0.1em 0.4em 0.05em; font-size: 0.62rem; transform: none; }
 .chapter-stamp--draft { color: var(--ink-muted); }
 .chapter-stamp--hidden { color: var(--ink-muted); border-style: dashed; }
+.chapter-stamp--scheduled { color: var(--accent-strong); border-style: dashed; }
 .chapter-stamp--live { color: var(--success); }
 @media (hover: hover) and (pointer: fine) {
   .chapter-row:hover { transform: translateX(3px); }
@@ -560,7 +530,6 @@
 .dashboard-sidebar .classification-tag-input label { flex: 1 1 100%; }
 .dashboard-sidebar .classification-actions .btn { flex: 1 1 auto; }
 
-.dashboard-lock-note { display: flex; gap: 0.4rem; align-items: flex-start; margin: 0; padding: 0.6rem 0.75rem; border: 1px dashed var(--rule-strong); border-radius: var(--radius-sm); font-size: 0.8rem; color: var(--ink-soft); }
 
 /* Üst çubuk araçları: paneli ve yayın çubuğunu gizle/göster */
 .dashboard-topnav__tools { display: flex; align-items: center; gap: 0.4rem; margin-left: auto; }
@@ -574,7 +543,6 @@
 .dashboard-topnav__toggle:focus-visible { outline: 2px solid var(--ember-deep); outline-offset: 2px; }
 .dashboard-topnav__toggle .is-flipped { transform: scaleX(-1); }
 .dashboard-topnav__toggle--narrow { display: none; }
-.dashboard-topnav__status { padding: 0.15rem 0.5rem; border: 1px solid var(--rule-strong); border-radius: var(--radius-full); font: 600 0.72rem var(--font-ui); color: var(--ink-soft); white-space: nowrap; }
 
 @media (min-width: 769px) {
   .dashboard-container.sidebar-collapsed .dashboard-sidebar,
@@ -596,7 +564,6 @@
   .dashboard-topnav__toggle--wide { display: none; }
   .dashboard-topnav__toggle--narrow { display: inline-flex; }
   .dashboard-topnav__toggle { min-height: 40px; }
-  .dashboard-topnav__status { display: none; }
   .dashboard-publish-bar { flex-wrap: nowrap; padding: 0.35rem 0.6rem; border-top-width: 1px; }
   .dashboard-publish-actions { flex-wrap: nowrap; }
   .editor-topbar { min-height: 0; padding: 0.35rem 0.6rem; }
@@ -609,13 +576,10 @@
   .dashboard-main .quill-wrapper .ql-editor.ql-blank::before { left: clamp(1rem, 3vw, 2.5rem); }
 }
 
-/* Dar panelde bölüm adı kendi satırını alır; damga ve düğmeler alt satıra iner (ad "B…" diye kesilmesin). */
+/* Dar panelde uzun bölüm adı kesilmez, alt satıra kayar. */
 .dashboard-sidebar { container-type: inline-size; container-name: desk-panel; }
 @container desk-panel (max-width: 320px) {
-  .chapter-row { flex-wrap: wrap; row-gap: 0.35rem; }
-  .chapter-row-content { flex: 1 1 100%; }
   .chapter-row .chapter-title-text { white-space: normal; overflow-wrap: anywhere; }
-  .chapter-row .chapter-stamp { margin-left: auto; }
 }
 
 /* Telefon: başlık + işlemler tek satır, kayıt durumu altında küçük satır (başlık alanı dikeyde şişmesin). */
@@ -629,4 +593,64 @@
   .editor-topbar .editor-save-status { grid-area: status; justify-self: start; }
   .editor-topbar .editor-topbar-actions { grid-area: actions; gap: 0.35rem; }
   .editor-topbar .dashboard-save-button { min-width: 0; padding: 0.4rem 0.6rem; letter-spacing: 0.06em; }
+}
+
+/* Yazı masasının görünümleri: metin ve kitap hakkındaki paneller */
+.dashboard-views { display: flex; gap: 0.25rem; flex-shrink: 0; padding: 0 1rem; overflow-x: auto; background: var(--paper-light); border-bottom: 1px solid var(--rule); }
+.dashboard-views button { min-height: 40px; padding: 0 0.7rem; border: 0; border-bottom: 3px solid transparent; background: none; color: var(--ink-muted); font: 600 0.85rem var(--font-ui); white-space: nowrap; cursor: pointer; }
+.dashboard-views button:hover { color: var(--ink); }
+.dashboard-views button[aria-current] { color: var(--ink); border-bottom-color: var(--accent); }
+.dashboard-views button:focus-visible { outline: 2px solid var(--accent-strong); outline-offset: -2px; }
+.dashboard-panel { flex: 1 1 auto; min-height: 0; overflow-y: auto; background: var(--paper); }
+
+/* ── Yerleşim (27 Aralık 2026) ── Her denetim, etkilediği şeyin yanında. */
+
+/* Panelin başlığı: gizleme düğmesi panelin kendisinde, üst çubukla aynı hizada */
+.dashboard-panel-head { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; min-height: 48px; padding: 0.3rem 0.75rem 0.3rem 1rem; border-bottom: 1px solid var(--rule); background: var(--paper-light); font: 600 0.9rem var(--font-ui); color: var(--ink-strong); }
+.dashboard-mobile-icon-button { display: none; }
+.dashboard-sidebar .book-summary { padding: 1rem; border-bottom: 1px solid var(--rule); }
+
+/* Kitap ayarları: tek satır, istenince açılır */
+.dashboard-settings { border-bottom: 1px solid var(--rule); font-family: var(--font-ui); }
+.dashboard-settings > summary { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; min-height: 48px; padding: 0.5rem 1rem; color: var(--ink-strong); list-style: none; cursor: pointer; }
+.dashboard-settings > summary::-webkit-details-marker { display: none; }
+.dashboard-settings > summary:hover { background: var(--wine-soft); }
+.dashboard-settings > summary:focus-visible { outline: 2px solid var(--ember-deep); outline-offset: -2px; }
+.dashboard-settings > summary strong, .dashboard-settings > summary small { display: block; }
+.dashboard-settings > summary strong { font-size: 0.875rem; }
+.dashboard-settings > summary small { margin-top: 0.1rem; font-size: 0.75rem; color: var(--ink-muted); }
+.dashboard-settings[open] > summary svg { transform: rotate(180deg); }
+.dashboard-settings .sidebar-actions { padding: 0.25rem 1rem 1rem; }
+.dashboard-suggestions { padding: 0.75rem 1rem 0; }
+.dashboard-suggestions:empty { display: none; }
+
+/* Bölümler: panelin asıl işi */
+.dashboard-sidebar .new-chapter-form { padding: 1rem 1rem 0.75rem; background: none; border-bottom: 0; }
+.new-chapter-form h2 { margin: 0 0 0.6rem; padding-left: 0.6rem; border-left: 4px solid var(--accent); font-size: 1.05rem; line-height: 1.2; color: var(--ink-strong); }
+.new-chapter-visibility { min-height: 32px; margin-top: 0.4rem; cursor: pointer; }
+.dashboard-sidebar .chapter-list-scroll { padding: 0 0.75rem 0.75rem; }
+.chapter-row { padding: 0.4rem 0.4rem 0.4rem 0.8rem; }
+.chapter-row-content { min-height: 36px; padding: 0; border: 0; background: none; color: inherit; font-weight: inherit; text-align: left; cursor: pointer; }
+.chapter-row-content:focus-visible { outline: 2px solid var(--ember-deep); outline-offset: 2px; border-radius: var(--radius-sm); }
+.dashboard-panel-foot { align-self: flex-start; margin: 0 0.6rem 4rem; }
+
+/* Üst çubuk: solda nereye gidileceği, sağda kitabın hali */
+.dashboard-topnav__book { margin-left: 0; padding-left: 1rem; border-left: 1px solid var(--rule); }
+.dashboard-topnav__book + .dashboard-topnav__tools { margin-left: auto; }
+.dashboard-topnav__toggle { white-space: nowrap; flex-shrink: 0; }
+.dashboard-topnav__toggle--status::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--ink-muted); }
+.dashboard-topnav__toggle--status.is-live::before { background: var(--success); }
+.dashboard-publish-bar { border-top: 0; }
+
+/* Geri alınamayan işlem, zararsız olanlardan ayrı durur */
+.editor-chapter-actions-menu .editor-chapter-delete { margin-top: 0.25rem; border-top: 1px solid var(--rule); border-radius: 0 0 var(--radius-md) var(--radius-md); color: var(--danger); }
+/* Kaydedilecek bir şey yokken düğme dikkat çekmez */
+.dashboard-save-button:disabled { border-color: var(--rule-strong); background: transparent; color: var(--ink-muted); box-shadow: none; opacity: 1; }
+
+@media (max-width: 768px) {
+  .dashboard-mobile-icon-button { display: inline-flex; }
+  .dashboard-topnav__brand { display: none; }
+  .dashboard-topnav__link { flex-shrink: 0; }
+  .visibility-btn { width: 44px; height: 44px; }
+  .chapter-row-content { min-height: 44px; }
 }

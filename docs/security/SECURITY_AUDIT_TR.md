@@ -142,7 +142,7 @@ Bu çalışmada eklenen ortak oturum/rol kontrolü, hız sınırı, GraphQL büt
 5. **P2:** PDF antivirüs/CDR/karantina ve toplam depolama/adet kotası yok. Hesap silme soft-delete'dir; fiziksel silme/saklama ve mali kayıt muhafazası için onaylı veri yaşam döngüsü gerekir.
 6. JWT localStorage'da kalır; XSS giderimleri bu riski azaltır. HttpOnly/BFF'ye geçiş CSRF, mobil ve oturum API'siyle birlikte tasarlanmalı. Uygulama JWT iss/aud ayrımı yok; aynı secret başka servise verilmemeli. Google tokenının kendisinin çalınmasına karşı tam replay direnci iddia edilmez.
 7. Bazı sosyal sayaç/beğeni ve içerik işlemleri finans kadar atomik değildir. Tüm nested koleksiyonlar sayfalanmış değildir; sorgu bütçesi gerçek maliyet ölçümü yerine muhafazakâr bir tahmindir. Dağıtık botnet/WAF ve gerçek yük/failure testi açık kalır.
-8. Üretim, DNS, CDN, WAF, sertifika, sağlayıcı Console ayarları, cihaz/gerçek tarayıcı, yönetilen yedek ve geri dönüş bu kaynak denetimiyle doğrulanamaz. AI/LLM ve WebRTC/SQL/LDAP/LaTeX/XML işlevleri bulunmadı; bunlar için hayali savunma kodu eklenmedi.
+8. Üretim, DNS, CDN, WAF, sertifika, sağlayıcı Console ayarları, cihaz/gerçek tarayıcı, yönetilen yedek ve geri dönüş bu kaynak denetimiyle doğrulanamaz. WebRTC/SQL/LDAP/LaTeX/XML işlevleri bulunmadı; bunlar için hayali savunma kodu eklenmedi. AI/LLM denetim sırasında yoktu; 2026-12'de varsayılan olarak kapalı bayraklarla eklendi ve bu denetimin kapsamında değildir.
 
 ## Standartlar ve kanıt sınırı
 

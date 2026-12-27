@@ -14,7 +14,7 @@ test('reduced motion shows every step stacked, without pinning', () => {
   preferReducedMotion();
   expect(canScrubStory()).toBe(false);
   const { container } = render(<MemoryRouter><HowItWorksStory /></MemoryRouter>);
-  ['Yaz', 'Yayınla', 'Destek Al', 'Basılsın'].forEach(title => expect(screen.getByRole('heading', { name: title })).toBeInTheDocument());
+  ['Yaz', 'Yayınla', 'İlgi Topla', 'Basılsın'].forEach(title => expect(screen.getByRole('heading', { name: title })).toBeInTheDocument());
   // eslint-disable-next-line testing-library/no-container, testing-library/no-node-access
   expect(container.querySelector('.story-runway')).toBeNull();
   // Her adım kendi hareketsiz SVG sahnesiyle.

@@ -10,6 +10,7 @@ import 'package:betik/core/network/api_error.dart';
 import 'package:betik/core/network/graphql_client.dart';
 import 'package:betik/core/network/subscription_client.dart';
 import 'package:betik/core/theme/app_theme.dart';
+import 'package:betik/core/utils/format.dart';
 import 'package:betik/features/auth/auth_screens.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -169,7 +170,7 @@ void main() {
       backend.respond = (_) => _success(token);
       final identity = FakeGoogleIdTokenSource(result: 'google-id-token');
 
-      expect(await signInWithGoogle(identity, auth), GoogleSignInOutcome.signedIn);
+      expect((await signInWithGoogle(identity, auth)).outcome, GoogleSignInOutcome.signedIn);
       expect(backend.requests, hasLength(1));
       expect(backend.requests.single['query'], contains('googleAuth(token: \$token)'));
       expect(backend.requests.single['variables'], {'token': 'google-id-token'});
@@ -181,7 +182,7 @@ void main() {
     test('cancel: nothing is sent, still signed out', () async {
       final (auth, backend, _) = await _auth();
       final identity = FakeGoogleIdTokenSource(result: null);
-      expect(await signInWithGoogle(identity, auth), GoogleSignInOutcome.cancelled);
+      expect((await signInWithGoogle(identity, auth)).outcome, GoogleSignInOutcome.cancelled);
       expect(backend.requests, isEmpty);
       expect(auth.isSignedIn, isFalse);
     });
@@ -352,6 +353,60 @@ void main() {
       await tapGoogle(tester);
       expect(find.text(googleFailedMessage), findsOneWidget);
       expect(s.auth.isSignedIn, isFalse);
+    });
+
+    testWidgets('somebody new gives a birth date before the account is opened', (tester) async {
+      final (s, backend) = await services(tester, FakeGoogleIdTokenSource(result: 'google-id-token'));
+      var expired = true;
+      backend.respond = (body) {
+        if ((body['query'] as String).contains('googleAuth(')) {
+          return _gql({
+            'data': {
+              'googleAuth': {'token': null, 'user': null, 'registrationToken': 'kayit-anahtari', 'fullName': 'Yeni Okur'},
+            },
+          });
+        }
+        if (expired) return _error('Google ile giriş süresi doldu.', 'REGISTRATION_EXPIRED');
+        return _gql({
+          'data': {
+            'completeGoogleRegistration': {
+              'token': _jwt(),
+              'user': {'id': 'g1', 'username': 'yeniokur', 'fullName': 'Yeni Okur', 'email': 'y@gmail.com', 'role': 'USER'},
+            },
+          },
+        });
+      };
+      await tester.pumpWidget(app(s, const LoginScreen()));
+
+      Future<void> submit() async {
+        await tester.tap(find.text(trUpper('Hesabımı aç')));
+        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
+        await tester.pumpAndSettle();
+      }
+
+      await tapGoogle(tester);
+      await tester.pumpAndSettle();
+      expect(find.text('Hoş geldin, Yeni Okur'), findsOneWidget);
+      await submit();
+      expect(find.text('Doğum tarihini gir.'), findsOneWidget);
+      expect(backend.requests, hasLength(1));
+      await tester.enterText(find.byType(TextFormField).last, '07031995');
+      expect(find.text('07.03.1995'), findsOneWidget);
+      await submit();
+      expect(backend.requests.last['variables'], {'registrationToken': 'kayit-anahtari', 'birthDate': '1995-03-07'});
+      expect(s.auth.isSignedIn, isFalse);
+      await tester.tap(find.text(trUpper('Giriş sayfasına dön')));
+      await tester.pumpAndSettle();
+
+      expired = false;
+      await tapGoogle(tester);
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextFormField).last, '07031995');
+      await submit();
+      expect(s.auth.isSignedIn, isTrue);
+      expect(find.text('PROFILE'), findsOneWidget);
+      await tester.runAsync(() => s.auth.endSession());
+      await tester.pump();
     });
 
     testWidgets('logout also forgets the Google account (account chooser next time)', (tester) async {

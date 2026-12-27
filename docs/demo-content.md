@@ -1,7 +1,7 @@
 # Örnek (demo) içerik
 
 Tasarımları gerçekçi veriyle incelemek için yerel Docker veritabanına (`betik_dev`) kurgusal içerik ekler.
-Gerçek kişi, kitap, ISBN, ödeme veya kampanya kaydı **yoktur**; para modellerine (kampanya, ödeme, defter) dokunulmaz.
+Gerçek kişi, kitap, ISBN veya ödeme kaydı **yoktur**.
 
 ```bash
 ./dev up            # yığın açık değilse
@@ -15,6 +15,13 @@ Gerçek kişi, kitap, ISBN, ödeme veya kampanya kaydı **yoktur**; para modelle
 metninden birebir kesilir) ve yeniden paylaşımlar, 6 okuma odası (herkese açık, takipçilere özel, özel), 4 mesajlaşma,
 bildirimler, puan olayları (günlük/haftalık/aylık liderlik), rozetler, okuma ilerlemesi ve ayraçlar, gizli profilli bir okur.
 
+## Paketler ve yayınevi görüşmeleri
+`./dev features` (önce `./dev demo`) yeni ekranları doldurur, `./dev features --remove` yalnız bu kayıtları siler:
+hediye paketler (`aylin` Yazar, `baris` Okur, `selin` Ev Sahibi, `zeynep` Betik Yerlisi; `kerem` ve `cem` paketsiz),
+fiyat listesi olan ortak yayınevi (`golge`), süren bir talep, `kerem`'i bekleyen bir teklif, başarı bedeli, giriş yapamayan 130 örnek okurun
+"Basılsa alırım" işaretleri, okuma günleri, oda takvimi ve yol haritası. Gerekli bayraklar: docs/docker-development.md.
+Yılın özeti için ayrıca `./dev year baris.tan`.
+
 ## Giriş
 E-postalar `ad@betik-ornek.test` biçimindedir: `aylin`, `kerem`, `selin`, `mert`, `deniz`, `ela` (yazarlar),
 `baris`, `cem`, `nehir`, `zeynep`, `onur` (okurlar, `onur` gizli profil), `golge` (yayınevi, `/publisher`).
@@ -27,7 +34,7 @@ Hepsinin parolası `docker/.env.local` içindeki `DEV_SEED_PASSWORD` değeridir 
 mevcut dosyalar yeniden indirilmez. İnternet yoksa kapaklar boş kalır, seed yine çalışır.
 
 ## Güvenlik ve geri alma
-- Betik yalnızca `NODE_ENV=development`, `mongo:27017/betik_dev`, `PRINT_PAYMENTS_MODE=SANDBOX` yapılandırmasında çalışır; aksi halde durur.
+- Betik yalnızca `NODE_ENV=development`, `mongo:27017/betik_dev` yapılandırmasında çalışır; aksi halde durur.
 - Tüm örnek belgelerin `_id` değeri ayrılmış aralıktadır (ilk bayt `0xd3`); `--remove` yalnızca bu aralığı siler.
 - Ekleme "yoksa oluştur" mantığıyla çalışır; örnek kayıtları elle düzenlediyseniz yeniden çalıştırma değişikliğinizi ezmez
   (sıfırlamak için `--remove` sonra `./dev demo`).

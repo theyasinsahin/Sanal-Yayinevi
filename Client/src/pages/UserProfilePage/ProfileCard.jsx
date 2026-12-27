@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
-import { Person, Edit, Save, Cancel, Logout, Verified, Chat, Receipt } from '@mui/icons-material';
+import { Person, Edit, Save, Cancel, Logout, Verified, Chat } from '@mui/icons-material';
 import CompactNumber from '../../components/UI/CompactNumber';
 import { Button } from '../../components/UI/Button';
 import { Input } from '../../components/UI/Input';
@@ -9,19 +8,23 @@ import { Textarea } from '../../components/UI/Textarea';
 import ImageUpload from '../../components/ImageUpload';
 import UserFollowButton from '../../components/Follow/UserFollowButton';
 import AuthorBell from '../../components/Follow/AuthorBell';
+import ReportButton from '../../components/Moderation/ReportButton';
 import BlockButton from '../../components/Block/BlockButton';
 import SocialShareButton from '../../components/Sharing/SocialShareButton';
 import ContactDetails from './ContactDetails';
 import ContactDetailsEditor from './ContactDetailsEditor';
+import { PACKAGE_NAMES } from '../../utils/packages';
 
-function Avatar({ src, name, editing, editImage, onUpload }) {
+function Avatar({ src, name, frame, editing, editImage, onUpload }) {
   const [broken, setBroken] = useState(false);
   useEffect(() => { setBroken(false); }, [src]);
   if (editing) return <div className="profile-avatar is-editing"><ImageUpload currentImage={editImage} onUploadSuccess={onUpload} /></div>;
-  return <div className="profile-avatar">
+  const member = PACKAGE_NAMES[frame] && `${PACKAGE_NAMES[frame]} paketi üyesi`;
+  return <div className={`profile-avatar${member ? ` package-frame package-frame--${frame.toLowerCase()}` : ''}`} title={member || undefined}>
     {src && !broken
       ? <img src={src} alt={name} referrerPolicy="no-referrer" onError={() => setBroken(true)} />
       : <span className="profile-avatar-fallback"><Person aria-hidden="true" /></span>}
+    {member && <span className="sr-only">{member}</span>}
   </div>;
 }
 
@@ -56,13 +59,14 @@ export default function ProfileCard({
 
     <div className="profile-card-body">
       <div className="profile-id-head">
-        <Avatar src={profile.profilePicture} name={profile.fullName || profile.username} editing={editing}
+        <Avatar src={profile.profilePicture} name={profile.fullName || profile.username} frame={profile.packageFrame} editing={editing}
           editImage={form.profilePicture} onUpload={url => onFormChange({ ...form, profilePicture: url })} />
         {!editing && <div className="profile-id-names">
           <h1 className="profile-name">{profile.fullName || profile.username}</h1>
           <p className="profile-handle">
             <span>@{profile.username}</span>
             {profile.isVerified && <span className="profile-verified"><Verified aria-hidden="true" />Doğrulanmış</span>}
+            {profile.bundleBadge && <span className="profile-yerli" title="Betik Yerlisi paketi üyesi">Yerli</span>}
           </p>
         </div>}
       </div>
@@ -110,7 +114,6 @@ export default function ProfileCard({
           <Button variant="outline" onClick={onEdit} icon={<Edit fontSize="small" />}>Profili düzenle</Button>
           <div className="profile-actions-row">
             <SocialShareButton type="PROFILE" id={targetId} label="Profili paylaş" />
-            <Link to="/funding-history" className="btn btn-ghost btn-small" title="Desteklerim ve ön siparişlerim"><Receipt fontSize="small" /><span>Desteklerim</span></Link>
           </div>
           <Button variant="ghost" size="small" className="profile-logout" onClick={onLogout} icon={<Logout fontSize="small" />}>Çıkış Yap</Button>
         </> : <>
@@ -120,6 +123,7 @@ export default function ProfileCard({
             title={!profile.canMessage ? 'Bu kullanıcı mesaj almayı sınırlandırmış.' : undefined}>Mesaj Gönder</Button>
           <AuthorBell authorId={targetId} authorName={profile.fullName || profile.username} showToast={showToast} />
           <div className="profile-actions-row"><SocialShareButton type="PROFILE" id={targetId} label="Profili paylaş" /></div>
+          <ReportButton type="PROFILE" id={targetId} ownerId={targetId} label="Profili şikayet et" />
           <BlockButton key={targetId} userId={targetId} name={profile.fullName || profile.username} blocked={Boolean(profile.blockedByMe)} onChange={onFollowUpdate} showToast={showToast} />
         </>}
       </div>

@@ -90,7 +90,7 @@ export async function subscribeNewsletter({ email, consent, website }, req) {
   const token = randomBytes(32).toString('hex');
   let subscription;
   try {
-    subscription = await Subscription.findOneAndUpdate({ email: normalized, status: { $ne: 'active' } }, { $set: { status: 'pending', tokenHash: hash(token), tokenExpiresAt: new Date(Date.now() + 86400_000), requestedAt: new Date(), consentVersion: '2026-10-23' } }, { upsert: true, new: true });
+    subscription = await Subscription.findOneAndUpdate({ email: normalized, status: { $ne: 'active' } }, { $set: { status: 'pending', tokenHash: hash(token), tokenExpiresAt: new Date(Date.now() + 86400_000), requestedAt: new Date(), consentVersion: '2026-10-23' } }, { upsert: true, returnDocument: 'after' });
   } catch (error) { if (error.code === 11000) return response; throw error; }
   try {
     const result = await mailer.sendMail({ from: { name: 'Betik', address: process.env.EMAIL_USER }, to: normalized, ...newsletterConfirmationEmail({ confirmUrl: `${origin}/newsletter?token=${token}&action=confirm`, unsubscribeUrl: `${origin}/newsletter?token=${token}&action=unsubscribe` }) });
@@ -107,7 +107,7 @@ export async function manageNewsletter({ token, action }, req) {
   const filter = { tokenHash: hash(token) };
   if (action === 'confirm') Object.assign(filter, { status: 'pending', tokenExpiresAt: { $gt: new Date() } });
   const update = action === 'confirm' ? { status: 'active', confirmedAt: new Date() } : { status: 'unsubscribed', unsubscribedAt: new Date() };
-  const result = await Subscription.findOneAndUpdate(filter, { $set: update }, { new: true });
+  const result = await Subscription.findOneAndUpdate(filter, { $set: update }, { returnDocument: 'after' });
   if (!result) throw new GraphQLError('Bağlantı geçersiz veya süresi dolmuş. Yeniden abone olabilirsiniz.', { extensions: { code: 'BAD_USER_INPUT' } });
   return { message: action === 'confirm' ? 'Aboneliğiniz doğrulandı. İptal bağlantısını içeren e-postayı saklayın.' : 'Aboneliğiniz iptal edildi.' };
 }

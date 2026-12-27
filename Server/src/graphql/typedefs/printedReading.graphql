@@ -4,6 +4,8 @@ type PrintedBookReading {
   book: Book!
   rating: Float!
   review: String!
+  "True only for the writer of a text that waits for review; others do not see such texts at all."
+  underReview: Boolean!
   readAt: DateTime!
   updatedAt: DateTime!
 }
@@ -21,6 +23,6 @@ extend type Query {
   getPrintedReadings(userId: ID!, page: Int = 1): PrintedReadingPage!
 }
 extend type Mutation {
-  savePrintedBookReading(bookId: ID!, rating: Float!, review: String = ""): PrintedBookReading!
+  savePrintedBookReading(bookId: ID!, rating: Float!, review: String = "", maskPersonalInfo: Boolean = false): PrintedBookReading!
   removePrintedBookReading(bookId: ID!): Boolean!
 }

@@ -5,7 +5,6 @@ import schema from '../src/graphql/schema.js';
 import User from '../src/models/user.js';
 import Book from '../src/models/book.js';
 import AdminAudit from '../src/models/adminAudit.js';
-import { FundingCampaign } from '../src/models/printFunding.js';
 import { publisherCatalog } from '../src/services/publisherService.js';
 import { getAdminRecord, getAdminResources, saveAdminRecord } from '../src/services/adminService.js';
 import { connect, clearDatabase, closeDatabase } from './db.js';
@@ -18,16 +17,9 @@ const sessionQuery = userQueries.split('const ME_QUERY = gql`')[1].split('`;')[0
 const context = user => ({ user });
 const list = (args = {}, user = publisher) => publisherCatalog(context(user), args);
 const objectId = () => new mongoose.Types.ObjectId();
-async function campaign(overrides = {}) {
-  return FundingCampaign.create({
-    bookId: book._id, authorId: author._id, applicationId: objectId(), versionId: objectId(), tariffId: objectId(),
-    title: book.title, targetMinor: 100000, acceptedMinor: 12345, reservedMinor: 9000, supporterCount: 3,
-    startsAt: new Date(Date.now() - 86400000), endsAt: new Date(Date.now() + 86400000), ...overrides,
-  });
-}
 beforeAll(async () => {
   await connect();
-  await Promise.all([User.init(), Book.init(), FundingCampaign.init()]);
+  await Promise.all([User.init(), Book.init()]);
   api = new ApolloServer({ schema }); await api.start();
 }, 60000);
 afterEach(clearDatabase);
@@ -42,13 +34,12 @@ beforeEach(async () => {
 });
 
 test.each(['PUBLISHER', 'ADMIN'])('%s can use the actual client operation without exposing private fields', async role => {
-  await campaign();
-  const result = (await api.executeOperation({ query, variables: { page: 1, limit: 20, search: '', funding: 'ALL' } }, { contextValue: context(role === 'ADMIN' ? admin : publisher) })).body.singleResult;
+  const result = (await api.executeOperation({ query, variables: { page: 1, limit: 20, search: '' } }, { contextValue: context(role === 'ADMIN' ? admin : publisher) })).body.singleResult;
   expect(result.errors).toBeUndefined();
   expect(result.data.publisherCatalog).toMatchObject({ total: 1, page: 1, totalPages: 1, items: [{
-    title: 'Yeni Roman', authorName: 'İpek Yazar', writingStatus: 'WRITING', campaign: { acceptedMinor: 12345, targetMinor: 100000, supporterCount: 3, environment: 'SANDBOX' },
+    title: 'Yeni Roman', authorName: 'İpek Yazar', writingStatus: 'WRITING',
   }] });
-  expect(JSON.stringify(result.data)).not.toMatch(/email|password|reservedMinor|shippingAddress|tariffId/);
+  expect(JSON.stringify(result.data)).not.toMatch(/email|password/);
 });
 
 test.each(['ADMIN', 'PUBLISHER', 'USER'])('the actual session query returns the %s database role used by portal guards', async role => {
@@ -87,29 +78,9 @@ test('drafts, archived books, printed books and disabled or missing authors stay
   expect((await list()).total).toBe(0);
 });
 
-test('the latest campaign wins over history; reserved and legacy funding are never counted as accepted', async () => {
-  await Book.updateOne({ _id: book._id }, { currentFunding: 999999, fundingTarget: 999999 });
-  await campaign({ state: 'FAILED', activeLock: false, acceptedMinor: 0, createdAt: new Date('2026-01-01') });
-  const latest = await campaign({ createdAt: new Date('2026-02-01') });
-  expect((await list()).items[0].campaign).toMatchObject({ id: latest.id, acceptedMinor: 12345 });
-  expect((await list({ funding: 'HAS_CAMPAIGN' })).total).toBe(1);
-  expect((await list({ funding: 'ACTIVE' })).total).toBe(1);
-  expect((await list({ funding: 'SUCCEEDED' })).total).toBe(0);
-  await FundingCampaign.updateOne({ _id: latest._id }, { state: 'SUCCEEDED', acceptedMinor: 100000, activeLock: false });
-  expect((await list({ funding: 'ACTIVE' })).total).toBe(0);
-  expect((await list({ funding: 'SUCCEEDED' })).items[0].campaign.acceptedMinor).toBe(100000);
-});
-
-test('expired campaigns remain in history but are excluded from open support', async () => {
-  await campaign({ endsAt: new Date(Date.now() - 1000) });
-  expect((await list({ funding: 'ACTIVE' })).total).toBe(0);
-  expect((await list({ funding: 'HAS_CAMPAIGN' })).total).toBe(1);
-});
-
-test('books without a new campaign remain discoverable without invented historical totals', async () => {
-  await Book.updateOne({ _id: book._id }, { status: 'FUNDING', currentFunding: 500 });
-  expect((await list()).items[0].campaign).toBeNull();
-  expect((await list({ funding: 'HAS_CAMPAIGN' })).total).toBe(0);
+test('a book whose old record still says FUNDING stays listed as a completed text', async () => {
+  await Book.updateOne({ _id: book._id }, { $set: { status: 'FUNDING' }, $unset: { digitalStatus: 1 } });
+  expect((await list()).items).toEqual([expect.objectContaining({ title: 'Yeni Roman', writingStatus: 'COMPLETED' })]);
 });
 
 test('search handles titles, Turkish author names, usernames and literal regex characters', async () => {
@@ -129,7 +100,7 @@ test('pagination has a stable ID tie breaker and returns accurate empty/end page
   expect(empty.items).toEqual([]);
 });
 
-test.each([{ page: 0 }, { page: 1.5 }, { page: 10001 }, { limit: 0 }, { limit: 49 }, { search: 'x'.repeat(101) }, { search: null }, { funding: 'UNKNOWN' }])('invalid catalog arguments fail before querying: %j', async args => {
+test.each([{ page: 0 }, { page: 1.5 }, { page: 10001 }, { limit: 0 }, { limit: 49 }, { search: 'x'.repeat(101) }, { search: null }])('invalid catalog arguments fail before querying: %j', async args => {
   await expect(list(args)).rejects.toMatchObject({ extensions: { code: 'BAD_USER_INPUT' } });
 });
 
@@ -144,10 +115,6 @@ test('only admins can assign the new role; assignment is audited and invalidates
   expect(resources.find(item => item.name === 'User').fields.find(field => field.name === 'role').enumValues).toContain('PUBLISHER');
 });
 
-test('publisher access does not grant admin data or print application review permissions', async () => {
+test('publisher access does not grant admin data', async () => {
   await expect(getAdminResources(context(publisher))).rejects.toMatchObject({ extensions: { code: 'FORBIDDEN' } });
-  const result = (await api.executeOperation({ query: 'mutation($input: ReviewPrintApplicationInput!) { reviewPrintApplication(input: $input) { id } }', variables: {
-    input: { applicationId: String(objectId()), revision: 0, decision: 'APPROVED', reason: 'Yetkisiz onay denemesi.' },
-  } }, { contextValue: context(publisher) })).body.singleResult;
-  expect(result.errors[0].extensions.code).toBe('FORBIDDEN');
 });

@@ -1,0 +1,153 @@
+# Okur paketinin kişisel araçları: öneri, hedef, çevrimdışı kitap ve okuma görünümü
+
+enum PersonalRecommendationState {
+  "Sıralama ve nedenler bu kişi için hazırlandı."
+  PERSONAL
+  "Hazırlanıyor; o zamana kadar basit öneri gösterilir."
+  PREPARING
+  "Kişi açmadı ya da doğum tarihi gerçek değil."
+  SWITCHED_OFF
+  UNDER_AGE
+  "Özellik sitede kapalı."
+  CLOSED
+  "Bu hafta hazırlanamadı."
+  UNAVAILABLE
+}
+
+type PersonalRecommendation {
+  book: Book!
+  "Kişisel öneride tek cümlelik neden, basit öneride boş"
+  reason: String!
+  kind: RecommendationReason
+}
+
+type PersonalRecommendations {
+  state: PersonalRecommendationState!
+  items: [PersonalRecommendation!]!
+}
+
+enum ReadingGoalPeriod {
+  WEEKLY
+  MONTHLY
+}
+
+enum ReadingGoalKind {
+  MINUTES
+  "Dönem içinde bitirilen kitap"
+  BOOKS
+}
+
+type ReadingGoalPast {
+  startsAt: DateTime!
+  value: Int!
+  reached: Boolean!
+}
+
+type ReadingGoal {
+  id: ID!
+  period: ReadingGoalPeriod!
+  kind: ReadingGoalKind!
+  target: Int!
+  value: Int!
+  periodEndsAt: DateTime!
+  "Kişisel meydan okumanın bittiği an; süresiz hedefte boş"
+  endsAt: DateTime
+  "Okuma günlüğü kapalıyken dakika hedefi ölçülemez."
+  measurable: Boolean!
+  past: [ReadingGoalPast!]!
+}
+
+type OfflineChapter {
+  id: ID!
+  title: String!
+  content: String!
+}
+
+type OfflineBook {
+  bookId: ID!
+  title: String!
+  authorName: String!
+  imageUrl: String
+  version: String!
+  "Cihaz bu ana kadar bağlanamazsa kopyayı siler."
+  expiresAt: DateTime!
+  chapters: [OfflineChapter!]!
+}
+
+type OfflineBookVersion {
+  bookId: ID!
+  version: String!
+}
+
+type OfflineCheckIn {
+  expiresAt: DateTime!
+  "Yanıtta olmayan kitap cihazdan silinir."
+  books: [OfflineBookVersion!]!
+}
+
+enum ReaderBackground {
+  PAPER
+  SEPIA
+  GRAY
+  NIGHT
+}
+
+enum ReaderFont {
+  LITERATA
+  COURIER
+  BASKERVILLE
+  INTER
+}
+
+enum ReaderSpacing {
+  TIGHT
+  NORMAL
+  WIDE
+}
+
+enum ReaderWidth {
+  NARROW
+  NORMAL
+  WIDE
+}
+
+type ReaderAppearance {
+  background: ReaderBackground!
+  font: ReaderFont!
+  spacing: ReaderSpacing!
+  width: ReaderWidth!
+}
+
+input ReaderAppearanceInput {
+  background: ReaderBackground!
+  font: ReaderFont!
+  spacing: ReaderSpacing!
+  width: ReaderWidth!
+}
+
+extend type User {
+  "Yalnızca kendi profilinde dolu gelir."
+  personalRecommendations: Boolean
+  "Kendi okuma görünümü; READER_THEMES yoksa boş gelir."
+  readerAppearance: ReaderAppearance
+}
+
+extend type Query {
+  "READER_AI_RECOMMENDATIONS ister."
+  personalRecommendations(limit: Int = 10): PersonalRecommendations!
+  readingGoals: [ReadingGoal!]!
+  "READER_OFFLINE ister. Yalnızca yayımlanmış bölümler."
+  offlineBook(bookId: ID!): OfflineBook!
+  "READER_OFFLINE ister."
+  offlineCheckIn(bookIds: [ID!]!): OfflineCheckIn!
+}
+
+extend type Mutation {
+  "Açmak için READER_AI_RECOMMENDATIONS, gerçek doğum tarihi ve 18 yaş gerekir. Kapatınca hazırlanan öneriler silinir."
+  setPersonalRecommendations(enabled: Boolean!): User!
+  "READER_GOALS ister. Aynı türdeki etkin hedefin yerine geçer. days verilirse o kadar gün süren bir meydan okumadır."
+  setReadingGoal(period: ReadingGoalPeriod!, kind: ReadingGoalKind!, target: Int!, days: Int): ReadingGoal!
+  removeReadingGoal(id: ID!): Status!
+  "READER_THEMES ister."
+  updateReaderAppearance(appearance: ReaderAppearanceInput!): User!
+}

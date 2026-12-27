@@ -143,7 +143,6 @@ export function sceneAt(progress) {
     readers: readersIn.map(value => (value <= 0 || readersOut >= 1 ? hidden : { o: value * (1 - readersOut), x: -SIDE_SHIFT + 24 * (1 - value) })),
     receipt: receiptIn <= 0 || receiptOut >= 1 ? hidden : { o: receiptIn * (1 - receiptOut), x: SIDE_SHIFT - 24 * (1 - receiptIn) },
     meter,
-    percent: Math.round(meter * 100),
     successStamp: successIn <= 0 ? hidden : { o: successIn, s: lerp(1.3, 1, successIn) },
     shelf: shelfIn <= 0 ? hidden : { o: shelfIn, y: 16 * (1 - shelfIn) },
     spine: spineIn <= 0 ? hidden : { o: spineIn, y: -56 * (1 - spineIn) },

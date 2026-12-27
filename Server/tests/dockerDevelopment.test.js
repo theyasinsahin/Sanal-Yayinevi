@@ -2,10 +2,9 @@ import { assertDockerDevelopment, configureDockerDevelopment } from '../src/conf
 
 const valid = () => ({
   NODE_ENV: 'development', MONGO_URI: 'mongodb://mongo:27017/betik_dev?replicaSet=rs0',
-  PRINT_SYSTEM_ENABLED: 'true', PRINT_PAYMENTS_MODE: 'SANDBOX',
 });
 
-test('Docker development accepts only its isolated database and payment simulation', () => {
+test('Docker development accepts only its isolated database, without any payment setting', () => {
   expect(assertDockerDevelopment(valid())).toBe(true);
 });
 

@@ -7,8 +7,6 @@ type MobileAppConfig {
   minimumVersion: String!
   "Newest published version (x.y.z). Used for a soft 'update available' hint."
   latestVersion: String!
-  "False hides payment and pre-order actions (store review builds)."
-  fundingEnabled: Boolean!
   "Google Play listing, empty until the app is published."
   androidStoreUrl: String!
   "App Store listing, empty until the app is published."

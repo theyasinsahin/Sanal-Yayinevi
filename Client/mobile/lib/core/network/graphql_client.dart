@@ -99,39 +99,5 @@ class GraphQLClient {
     throw ApiException(ApiErrorKind.server, ApiException.genericMessage, statusCode: response.statusCode);
   }
 
-  /// Raw authenticated HTTP for the REST companions (`/api/print/assets`).
-  Future<http.Response> rawRequest(
-    String method,
-    String path, {
-    Map<String, String> headers = const {},
-    List<int>? body,
-    Duration? timeout,
-  }) async {
-    final token = readToken();
-    final request = http.Request(method, Uri.parse(endpoint).resolve(path))
-      ..headers.addAll({if (token != null) 'Authorization': 'Bearer $token', ...headers});
-    if (body != null) request.bodyBytes = body;
-    try {
-      final streamed = await _http.send(request).timeout(timeout ?? const Duration(seconds: 60));
-      final response = await http.Response.fromStream(streamed);
-      if (response.statusCode >= 200 && response.statusCode < 300) return response;
-      Object? decoded;
-      try {
-        decoded = jsonDecode(utf8.decode(response.bodyBytes));
-      } on FormatException {
-        decoded = null;
-      }
-      final error = ApiException.fromHttp(response.statusCode, decoded);
-      if (error.isUnauthenticated && token != null) onSessionRejected?.call(token);
-      throw error;
-    } on TimeoutException catch (error) {
-      throw ApiException.network(error);
-    } on SocketException catch (error) {
-      throw ApiException.network(error);
-    } on http.ClientException catch (error) {
-      throw ApiException.network(error);
-    }
-  }
-
   void close() => _http.close();
 }

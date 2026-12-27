@@ -1,3 +1,4 @@
+import { moderate } from './moderation/cases.js';
 import { notifyUser } from './notificationService.js';
 import { inactiveUserIds } from '../utils/activeUsers.js';
 import Book from '../models/book.js';
@@ -8,7 +9,6 @@ import * as ScoreService from './scoreService.js';
 import * as ChapterService from './chapterService.js';
 import * as CommentService from './commentService.js';
 import { isPrintedBook, visiblePrintedFilter, digitalBookFilter } from '../utils/printedBooks.js';
-import { FundingCampaign } from '../models/printFunding.js';
 import { canReadBook } from '../utils/bookAccess.js';
 import { literalSearch } from '../security/search.js';
 import { paginate } from '../security/pagination.js';
@@ -73,15 +73,18 @@ export const searchBooksInDb = async (query) => {
 };
 
 export const createBook = async (bookData, userId) => {
-  const { classification, ...metadata } = bookData;
+  const { classification, maskPersonalInfo, ...metadata } = bookData;
+  const check = moderate('BOOK', { title: metadata.title, description: metadata.description }, { maskPersonalInfo, holdable: false });
   const validated = await validateClassification(classification, userId);
   const newBook = new Book({
     ...metadata,
+    ...check.values,
     ...validated,
     authorId: userId
   });
 
   const savedBook = await newBook.save();
+  await check.record(savedBook, { bookId: savedBook._id, authorId: userId });
   await User.findByIdAndUpdate(userId, { $push: { usersBooks: savedBook._id } });
 
   return savedBook;
@@ -106,7 +109,7 @@ export const incrementViews = async (bookId) => {
   return await Book.findOneAndUpdate(
     { ...visiblePrintedFilter, _id: bookId, isDeleted: false },
     { $inc: { 'stats.views': 1 } },
-    { new: true }
+    { returnDocument: 'after' }
   );
 };
 
@@ -130,9 +133,8 @@ export const softDeleteBook = async (bookId) => {
   const now = new Date();
 
   // 1. Kitabı işaretle
-  if (await FundingCampaign.exists({ bookId, $or: [{ activeLock: true }, { state: 'REFUNDING' }, { state: 'SUCCEEDED', productionState: { $nin: ['COMPLETED', 'CANCELLED'] } }] })) throw new Error('Aktif kampanya/üretim varken kitap kaldırılamaz. Önce kontrollü iptal sürecini yürütün.');
-  const changed = await Book.updateOne({ _id: book._id, isDeleted: false, $or: [{ printRevision: book.printRevision || 0 }, { printRevision: { $exists: false } }] }, { $set: { isDeleted: true, deletedAt: now }, $inc: { printRevision: 1 } });
-  if (!changed.modifiedCount) throw new Error('Kitap başka bir işlemde değişti; güncel durumu yeniden yükleyin.');
+  const changed = await Book.updateOne({ _id: book._id, isDeleted: false }, { $set: { isDeleted: true, deletedAt: now } });
+  if (!changed.modifiedCount) throw new Error('Kitap başka bir işlemde kaldırıldı.');
   book.isDeleted = true; book.deletedAt = now;
 
   // 2. Bağlı bölümleri soft-delete et

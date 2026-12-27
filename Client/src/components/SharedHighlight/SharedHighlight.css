@@ -54,3 +54,5 @@
 }
 
 .friend-line-changed-row { display: flex; flex-wrap: wrap; }
+/* The package card keeps its own paper colors inside the dark selection window. */
+.quote-popup .entitlement-card, .quote-popup .entitlement-card p { color: var(--ink-soft); }

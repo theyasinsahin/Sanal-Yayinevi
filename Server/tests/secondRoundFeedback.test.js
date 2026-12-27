@@ -8,9 +8,7 @@ import Chapter from '../src/models/chapter.js';
 import Comment from '../src/models/comment.js';
 import UserScore from '../src/models/userScore.js';
 import PointEvent from '../src/models/pointEvent.js';
-import { FundingCampaign } from '../src/models/printFunding.js';
 import * as scores from '../src/services/scoreService.js';
-import { EDIT_LOCK_MESSAGE } from '../src/services/bookEditLock.js';
 
 let api, author, reader, book;
 beforeAll(async () => { await connect(); await scores.initializeScores(); api = new ApolloServer({ schema }); await api.start(); });
@@ -23,8 +21,6 @@ beforeEach(async () => {
 const run = async (query, variables, user = null) => (await api.executeOperation({ query, variables }, { contextValue: { user, Book, Chapter } })).body.singleResult;
 const points = async user => (await UserScore.findOne({ userId: user._id }))?.totalPoints ?? 0;
 const oid = () => new mongoose.Types.ObjectId();
-const lockBook = (changes = {}) => FundingCampaign.create({ bookId: book._id, authorId: author._id, applicationId: oid(), versionId: oid(), tariffId: oid(), title: 'Roman', targetMinor: 100000,
-  startsAt: new Date('2026-01-01'), endsAt: new Date('2099-01-01'), state: 'ACTIVE', activeLock: true, ...changes });
 
 const CREATE = 'mutation($b:ID!){ createChapter(bookId:$b,title:"Yeni",content:"<p>Metin</p>"){ id } }';
 const DELETE = 'mutation($id:ID!){ deleteChapter(id:$id){ code } }';
@@ -58,39 +54,6 @@ describe('deleting a chapter takes back the points its creation earned', () => {
   test('a chapter that never earned points revokes nothing', async () => {
     expect(await scores.onChapterDeleted(author._id, oid())).toBeNull();
     expect(await points(author)).toBe(0);
-  });
-});
-
-describe('a running support campaign freezes the book', () => {
-  test('editLocked follows the campaign state', async () => {
-    const query = 'query($id:ID!){ getBookById(id:$id){ editLocked } }';
-    expect((await run(query, { id: book.id }, author)).data.getBookById.editLocked).toBe(false);
-    const campaign = await lockBook();
-    expect((await run(query, { id: book.id }, author)).data.getBookById.editLocked).toBe(true);
-    await FundingCampaign.updateOne({ _id: campaign._id }, { state: 'FAILED', activeLock: false });
-    expect((await run(query, { id: book.id }, author)).data.getBookById.editLocked).toBe(false);
-  });
-
-  test('chapters cannot be created, changed or deleted while it runs, and can be again afterwards', async () => {
-    const chapter = await Chapter.create({ bookId: book._id, authorId: author._id, title: 'Bir', content: '<p>Eski</p>' });
-    const campaign = await lockBook();
-    const update = 'mutation($id:ID!){ updateChapter(chapterId:$id,content:"<p>Yeni</p>"){ id } }';
-    const hide = 'mutation($id:ID!){ updateChapter(chapterId:$id,isHidden:true){ id } }';
-    for (const [query, variables] of [[CREATE, { b: book.id }], [update, { id: chapter.id }], [hide, { id: chapter.id }], [DELETE, { id: chapter.id }]]) {
-      const result = await run(query, variables, author);
-      expect(result.errors?.[0].message).toBe(EDIT_LOCK_MESSAGE);
-    }
-    expect((await Chapter.findById(chapter._id)).content).toBe('<p>Eski</p>');
-    expect(await Chapter.countDocuments({ bookId: book._id })).toBe(1);
-    await FundingCampaign.updateOne({ _id: campaign._id }, { state: 'FAILED', activeLock: false });
-    expect((await run(update, { id: chapter.id }, author)).errors).toBeUndefined();
-  });
-
-  test('book details and classification are frozen too', async () => {
-    await lockBook();
-    const rename = await run('mutation($id:ID!){ updateBook(bookId:$id,title:"Başka"){ id } }', { id: book.id }, author);
-    expect(rename.errors?.[0].message).toBe(EDIT_LOCK_MESSAGE);
-    expect((await Book.findById(book._id)).title).toBe('Roman');
   });
 });
 

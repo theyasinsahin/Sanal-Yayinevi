@@ -10,6 +10,7 @@ const SESSION_FIELDS = gql`
     description
     coverImageUrl
     type
+    purpose
     isActive
     tags
     participantCount
@@ -32,6 +33,7 @@ const ENTRY_FIELDS = gql`
     content
     likedBy
     likeCount
+    underReview
     createdAt
     user {
       id
@@ -59,6 +61,9 @@ export const GET_SESSION = gql`
     getSession(sessionId: $sessionId) {
       publicPath
       ...SessionFields
+      rules
+      viewerRole
+      coHosts { id username fullName profilePicture }
     }
   }
 `;
@@ -99,8 +104,8 @@ export const UPDATE_SESSION_COVER = gql`
 
 export const ADD_SESSION_ENTRY = gql`
   ${ENTRY_FIELDS}
-  mutation AddSessionEntry($sessionId: ID!, $content: String!, $accessCode: String) {
-    addSessionEntry(sessionId: $sessionId, content: $content, accessCode: $accessCode) {
+  mutation AddSessionEntry($sessionId: ID!, $content: String!, $accessCode: String, $maskPersonalInfo: Boolean) {
+    addSessionEntry(sessionId: $sessionId, content: $content, accessCode: $accessCode, maskPersonalInfo: $maskPersonalInfo) {
       ...EntryFields
     }
   }

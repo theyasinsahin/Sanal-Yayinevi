@@ -25,7 +25,7 @@ jest.mock('../../components/UI/Toast', () => ({ Toast: ({ isVisible, message }) 
 jest.mock('../../components/Follow/UserFollowButton', () => () => <button type="button">Takip Et</button>);
 jest.mock('../../components/Follow/RemoveFollowerButton', () => () => null);
 jest.mock('../../components/Sharing/SocialShareButton', () => () => null);
-jest.mock('@mui/icons-material', () => Object.fromEntries(['Person', 'Edit', 'Save', 'Cancel', 'Close', 'Logout', 'Verified', 'Star', 'Chat', 'Receipt', 'Lock', 'Notifications', 'NotificationsOutlined'].map(name => [name, () => null])));
+jest.mock('@mui/icons-material', () => Object.fromEntries(['FlagOutlined', 'Person', 'Edit', 'Save', 'Cancel', 'Close', 'Logout', 'Verified', 'Star', 'Chat', 'Receipt', 'Lock', 'Notifications', 'NotificationsOutlined'].map(name => [name, () => null])));
 
 let profile;
 beforeEach(() => {
@@ -85,6 +85,12 @@ describe('identity card', () => {
     expect(screen.queryByRole('tablist')).not.toBeInTheDocument();
     expect(screen.queryByText('Gizli kitap')).not.toBeInTheDocument();
     expect(screen.queryByText('Kitap')).not.toBeInTheDocument();
+  });
+
+  test('everybody sees the frame of the package, and hears its name', () => {
+    visitor(); profile.packageFrame = 'AUTHOR'; show();
+    expect(screen.getByTitle('Yazar paketi üyesi')).toHaveClass('package-frame--author'); expect(screen.getByText('Yazar paketi üyesi')).toBeInTheDocument();
+    cleanup(); profile.packageFrame = null; show(); expect(screen.queryByTitle(/paketi üyesi/)).toBeNull();
   });
 
   test('the account email is not part of the profile, even for the owner', () => {
@@ -156,17 +162,16 @@ describe('identity card', () => {
 });
 
 describe('actions', () => {
-  test('profile owner can open their funding and preorder history from the account actions', () => {
+  test('profile owner sees the account actions', () => {
     show();
-    expect(screen.getByRole('link', { name: /Desteklerim/ })).toHaveAttribute('href', '/funding-history');
+    expect(screen.queryByRole('link', { name: /Destek/ })).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Profili düzenle' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Çıkış Yap' })).toBeInTheDocument();
   });
 
-  test.each([{ id: 'visitor' }, null])('funding history, editing and logout stay private when another person views the profile (%j)', user => {
+  test.each([{ id: 'visitor' }, null])('editing and logout stay private when another person views the profile (%j)', user => {
     useAuth.mockReturnValue({ user });
     show();
-    expect(screen.queryByRole('link', { name: /Desteklerim/ })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Profili düzenle' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Çıkış Yap' })).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Mesaj Gönder' })).toBeInTheDocument();

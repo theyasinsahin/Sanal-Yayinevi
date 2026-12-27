@@ -5,10 +5,12 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/app_services.dart';
+import '../../core/auth/auth_controller.dart';
 import '../../core/auth/google_sign_in.dart';
 import '../../core/network/api_error.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/ui.dart';
+import 'birth_date_field.dart';
 
 // --- Password rules (identical to the server, F-AUTH-07) ---------------------
 
@@ -185,8 +187,14 @@ class _GoogleButtonState extends State<GoogleButton> {
   Future<void> _run() async {
     final services = context.services;
     try {
-      final outcome = await signInWithGoogle(services.google, services.auth);
-      if (outcome == GoogleSignInOutcome.signedIn && mounted) widget.onSignedIn();
+      final result = await signInWithGoogle(services.google, services.auth);
+      if (!mounted) return;
+      if (result.outcome == GoogleSignInOutcome.signedIn) return widget.onSignedIn();
+      final registration = result.registration;
+      if (registration == null) return;
+      final done = await Navigator.of(context)
+          .push<bool>(MaterialPageRoute(builder: (_) => GoogleRegistrationScreen(registration: registration)));
+      if (done == true && mounted) widget.onSignedIn();
     } on GoogleSignInFailure catch (failure) {
       if (mounted) widget.onError(failure.message);
     }
@@ -196,6 +204,68 @@ class _GoogleButtonState extends State<GoogleButton> {
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.only(top: 12),
     child: BusyButton(outlined: true, icon: Icons.g_mobiledata, label: 'Google ile devam et', onPressed: _run),
+  );
+}
+
+/// The last step for somebody new from Google. Leaving it opens no account.
+class GoogleRegistrationScreen extends StatefulWidget {
+  const GoogleRegistrationScreen({super.key, required this.registration});
+  final GoogleRegistration registration;
+  @override
+  State<GoogleRegistrationScreen> createState() => _GoogleRegistrationScreenState();
+}
+
+class _GoogleRegistrationScreenState extends State<GoogleRegistrationScreen> {
+  final _form = GlobalKey<FormState>();
+  final _birthDate = TextEditingController();
+  String? _error;
+
+  /// The Google answer is used up or too old: only a new sign-in helps.
+  bool _over = false;
+
+  @override
+  void dispose() {
+    _birthDate.dispose();
+    super.dispose();
+  }
+
+  Future<void> _submit() async {
+    if (!_form.currentState!.validate()) return;
+    setState(() => _error = null);
+    try {
+      await context.services.auth.completeGoogleRegistration(widget.registration, isoBirthDate(_birthDate.text)!);
+      // Signing in makes the router leave the login page, and this screen with
+      // it: only close what is still on top.
+      if (mounted && (ModalRoute.of(context)?.isCurrent ?? false)) Navigator.of(context).pop(true);
+    } on ApiException catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _error = error.message;
+        _over = error.code == 'REGISTRATION_EXPIRED' || error.isConflict;
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => _AuthFrame(
+    title: widget.registration.fullName.isEmpty ? 'Hoş geldin' : 'Hoş geldin, ${widget.registration.fullName}',
+    subtitle: 'Hesabını açmak için doğum tarihini gir.',
+    children: [
+      if (_error != null) _InlineAlert(_error!),
+      if (_over)
+        BusyButton(onPressed: () async => Navigator.of(context).pop(false), label: 'Giriş sayfasına dön')
+      else
+        Form(
+          key: _form,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              BirthDateField(controller: _birthDate, onSubmitted: _submit),
+              BusyButton(onPressed: _submit, label: 'Hesabımı aç'),
+            ],
+          ),
+        ),
+    ],
   );
 }
 
@@ -341,6 +411,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
   final _email = TextEditingController();
   final _password = TextEditingController();
   final _code = TextEditingController();
+  final _birthDate = TextEditingController();
   bool _terms = false;
   bool _showPassword = false;
   int _step = 1;
@@ -352,7 +423,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
   @override
   void dispose() {
     _cooldownTimer?.cancel();
-    for (final controller in [_fullName, _username, _email, _password, _code]) {
+    for (final controller in [_fullName, _username, _email, _password, _code, _birthDate]) {
       controller.dispose();
     }
     super.dispose();
@@ -407,6 +478,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
         email: _email.text,
         password: _password.text,
         code: _code.text,
+        birthDate: isoBirthDate(_birthDate.text) ?? '',
       );
       if (!mounted) return;
       if (!status.ok) {
@@ -504,6 +576,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 ],
               ),
             ),
+            BirthDateField(controller: _birthDate),
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [

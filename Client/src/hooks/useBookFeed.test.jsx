@@ -8,7 +8,7 @@ import { useBookFeed } from './useBookFeed';
 const card = id => ({ __typename: 'Book', format: null, genres: [], classificationTags: [], narrativeFeatures: [], targetAudience: null, contentWarnings: [], classificationStatus: 'NEEDS_REVIEW', likedByViewer: false, id, publicPath: `/kitap/${id}`, title: id, description: '', imageUrl: '', pageCount: 0,
   publishDate: null, status: 'WRITING', kind: 'DIGITAL', printedAuthor: null, publisher: null,
   publicationYear: null, isbn: null, author: null, classification: null, stats: { __typename: 'BookStats', views: 0, likes: 0 },
-  commentCount: 0, currentFunding: 0, fundingTarget: 0, backerCount: 0, fundingSummary: null });
+  commentCount: 0 });
 const filters = { classification: null, sortBy: 'newest', search: '' };
 const variables = { limit: 24, sort: 'NEWEST', classification: null, search: null };
 const result = (ids, endCursor, hasNextPage) => ({ data: { getBookFeed: { __typename: 'BookFeedPage', books: ids.map(card), endCursor, hasNextPage } } });
@@ -88,9 +88,9 @@ test('returning to discovery retains books loaded with load more and the paginat
   expect(utils.result.current.hasNextPage).toBe(true);
 });
 
-test('funding filters and closest sort are sent with the same search and pagination cursor', async () => {
-  const selected = { ...filters, sortBy: 'closestToTarget', search: 'İpek', classification: { genres: ['roman'] } };
-  const requested = { ...variables, sort: 'CLOSEST_TO_TARGET', funding: 'ACTIVE', search: 'İpek', classification: { genres: ['roman'] } };
+test('sort and filters are sent with the same search and pagination cursor', async () => {
+  const selected = { ...filters, sortBy: 'popular', search: 'İpek', classification: { genres: ['roman'] } };
+  const requested = { ...variables, sort: 'POPULAR', search: 'İpek', classification: { genres: ['roman'] } };
   const view = renderHook(() => useBookFeed(selected), { wrapper: wrapper([
     { request: { query: GET_BOOK_FEED, variables: requested }, result: result(['near'], 'near-cursor', true) },
     { request: { query: GET_BOOK_FEED, variables: { ...requested, after: 'near-cursor' } }, result: result(['far'], null, false) },
@@ -100,13 +100,13 @@ test('funding filters and closest sort are sent with the same search and paginat
   await waitFor(() => expect(view.result.current.books.map(book => book.id)).toEqual(['near', 'far']));
 });
 
-test('changing from active campaigns to funded books starts a separate result set', async () => {
-  const view = renderHook(({ funding }) => useBookFeed({ ...filters, funding }), { initialProps: { funding: 'ACTIVE' }, wrapper: wrapper([
-    { request: { query: GET_BOOK_FEED, variables: { ...variables, funding: 'ACTIVE' } }, result: result(['active'], 'cursor', true) },
-    { request: { query: GET_BOOK_FEED, variables: { ...variables, funding: 'FUNDED' } }, result: result(['funded'], null, false) },
+test('changing the sort starts a separate result set', async () => {
+  const view = renderHook(({ sortBy }) => useBookFeed({ ...filters, sortBy }), { initialProps: { sortBy: 'popular' }, wrapper: wrapper([
+    { request: { query: GET_BOOK_FEED, variables: { ...variables, sort: 'POPULAR' } }, result: result(['popular'], 'cursor', true) },
+    { request: { query: GET_BOOK_FEED, variables: { ...variables, sort: 'OLDEST' } }, result: result(['oldest'], null, false) },
   ]) });
-  await waitFor(() => expect(view.result.current.books[0]?.id).toBe('active'));
-  view.rerender({ funding: 'FUNDED' });
-  await waitFor(() => expect(view.result.current.books.map(book => book.id)).toEqual(['funded']));
+  await waitFor(() => expect(view.result.current.books[0]?.id).toBe('popular'));
+  view.rerender({ sortBy: 'oldest' });
+  await waitFor(() => expect(view.result.current.books.map(book => book.id)).toEqual(['oldest']));
   expect(view.result.current.hasNextPage).toBe(false);
 });

@@ -3,10 +3,11 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { useQuery } from '@apollo/client';
 import BookReaders from './index';
+import { GET_BOOK_READERS } from '../../../graphql/readingShelf';
 
 jest.mock('@apollo/client', () => ({ ...jest.requireActual('@apollo/client'), useQuery: jest.fn() }));
 
-const readers = (extra = {}) => ({ data: { getBookReaders: { total: 3, finished: 1, page: 1, totalPages: 1, items: [
+const readers = (extra = {}) => ({ data: { bookReaderTotals: { total: extra.total ?? 3, finished: extra.finished ?? 1 }, getBookReaders: { total: 3, page: 1, totalPages: 1, items: [
   { id: '1', hidden: false, isCompleted: true, completedChapterCount: 5, lastReadAt: '2026-02-01T00:00:00Z', reader: { id: 'u1', username: 'ayse', fullName: 'Ayşe Okur' } },
   { id: '2', hidden: true, isCompleted: false, completedChapterCount: 2, lastReadAt: '2026-01-01T00:00:00Z', reader: null },
 ], ...extra } }, loading: false, refetch: jest.fn() });
@@ -51,4 +52,15 @@ test('an empty list says so', () => {
   show();
   fireEvent.click(screen.getByRole('button', { name: /Okurlar/ }));
   expect(screen.getByText('Henüz kimse bu kitabı okumaya başlamadı.')).toBeInTheDocument();
+});
+
+test('without the package the totals stay and the list explains itself', () => {
+  const refusal = Object.assign(new Error('Bu özellik hesabında açık değil.'), { graphQLErrors: [{ extensions: { code: 'ENTITLEMENT_REQUIRED', entitlement: 'AUTHOR_NAMED_READERS', plans: ['AUTHOR', 'BUNDLE'] } }] });
+  useQuery.mockImplementation(query => (query === GET_BOOK_READERS ? { data: undefined, loading: false, error: refusal, refetch: jest.fn() } : { data: { bookReaderTotals: { total: 12, finished: 4 } }, loading: false }));
+  show();
+  expect(screen.getByRole('button', { name: /Okurlar/ })).toHaveTextContent('12 okur · 4 bitirdi');
+  fireEvent.click(screen.getByRole('button', { name: /Okurlar/ }));
+  const card = screen.getByRole('complementary', { name: 'Paket gerekiyor' });
+  expect(card).toHaveTextContent('Yazar ve Betik Yerlisi paketlerinde');
+  expect(screen.getByRole('link', { name: 'Paketlere bak' })).toHaveAttribute('href', '/paketler');
 });

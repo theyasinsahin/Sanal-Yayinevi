@@ -11,10 +11,12 @@ import '../../core/network/graphql_client.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/format.dart';
 import '../../core/widgets/mentions.dart';
+import '../../core/widgets/moderation.dart';
 import '../../core/widgets/ui.dart';
 import '../share/share_sheet.dart';
 import '../shell/shell.dart';
 import '../writing/image_upload.dart';
+import 'room_extras.dart';
 import 'sessions_screen.dart';
 
 const _entriesQuery =
@@ -76,13 +78,15 @@ class _SessionDetailScreenState extends State<SessionDetailScreen> {
   StreamSubscription<Json>? _subscription;
   StreamSubscription<void>? _reconnects;
 
+  /// OWNER or COHOST for the people who run the room; they need no code.
+  String _role = '';
   bool get _isCreator => _session?.createdBy?.id != null && _session!.createdBy!.id == _services.auth.userId;
 
   /// The website shows the code gate to the creator as well (Stage 1 D-07)
   /// although the server lets the creator read without it; the app skips
   /// the gate for the creator unless the server asks for the code.
   bool _forceGate = false;
-  bool get _needsGate => _session != null && _session!.isPrivate && _accessCode == null && (!_isCreator || _forceGate);
+  bool get _needsGate => _session != null && _session!.isPrivate && _accessCode == null && ((!_isCreator && _role.isEmpty) || _forceGate);
 
   @override
   void initState() {
@@ -112,12 +116,13 @@ class _SessionDetailScreenState extends State<SessionDetailScreen> {
     });
     try {
       final data = await _services.api.run(
-        'query GetSession(\$sessionId: ID!) { getSession(sessionId: \$sessionId) { $sessionFields } }',
+        'query GetSession(\$sessionId: ID!) { getSession(sessionId: \$sessionId) { $sessionFields viewerRole } }',
         variables: {'sessionId': widget.sessionId},
       );
       if (!mounted) return;
       final raw = jsonMap(data['getSession']);
       setState(() {
+        _role = jsonString(raw?['viewerRole']);
         _session = raw == null ? null : WritingSession.fromJson(raw);
         _loading = false;
       });
@@ -240,8 +245,9 @@ class _SessionDetailScreenState extends State<SessionDetailScreen> {
     final content = _composer.text.trim();
     if (content.isEmpty) return;
     try {
-      final data = await _services.api.run(
-        'mutation AddSessionEntry(\$sessionId: ID!, \$content: String!, \$accessCode: String) { addSessionEntry(sessionId: \$sessionId, content: \$content, accessCode: \$accessCode) { $entryFields } }',
+      final data = await runPublishing(
+        context,
+        'mutation AddSessionEntry(\$sessionId: ID!, \$content: String!, \$accessCode: String, \$maskPersonalInfo: Boolean) { addSessionEntry(sessionId: \$sessionId, content: \$content, accessCode: \$accessCode, maskPersonalInfo: \$maskPersonalInfo) { $entryFields } }',
         variables: {'sessionId': widget.sessionId, 'content': content, 'accessCode': _accessCode},
       );
       if (!mounted) return;
@@ -395,6 +401,12 @@ class _SessionDetailScreenState extends State<SessionDetailScreen> {
                 ],
               ),
             ),
+            RoomExtras(
+              key: ValueKey('${session.id}:$_accessCode'),
+              sessionId: session.id,
+              isOpen: session.isActive,
+              accessCode: _accessCode,
+            ),
             if (canEditCover || (_isCreator && session.isActive))
               Padding(
                 padding: const EdgeInsets.only(top: 10),
@@ -484,6 +496,7 @@ class _SessionDetailScreenState extends State<SessionDetailScreen> {
                   key: entry.id == widget.focusEntryId ? _focusKey : ValueKey(entry.id),
                   entry: entry,
                   mine: entry.user?.id == me?.id,
+                  removable: _role == 'OWNER' || (_role == 'COHOST' && entry.user?.id != session.createdBy?.id),
                   myId: me?.id,
                   highlighted: entry.id == widget.focusEntryId,
                   onLike: () => _like(entry),
@@ -543,6 +556,7 @@ class _EntryCard extends StatelessWidget {
     super.key,
     required this.entry,
     required this.mine,
+    required this.removable,
     required this.myId,
     required this.highlighted,
     required this.onLike,
@@ -550,6 +564,9 @@ class _EntryCard extends StatelessWidget {
   });
   final SessionEntry entry;
   final bool mine;
+
+  /// Whether the viewer runs the room and may take this text out of it.
+  final bool removable;
   final String? myId;
   final bool highlighted;
   final VoidCallback onLike;
@@ -592,16 +609,18 @@ class _EntryCard extends StatelessWidget {
                   ),
                 ),
               ),
-              if (mine)
+              ReportButton(type: 'SESSION_ENTRY', id: entry.id, ownerId: entry.user?.id),
+              if (mine || removable)
                 PopupMenuButton<String>(
                   tooltip: 'Seçenekler',
                   icon: const Icon(Icons.more_horiz),
                   onSelected: (_) => onDelete(),
-                  itemBuilder: (_) => const [PopupMenuItem(value: 'delete', child: Text('Yazıyı Sil'))],
+                  itemBuilder: (_) => [PopupMenuItem(value: 'delete', child: Text(mine ? 'Yazıyı Sil' : 'Odadan Kaldır'))],
                 ),
             ],
           ),
           Padding(padding: const EdgeInsets.only(top: 8, right: 8), child: MentionText(entry.content)),
+          ReviewNote(visible: entry.underReview),
           TextButton.icon(
             onPressed: onLike,
             icon: Icon(

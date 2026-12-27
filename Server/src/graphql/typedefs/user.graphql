@@ -7,6 +7,15 @@ type AuthPayload {
   user: User!
 }
 
+"Either a session, or a registration token for somebody who has no account yet."
+type GoogleAuthPayload {
+  token: String
+  user: User
+  "Valid for 15 minutes; completeGoogleRegistration turns it into an account."
+  registrationToken: String
+  fullName: String
+}
+
 type RegistrationPayload {
   code: Int!
   message: String!
@@ -38,6 +47,8 @@ type NotificationSettings {
   offerUpdate: Boolean!
   emailDigest: Boolean!
   emailOffers: Boolean!
+  "Okur paketindeki haftalık karnenin e-postası"
+  emailWeeklyReport: Boolean!
   emailMarketing: Boolean!
 }
 
@@ -109,6 +120,7 @@ input NotificationSettingsInput {
   offerUpdate: Boolean
   emailDigest: Boolean
   emailOffers: Boolean
+  emailWeeklyReport: Boolean
   emailMarketing: Boolean
 }
 
@@ -144,9 +156,6 @@ type User {
   isActive: Boolean!
   createdAt: DateTime!
   updatedAt: DateTime!
-  isPremium: Boolean! @deprecated(reason: "Oturum oluşturma için yönetici onaylı izin kullanılır.")
-
-  donations: [Transaction]
 
   savedBooks: [Book]
   draftBooks: [Book]
@@ -157,6 +166,13 @@ type User {
   following: [User]
 
   # Ayar alanları — yalnızca kendi profilinde dolu gelir
+  "Open rights of the signed-in user; empty on every other profile."
+  entitlements: [String!]!
+  "Private: only the member sees their own (YYYY-MM-DD)."
+  birthDate: String
+  "True while the date was never given by the member; null on every other profile."
+  birthDateNeeded: Boolean
+  canCorrectBirthDate: Boolean
   privacySettings: PrivacySettings
   notificationSettings: NotificationSettings
   authorSettings: AuthorSettings
@@ -165,10 +181,11 @@ type User {
 # ─── Mutation'lar ─────────────────────────────────────────────────
 
 extend type Mutation {
-  registerAndLogin(username: String!, fullName: String!, email: String!, password: String!, code: String!): RegistrationPayload!
+  registerAndLogin(username: String!, fullName: String!, email: String!, password: String!, code: String!, birthDate: String!): RegistrationPayload!
   logout: Status!
   # Mevcut mutation'lar (değişmedi)
-  googleAuth(token: String!): AuthPayload!
+  googleAuth(token: String!): GoogleAuthPayload!
+  completeGoogleRegistration(registrationToken: String!, birthDate: String!): AuthPayload!
   forgotPassword(email: String!): Status!
   resetPassword(token: String!, newPassword: String!): Status!
   sendRegistrationCode(email: String!, username: String!): Status!
@@ -178,6 +195,8 @@ extend type Mutation {
     email: String!
     password: String!
     code: String!
+    "YYYY-MM-DD"
+    birthDate: String!
   ): Status!
   login(email: String!, password: String!): AuthPayload
   deleteUserById(id: ID!): Status!
@@ -189,12 +208,18 @@ extend type Mutation {
     profilePicture: String
     "Replaces the whole list; omit to leave it unchanged."
     contactDetails: [ContactDetailInput!]
+    maskPersonalInfo: Boolean = false
   ): User!
   toggleSaveBook(bookId: ID!): User!
 
   # ── Yeni: Hesap ──────────────────────────────────────────────────
   changeEmail(newEmail: String!, currentPassword: String!): Status!
   changePassword(currentPassword: String!, newPassword: String!): Status!
+  "Sends a code to the member's current address while it is not verified."
+  requestEmailCode: Status!
+  confirmEmailCode(code: String!): User!
+  "YYYY-MM-DD. A given date can be corrected once."
+  updateBirthDate(birthDate: String!): User!
 
   # ── Yeni: Ayarlar ────────────────────────────────────────────────
   updatePrivacySettings(privacySettings: PrivacySettingsInput!): User!

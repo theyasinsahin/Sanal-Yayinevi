@@ -99,7 +99,7 @@ test('a heading delivered after a query gets its accent without a reload', async
 test.each([
   ['/dashboard/book', 'writer'], ['/book-reader/book', 'reader'], ['/kitap/a/oku', 'reader'],
   ['/kitap/a/bolum/b', 'reader'], ['/messages/conversation', 'messages'], ['/kitap/a', 'bookmark'],
-  ['/feed', 'discovery'], ['/quotes', 'conversation'], ['/print/book', 'journey'],
+  ['/feed', 'discovery'], ['/quotes', 'conversation'], ['/publisher', 'journey'],
   ['/admin/users', 'desk'], ['/privacy', 'postcard'], ['/missing', 'postcard'],
 ])('%s uses the appropriate unobtrusive placement', (path, kind) => {
   expect(foxScene(path).kind).toBe(kind);

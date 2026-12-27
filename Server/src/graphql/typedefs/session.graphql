@@ -6,20 +6,129 @@ enum SessionType {
   PRIVATE
 }
 
+enum SessionPurpose {
+  ROOM
+  "A private room for the test readers of an author. Not in the public list."
+  BETA
+}
+
 type Session {
   id: ID!
   title: String!
   description: String
   coverImageUrl: String!
   type: SessionType!
+  purpose: SessionPurpose!
   createdBy: User!
   isActive: Boolean!
   tags: [String]
   participantCount: Int!
   "False when the viewer may not enter (a followers-only room of someone they do not follow)."
   viewerCanEnter: Boolean!
+  rules: String!
+  coHosts: [User!]!
+  "What the signed-in member is in this room; empty for a visitor."
+  viewerRole: SessionRole
   createdAt: String!
   updatedAt: String!
+}
+
+enum SessionRole {
+  OWNER
+  COHOST
+}
+
+type SessionAllowance {
+  canOpen: Boolean!
+  "An administrator closed room opening for this member."
+  closed: Boolean!
+  unlimited: Boolean!
+  types: [SessionType!]!
+  "A month after the last room was opened, while that month is running."
+  nextAt: DateTime
+}
+
+type SessionEvent {
+  id: ID!
+  session: Session!
+  title: String!
+  startsAt: DateTime!
+  durationMinutes: Int!
+  isCanceled: Boolean!
+  "Whether the signed-in member asked to be reminded."
+  reminded: Boolean!
+  reminderCount: Int!
+}
+
+type SessionNote {
+  id: ID!
+  text: String!
+  event: SessionEvent
+  author: User
+  "Empty for a draft, which only the people who run the room see."
+  publishedAt: DateTime
+  createdAt: DateTime!
+}
+
+type SessionEventStats {
+  event: SessionEvent!
+  "Written from the planned start to the planned end."
+  messages: Int!
+  participants: Int!
+}
+
+type SessionStats {
+  messages: Int!
+  participants: Int!
+  "Members who wrote in the last 30 days."
+  recentParticipants: Int!
+  firstMessageAt: DateTime
+  lastMessageAt: DateTime
+  "Minutes between the first and the last message; nobody's presence is tracked."
+  spanMinutes: Int!
+  "Sum of the planned lengths of the meetings that are over."
+  plannedMinutes: Int!
+  events: [SessionEventStats!]!
+}
+
+type SessionArchiveItem {
+  session: Session!
+  closedAt: DateTime!
+  messages: Int!
+  noteCount: Int!
+  eventCount: Int!
+}
+
+type SessionArchivePage {
+  items: [SessionArchiveItem!]!
+  total: Int!
+  page: Int!
+  totalPages: Int!
+}
+
+input SessionPageInput {
+  title: String!
+  description: String!
+  rules: String!
+  maskPersonalInfo: Boolean = false
+}
+
+input SessionEventInput {
+  "Empty for a new meeting."
+  id: ID
+  title: String!
+  startsAt: DateTime!
+  durationMinutes: Int!
+  maskPersonalInfo: Boolean = false
+}
+
+input SessionNoteInput {
+  "Empty for a new note."
+  id: ID
+  eventId: ID
+  text: String!
+  publish: Boolean!
+  maskPersonalInfo: Boolean = false
 }
 
 type SessionEntry {
@@ -29,6 +138,8 @@ type SessionEntry {
   content: String!
   likedBy: [ID]
   likeCount: Int!
+  "True only for the writer of a text that waits for review; others do not see such texts at all."
+  underReview: Boolean!
   createdAt: String!
 }
 
@@ -37,8 +148,11 @@ input CreateSessionInput {
   description: String
   coverImageUrl: String
   type: SessionType!
+  "BETA needs AUTHOR_BETA_ROOM instead of the room permission, must be PRIVATE, and only one may be open."
+  purpose: SessionPurpose = ROOM
   accessCode: String
   tags: [String]
+  maskPersonalInfo: Boolean = false
 }
 
 extend type Mutation {
@@ -48,10 +162,21 @@ extend type Mutation {
     sessionId: ID!
     content: String!
     accessCode: String
+    maskPersonalInfo: Boolean = false
   ): SessionEntry!
   deleteSessionEntry(entryId: ID!): Boolean!
   toggleSessionEntryLike(entryId: ID!, accessCode: String): SessionEntry!
   closeSession(sessionId: ID!): Boolean!
+  updateSessionPage(sessionId: ID!, input: SessionPageInput!): Session!
+  "The owner only; replaces the whole list."
+  setSessionCoHosts(sessionId: ID!, usernames: [String!]!): Session!
+  leaveSessionCoHosts(sessionId: ID!): Boolean!
+  scheduleSessionEvent(sessionId: ID!, input: SessionEventInput!): SessionEvent!
+  cancelSessionEvent(id: ID!): SessionEvent!
+  "Free for everyone who can enter the room."
+  setSessionEventReminder(id: ID!, on: Boolean!, accessCode: String): SessionEvent!
+  saveSessionNote(sessionId: ID!, input: SessionNoteInput!): SessionNote!
+  deleteSessionNote(id: ID!): Boolean!
 }
 
 extend type Query {
@@ -59,6 +184,15 @@ extend type Query {
   getSession(sessionId: ID!): Session
   getSessionEntry(sessionId: ID!, entryId: ID!, accessCode: String): SessionEntry
   getSessionEntries(sessionId: ID!, limit: Int, offset: Int, accessCode: String): [SessionEntry!]!
+  sessionAllowance: SessionAllowance!
+  "Meetings of one room: upcoming ones first, then the latest past ones."
+  sessionEvents(sessionId: ID!, accessCode: String): [SessionEvent!]!
+  "Meetings of public rooms, and those of the rooms the viewer runs or asked to be reminded of."
+  upcomingSessionEvents(limit: Int = 12): [SessionEvent!]!
+  sessionNotes(sessionId: ID!, accessCode: String): [SessionNote!]!
+  sessionStats(sessionId: ID!): SessionStats!
+  "Closed rooms the signed-in member ran."
+  sessionArchive(page: Int = 1): SessionArchivePage!
   verifySessionAccessCode(sessionId: ID!, accessCode: String!): Boolean!
 }
 

@@ -120,44 +120,6 @@ class ClassificationOptions {
   );
 }
 
-class FundingSummary {
-  const FundingSummary({
-    required this.id,
-    required this.state,
-    required this.environment,
-    required this.targetMinor,
-    required this.acceptedMinor,
-    required this.remainingMinor,
-    required this.progressPercent,
-    required this.isOpen,
-    required this.goalReached,
-    this.endsAt,
-  });
-  final String id;
-  final String state;
-  final String environment;
-  final int targetMinor;
-  final int acceptedMinor;
-  final int remainingMinor;
-  final double progressPercent;
-  final bool isOpen;
-  final bool goalReached;
-  final DateTime? endsAt;
-
-  factory FundingSummary.fromJson(Json json) => FundingSummary(
-    id: _s(json['id']),
-    state: _s(json['state']),
-    environment: _s(json['environment']),
-    targetMinor: _i(json['targetMinor']),
-    acceptedMinor: _i(json['acceptedMinor']),
-    remainingMinor: _i(json['remainingMinor']),
-    progressPercent: _d(json['progressPercent']),
-    isOpen: _b(json['isOpen']),
-    goalReached: _b(json['goalReached']),
-    endsAt: parseApiDate(json['endsAt']),
-  );
-}
-
 class Chapter {
   const Chapter({
     required this.id,
@@ -170,6 +132,8 @@ class Chapter {
     this.accessStatus = 'READABLE',
     this.publicPath,
     this.createdAt,
+    this.publishAt,
+    this.scheduleState,
   });
   final String id;
   final String title;
@@ -184,6 +148,10 @@ class Chapter {
   final String? publicPath;
   final DateTime? createdAt;
 
+  /// Author only: the planned time, and `SCHEDULED` or `BLOCKED` (could not be published).
+  final DateTime? publishAt;
+  final String? scheduleState;
+
   bool get registrationRequired => accessStatus == 'REGISTRATION_REQUIRED';
 
   Chapter copyWith({String? content, bool? isHidden, int? pageCount, int? wordCount, String? title}) => Chapter(
@@ -197,6 +165,8 @@ class Chapter {
     accessStatus: accessStatus,
     publicPath: publicPath,
     createdAt: createdAt,
+    publishAt: publishAt,
+    scheduleState: scheduleState,
   );
 
   factory Chapter.fromJson(Json json) => Chapter(
@@ -210,6 +180,8 @@ class Chapter {
     accessStatus: _s(json['accessStatus'], 'READABLE'),
     publicPath: json['publicPath'] as String?,
     createdAt: parseApiDate(json['createdAt']),
+    publishAt: parseApiDate(json['publishAt']),
+    scheduleState: json['scheduleState'] as String?,
   );
 }
 
@@ -233,7 +205,6 @@ class Book {
     this.likes = 0,
     this.commentCount = 0,
     this.likedBy = const [],
-    this.funding,
     this.chapters = const [],
     this.printedAuthor,
     this.publisher,
@@ -269,7 +240,6 @@ class Book {
   final int likes;
   final int commentCount;
   final List<String> likedBy;
-  final FundingSummary? funding;
   final List<Chapter> chapters;
 
   // Printed-catalogue fields.
@@ -290,7 +260,9 @@ class Book {
   /// Same derivation as the web detail page and the server's `digitalState`:
   /// the explicit field wins, the legacy `status` is the fallback.
   bool get isDraft => digitalStatus != null && digitalStatus!.isNotEmpty ? digitalStatus == 'DRAFT' : status == 'DRAFT';
-  bool get isCompleted => writingStatus != null && writingStatus!.isNotEmpty ? writingStatus == 'COMPLETED' : status == 'COMPLETED';
+  bool get isCompleted => writingStatus != null && writingStatus!.isNotEmpty
+      ? writingStatus == 'COMPLETED'
+      : const {'COMPLETED', 'FUNDING', 'FUNDED'}.contains(status);
 
   String get authorName => isPrinted && (printedAuthor ?? '').isNotEmpty ? printedAuthor! : (author?.displayName ?? '');
 
@@ -320,7 +292,6 @@ class Book {
       likes: _i(stats?['likes']),
       commentCount: _i(json['commentCount']),
       likedBy: _ids(json['likedBy']),
-      funding: _m(json['fundingSummary']) == null ? null : FundingSummary.fromJson(_m(json['fundingSummary'])!),
       chapters: _list(json['chapters'], Chapter.fromJson),
       printedAuthor: json['printedAuthor'] as String?,
       publisher: json['publisher'] as String?,
@@ -338,7 +309,15 @@ class Book {
 }
 
 class BookComment {
-  const BookComment({required this.id, required this.content, required this.user, this.date, this.likedBy = const [], this.parentId});
+  const BookComment({
+    required this.id,
+    required this.content,
+    required this.user,
+    this.date,
+    this.likedBy = const [],
+    this.parentId,
+    this.underReview = false,
+  });
   final String id;
   final String content;
 
@@ -347,6 +326,7 @@ class BookComment {
   final DateTime? date;
   final List<String> likedBy;
   final String? parentId;
+  final bool underReview;
 
   factory BookComment.fromJson(Json json) => BookComment(
     id: _s(json['id']),
@@ -355,16 +335,25 @@ class BookComment {
     date: parseApiDate(json['date']),
     likedBy: _ids(json['likedBy']),
     parentId: json['parentId'] == null ? null : _s(json['parentId']),
+    underReview: _b(json['underReview']),
   );
 }
 
 class SimpleComment {
-  const SimpleComment({required this.id, required this.content, this.user, this.createdAt, this.likedBy = const []});
+  const SimpleComment({
+    required this.id,
+    required this.content,
+    this.user,
+    this.createdAt,
+    this.likedBy = const [],
+    this.underReview = false,
+  });
   final String id;
   final String content;
   final UserSummary? user;
   final DateTime? createdAt;
   final List<String> likedBy;
+  final bool underReview;
 
   factory SimpleComment.fromJson(Json json) => SimpleComment(
     id: _s(json['id']),
@@ -372,6 +361,7 @@ class SimpleComment {
     user: UserSummary.maybe(json['user']),
     createdAt: parseApiDate(json['createdAt']),
     likedBy: _ids(json['likedBy']),
+    underReview: _b(json['underReview']),
   );
 }
 
@@ -406,6 +396,7 @@ class Quote {
     this.isSpoiler = false,
     this.commentCount = 0,
     this.createdAt,
+    this.underReview = false,
   });
   final String id;
   final String text;
@@ -424,6 +415,7 @@ class Quote {
   final bool isSpoiler;
   final int commentCount;
   final DateTime? createdAt;
+  final bool underReview;
 
   bool get isPrivate => visibility == 'PRIVATE';
 
@@ -448,6 +440,7 @@ class Quote {
     isSpoiler: isSpoiler,
     commentCount: commentCount ?? this.commentCount,
     createdAt: createdAt,
+    underReview: underReview,
   );
 
   factory Quote.fromJson(Json json) => Quote(
@@ -463,6 +456,7 @@ class Quote {
     likedBy: _ids(json['likedBy']),
     repostedBy: _ids(json['repostedBy']),
     isRepost: _b(json['isRepost']),
+    underReview: _b(json['underReview']),
     originalQuote: _m(json['originalQuote']) == null ? null : Quote.fromJson(_m(json['originalQuote'])!),
     repostComment: json['repostComment'] as String?,
     isSpoiler: _b(json['isSpoiler']),
@@ -532,6 +526,7 @@ class SessionEntry {
     this.likedBy = const [],
     this.likeCount = 0,
     this.createdAt,
+    this.underReview = false,
   });
   final String id;
   final String sessionId;
@@ -540,6 +535,7 @@ class SessionEntry {
   final List<String> likedBy;
   final int likeCount;
   final DateTime? createdAt;
+  final bool underReview;
 
   factory SessionEntry.fromJson(Json json) => SessionEntry(
     id: _s(json['id']),
@@ -549,6 +545,7 @@ class SessionEntry {
     likedBy: _ids(json['likedBy']),
     likeCount: _i(json['likeCount']),
     createdAt: parseApiDate(json['createdAt']),
+    underReview: _b(json['underReview']),
   );
 }
 
@@ -684,7 +681,7 @@ class Paged<T> {
 }
 
 // Helpers re-exported for feature code that reads loosely typed JSON
-// (print funding, admin records).
+// (admin records).
 String jsonString(Object? v, [String fallback = '']) => _s(v, fallback);
 int jsonInt(Object? v, [int fallback = 0]) => _i(v, fallback);
 double jsonDouble(Object? v, [double fallback = 0]) => _d(v, fallback);

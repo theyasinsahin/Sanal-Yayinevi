@@ -1,0 +1,101 @@
+enum PublisherOfferStatus { SENT VIEWED ACCEPTED_FOR_TALKS DECLINED EXPIRED WITHDRAWN }
+enum DiscoverySort { INTEREST COMPLETION NEWEST }
+enum SignedDealState { REPORTED CONFIRMED REJECTED }
+enum SuccessFeeStatus { PENDING_INVOICE INVOICED PAID WAIVED }
+
+"Reported by the publisher; a deal only once the author has confirmed it."
+type SignedDeal { type: DealType! firstPrintMinor: Float state: SignedDealState! reportedAt: DateTime! answeredAt: DateTime }
+
+"A finished, public book with totals that are at most about an hour old. Nothing about single readers."
+type DiscoveryBook {
+  id: ID!
+  title: String!
+  urlSlug: String
+  imageUrl: String!
+  summary: String!
+  authorName: String!
+  genres: [String!]!
+  publishedAt: DateTime
+  "Interest without obligation, not sales."
+  interestCount: Int!
+  readerCount: Int!
+  "Percent; null when there are too few readers."
+  completionRate: Int
+  refreshedAt: DateTime!
+  hasManuscriptReview: Boolean!
+  openOfferId: ID
+  acceptsOffers: Boolean!
+}
+type DiscoveryPage { items: [DiscoveryBook!]! total: Int! page: Int! totalPages: Int! }
+
+type OfferTerms { royaltyPercent: Float! advance: Boolean! printRun: Int! rightsYears: Int! ebookRights: Boolean! notes: String! }
+"An invitation to talks. Not binding: accepting it signs nothing."
+type PublisherOffer {
+  id: ID!
+  bookId: ID!
+  bookTitle: String
+  publisher: PartnerPublisher!
+  dealType: DealType!
+  terms: OfferTerms!
+  validUntil: DateTime!
+  status: PublisherOfferStatus!
+  open: Boolean!
+  createdAt: DateTime!
+  updatedAt: DateTime!
+  contact: OfferContact
+  deal: SignedDeal
+  statusHistory: [OfferStep!]!
+}
+type PublisherOfferPage { items: [PublisherOffer!]! total: Int! page: Int! totalPages: Int! }
+"The same offer for the publisher that sent it."
+type SentOffer {
+  id: ID!
+  bookId: ID!
+  bookTitle: String
+  dealType: DealType!
+  terms: OfferTerms!
+  validUntil: DateTime!
+  status: PublisherOfferStatus!
+  open: Boolean!
+  createdAt: DateTime!
+  updatedAt: DateTime!
+  contact: OfferContact
+  deal: SignedDeal
+  statusHistory: [OfferStep!]!
+}
+type SentOfferPage { items: [SentOffer!]! total: Int! page: Int! totalPages: Int! }
+
+type AdminPublisherOffer { id: ID! status: PublisherOfferStatus! dealType: DealType! validUntil: DateTime! createdAt: DateTime! updatedAt: DateTime! bookTitle: String publisherName: String! authorUsername: String }
+type AdminPublisherOfferPage { items: [AdminPublisherOffer!]! total: Int! page: Int! totalPages: Int! }
+
+type SuccessFee { id: ID! publisherName: String! dealType: DealType! sourceType: OfferThreadType! reportedAt: DateTime! confirmedAt: DateTime! amountMinor: Float! status: SuccessFeeStatus! note: String! }
+type SuccessFeeTotal { status: SuccessFeeStatus! count: Int! amountMinor: Float! }
+type DealWithoutFee { id: ID! sourceType: OfferThreadType! publisherName: String! dealType: DealType! confirmedAt: DateTime! }
+type SuccessFeePage { items: [SuccessFee!]! total: Int! page: Int! totalPages: Int! totals: [SuccessFeeTotal!]! waitingForRule: [DealWithoutFee!]! }
+
+input OfferTermsInput { royaltyPercent: Float! advance: Boolean! printRun: Int! rightsYears: Int! ebookRights: Boolean! notes: String }
+
+extend type Query {
+  publisherDiscovery(genreId: ID, sort: DiscoverySort = INTEREST, search: String = "", page: Int = 1): DiscoveryPage!
+  sentPublisherOffers(status: PublisherOfferStatus, page: Int = 1): SentOfferPage!
+  sentPublisherOffer(id: ID!): SentOffer!
+  "Offers the signed-in author has received. Free for everybody."
+  myPublisherOffers(bookId: ID, page: Int = 1): PublisherOfferPage!
+  blockedPublishers: [PartnerPublisher!]!
+  adminPublisherOffers(status: PublisherOfferStatus, page: Int = 1): AdminPublisherOfferPage!
+  successFees(status: SuccessFeeStatus, page: Int = 1): SuccessFeePage!
+}
+
+extend type Mutation {
+  sendPublisherOffer(bookId: ID!, dealType: DealType!, terms: OfferTermsInput!, validDays: Int!): SentOffer!
+  withdrawOffer(id: ID!): SentOffer!
+  "Opens an offer for the author and marks it as seen."
+  openPublisherOffer(id: ID!): PublisherOffer!
+  "Accepting only opens the talk. Contact details are optional and go to this publisher alone."
+  respondToOffer(id: ID!, accept: Boolean!, message: String, email: String, phone: String): PublisherOffer!
+  closeOfferTalk(id: ID!): ID!
+  blockPublisher(publisherId: ID!, blocked: Boolean!): Boolean!
+  reportDealSigned(parentType: OfferThreadType!, parentId: ID!, dealType: DealType!, firstPrintMinor: Int): SignedDeal!
+  confirmDealSigned(parentType: OfferThreadType!, parentId: ID!, confirmed: Boolean!): SignedDeal!
+  updateSuccessFee(id: ID!, status: SuccessFeeStatus!, note: String, reason: String!): SuccessFee!
+}

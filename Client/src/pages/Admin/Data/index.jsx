@@ -12,7 +12,7 @@ import './AdminData.css';
 
 const columnsFor = {
   User: ['username', 'email', 'role', 'isActive'], Book: ['title', 'kind', 'status', 'isDeleted'],
-  Genre: ['name', 'slug', 'isActive'], Transaction: ['amount', 'currency', 'status', 'createdAt'],
+  Genre: ['name', 'slug', 'isActive'],
   AdminAudit: ['resource', 'action', 'reason', 'createdAt'],
 };
 

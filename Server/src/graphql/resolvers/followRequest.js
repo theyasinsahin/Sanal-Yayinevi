@@ -21,7 +21,7 @@ export default {
     followStatus: (profile, _, { user }) => FollowService.getFollowStatus(user?._id, profile._id ?? profile.id),
   },
   FollowRequest: {
-    requester: request => request.requesterId?.username ? request.requesterId : User.findById(request.requesterId),
+    requester: request => request.requesterId?.username ? request.requesterId : User.findById(request.requesterId).exec(),
     createdAt: request => new Date(request.createdAt).toISOString(),
   },
 };

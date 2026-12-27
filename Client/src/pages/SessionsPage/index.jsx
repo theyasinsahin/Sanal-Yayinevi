@@ -2,8 +2,8 @@ import CompactNumber from '../../components/UI/CompactNumber';
 import UserProfileLink from '../../components/UI/UserProfileLink';
 import MentionInput from '../../components/Mentions/MentionInput';
 import { sessionPath } from '../../utils/publicPaths';
-import React, { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import React, { useEffect, useRef, useState } from 'react';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { MainLayout } from '../../components/Layout/MainLayout';
 import { PageMasthead } from '../../components/UI/PageMasthead';
@@ -19,9 +19,13 @@ import './SessionsPage.css';
 import SessionCover from '../../components/Sessions/SessionCover';
 import SessionCoverField from '../../components/Sessions/SessionCoverField';
 import SocialShareButton from '../../components/Sharing/SocialShareButton';
-import SessionAccessRequest from '../../components/Sessions/SessionAccessRequest';
+import EntitlementCard from '../../components/Packages/EntitlementCard';
+import useEntitlement from '../../hooks/useEntitlement';
+import { lockedBy } from '../../utils/packages';
+import Archive from '../../components/Sessions/Host/Archive';
+import Upcoming from '../../components/Sessions/Host/Upcoming';
 import FollowersOnlyNotice from '../../components/Sessions/FollowersOnlyNotice';
-import useSessionCreationAccess from '../../hooks/useSessionCreationAccess';
+import useSessionAllowance from '../../hooks/useSessionAllowance';
 
 const SESSION_TYPE_LABEL = {
   OPEN: 'Herkese Açık',
@@ -35,12 +39,13 @@ const SESSION_TYPE_VARIANT = {
   PRIVATE: 'neutral',
 };
 
-export const CreateSessionModal = ({ onClose, onCreate, creating = false }) => {
+/** With `beta`, the one private room an author opens for test readers. */
+export const CreateSessionModal = ({ onClose, onCreate, creating = false, beta = false, monthly = false, types = ['OPEN', 'FOLLOWERS_ONLY', 'PRIVATE'] }) => {
   const [form, setForm] = useState({
     title: '',
     coverImageUrl: '',
     description: '',
-    type: 'OPEN',
+    type: beta ? 'PRIVATE' : 'OPEN',
     accessCode: '',
     tags: [],
   });
@@ -86,11 +91,12 @@ export const CreateSessionModal = ({ onClose, onCreate, creating = false }) => {
       coverImageUrl: form.coverImageUrl,
       description: form.description.trim(),
       type: form.type,
+      ...(beta && { purpose: 'BETA' }),
       tags: form.tags,
       ...(form.type === 'PRIVATE' && { accessCode: form.accessCode.trim() }),
     };
     try { await onCreate(input); onClose(); }
-    catch (failure) { setErrors(previous => ({ ...previous, submit: failure.message })); }
+    catch (failure) { setErrors(previous => ({ ...previous, submit: failure.message, locked: lockedBy(failure) })); }
   };
 
   return (
@@ -98,11 +104,12 @@ export const CreateSessionModal = ({ onClose, onCreate, creating = false }) => {
       <div className="sessions-modal" role="dialog" aria-modal="true" aria-labelledby="create-session-title" onClick={(e) => e.stopPropagation()}>
 
         <div className="sessions-modal-header">
-          <Typography variant="h5" weight="bold" id="create-session-title">Yeni Oda Aç</Typography>
+          <Typography variant="h5" weight="bold" id="create-session-title">{beta ? 'Beta Okur Odası Aç' : 'Yeni Oda Aç'}</Typography>
           <button type="button" className="sessions-modal-close" disabled={creating} onClick={onClose} aria-label="Kapat">✕</button>
         </div>
 
         <div className="sessions-modal-body">
+          {beta && <p className="sessions-beta-note">Metnini yayınlamadan önce okuyacak kişiler için özel bir oda. Oda listesinde yalnızca sen görürsün; okurlarına odanın bağlantısını ve erişim kodunu sen verirsin. Aynı anda bir beta odan açık olabilir.</p>}
           <SessionCoverField value={form.coverImageUrl} onChange={coverImageUrl => setForm(previous => ({ ...previous, coverImageUrl }))} onLoadingChange={setUploading} disabled={creating || uploading} />
           <Input
             label="Başlık"
@@ -124,12 +131,13 @@ export const CreateSessionModal = ({ onClose, onCreate, creating = false }) => {
             />
           </div>
 
-          <div className="sessions-field">
+          {!beta && <div className="sessions-field">
             <label className="sessions-label">Oda Tipi</label>
             <div className="sessions-type-selector">
               {['OPEN', 'FOLLOWERS_ONLY', 'PRIVATE'].map((type) => (
                 <button
                   key={type}
+                  disabled={!types.includes(type)}
                   className={`sessions-type-btn${form.type === type ? ' sessions-type-btn--active' : ''}`}
                   onClick={() => setForm((prev) => ({ ...prev, type }))}
                   type="button"
@@ -138,7 +146,9 @@ export const CreateSessionModal = ({ onClose, onCreate, creating = false }) => {
                 </button>
               ))}
             </div>
-          </div>
+            {types.length < 3 && <p className="sessions-beta-note">Takipçilere özel ve kodla girilen odalar <Link to="/paketler">Ev Sahibi paketinde</Link> var.</p>}
+            {monthly && <p className="sessions-beta-note">Ayda bir oda açabilirsin. Bu odayı kapatsan ya da silsen de yenisi için bir ay beklersin.</p>}
+          </div>}
 
           {form.type === 'PRIVATE' && (
             <Input
@@ -184,7 +194,7 @@ export const CreateSessionModal = ({ onClose, onCreate, creating = false }) => {
         </div>
 
         <div className="sessions-modal-footer">
-          {errors.submit && <p className="ui-notice" role="alert">{errors.submit}</p>}
+          {errors.submit && <p className="ui-notice" role="alert">{errors.submit} {errors.locked && <Link to="/paketler">Paketlere bak</Link>}</p>}
           <Button variant="ghost" disabled={creating} onClick={onClose}>İptal</Button>
           <Button variant="primary" disabled={uploading} isLoading={creating} onClick={handleSubmit}>Oda Aç</Button>
         </div>
@@ -193,21 +203,6 @@ export const CreateSessionModal = ({ onClose, onCreate, creating = false }) => {
     </div>
   );
 };
-
-// Shown once per browser on the first visit: testers did not know what a "room" is for.
-const ROOMS_INTRO_KEY = 'betik:rooms-intro-seen';
-const introSeen = () => { try { return localStorage.getItem(ROOMS_INTRO_KEY) === '1'; } catch { return true; } };
-function RoomsIntro() {
-  const [visible, setVisible] = useState(() => !introSeen());
-  if (!visible) return null;
-  const dismiss = () => { try { localStorage.setItem(ROOMS_INTRO_KEY, '1'); } catch { /* storage blocked */ } setVisible(false); };
-  return (
-    <aside className="rooms-intro" aria-label="Odalar nedir?">
-      <p><strong>Odalar nedir?</strong> Bir konu ya da kitap etrafında okurların ve yazarların birlikte yazıştığı ortak sayfalardır; bir odaya gir, düşünceni yaz, başkalarının yazdıklarını beğen.</p>
-      <Button variant="outline" size="small" onClick={dismiss}>Anladım</Button>
-    </aside>
-  );
-}
 
 export const SessionCard = ({ session }) => {
   const { user } = useAuth();
@@ -224,7 +219,7 @@ export const SessionCard = ({ session }) => {
         <div className="session-card-header">
           <div className="session-card-meta">
             <Badge variant={SESSION_TYPE_VARIANT[session.type]}>
-              {SESSION_TYPE_LABEL[session.type]}
+              {session.purpose === 'BETA' ? 'Beta okur odası' : SESSION_TYPE_LABEL[session.type]}
             </Badge>
             {!session.isActive && (
               <Badge variant="neutral">Kapalı</Badge>
@@ -284,15 +279,31 @@ export const SessionCard = ({ session }) => {
   );
 };
 
+/** Reached from the writing desk with ?yeni=beta. */
+function BetaRoom({ onCreate, creating, onClose }) {
+  const entitled = useEntitlement('AUTHOR_BETA_ROOM'), navigate = useNavigate();
+  const [locked, setLocked] = useState(null);
+  const answered = useRef(false); // The form closes itself after an answer; the address is then left alone.
+  if (!entitled || locked) return <EntitlementCard entitlement="AUTHOR_BETA_ROOM" {...locked}><p>Metnini yayınlamadan önce seçtiğin okurlarla konuşabileceğin, kodla girilen bir oda.</p></EntitlementCard>;
+  return <CreateSessionModal beta creating={creating} onClose={() => { if (!answered.current) onClose(); }} onCreate={async input => {
+    try { const room = await onCreate(input); answered.current = true; navigate(sessionPath(room)); }
+    catch (error) { const lock = lockedBy(error); if (!lock) throw error; answered.current = true; setLocked(lock); }
+  }} />;
+}
+
+const nextRoomDay = date => new Date(date).toLocaleString('tr-TR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
+
 const SessionsPage = () => {
   const { user } = useAuth();
-  const accessState = useSessionCreationAccess();
-  const canCreate = Boolean(user && accessState.access?.status === 'APPROVED' && !accessState.error);
+  const { allowance, error: allowanceError, refetch: refreshAllowance } = useSessionAllowance(user);
+  const canCreate = Boolean(allowance?.canOpen);
   const [showModal, setShowModal] = useState(false);
   const [search, setSearch] = useState('');
 
   const { sessions, loading, error, loadMore, hasMore } = useGetSessions();
   const { createSession, loading: creating } = useCreateSession();
+  const [params, setParams] = useSearchParams();
+  const closeBeta = () => setParams({}, { replace: true });
   useEffect(() => { setShowModal(false); }, [user?.id, canCreate]);
 
   const filtered = sessions.filter((s) => {
@@ -319,12 +330,19 @@ const SessionsPage = () => {
               <Button variant="primary" onClick={() => setShowModal(true)}>
                 + Oda Aç
               </Button>
-            ) : (
-              <SessionAccessRequest key={user?.id || 'guest'} user={user} {...accessState} />
-            )}
+            ) : allowance?.closed ? (
+              <p className="sessions-access-cta" role="status">Oda açman yönetici tarafından kapatıldı. Bir yanlışlık olduğunu düşünüyorsan <Link to="/contact">bize yaz</Link>.</p>
+            ) : !user ? (
+              <div className="sessions-access-cta"><p>Herkes ayda bir oda açabilir.</p><Link to="/login" className="ui-text-link">Oda açmak için giriş yap</Link></div>
+            ) : allowanceError && !allowance ? (
+              <div className="sessions-access-cta" role="alert"><p>Oda açıp açamayacağın kontrol edilemedi.</p><Button variant="outline" onClick={refreshAllowance}>Tekrar dene</Button></div>
+            ) : null}
           </PageMasthead>
 
-          <RoomsIntro />
+          {allowance?.nextAt && !canCreate && <EntitlementCard entitlement="HOST_MULTI_ROOMS" title="Bu ayki odanı açtın"><p>Yeni odanı {nextRoomDay(allowance.nextAt)} itibarıyla açabilirsin. Kapatılan ve silinen odalar da sayılır. Beklemeden yeni oda açmak pakete dahil.</p></EntitlementCard>}
+          <Upcoming signedIn={Boolean(user)} />
+          {user && (params.get('arsiv') ? <Archive /> : <p className="sessions-archive-link"><Link to="/odalar?arsiv=1">Kapanan odalarım</Link></p>)}
+          {user && params.get('yeni') === 'beta' && <BetaRoom onCreate={createSession} creating={creating} onClose={closeBeta} />}
 
           <div className="sessions-search-wrapper">
             <Input
@@ -383,8 +401,10 @@ const SessionsPage = () => {
       {showModal && canCreate && (
         <CreateSessionModal
           onClose={() => setShowModal(false)}
-          onCreate={createSession}
+          onCreate={async input => { const room = await createSession(input); refreshAllowance(); return room; }}
           creating={creating}
+          types={allowance?.types}
+          monthly={!allowance?.unlimited}
         />
       )}
     </MainLayout>

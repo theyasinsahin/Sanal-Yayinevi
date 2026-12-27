@@ -13,6 +13,7 @@ import { mentionedUsernames, searchMentionUsers, MAX_MENTIONS } from '../src/ser
 import { createComment, createReply } from '../src/services/commentService.js';
 import { addParagraphComment } from '../src/services/paragraphCommentService.js';
 import { createQuote, addQuoteComment, repostQuote } from '../src/services/quoteService.js';
+import { subscription } from './subscriptionFixtures.js';
 import { createSession, addSessionEntry } from '../src/services/sessionService.js';
 
 jest.setTimeout(30000);
@@ -22,7 +23,7 @@ afterEach(clearDatabase);
 let actor, author, publicUser, follower, outsider, book, chapter;
 beforeEach(async () => {
   [actor, author, publicUser, follower, outsider] = await User.create(['actor', 'author', 'public.user', 'follower', 'outsider'].map(username => ({
-    username, fullName: username, email: `${username}@test.example`, password: 'hash', sessionCreationAccess: { status: 'APPROVED' },
+    username, fullName: username, email: `${username}@test.example`, password: 'hash',
   })));
   await User.updateMany({ _id: { $in: [follower.id, outsider.id] } }, { 'privacySettings.isProfilePublic': false });
   await User.updateOne({ _id: actor.id }, { followers: [follower.id] });
@@ -188,6 +189,7 @@ test('session descriptions and entries notify with precise targets without dupli
 });
 
 test('followers-only and private sessions do not notify outsiders even if their accounts are public', async () => {
+  await subscription(actor, 'HOST'); // more than one room a month
   const followersRoom = await createSession(actor.id, { title: 'Followers', type: 'FOLLOWERS_ONLY' });
   await addSessionEntry(actor.id, followersRoom.id, '@follower @public.user');
   expect((await notices()).map(item => String(item.userId))).toEqual([follower.id]);
@@ -201,6 +203,7 @@ test('followers-only and private sessions do not notify outsiders even if their 
 });
 
 test('a notification target outside the first entry page can be fetched with the same read access checks', async () => {
+  await subscription(actor, 'HOST'); // more than one room a month
   const room = await createSession(actor.id, { title: 'Room', type: 'OPEN' });
   const entries = await SessionEntry.create(Array.from({ length: 35 }, (_, i) => ({ sessionId: room.id, userId: actor.id, content: `Entry ${i}` })));
   const source = 'query($room:ID!,$entry:ID!,$code:String){getSessionEntry(sessionId:$room,entryId:$entry,accessCode:$code){id content}}';

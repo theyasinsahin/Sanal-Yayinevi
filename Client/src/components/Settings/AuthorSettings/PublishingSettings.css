@@ -1,0 +1,4 @@
+.publishing-setting { display: flex; gap: 0.6rem; align-items: center; min-height: 44px; line-height: 1.5; cursor: pointer; }
+.publishing-setting input { flex: none; width: 1.25rem; height: 1.25rem; accent-color: var(--ink); }
+.publishing-blocked { margin: 0; padding: 0; list-style: none; }
+.publishing-blocked li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.5rem 1rem; padding: 0.4rem 0; }

@@ -37,18 +37,19 @@ test('each still shows only the parts of its own step', () => {
   expect(shown(publish, 'publishStamp')).toBe(true);
   expect(shown(publish, 'receipt')).toBe(false);
 
-  const support = render(<StoryScene step={2} />).container;
-  expect(shown(support, 'receipt')).toBe(true);
-  expect(support.querySelector('[data-percent]')).toHaveTextContent('%100');
+  const interest = render(<StoryScene step={2} />).container;
+  expect(shown(interest, 'receipt')).toBe(true);
+  expect(interest.querySelector('[data-meter]').getAttribute('transform')).toContain('scale(1.0000 1)');
 
   const print = render(<StoryScene step={3} />).container;
   expect(shown(print, 'shelf')).toBe(true);
   expect(shown(print, 'book')).toBe(false);
 });
 
-test('no invented figures: the only number drawn is the support meter', () => {
-  const { container } = render(<StoryScene step={1} />);
-  const texts = [...container.querySelectorAll('text:not([data-percent])')].map(node => node.textContent);
+test('no invented figures: no step draws a number', () => {
+  const { container } = render(<>{[0, 1, 2, 3].map(step => <StoryScene key={step} step={step} />)}</>);
+  const texts = [...container.querySelectorAll('text')].map(node => node.textContent);
+  expect(texts).toContain('ALIRIM');
   texts.forEach(text => expect(text).not.toMatch(/\d/));
 });
 
@@ -70,6 +71,6 @@ test('a live scene follows the scroll without re-rendering', () => {
   progress.current = holdPoint(2);
   act(() => { listeners.forEach(listener => listener()); frames.splice(0).forEach(callback => callback()); });
   expect(shown(container, 'receipt')).toBe(true);
-  expect(container.querySelector('[data-percent]')).toHaveTextContent('%100');
+  expect(container.querySelector('[data-meter]').getAttribute('transform')).toContain('scale(1.0000 1)');
   raf.mockRestore();
 });

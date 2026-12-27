@@ -17,7 +17,7 @@ let library, drawing = Promise.resolve();
 export const previewVersion = ({ stats, ...card }) => createHash('sha256').update(JSON.stringify([DESIGN, card])).digest('hex').slice(0, 12);
 
 // Loaded on first use: a server where it cannot be loaded still starts and serves the general image.
-function loadLibrary() {
+export function loadLibrary() {
   library ||= import('@napi-rs/canvas').then(canvas => {
     // Under one shared name the library draws every weight as bold.
     for (const [font, name, weight] of [['courier-prime', 'Betik 400', 400], ['courier-prime', 'Betik 700', 700], ['literata', 'Betik Literata', 400]]) {

@@ -25,10 +25,21 @@ extend type Mutation {
     isHidden: Boolean
   ): Chapter!
 
+  "Opens a hidden chapter by itself at that time and tells the followers then. Needs AUTHOR_SCHEDULED_CHAPTERS."
+  scheduleChapter(chapterId: ID!, publishAt: DateTime!): Chapter!
+  "Leaves the chapter hidden. Free, also after the package has ended."
+  cancelChapterSchedule(chapterId: ID!): Chapter!
+
   deleteChapter(id: ID!): Status!
 }
 
 enum ChapterAccessStatus { READABLE REGISTRATION_REQUIRED HIDDEN UNAVAILABLE }
+
+enum ChapterScheduleState {
+  SCHEDULED
+  "The time came, but the text could not be published. The author was told why."
+  BLOCKED
+}
 
 type ChapterMusic {
   url: String!
@@ -51,4 +62,7 @@ type Chapter {
   isHidden: Boolean!
   canReadContent: Boolean!
   wordCount: Int
+  "Only the author and administrators ever receive a chapter that has these."
+  publishAt: DateTime
+  scheduleState: ChapterScheduleState
 }

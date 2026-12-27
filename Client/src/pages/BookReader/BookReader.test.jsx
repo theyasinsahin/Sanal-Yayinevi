@@ -12,7 +12,7 @@ import { GET_READING_PROGRESS, SAVE_READING_PROGRESS } from '../../graphql/readi
 import { progressStorageKey } from '../../utils/readerProgress';
 import RegistrationPrompt from '../../components/Registration/RegistrationPrompt';
 
-jest.mock('@mui/icons-material', () => Object.fromEntries(['ArrowBack', 'Check', 'AutoStories', 'ChevronLeft', 'ChevronRight', 'MenuBook', 'Bookmark', 'ChatBubbleOutline'].map(name => [name, () => null])));
+jest.mock('@mui/icons-material', () => Object.fromEntries(['FlagOutlined', 'ArrowBack', 'Check', 'AutoStories', 'ChevronLeft', 'ChevronRight', 'MenuBook', 'Bookmark', 'ChatBubbleOutline'].map(name => [name, () => null])));
 jest.mock('../../context/AuthContext', () => ({ useAuth: jest.fn() }));
 jest.mock('../../hooks/useReadingTracker', () => ({ useReadingTracker: () => {} }));
 jest.mock('../../components/ParagraphComment/ParagraphRenderer', () => ({ __esModule: true, default: ({ content, restoreParagraphIndex, jumpTo }) => <article data-restore-paragraph={restoreParagraphIndex} data-jump-paragraph={jumpTo?.paragraphIndex}>{content}</article> }));
@@ -211,7 +211,7 @@ test('a hidden chapter keeps its title and length but exposes no content, sharin
   expect(screen.queryByRole('article')).not.toBeInTheDocument();
   expect(screen.queryByRole('button', { name: 'Bölümü paylaş' })).not.toBeInTheDocument();
   expect(screen.getByRole('button', { name: 'Okuyuculara kapalı' })).toBeDisabled();
-  expect(screen.getByRole('link', { name: 'Kitaba destek ol' })).toHaveAttribute('href', '/donate/book');
+  expect(screen.queryByRole('link', { name: /destek/i })).not.toBeInTheDocument();
   expect(screen.queryByText('İlk bölümün metni.')).not.toBeInTheDocument();
 });
 

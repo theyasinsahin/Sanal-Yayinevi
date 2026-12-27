@@ -11,7 +11,6 @@ type AuthorSubscription {
   author: User
   newBook: Boolean!
   newChapter: ChapterBellMode!
-  campaign: Boolean!
   publicRoom: Boolean!
   "Books whose new chapters are announced when newChapter is SELECTED."
   chapterBookIds: [ID!]!
@@ -27,7 +26,6 @@ type BellBook {
 input AuthorSubscriptionInput {
   newBook: Boolean
   newChapter: ChapterBellMode
-  campaign: Boolean
   publicRoom: Boolean
   chapterBookIds: [ID!]
 }

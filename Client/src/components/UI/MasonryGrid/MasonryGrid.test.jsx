@@ -42,4 +42,22 @@ describe('layout', () => {
     expect(container.firstChild).not.toHaveClass('is-masonry');
     expect(placed(container)).toEqual([['a', '', ''], ['b', '', '']]);
   });
+
+  test('watches the cards, not the grid whose height it sets itself', () => {
+    const observed = [];
+    global.ResizeObserver = class { observe(element) { observed.push(element.id || 'grid'); } disconnect() {} };
+    try { render(cards(['a', 'b'])); } finally { delete global.ResizeObserver; }
+    expect(observed).toEqual(['a', 'b']);
+  });
+
+  test('a narrower window brings the list back to one column', () => {
+    const { container } = render(cards(['a', 'b']));
+    const grid = container.firstChild;
+    // As in browsers: a card placed in column 2 keeps a second column alive.
+    window.getComputedStyle.mockImplementation(() => ({ gridTemplateColumns: [...grid.children].some(item => item.style.gridColumn === '2') ? '200px 100px' : '320px', columnGap: '20px' }));
+    jest.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(320);
+    window.dispatchEvent(new Event('resize'));
+    expect(grid).not.toHaveClass('is-masonry');
+    expect(placed(container)).toEqual([['a', '', ''], ['b', '', '']]);
+  });
 });

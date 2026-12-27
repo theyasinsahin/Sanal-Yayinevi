@@ -100,8 +100,8 @@ test('draft books and inactive authors stay unavailable to guests', async () => 
   expect(JSON.stringify(result.data)).not.toContain('PUBLIC PREVIEW');
 });
 
-const registration = { username: 'newreader', fullName: 'New Reader', email: 'new@test.example', password: 'Correct!123', code: '123456' };
-const register = `mutation($username:String!,$fullName:String!,$email:String!,$password:String!,$code:String!){registerAndLogin(username:$username,fullName:$fullName,email:$email,password:$password,code:$code){code message token user{id isVerified}}}`;
+const registration = { username: 'newreader', fullName: 'New Reader', email: 'new@test.example', password: 'Correct!123', code: '123456' , birthDate: '1990-05-20' };
+const register = `mutation($username:String!,$fullName:String!,$email:String!,$password:String!,$code:String!,$birthDate:String!){registerAndLogin(username:$username,fullName:$fullName,email:$email,password:$password,code:$code,birthDate:$birthDate){code message token user{id isVerified}}}`;
 test('verified registration creates an authenticated session and consumes the code once', async () => {
   await Verification.create({ email: registration.email, code: registration.code });
   const result = await run(register, registration);

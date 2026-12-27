@@ -1,5 +1,6 @@
 // src/graphql/resolvers/paragraphComment.js
 import * as ParagraphCommentService from '../../services/paragraphCommentService.js';
+import { underReview } from '../../utils/moderationVisibility.js';
 import User from '../../models/user.js';
 
 export default {
@@ -29,6 +30,7 @@ export default {
 
   ParagraphComment: {
     user: (parent) => parent.userId,
+    underReview,
     visibleTo: async (parent, _, { user }) => {
       const author = String(parent.userId?._id ?? parent.userId);
       if (!user || String(user._id) !== author || !parent.visibleTo?.length) return [];

@@ -24,10 +24,9 @@ http.Client _answer(Map<String, Object?> config) => MockClient(
   ),
 );
 
-Map<String, Object?> _config({String minimum = '1.0.0', String latest = '1.0.0', bool funding = true}) => {
+Map<String, Object?> _config({String minimum = '1.0.0', String latest = '1.0.0'}) => {
   'minimumVersion': minimum,
   'latestVersion': latest,
-  'fundingEnabled': funding,
   'androidStoreUrl': 'https://play.google.com/store/apps/details?id=tr.betik.app',
   'iosStoreUrl': '',
 };
@@ -63,7 +62,6 @@ void main() {
       final offline = _gate('1.0.0', MockClient((_) async => throw http.ClientException('offline')));
       await offline.refresh();
       expect(offline.updateRequired, isFalse);
-      expect(offline.fundingEnabled, isTrue);
 
       final oldServer = _gate(
         '1.0.0',
@@ -87,13 +85,6 @@ void main() {
       final gate = _gate('', _answer(_config(minimum: '9.0.0')));
       await gate.refresh();
       expect(gate.updateRequired, isFalse);
-    });
-
-    test('exposes the funding switch from the server', () async {
-      final gate = _gate('1.0.0', _answer(_config(funding: false)));
-      expect(gate.fundingEnabled, isTrue); // until the server has answered
-      await gate.refresh();
-      expect(gate.fundingEnabled, isFalse);
     });
   });
 

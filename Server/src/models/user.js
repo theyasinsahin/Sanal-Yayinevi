@@ -26,6 +26,7 @@ const NotificationSettingsSchema = new mongoose.Schema({
   offerUpdate:      { type: Boolean, default: true },
   emailDigest:      { type: Boolean, default: false },
   emailOffers:      { type: Boolean, default: true },
+  emailWeeklyReport: { type: Boolean, default: true },
   emailMarketing:   { type: Boolean, default: false },
 }, { _id: false });
 
@@ -38,13 +39,8 @@ const AuthorSettingsSchema = new mongoose.Schema({
 }, { _id: false });
 
 const SessionCreationAccessSchema = new mongoose.Schema({
-  status: { type: String, enum: ['NONE', 'PENDING', 'APPROVED', 'REJECTED'], default: 'NONE' },
-  reason: { type: String, default: '', maxlength: 1000 },
-  requestedAt: { type: Date, default: null },
-  reviewedAt: { type: Date, default: null },
-  reviewedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
-  reviewNote: { type: String, default: '', maxlength: 500 },
-  revision: { type: Number, default: 0, min: 0 },
+  // Set by an administrator: this member opens no room, whatever package they have.
+  closedAt: { type: Date, default: null },
 }, { _id: false });
 
 // Optional phone number and social accounts; each entry carries its own audience.
@@ -78,6 +74,20 @@ const User = new mongoose.Schema({
   loginBlocked:   { type: Boolean, default: false },
   googleSubject:  { type: String },
 
+  // Private (birthDateService): a plain calendar day, YYYY-MM-DD, so no time zone can shift it.
+  // DEFAULT marks accounts that got 1 January 2000 because nobody had asked them yet.
+  birthDate:       { type: String, match: /^\d{4}-\d{2}-\d{2}$/ },
+  birthDateSource: { type: String, enum: ['DEFAULT', 'USER'] },
+  birthDateCorrectedAt: { type: Date, default: null },
+  personalRecommendations: { type: Boolean, default: false },
+  // Hides what others see of the package: the frame around the picture and the "Yerli" badge (bundleService).
+  bundleBadgeHidden: { type: Boolean, default: false },
+  // The look of the reader in the Reader package (readerAppearanceService).
+  readerAppearance: { type: new mongoose.Schema({
+    background: { type: String, enum: ['PAPER', 'SEPIA', 'GRAY', 'NIGHT'], default: 'PAPER' }, font: { type: String, enum: ['LITERATA', 'COURIER', 'BASKERVILLE', 'INTER'], default: 'LITERATA' },
+    spacing: { type: String, enum: ['TIGHT', 'NORMAL', 'WIDE'], default: 'NORMAL' }, width: { type: String, enum: ['NARROW', 'NORMAL', 'WIDE'], default: 'NORMAL' },
+  }, { _id: false }) },
+
   // ── Soft-delete ──────────────────────────────────────────────────
   isDeleted:  { type: Boolean, default: false },
   deletedAt:  { type: Date,    default: null  },
@@ -92,7 +102,6 @@ const User = new mongoose.Schema({
   lastLogin:            { type: Date,   default: Date.now },
   resetPasswordToken:   { type: String, default: null },
   resetPasswordExpires: { type: Date,   default: null },
-  isPremium:            { type: Boolean, default: false },
   sessionCreationAccess: { type: SessionCreationAccessSchema, default: () => ({}) },
 
   privacySettings:      { type: PrivacySettingsSchema,      default: () => ({}) },
@@ -106,10 +115,8 @@ User.index({ usernameKey: 1 }, { unique: true, partialFilterExpression: { userna
 
 // Only new or changed names get a key here, so saving an unrelated field of a legacy account whose
 // key would collide with another legacy account never fails.
-User.pre('validate', function setUsernameKey(next) {
+User.pre('validate', function setUsernameKey() {
   if (this.isNew || this.isModified('username')) this.usernameKey = usernameKey(this.username);
-  next();
 });
-User.index({ 'sessionCreationAccess.status': 1, 'sessionCreationAccess.requestedAt': -1, _id: -1 });
 
 export default mongoose.model('User', User);

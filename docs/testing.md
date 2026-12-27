@@ -24,6 +24,8 @@ npm.cmd --prefix Client run test:ci
 
 `test:ci`, izleme moduna girmeden bir kez çalışır. `--runInBand` test dosyalarını sırayla çalıştırır; her backend test grubunun geçici veritabanı başlatması nedeniyle bu mod yerelde daha az kaynak kullanır. İkinci komut birinci komutun başarısızlığını gizleyebileceğinden her komutun sonucunu ayrı kontrol edin. PowerShell'de son komutun çıkış kodu `$LASTEXITCODE` ile görülebilir; başarılı sonuç `0` olur.
 
+Bütün sunucu testleri tek süreçte artık belleğe sığmıyor. `docker/checks.sh` (`./dev check`, `./dev test server` ve GitHub kontrolü) bu yüzden onları art arda dört parçada koşar; test atlanmaz. Docker dışında aynısı için komutu `-- --shard=1/4` ile başlayıp `4/4`'e kadar dört kez çalıştırın.
+
 Sadece test özeti için komutların sonuna `-- --silent` ekleyebilirsiniz. Bu seçenek testleri atlamaz; test içindeki konsol çıktılarını bastırır. İlk hata incelemesinde `--silent` kullanmayın.
 
 ## Seçili testler
@@ -92,7 +94,7 @@ Bu komutlar açık kalır; testlerden çıkmak için `Ctrl+C` kullanın. Kapsam 
 - Gerçek imzalı JWT: süresi dolmuş, bozuk, yanlış imzalı ve henüz geçerli olmayan token; silinen/pasif hesap; değişmiş `authVersion`; veritabanındaki güncel rol; parolanın dışarı çıkmaması.
 - Otomatik çıkış: token silinmesi/süresinin dolması, sekmeler arası değişiklik, gecikmiş yanıtlar, geçici bağlantı hataları; gerçek masaüstü ve mobil menülerde özel seçeneklerin kaybolması.
 - Admin sayfası koruması: misafir/normal kullanıcı yönlendirmesi, doğrulama sürerken içeriğin gizli kalması, açık sayfada oturum veya rol kaybı.
-- Ücretsiz oturum izni: başvuru–onay–oluşturma, ret–yeniden başvuru, izin kaldırma, başvuru gizliliği, sayfalama, çift istek, eşzamanlı kararlar ve işlem geçmişinin atomik kaydı.
+- Oda açma hakkı: ayda bir oda, kapatılan ve silinen odanın da sayılması, ay sonu ve İstanbul saati, eşzamanlı istekler, paketle sınırsız açma, yöneticinin kapatması ve işlem geçmişinin atomik kaydı.
 - Mevcut testler ayrıca kitap/bölüm işlemleri, otomatik kayıt, basılı kitap ve hak talepleri, okuma ilerlemesi/puanlar, takip ve gizlilik, paylaşım, e-posta şablonları ve admin işlemlerini kontrol eder.
 
 ## Genişletilen davranış testleri
@@ -111,6 +113,17 @@ Bu komutlar açık kalır; testlerden çıkmak için `Ctrl+C` kullanın. Kapsam 
 
 Sunucu testleri işlemleri gerçek şema ve geçici MongoDB üzerinde yürütür. İstemci testlerinde Apollo'nun gerçek önbelleği ve `MockedProvider` kullanılır; sayfaya özgü testlerde bağımsız veri hook'ları gerektiğinde kontrollü sınırlar olarak değiştirilir. HTML sayfalama testindeki `innerText` desteği JSDOM için sağlanır; bu, gerçek piksel ölçümü değildir.
 
+## Paketler, teklifler ve zamanlı işler
+
+- Testler gerçek iyzico, yapay zekâ ya da SMTP'ye istek atmaz. Ödeme `fakeProvider` ile, yapay zekâ `AI_PROVIDER=fake` ile, zaman servislere verilen `now` ile denenir. Yenileme, iptal ve deneme bitimi saat ilerletilerek sınanır.
+- `entitlementMatrix`: her hak sekiz durumda; denetimi olmayan hak testi düşürür. `freeForever`: hiçbir pakete giremeyecek özellikler. `featureFlags`: bayrakların yalnız `config/environment.js` içinde okunması.
+- `offerPrivacy`: yayınevine giden yanıtlarda okur kimliği ve özel içerik taraması. `birthDate`: doğum tarihinin hiçbir herkese açık yanıtta olmaması.
+- Hazır veri: `tests/subscriptionFixtures.js` (`member`, `subscription`, `buy`, `onSale`), `tests/publishingFixtures.js`, `tests/sessionFixtures.js`.
+- E-posta taslakları: `npm.cmd --prefix Server run mail:preview` (`email-previews/` klasörü, e-posta gönderilmez).
+- iyzico sandbox denemesi elle yapılır: [abonelik paketleri](subscriptions.md#doğrulama).
+
+Mobil: `Client/mobile` içinde `flutter analyze` ve `flutter test`.
+
 ## Gerçek tarayıcı testleri
 
 ```powershell
@@ -119,14 +132,14 @@ npm.cmd --prefix Client run test:e2e
 
 Playwright testleri Windows'ta kurulu Microsoft Edge'i kullanır. Diğer sistemlerde ilk çalıştırmadan önce `Client` klasöründe `npx playwright install chromium` çalıştırın.
 
-Test komutu kendine ait geliştirme sunucusunu `http://127.0.0.1:3100` üzerinde başlatır ve sonunda kapatır; bu port boş olmalıdır. Kullanıcının 3000 portundaki geliştirme sunucusu yeniden kullanılmaz. Gerçek uygulama masaüstü ve telefon ekranlarında açılır. Destek ve ödeme geçmişi başlıklarının navbar altında kalması, yatay taşma, bağlantı stilleri, geri gezinme ve misafir yönlendirmesi denetlenir.
+Test komutu kendine ait geliştirme sunucusunu `http://127.0.0.1:3100` üzerinde başlatır ve sonunda kapatır; bu port boş olmalıdır. Kullanıcının 3000 portundaki geliştirme sunucusu yeniden kullanılmaz. Gerçek uygulama masaüstü ve telefon ekranlarında açılır. Sayfa başlıklarının navbar altında kalması, yatay taşma, bağlantı stilleri, geri gezinme ve misafir yönlendirmesi denetlenir.
 
 Tarayıcı testleri yalnızca örnek kullanıcı/ödeme verileri kullanır. HTTP API yanıtları yakalanır ve dış istekler engellenir; bunlar gerçek ödeme, Google veya SMTP hesabıyla yapılan uçtan uca testler değildir. Birim/entegrasyon kapsam yüzdelerine tarayıcı testleri dahil edilmez. Başarısız koşuların ekran görüntüsü/izleri `Client/test-results`, HTML raporu `Client/playwright-report` altında tutulur; bu klasörler Git'e eklenmez.
 
 ## Kalan test eksikleri
 
 - Playwright'ın masaüstü/telefon testleri Edge/Chromium ile sınırlıdır. Gerçek iOS/Safari, Android cihazı, tam uygulama–sunucu akışı ve bütün sayfaların görsel regresyonları henüz kapsanmaz.
-- Google OAuth yönlendirmesi, Iyzico ödeme başlatma/callback, Cloudinary yükleme ve gerçek SMTP teslimatı için ayrı test ortamında entegrasyon doğrulaması gerekir. Şablon veya mock testleri dış servis başarısının kanıtı değildir.
+- Google OAuth yönlendirmesi, Cloudinary yükleme ve gerçek SMTP teslimatı için ayrı test ortamında entegrasyon doğrulaması gerekir. Şablon veya mock testleri dış servis başarısının kanıtı değildir.
 - Kapsam raporunda henüz çalıştırılmayan dallar bulunabilir. Özellikle dış servislerin gerçek hata yanıtları, cihaz özellikleri ve operasyonel scriptler için yüzde yüz kapsam iddiası yoktur; yeni hata düzeltmelerine davranış testi eklenmelidir.
 - Derleme kontrolü testlerden ayrıdır: `npm.cmd --prefix Client run build`. Projedeki mevcut ESLint uyarıları `CI=true` ortamında derlemeyi durdurabilir; testlerin başarılı olması derlemenin de temiz olduğunu göstermez.
 

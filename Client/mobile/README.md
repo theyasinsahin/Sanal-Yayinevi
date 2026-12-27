@@ -37,7 +37,7 @@ flutter build ipa --release --dart-define-from-file=config/production.json      
 
 * Android release builds are **refused** without `android/key.properties` (`storeFile`, `storePassword`, `keyAlias`, `keyPassword`; the file and keystores are git-ignored). For a local, non-distributable run use `BETIK_ALLOW_DEBUG_SIGNING=1 flutter run --release`.
 * `BETIK_GOOGLE_*` values come from `tool/configure_google_sign_in.sh` (see its header).
-* The server can retire old app versions (`MOBILE_MIN_VERSION`) and hide payments in store builds (`MOBILE_FUNDING_ENABLED=false`); see `Server/.env.example`. An unsupported version shows an "update required" screen.
+* The server can retire old app versions (`MOBILE_MIN_VERSION`); see `Server/.env.example`. An unsupported version shows an "update required" screen.
 
 ## Check
 

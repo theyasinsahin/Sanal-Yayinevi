@@ -8,7 +8,7 @@ jest.mock('@apollo/client', () => ({ ...jest.requireActual('@apollo/client'), us
 jest.mock('../../../context/AuthContext', () => ({ useAuth: jest.fn() }));
 jest.mock('../../Messaging/ShareModal', () => () => null);
 jest.mock('../../Sharing/SocialShareDialog', () => () => null);
-jest.mock('@mui/icons-material', () => Object.fromEntries(['Favorite', 'FavoriteBorder', 'FormatQuote', 'Person', 'Repeat', 'ChatBubbleOutline', 'Delete', 'Send', 'IosShare'].map(name => [name, () => null])));
+jest.mock('@mui/icons-material', () => Object.fromEntries(['FlagOutlined', 'Favorite', 'FavoriteBorder', 'FormatQuote', 'Person', 'Repeat', 'ChatBubbleOutline', 'Delete', 'Send', 'IosShare'].map(name => [name, () => null])));
 const quote = { id: 'quote', text: 'Özel alıntı metni', note: 'Saklı not', visibility: 'PRIVATE', user: { id: 'owner', username: 'owner' } };
 beforeEach(() => { useQuery.mockReturnValue({}); useMutation.mockImplementation(() => [jest.fn().mockResolvedValue({ data: {} }), {}]); });
 

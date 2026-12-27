@@ -9,8 +9,6 @@
     "start": "node index.js",
     "dev": "nodemon index.js",
     "doctor": "node src/scripts/doctor.js",
-    "sandbox:print": "node src/scripts/startPrintSandbox.js",
-    "sandbox:print:verify": "node src/scripts/startPrintSandbox.js --verify",
     "mail:verify": "node src/scripts/verifyMail.js",
     "mail:preview": "node src/scripts/previewEmails.js",
     "test": "node --experimental-vm-modules node_modules/jest/bin/jest.js",
@@ -27,7 +25,13 @@
     "classification:reference": "node src/scripts/syncClassificationReference.js",
     "catalog:printed": "node src/scripts/importPrintedCatalog.js",
     "catalog:curate": "node src/scripts/curatePrintedCatalog.js",
-    "users:username-keys": "node src/scripts/backfillUsernameKeys.js"
+    "users:username-keys": "node src/scripts/backfillUsernameKeys.js",
+    "users:birth-dates": "node src/scripts/backfillBirthDates.js",
+    "insights:backfill": "node src/scripts/backfillChapterStats.js",
+    "archive:print-funding": "node src/scripts/archivePrintFundingData.js",
+    "iyzico:plans": "node src/scripts/syncIyzicoPlans.js",
+    "iyzico:verify": "node src/scripts/verifyIyzicoSubscriptions.js",
+    "manuscripts:evaluate": "node src/scripts/evaluateManuscriptReviews.js"
   },
   "devDependencies": {
     "@babel/preset-env": "^7.22.9",
@@ -42,6 +46,7 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.25.0",
     "@apollo/server": "^5.5.1",
     "@as-integrations/express4": "^1.1.2",
     "@graphql-tools/load-files": "^7.0.0",
@@ -55,6 +60,7 @@
     "dotenv": "^16.6.1",
     "express": "^4.21.0",
     "express-validator": "^7.2.0",
+    "fflate": "^0.8.4",
     "google-auth-library": "^10.6.2",
     "graphql": "^16.14.2",
     "graphql-subscriptions": "^3.0.0",
@@ -62,8 +68,9 @@
     "graphql-ws": "^6.0.8",
     "iyzipay": "^2.0.64",
     "jsonwebtoken": "^9.0.2",
-    "mongoose": "^8.6.3",
+    "mongoose": "^9.13.6",
     "nodemailer": "^10.3.1",
+    "pdfkit": "^0.21.0",
     "sanitize-html": "^2.18.1",
     "ws": "^8.20.0"
   },

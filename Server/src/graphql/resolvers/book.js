@@ -1,15 +1,18 @@
+import { featureEnabled } from '../../config/environment.js';
+import { isFinishedAndPublic, setPrintInterest } from '../../services/printInterestService.js';
 import { GraphQLError } from 'graphql';
 import { validateClassification } from '../../services/classificationService.js';
+import { heldFilter } from '../../utils/moderationVisibility.js';
+import { moderate } from '../../services/moderation/cases.js';
 import { inactiveUserIds } from '../../utils/activeUsers.js';
 import { canViewProfile, sameUser } from '../../utils/profileAccess.js';
 import * as BookService from '../../services/bookService.js';
 import * as UserService from '../../services/userService.js';
 import { isPrintedBook } from '../../utils/printedBooks.js';
 import { getLoaders, selectedFields } from '../loaders.js';
-import { updateDigitalStatus } from '../../services/print/applicationService.js';
+import { digitalState, updateDigitalStatus, writingState } from '../../services/bookPublicationService.js';
 import { onBookPublished } from '../../services/scoreAwards.js';
-import { fundingSummary, isPublishedDigitalBook } from '../../services/bookFundingService.js';
-import { assertBookEditable, isBookEditLocked } from '../../services/bookEditLock.js';
+import { canSeeChapter } from '../../utils/chapterAccess.js';
 
 export default {
   Query: {
@@ -40,6 +43,7 @@ export default {
         
         return newBook;
     } catch (error) {
+        if (error instanceof GraphQLError) throw error;
         throw new Error(error.message || "Kitap oluşturulurken bir hata meydana geldi.");
     }
 },
@@ -55,9 +59,11 @@ export default {
              throw new Error("Yetkiniz yok.");
         }
 
-        await assertBookEditable(book._id);
         // Import edilen Book modeli kullanılıyor
-        const { classification, ...metadata } = updates;
+        const { classification, maskPersonalInfo, ...metadata } = updates;
+        const changed = Object.fromEntries(['title', 'description'].filter(key => typeof metadata[key] === 'string' && metadata[key] !== book[key]).map(key => [key, metadata[key]]));
+        const check = moderate('BOOK', changed, { maskPersonalInfo, holdable: false });
+        Object.assign(metadata, check.values);
         if (metadata.imageUrl !== undefined && metadata.imageUrl !== null) {
           // A cover is replaced, never removed: books need one to be listed.
           let cover;
@@ -68,7 +74,9 @@ export default {
           }
         } else delete metadata.imageUrl;
         const validated = classification ? await validateClassification(classification, user._id) : {};
-        return Book.findByIdAndUpdate(bookId, { $set: { ...metadata, ...validated } }, { new: true, runValidators: true });
+        const saved = await Book.findByIdAndUpdate(bookId, { $set: { ...metadata, ...validated } }, { returnDocument: 'after', runValidators: true });
+        await check.record(book, { bookId: book._id, authorId: book.authorId });
+        return saved;
     },
 
     deleteBook: async (_, { id }, { user }) => {
@@ -94,6 +102,8 @@ export default {
         return BookService.incrementViews(id);
     },
 
+    setPrintInterest: (_, args, context) => setPrintInterest(context, args),
+
     likeBook: async (_, { bookId }, { user }) => {
         if(!user) throw new Error("Giriş yapmalısınız");
         
@@ -110,18 +120,12 @@ export default {
 
   // Field Resolvers
   Book: {
-    fundingSummary: async (parent, _, context) => {
-      if (!isPublishedDigitalBook(parent) || !parent.authorId) return null;
-      const loaders = getLoaders(context);
-      if (!await loaders.users.load(parent.authorId)) return null;
-      const campaign = Object.hasOwn(parent, '_fundingCampaign') ? parent._fundingCampaign :
-        await loaders.bookCampaigns.load(parent.id || parent._id);
-      return fundingSummary(campaign);
-    },
-    comments: async (parent, args, { Comment }) => {
+    digitalStatus: digitalState,
+    writingStatus: writingState,
+    comments: async (parent, args, { Comment, user }) => {
         // Hata önlemek için try-catch
         try {
-            return await Comment.find({ bookId: parent.id, isDeleted: false, userId: { $nin: await inactiveUserIds() } }).sort({ date: -1 });
+            return await Comment.find({ bookId: parent.id, isDeleted: false, ...heldFilter(user), userId: { $nin: await inactiveUserIds() } }).sort({ date: -1 });
         } catch (e) { return [] }
     },
 
@@ -130,7 +134,8 @@ export default {
             getLoaders(context).books.prime(parent.id || parent._id, parent);
             const query = context.Chapter.find({ bookId: parent.id, isDeleted: false, authorId: { $nin: await getLoaders(context).inactiveIds() } }).sort({ createdAt: 1, _id: 1 });
             if (info && !selectedFields(info).has('content')) query.select('-content');
-            return await query.exec();
+            const chapters = await query.exec();
+            return chapters.filter(chapter => canSeeChapter(chapter, parent, context.user));
          } catch (e) { return [] }
     },
 
@@ -139,8 +144,16 @@ export default {
       if (!viewer) return false;
       return getLoaders(context).viewerLikes.load(`${viewer}:${parent._id || parent.id}`);
     },
-    // True while a support campaign holds the text fixed; the writing desk then opens read-only.
-    editLocked: async parent => parent.kind === 'PRINTED' ? false : isBookEditLocked(parent._id || parent.id),
+
+    // Null while the feature is off, and for books that cannot be printed yet: clients then show nothing.
+    printInterest: async (parent, _, context) => {
+      if (!featureEnabled('printInterest')) return null;
+      const book = parent.status === undefined ? await getLoaders(context).books.load(parent._id || parent.id) : parent;
+      if (!isFinishedAndPublic(book)) return null;
+      const bookId = String(book._id), viewer = context.user?._id || context.user?.id, loaders = getLoaders(context);
+      const [count, mine] = await Promise.all([loaders.printInterestCounts.load(bookId), viewer ? loaders.viewerPrintInterest.load(`${viewer}:${bookId}`) : false]);
+      return { count, mine };
+    },
 
     commentCount: async (parent, args, context) => {
         try {

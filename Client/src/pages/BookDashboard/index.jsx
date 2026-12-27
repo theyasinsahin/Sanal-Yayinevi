@@ -3,8 +3,8 @@ import { hasChapterContent } from '../../utils/chapterContent';
 import ClassificationEditor from '../../components/Books/Classification/ClassificationEditor';
 import BookCoverChanger from '../../components/Books/BookCoverChanger';
 import { bookPath, readerPath } from '../../utils/publicPaths';
-import React, { useState, useEffect, useLayoutEffect, useRef, useMemo, useCallback } from 'react';
-import { useParams, Link, useNavigate, useBlocker } from 'react-router-dom';
+import React, { Suspense, lazy, useState, useEffect, useLayoutEffect, useRef, useMemo, useCallback } from 'react';
+import { useParams, Link, useBlocker, useLocation } from 'react-router-dom';
 import ReactQuill from 'react-quill';
 import 'react-quill/dist/quill.snow.css';
 import { 
@@ -20,7 +20,7 @@ import {
   Home,
   ExpandLess,
   ExpandMore,
-  Lock
+  CheckCircle
 } from '@mui/icons-material';
 
 // --- LOGIC & DATA ---
@@ -30,6 +30,8 @@ import { UPDATE_BOOK_STATUS_MUTATION } from '../../graphql/mutations/book';
 import { CREATE_CHAPTER_MUTATION, UPDATE_CHAPTER_MUTATION, DELETE_CHAPTER_MUTATION, SET_CHAPTER_VISIBILITY } from '../../graphql/mutations/chapter';
 import { parseContentToPages } from '../../utils/htmlPageSplitter';
 import useChapterAutosave from '../../hooks/useChapterAutosave';
+import ChapterSchedule from '../../components/ChapterSchedule';
+import WarningSuggestions from '../../components/Books/Classification/WarningSuggestions';
 import SocialShareButton from '../../components/Sharing/SocialShareButton';
 
 // --- UI KIT ---
@@ -45,9 +47,15 @@ import CompactNumber from '../../components/UI/CompactNumber';
 import { useAuth } from '../../context/AuthContext';
 import './BookDashboard.css';
 
+const ReaderInsights = lazy(() => import('../../components/ReaderInsights'));
+const ManuscriptReview = lazy(() => import('../../components/ManuscriptReview'));
+const BookExport = lazy(() => import('../../components/BookExport'));
+const AuthorPublishingTab = lazy(() => import('../../components/Publishing/AuthorPublishingTab'));
+const VIEWS = [['write', 'Yazı'], ['insights', 'Okur Analizi'], ['review', 'Ön Değerlendirme'], ['export', 'Dışa Aktar'], ['publishing', 'Yayınevi']];
+
 // Bölüm satırı damgası: kitap taslaksa hepsi taslak; yayındaki kitapta gizli bölümler ayrılır.
-const CHAPTER_STAMPS = { draft: 'Taslak', hidden: 'Gizli', live: 'Yayında' };
-const chapterStamp = (chapter, bookIsDraft) => bookIsDraft ? 'draft' : chapter.isHidden ? 'hidden' : 'live';
+const CHAPTER_STAMPS = { draft: 'Taslak', hidden: 'Gizli', scheduled: 'Planlı', live: 'Yayında' };
+const chapterStamp = (chapter, bookIsDraft) => bookIsDraft ? 'draft' : chapter.scheduleState === 'SCHEDULED' ? 'scheduled' : chapter.isHidden ? 'hidden' : 'live';
 const ChapterStamp = ({ state }) => <span className={`stamp chapter-stamp chapter-stamp--${state}`}>{CHAPTER_STAMPS[state]}</span>;
 
 // Sidebar width is adjustable on desktop and remembered per browser.
@@ -60,15 +68,15 @@ const storedSidebarWidth = () => {
 };
 const rememberSidebarWidth = value => { try { localStorage.setItem(SIDEBAR_WIDTH_KEY, String(value)); } catch { /* storage blocked */ } };
 // The chapter panel (wide screens) and the publication bar can be hidden for distraction-free writing; remembered per browser.
+// Until the author chooses, the publication bar is open for a draft (publishing is the next step) and closed for a published book.
 const PANELS_KEY = 'betik:dashboard-panels';
 const storedPanels = () => {
-  try { const value = JSON.parse(localStorage.getItem(PANELS_KEY) || '{}'); return { sidebar: value.sidebar !== false, publish: value.publish !== false }; }
-  catch { return { sidebar: true, publish: true }; }
+  try { const value = JSON.parse(localStorage.getItem(PANELS_KEY) || '{}'); return { sidebar: value.sidebar !== false, publicationBar: typeof value.publicationBar === 'boolean' ? value.publicationBar : null }; }
+  catch { return { sidebar: true, publicationBar: null }; }
 };
 
 const BookDashboard = () => {
   const { bookId } = useParams();
-  const navigate = useNavigate();
 
   const { user } = useAuth();
 
@@ -106,7 +114,7 @@ const BookDashboard = () => {
     if (!response.data?.updateChapter) throw new Error('Bölüm kaydedilemedi.');
     return response.data.updateChapter;
   }, [saveChapterContent]);
-  const { manager, chapters, selectedChapter, content, status: saveStatus, hasUnsaved } = useChapterAutosave({ bookId, save: persistChapter });
+  const { manager, chapters, selectedChapter, content, status: saveStatus, error: saveError, hasUnsaved } = useChapterAutosave({ bookId, save: persistChapter });
 
   // --- STATE ---
   const [book, setBook] = useState(null);
@@ -122,11 +130,21 @@ const BookDashboard = () => {
   const [notification, setNotification] = useState({ isVisible: false, message: '', type: 'info' });
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
   const [panels, setPanels] = useState(storedPanels);
-  const togglePanel = name => setPanels(previous => {
-    const next = { ...previous, [name]: !previous[name] };
+  const [openedAsDraft, setOpenedAsDraft] = useState(null);
+  const publishOpen = panels.publicationBar ?? openedAsDraft === true;
+  const setPanel = (name, open) => {
+    const next = { ...panels, [name]: open };
     try { localStorage.setItem(PANELS_KEY, JSON.stringify(next)); } catch { /* storage blocked */ }
-    return next;
-  });
+    setPanels(next);
+  };
+  // The button that was pressed disappears with the panel, so the focus moves to the one that undoes it.
+  const hidePanelRef = useRef(null), showPanelRef = useRef(null), moveFocus = useRef(false);
+  const toggleSidebar = () => { moveFocus.current = true; setPanel('sidebar', !panels.sidebar); };
+  useEffect(() => {
+    if (!moveFocus.current) return;
+    moveFocus.current = false;
+    (panels.sidebar ? hidePanelRef : showPanelRef).current?.focus();
+  }, [panels.sidebar]);
 
   const dashboardRef = useRef(null);
   const chapterActionsRef = useRef(null);
@@ -141,9 +159,7 @@ const BookDashboard = () => {
   useEffect(() => () => clearTimeout(notificationTimer.current), []);
   const blocker = useBlocker(manager.hasUnsaved);
   const { state: blockerState, proceed, reset } = blocker;
-  // A running support campaign freezes the text on the server; the desk opens read-only to match.
-  const campaignLocked = fetchedBook?.editLocked === true;
-  const editorLocked = isActionBusy || blockerState === 'blocked' || campaignLocked;
+  const editorLocked = isActionBusy || blockerState === 'blocked';
   useEffect(() => {
     if (blockerState !== 'blocked') return undefined;
     let active = true;
@@ -217,16 +233,19 @@ const BookDashboard = () => {
   const togglePublish = () => {
      setPendingStatus((book.digitalStatus || (book.status === 'DRAFT' ? 'DRAFT' : 'PUBLISHED')) === 'DRAFT' ? 'WRITING' : 'DRAFT');
   };
-  // There is no separate "finish writing" step: applying for the support fund marks the book complete first.
-  const openFunding = () => {
-    if (isCompleted) runAfterSaving(() => navigate(`/print/${bookId}`));
-    else setPendingStatus('COMPLETED');
-  };
+  // Notifications link straight to a panel.
+  const { key: visit, search } = useLocation();
+  const [view, setView] = useState('write');
+  useEffect(() => {
+    const requested = new URLSearchParams(search).get('panel');
+    if (VIEWS.some(([id]) => id === requested)) setView(requested);
+  }, [visit, search]);
+  // Unsaved text is stored before the editor leaves the page.
+  const openView = id => runAfterSaving(() => setView(id));
   const confirmStatus = async () => {
      const status = pendingStatus;
      setPendingStatus(null);
-     const done = await runAfterSaving(() => updateStatus({ variables: { bookId, status } }));
-     if (done && status === 'COMPLETED') navigate(`/print/${bookId}`);
+     await runAfterSaving(() => updateStatus({ variables: { bookId, status } }));
   };
 
   // --- QUILL MODULES ---
@@ -244,6 +263,8 @@ const BookDashboard = () => {
   useEffect(() => {
     if (!fetchedBook || fetchedBook.id !== bookId) return;
     setBook(fetchedBook);
+    // Kept for the whole visit: the bar must not vanish under the author who has just published.
+    setOpenedAsDraft(previous => previous ?? (fetchedBook.digitalStatus || fetchedBook.status) === 'DRAFT');
     manager.load(fetchedBook.chapters || []);
   }, [fetchedBook, bookId, manager]);
 
@@ -253,6 +274,7 @@ const BookDashboard = () => {
   };
 
   const handleChapterSelect = chapterId => {
+    setView('write');
     if (chapterId === selectedChapter) { setIsMobileSidebarOpen(false); return; }
     runAfterSaving(() => { manager.select(chapterId); setIsMobileSidebarOpen(false); });
   };
@@ -261,6 +283,7 @@ const BookDashboard = () => {
   // field focused; testers typed their story into the old title box or pressed an empty "+ Ekle".
   const addNewChapter = async () => {
     if (!bookId) return;
+    setView('write');
     await runAfterSaving(async () => {
       const response = await addChapter({ variables: { bookId, title: `${chapters.length + 1}. Bölüm`, content: '', userId: user?.id, ...(newChapterHidden ? { isHidden: true } : {}) } });
       const id = response?.data?.createChapter?.id;
@@ -285,6 +308,7 @@ const BookDashboard = () => {
     setFocusTitle(false);
   }, [focusTitle, selectedChapter]);
 
+  const scheduledRecord = fetchedBook?.chapters?.find(chapter => chapter.id === selectedChapter);
   const selectedRecord = chapters.find(chapter => chapter.id === selectedChapter);
   useEffect(() => { setTitleDraft(selectedRecord?.title || ''); }, [selectedChapter, selectedRecord?.title]);
   const commitTitle = async () => {
@@ -296,8 +320,7 @@ const BookDashboard = () => {
     if (!saved) setTitleDraft(selectedRecord.title);
   };
 
-  const handleDeleteChapter = async (event, chapterId) => {
-    event.stopPropagation();
+  const handleDeleteChapter = async chapterId => {
     if (!window.confirm('Bu bölümü silmek istediğinize emin misiniz?')) return;
     await runAfterSaving(async () => {
       await deleteChapterMutation({ variables: { id: chapterId } });
@@ -318,7 +341,7 @@ const BookDashboard = () => {
     try { await manager.flush(); showNotification('Kaydedildi!', 'success'); }
     catch { showNotification('Değişiklikler kaydedilemedi. Yeniden deneyin.', 'error'); }
   };
-  const saveMessages = { saved: 'Kaydedildi', saving: 'Kaydediliyor…', pending: 'Otomatik kayıt bekleniyor…', error: 'Kaydedilemedi — Kaydet ile tekrar deneyin.' };
+  const saveMessages = { saved: 'Kaydedildi', saving: 'Kaydediliyor…', pending: 'Otomatik kayıt bekleniyor…', error: saveError?.graphQLErrors?.some(item => item.extensions?.code === 'CONTENT_BLOCKED') ? saveError.message : 'Kaydedilemedi — Kaydet ile tekrar deneyin.' };
 
   const hasContent = chapters.some(chapter => hasChapterContent(chapter.content));
   const isDraft = (book?.digitalStatus || (book?.status === 'DRAFT' ? 'DRAFT' : 'PUBLISHED')) === 'DRAFT';
@@ -366,9 +389,14 @@ const BookDashboard = () => {
       <aside
         id="dashboard-chapter-sidebar"
         className={`dashboard-sidebar ${isMobileSidebarOpen ? 'mobile-open' : ''}`}
+        aria-label="Kitap paneli"
       >
-        <div className="dashboard-sidebar-mobile-header">
-          <strong>Kitap bölümleri</strong>
+        {/* The panel is closed from its own header, on wide screens and in the drawer alike. */}
+        <div className="dashboard-panel-head">
+          <strong>Kitap paneli</strong>
+          <button type="button" ref={hidePanelRef} className="dashboard-topnav__toggle dashboard-topnav__toggle--wide" aria-controls="dashboard-chapter-sidebar" aria-expanded="true" onClick={toggleSidebar}>
+            <MenuOpen fontSize="small" aria-hidden="true" /> Paneli gizle
+          </button>
           <button type="button" className="dashboard-mobile-icon-button"
             aria-label="Menüyü kapat" onClick={() => setIsMobileSidebarOpen(false)}>
             <Close />
@@ -390,41 +418,29 @@ const BookDashboard = () => {
           </dl>
         </div>
 
-        {/* Aksiyon Butonları */}
-        <div className="sidebar-actions">
-           {campaignLocked ? <p className="dashboard-lock-note"><Lock fontSize="small" aria-hidden="true" /> Destek kampanyası sürerken sınıflandırma ve kapak değiştirilemez.</p> : <>
-           <ClassificationEditor key={book.id} book={book} />
-           {book.kind !== 'PRINTED' && <details className="dashboard-cover-edit">
-             <summary>Kapağı değiştir</summary>
-             <BookCoverChanger book={book} showToast={showNotification} />
-           </details>}
-           </>}
-           <Link to={readerPath(book)} className="w-full no-underline">
-              <Button variant="outline" size="small" className="w-full" icon={<Visibility fontSize="small"/>}>
-                Okuyucu Modu
-              </Button>
-           </Link>
-           <Button 
-             variant="ghost" 
-             size="small" 
-             className="w-full text-left" 
-             onClick={() => navigate('/profile')}
-             icon={<ArrowBack fontSize="small"/>}
-           >
-             Profile Dön
-           </Button>
-        </div>
-
-        <div className="divider"></div>
+        {/* Seldom needed while writing: one row under the book it belongs to, so that the chapters come first. */}
+        <details className="dashboard-settings">
+          <summary><span><strong>Kitap ayarları</strong><small>{book.kind === 'PRINTED' ? 'Sınıflandırma' : 'Sınıflandırma, kapak, beta okur odası'}</small></span><ExpandMore fontSize="small" aria-hidden="true" /></summary>
+          <div className="sidebar-actions">
+            <ClassificationEditor key={book.id} book={book} />
+            {book.kind !== 'PRINTED' && <details className="dashboard-cover-edit">
+              <summary>Kapağı değiştir</summary>
+              <BookCoverChanger book={book} showToast={showNotification} />
+            </details>}
+            {book.kind !== 'PRINTED' && <Link to="/odalar?yeni=beta" className="btn btn-outline btn-small">Beta okur odası aç</Link>}
+          </div>
+        </details>
+        {book.kind !== 'PRINTED' && <div className="dashboard-suggestions"><WarningSuggestions bookId={book.id} revision={`${book.updatedAt || ''}:${(book.contentWarnings || []).map(item => item.id).join()}`} /></div>}
 
         {/* Bölüm Listesi */}
-        <div className="chapters-section">
+        <section className="chapters-section" aria-labelledby="dashboard-chapters-title">
           <div className="new-chapter-form">
+            <h2 id="dashboard-chapters-title">Bölümler</h2>
             <Button variant="secondary" size="small" onClick={addNewChapter} disabled={editorLocked} className="w-full" icon={<Add fontSize="small" />}>
                Yeni bölüm ekle
             </Button>
-            <p className="new-chapter-hint">Bölüm hemen oluşur; başlığını editörün üstünden yazarsın.</p>
             <label className="new-chapter-visibility"><input type="checkbox" checked={newChapterHidden} disabled={editorLocked} onChange={event => setNewChapterHidden(event.target.checked)} /> Yeni bölümü gizli oluştur</label>
+            {newChapterHidden && !isDraft && <p className="new-chapter-hint">Gizli bölüme sonra bir yayın zamanı verebilirsin.</p>}
           </div>
 
           <div className="chapter-list-scroll">
@@ -434,10 +450,10 @@ const BookDashboard = () => {
                 className={`chapter-row ${selectedChapter === chapter.id ? 'active' : ''}`}
                 onClick={() => handleChapterSelect(chapter.id)}
               >
-                <div className="chapter-row-content">
-                  <FolderOpen fontSize="small" className="folder-icon" />
+                {/* A click or Enter on the title reaches the row. */}
+                <button type="button" className="chapter-row-content" aria-current={selectedChapter === chapter.id ? 'true' : undefined}>
                   <span className="chapter-title-text">{chapter.title}</span>
-                </div>
+                </button>
                 <ChapterStamp state={chapterStamp(chapter, isDraft)} />
                 <button
                   type="button"
@@ -450,18 +466,11 @@ const BookDashboard = () => {
                 >
                   {chapter.isHidden ? <VisibilityOff fontSize="small" /> : <Visibility fontSize="small" />}
                 </button>
-                <button 
-                  className="delete-btn"
-                  disabled={editorLocked}
-                  aria-label={`${chapter.title} bölümünü sil`}
-                  onClick={(e) => handleDeleteChapter(e, chapter.id)}
-                >
-                  <Delete fontSize="small" />
-                </button>
               </div>
             ))}
           </div>
-        </div>
+        </section>
+        <Link to="/profile" className="dashboard-topnav__link dashboard-panel-foot"><ArrowBack fontSize="small" aria-hidden="true" />Profile dön</Link>
 
       </aside>
       <div className="dashboard-resize-handle" role="separator" aria-orientation="vertical" tabIndex={0}
@@ -471,56 +480,54 @@ const BookDashboard = () => {
       {/* --- EDITOR AREA --- */}
       <main className="dashboard-main">
         <nav className="dashboard-topnav" aria-label="Yazı masası gezinmesi">
+          {/* The panel opens from the edge it slides out of; its own header closes it. */}
+          {!panels.sidebar && <button type="button" ref={showPanelRef} className="dashboard-topnav__toggle dashboard-topnav__toggle--wide" aria-controls="dashboard-chapter-sidebar" aria-expanded="false" onClick={toggleSidebar}>
+            <MenuOpen fontSize="small" aria-hidden="true" className="is-flipped" /> Paneli göster
+          </button>}
+          <button type="button" className="dashboard-topnav__toggle dashboard-topnav__toggle--narrow" aria-controls="dashboard-chapter-sidebar" aria-expanded={isMobileSidebarOpen}
+            onClick={() => setIsMobileSidebarOpen(true)}>
+            <MenuOpen fontSize="small" aria-hidden="true" className="is-flipped" /> Bölümler ({chapters.length})
+          </button>
           <Link to="/" className="dashboard-topnav__brand" aria-label="Betik ana sayfa"><Logo emblem className="dashboard-topnav__logo" /></Link>
-          <Link to="/" className="dashboard-topnav__link" aria-label="Ana sayfa"><Home fontSize="small" aria-hidden="true" /><span className="dashboard-topnav__label">Ana sayfa</span></Link>
-          <Link to={bookPath(book)} className="dashboard-topnav__link" aria-label="Kitabıma dön"><ArrowBack fontSize="small" aria-hidden="true" /><span className="dashboard-topnav__label">Kitabıma dön</span></Link>
-          <span className="dashboard-topnav__book">{book?.title}</span>
+          <Link to="/" className="dashboard-topnav__link" aria-label="Ana sayfa" title="Ana sayfa"><Home fontSize="small" aria-hidden="true" /><span className="dashboard-topnav__label">Ana sayfa</span></Link>
+          <Link to={bookPath(book)} className="dashboard-topnav__link" aria-label="Kitabıma dön" title="Kitabıma dön"><ArrowBack fontSize="small" aria-hidden="true" /><span className="dashboard-topnav__label">Kitabıma dön</span></Link>
+          {!panels.sidebar && <span className="dashboard-topnav__book">{book?.title}</span>}
           <div className="dashboard-topnav__tools">
-            {book.kind !== 'PRINTED' && !panels.publish && <span className="dashboard-topnav__status">{isDraft ? 'Taslak' : campaignLocked ? 'Kampanya sürüyor' : 'Yayında'}</span>}
-            <button type="button" className="dashboard-topnav__toggle dashboard-topnav__toggle--wide" aria-controls="dashboard-chapter-sidebar" aria-expanded={panels.sidebar}
-              onClick={() => togglePanel('sidebar')}>
-              <MenuOpen fontSize="small" aria-hidden="true" className={panels.sidebar ? '' : 'is-flipped'} />
-              <span className="dashboard-topnav__label">{panels.sidebar ? 'Paneli gizle' : 'Paneli göster'}</span>
-            </button>
-            <button type="button" className="dashboard-topnav__toggle dashboard-topnav__toggle--narrow" aria-controls="dashboard-chapter-sidebar" aria-expanded={isMobileSidebarOpen}
-              onClick={() => setIsMobileSidebarOpen(true)}>
-              <MenuOpen fontSize="small" aria-hidden="true" /> Bölümler ({chapters.length})
-            </button>
-            {book.kind !== 'PRINTED' && <button type="button" className="dashboard-topnav__toggle" aria-controls="dashboard-publish-bar" aria-expanded={panels.publish}
-              aria-label={panels.publish ? 'Yayın panelini gizle' : 'Yayın panelini göster'} title={panels.publish ? 'Yayın panelini gizle' : 'Yayın panelini göster'}
-              onClick={() => togglePanel('publish')}>
-              {panels.publish ? <ExpandLess fontSize="small" aria-hidden="true" /> : <ExpandMore fontSize="small" aria-hidden="true" />}
-              <span className="dashboard-topnav__label">Yayın</span>
+            <Link to={readerPath(book)} className="dashboard-topnav__link" aria-label="Okuyucu Modu" title="Okuyucu Modu"><Visibility fontSize="small" aria-hidden="true" /><span className="dashboard-topnav__label">Okuyucu Modu</span></Link>
+            {book.kind !== 'PRINTED' && <button type="button" className={`dashboard-topnav__toggle dashboard-topnav__toggle--status${isDraft ? '' : ' is-live'}`} aria-controls="dashboard-publish-bar" aria-expanded={publishOpen}
+              aria-label={`${isDraft ? 'Taslak' : 'Yayında'}: yayın panelini ${publishOpen ? 'gizle' : 'göster'}`} title={publishOpen ? 'Yayın panelini gizle' : 'Yayın panelini göster'}
+              onClick={() => setPanel('publicationBar', !publishOpen)}>
+              {isDraft ? 'Taslak' : 'Yayında'}
+              {publishOpen ? <ExpandLess fontSize="small" aria-hidden="true" /> : <ExpandMore fontSize="small" aria-hidden="true" />}
             </button>}
           </div>
         </nav>
-        {book.kind !== 'PRINTED' && panels.publish && (
+        {book.kind !== 'PRINTED' && publishOpen && (
           <section className="dashboard-publish-bar" id="dashboard-publish-bar" aria-label="Yayın yönetimi">
             <div className="dashboard-publish-summary">
-              <strong className="dashboard-publish-desktop-status">{isDraft ? 'Kitabınız taslak olarak kayıtlı' : campaignLocked ? 'Destek kampanyası sürüyor' : 'Kitabınız okuyuculara görünüyor'}</strong>
-              <strong className="dashboard-publish-mobile-status">{isDraft ? 'Taslak' : campaignLocked ? 'Kampanya sürüyor' : 'Yayında'}</strong>
-              <p className={!hasContent && isDraft ? 'dashboard-publish-hint is-required' : 'dashboard-publish-hint'}>{campaignLocked
-                ? 'Basılacak metin sabit olduğu için kampanya süresince bölümler ve kitap bilgileri değiştirilemez.'
-                : !hasContent ? 'Yayınlamak için en az bir bölüme metin ekleyin.' : isDraft
+              <strong className="dashboard-publish-desktop-status">{isDraft ? 'Kitabınız taslak olarak kayıtlı' : 'Kitabınız okuyuculara görünüyor'}</strong>
+              <strong className="dashboard-publish-mobile-status">{isDraft ? 'Taslak' : 'Yayında'}</strong>
+              <p className={!hasContent && isDraft ? 'dashboard-publish-hint is-required' : 'dashboard-publish-hint'}>{!hasContent ? 'Yayınlamak için en az bir bölüme metin ekleyin.' : isDraft
                 ? 'Hazır olduğunuzda yayınlayarak okuyuculara açabilirsiniz.'
-                : 'Yazmaya devam edebilirsiniz; okurlar yeni bölümleri görür. Hazır olduğunuzda destek fonuna başvurabilirsiniz.'}</p>
+                : 'Yazmaya devam edebilirsiniz; okurlar yeni bölümleri görür.'}</p>
             </div>
             <div className="dashboard-publish-actions">
-              {!campaignLocked && <Button variant={isDraft ? 'primary' : 'danger'} size="small" icon={<Visibility />} onClick={togglePublish}
+              <Button variant={isDraft ? 'primary' : 'outline'} size="small" icon={<Visibility />} onClick={togglePublish}
                 disabled={editorLocked || (isDraft && !hasContent)} isLoading={statusLoading || isActionBusy}>
                 {isDraft ? 'Yayınla (Görünür Yap)' : 'Taslağa Çek'}
-              </Button>}
-              {!isDraft && <Button variant="primary" size="small"
-                disabled={(editorLocked && !campaignLocked) || !hasContent} isLoading={isActionBusy}
-                aria-label={campaignLocked ? 'Destek kampanyasını gör' : 'Destek Fonu İçin Başvur / Başvurumu Gör'}
-                onClick={campaignLocked ? () => navigate(`/print/${bookId}`) : openFunding}>
-                  <span className="dashboard-publish-desktop-status">{campaignLocked ? 'Kampanyayı gör' : 'Destek Fonu İçin Başvur / Başvurumu Gör'}</span>
-                  <span className="dashboard-publish-mobile-status">{campaignLocked ? 'Kampanya' : 'Destek Fonu'}</span>
-                </Button>}
+              </Button>
+              {!isDraft && (isCompleted
+                ? <span className="dashboard-done"><CheckCircle aria-hidden="true" />Yazımı tamamlandı</span>
+                : <Button variant="primary" size="small" disabled={editorLocked || !hasContent} isLoading={isActionBusy}
+                  onClick={() => setPendingStatus('COMPLETED')}>Yazımı tamamlandı olarak işaretle</Button>)}
             </div>
           </section>
         )}
-        {selectedChapter ? (
+        {book.kind !== 'PRINTED' && <nav className="dashboard-views" aria-label="Kitap paneli bölümleri">{VIEWS.map(([id, label]) =>
+          <button key={id} type="button" aria-current={view === id ? 'page' : undefined} onClick={() => openView(id)}>{label}</button>)}</nav>}
+        {view !== 'write' ? (
+          <div className="dashboard-panel"><Suspense fallback={<p role="status">Yükleniyor…</p>}>{view === 'insights' ? <ReaderInsights bookId={book.id} /> : view === 'review' ? <ManuscriptReview bookId={book.id} /> : view === 'publishing' ? <AuthorPublishingTab book={book} /> : <BookExport book={fetchedBook || book} />}</Suspense></div>
+        ) : selectedChapter ? (
           <>
             <header className="editor-topbar">
               <div className="topbar-left">
@@ -557,6 +564,10 @@ const BookDashboard = () => {
                     </Button>
                     {book.status !== 'DRAFT' && !chapters.find(c => c.id === selectedChapter)?.isHidden && <SocialShareButton type="CHAPTER" id={selectedChapter} label="Bölümü paylaş"
                       beforeOpen={async () => { await manager.flush(); if (chapterActionsRef.current) chapterActionsRef.current.open = false; }} disabled={editorLocked} />}
+                    {/* Apart from the harmless actions, and only for the chapter that is open. */}
+                    <Button type="button" variant="ghost" size="small" className="editor-chapter-delete" disabled={editorLocked} icon={<Delete fontSize="small" />}
+                      aria-label={`${selectedRecord?.title} bölümünü sil`}
+                      onClick={() => { chapterActionsRef.current.open = false; handleDeleteChapter(selectedChapter); }}>Bölümü sil</Button>
                   </div>
                 </details>
               <Button variant="primary" size="small" onClick={saveChapter}
@@ -571,6 +582,8 @@ const BookDashboard = () => {
               </div>
             </header>
 
+            {book.kind !== 'PRINTED' && !isDraft && scheduledRecord?.isHidden && <ChapterSchedule key={`schedule:${selectedChapter}`} chapter={scheduledRecord} bookId={bookId} disabled={editorLocked}
+              beforeChange={() => manager.flush()} onDone={message => showNotification(message, 'success')} />}
             <ChapterMusicSection key={`${bookId}:${selectedChapter}`} chapterId={selectedChapter}
               music={Object.prototype.hasOwnProperty.call(chapterMusic, selectedChapter) ? chapterMusic[selectedChapter] : fetchedBook?.chapters?.find(chapter => chapter.id === selectedChapter)?.music}
               disabled={editorLocked}

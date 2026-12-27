@@ -9,10 +9,11 @@ import '../../core/network/graphql_client.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/format.dart';
 import '../../core/widgets/mentions.dart';
+import '../../core/widgets/moderation.dart';
 import '../../core/widgets/ui.dart';
 import '../book/classification_fields.dart';
 import '../book/comments.dart';
-import '../funding/funding_shared.dart' show Notice, PanelCard;
+import '../../core/widgets/panels.dart';
 import '../quotes/quote_card.dart';
 
 /// Detail layout of a `PRINTED` catalogue book (F-PRINTED-04…07,
@@ -188,8 +189,9 @@ class _PrintedReadingEditorState extends State<PrintedReadingEditor> {
     if (_rating == null) return setState(() => _error = 'Lütfen 1–5 arasında bir puan seçin.');
     setState(() => _error = null);
     try {
-      await context.services.api.run(
-        'mutation SavePrintedReading(\$bookId: ID!, \$rating: Float!, \$review: String) { savePrintedBookReading(bookId: \$bookId, rating: \$rating, review: \$review) { $_readingFields } }',
+      await runPublishing(
+        context,
+        'mutation SavePrintedReading(\$bookId: ID!, \$rating: Float!, \$review: String, \$maskPersonalInfo: Boolean) { savePrintedBookReading(bookId: \$bookId, rating: \$rating, review: \$review, maskPersonalInfo: \$maskPersonalInfo) { $_readingFields } }',
         variables: {'bookId': widget.bookId, 'rating': _rating, 'review': _review.text.trim()},
       );
       if (!mounted) return;
@@ -403,8 +405,10 @@ class _PrintedQuotesState extends State<_PrintedQuotes> {
         if (mounted) setState(() => _error = 'Bu alıntı seçtiğiniz görünürlükle zaten kaydedilmiş.');
         return;
       }
-      await api.run(
-        r'mutation CreatePrintedQuote($bookId: ID!, $text: String!, $pageNumber: Int!, $note: String, $isSpoiler: Boolean, $visibility: QuoteVisibility) { createQuote(bookId: $bookId, text: $text, pageNumber: $pageNumber, note: $note, isSpoiler: $isSpoiler, visibility: $visibility) { id } }',
+      if (!mounted) return;
+      await runPublishing(
+        context,
+        r'mutation CreatePrintedQuote($bookId: ID!, $text: String!, $pageNumber: Int!, $note: String, $isSpoiler: Boolean, $visibility: QuoteVisibility, $maskPersonalInfo: Boolean) { createQuote(bookId: $bookId, text: $text, pageNumber: $pageNumber, note: $note, isSpoiler: $isSpoiler, visibility: $visibility, maskPersonalInfo: $maskPersonalInfo) { id } }',
         variables: {
           'bookId': widget.book.id,
           'text': text,

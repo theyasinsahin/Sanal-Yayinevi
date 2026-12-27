@@ -3,7 +3,7 @@ const { test, expect } = require('@playwright/test');
 const user = { id: '000000000000000000000001', username: 'google-reader', fullName: 'Google Test Okuru', email: 'reader@example.test', role: 'USER' };
 const profile = {
   __typename: 'User', ...user, followStatus: 'NONE', canViewProfile: true, canViewLibrary: true, canViewFollowList: true,
-  canMessage: false, isSearchIndexable: true, weeklyWritingWords: 0, privacySettings: null, notificationSettings: null,
+  canMessage: false, isSearchIndexable: true, weeklyWritingWords: 0, bundleBadge: false, packageFrame: null, privacySettings: null, notificationSettings: null,
   authorSettings: null, usersBooks: [], savedBooks: [], bio: '', profilePicture: '', createdAt: '2026-11-01T12:00:00.000Z', followers: [], following: [],
 };
 const token = `fixture.${Buffer.from(JSON.stringify({ exp: Math.floor(Date.now() / 1000) + 3600, userId: user.id })).toString('base64url')}.fixture`;
@@ -25,7 +25,7 @@ async function mockApplication(page, viewer = user) {
       GetQuotesByUser: { getQuotesByUser: [] }, GetFollowedBooks: { getFollowedBooks: [] },
       GetUserScore: { getUserScore: null }, GetUserBadges: { getUserBadges: [] },
       GetUnreadNotificationCount: { getUnreadNotificationCount: 0 }, GetUnreadMessageCount: { getUnreadMessageCount: 0 },
-      GetCommunityConfig: { getCommunityConfig: { email: '', phone: '', socials: {} } },
+      GetCommunityConfig: { getCommunityConfig: { email: '', phone: '', socials: {} } }, FooterFeatures: { appFeatures: { __typename: 'AppFeatures', subscriptions: false, roadmap: false } },
       Logout: { logout: { code: 200, message: 'Logged out' } },
     };
     if (!responses[operation]) unexpected.push(operation);

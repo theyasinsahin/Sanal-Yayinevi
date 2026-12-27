@@ -10,10 +10,12 @@ import '../../core/network/api_error.dart';
 import '../../core/network/graphql_client.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/format.dart';
+import '../../core/widgets/moderation.dart';
 import '../../core/widgets/ui.dart';
 import '../book/book_card.dart';
 import '../printed/printed_detail.dart';
 import '../quotes/quotes_screen.dart';
+import '../reader/offline_screens.dart';
 import '../share/share_sheet.dart';
 import '../shell/shell.dart';
 import '../writing/image_upload.dart';
@@ -21,7 +23,6 @@ import 'settings.dart';
 
 const _profileBookFields =
     '''
-$fundingSummaryFields
 publicPath kind printedAuthor publisher publicationYear isbn status digitalStatus writingStatus id title
 author { $userFields }
 imageUrl description pageCount
@@ -58,8 +59,17 @@ class OwnProfileTab extends StatelessWidget {
   Widget build(BuildContext context) {
     final auth = context.watch<AuthController>();
     final id = auth.userId;
-    if (id == null) return const SignInRequired(returnTo: '/profile', message: 'Profilinizi görmek için giriş yapmalısınız.');
-    return ProfileView(key: ValueKey(id), userId: id, initialTab: initialTab);
+    // The kept books stay in reach without a connection and after the session's time is over.
+    return Column(
+      children: [
+        const OfflineShelfLink(),
+        Expanded(
+          child: id == null
+              ? const SignInRequired(returnTo: '/profile', message: 'Profilinizi görmek için giriş yapmalısınız.')
+              : ProfileView(key: ValueKey(id), userId: id, initialTab: initialTab),
+        ),
+      ],
+    );
   }
 }
 
@@ -324,22 +334,20 @@ class _Header extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 12),
-          OutlinedButton.icon(
-            onPressed: () => showShareSheet(context, type: 'PROFILE', id: id),
-            icon: const Icon(Icons.ios_share, size: 18),
-            label: const Text('PROFİLİ PAYLAŞ'),
+          Wrap(
+            alignment: WrapAlignment.center,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              OutlinedButton.icon(
+                onPressed: () => showShareSheet(context, type: 'PROFILE', id: id),
+                icon: const Icon(Icons.ios_share, size: 18),
+                label: const Text('PROFİLİ PAYLAŞ'),
+              ),
+              ReportButton(type: 'PROFILE', id: id, ownerId: id),
+            ],
           ),
           const SizedBox(height: 8),
           if (isOwn) ...[
-            SizedBox(
-              width: double.infinity,
-              child: OutlinedButton.icon(
-                onPressed: () => context.push('/funding-history'),
-                icon: const Icon(Icons.receipt_long, size: 18),
-                label: const Text('DESTEKLERİM'),
-              ),
-            ),
-            const SizedBox(height: 8),
             Row(
               children: [
                 Expanded(
@@ -593,9 +601,10 @@ class _EditProfileFormState extends State<_EditProfileForm> {
     }
     setState(() => _error = null);
     try {
-      await context.services.api.run(
-        r'''mutation UpdateProfile($username: String!, $fullName: String!, $bio: String!, $profilePicture: String) {
-          updateProfile(username: $username, fullName: $fullName, bio: $bio, profilePicture: $profilePicture) { id username fullName bio profilePicture }
+      await runPublishing(
+        context,
+        r'''mutation UpdateProfile($username: String!, $fullName: String!, $bio: String!, $profilePicture: String, $maskPersonalInfo: Boolean) {
+          updateProfile(username: $username, fullName: $fullName, bio: $bio, profilePicture: $profilePicture, maskPersonalInfo: $maskPersonalInfo) { id username fullName bio profilePicture }
         }''',
         variables: {'username': username, 'fullName': fullName, 'bio': _bio.text.trim(), 'profilePicture': _picture},
       );

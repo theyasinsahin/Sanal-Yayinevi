@@ -17,6 +17,8 @@ import { GET_COMMENTS_BY_BOOK_ID } from '../../../graphql/queries/comment';
 import { Button } from '../../UI/Button';
 import { Typography } from '../../UI/Typography';
 import { Input } from '../../UI/Input';
+import ReportButton from '../../Moderation/ReportButton';
+import ReviewBadge from '../../Moderation/ReviewBadge';
 
 import './CommentItem.css';
 
@@ -28,6 +30,7 @@ const CommentItem = ({ comment, currentUserId, bookId, isReply = false }) => {
   const targetRef = useContentTarget(`comment-${comment.id}`);
   const [showReplyInput, setShowReplyInput] = useState(false);
   const [replyText, setReplyText] = useState("");
+  const [replyError, setReplyError] = useState('');
   const [spoilerShown, setSpoilerShown] = useState(false);
   useEffect(() => { if (restored) { setShowReplyInput(true); setReplyText(restored.draft || ''); } }, [restored]);
 
@@ -80,9 +83,12 @@ const CommentItem = ({ comment, currentUserId, bookId, isReply = false }) => {
   const handleReplySubmit = async () => {
     if (!currentUserId) return requestRegistration({ action: 'reply', bookId, commentId: comment.id, draft: replyText, returnTo: `${pathname}#comment-${comment.id}` });
     if (!replyText.trim() || replyText.trim() === replyMention) return;
-    await replyToComment({
-      variables: { bookId, content: replyText, parentCommentId: comment.id }
-    });
+    setReplyError('');
+    try {
+      await replyToComment({
+        variables: { bookId, content: replyText, parentCommentId: comment.id }
+      });
+    } catch (failure) { setReplyError(failure.message); }
   };
 
   // Variables
@@ -149,6 +155,8 @@ const CommentItem = ({ comment, currentUserId, bookId, isReply = false }) => {
           {comment.isSpoiler && <button type="button" className="comment-spoiler-rehide" onClick={() => setSpoilerShown(false)}>Sürprizbozanı gizle</button>}
         </>}
 
+      <ReviewBadge item={comment} own={isMyComment} />
+
       {/* Actions */}
       <div className="comment-actions">
         <button onClick={handleLike} className={`action-link ${isLiked ? 'liked' : ''}`}>
@@ -163,6 +171,7 @@ const CommentItem = ({ comment, currentUserId, bookId, isReply = false }) => {
           <Reply fontSize="inherit"/>
           <span>Yanıtla</span>
         </button>
+        <ReportButton type="COMMENT" id={comment.id} ownerId={author?.id} />
       </div>
 
       {/* Reply Input */}
@@ -175,6 +184,7 @@ const CommentItem = ({ comment, currentUserId, bookId, isReply = false }) => {
             className="mb-2"
             autoFocus
           />
+          {replyError && <p className="ui-notice ui-notice--error" role="alert">{replyError}</p>}
           <div className="flex justify-end">
             <Button size="small" variant="dark" onClick={handleReplySubmit} isLoading={replyLoading} disabled={!replyText.trim() || replyText.trim() === replyMention}>
               Gönder

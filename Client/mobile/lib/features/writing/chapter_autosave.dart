@@ -15,8 +15,16 @@ import 'package:flutter/foundation.dart';
 enum AutosaveStatus { saved, saving, pending, error }
 
 class ChapterDraft {
-  ChapterDraft({required this.id, required this.title, required this.content, this.isHidden = false, this.pageCount = 0, this.wordCount})
-    : savedContent = content;
+  ChapterDraft({
+    required this.id,
+    required this.title,
+    required this.content,
+    this.isHidden = false,
+    this.pageCount = 0,
+    this.wordCount,
+    this.publishAt,
+    this.scheduleState,
+  }) : savedContent = content;
 
   final String id;
   String title;
@@ -25,6 +33,8 @@ class ChapterDraft {
   bool isHidden;
   int pageCount;
   int? wordCount;
+  DateTime? publishAt;
+  String? scheduleState;
   bool touched = false;
   bool saving = false;
   bool uncertain = false;
@@ -175,12 +185,16 @@ class ChapterAutosave extends ChangeNotifier {
           ..content = chapter.content
           ..savedContent = chapter.content
           ..isHidden = chapter.isHidden
+          ..publishAt = chapter.publishAt
+          ..scheduleState = chapter.scheduleState
           ..pageCount = chapter.pageCount
           ..wordCount = chapter.wordCount;
       } else {
         existing
           ..title = chapter.title
           ..isHidden = chapter.isHidden
+          ..publishAt = chapter.publishAt
+          ..scheduleState = chapter.scheduleState
           ..wordCount = chapter.wordCount;
       }
     }

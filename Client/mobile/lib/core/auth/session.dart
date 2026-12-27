@@ -5,7 +5,14 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 /// The signed-in account as returned by `login` / `registerAndLogin` /
 /// `googleAuth` and refreshed from `me`.
 class SessionUser {
-  const SessionUser({required this.id, required this.username, required this.fullName, required this.email, required this.role});
+  const SessionUser({
+    required this.id,
+    required this.username,
+    required this.fullName,
+    required this.email,
+    required this.role,
+    this.entitlements,
+  });
 
   final String id;
   final String username;
@@ -14,6 +21,14 @@ class SessionUser {
 
   /// `USER`, `PUBLISHER` or `ADMIN`.
   final String role;
+
+  /// Open rights of the account (`me.entitlements`); null until the server has
+  /// told them, for example right after login.
+  final List<String>? entitlements;
+
+  /// Whether to offer a feature. Unknown counts as open: the server decides and
+  /// answers `ENTITLEMENT_REQUIRED` when it is not.
+  bool can(String entitlement) => entitlements?.contains(entitlement) ?? true;
 
   bool get isAdmin => role == 'ADMIN';
   bool get isPublisher => role == 'PUBLISHER' || role == 'ADMIN';
@@ -24,6 +39,7 @@ class SessionUser {
     fullName: fullName ?? this.fullName,
     email: email ?? this.email,
     role: role ?? this.role,
+    entitlements: entitlements,
   );
 
   factory SessionUser.fromJson(Map<String, dynamic> json) => SessionUser(
@@ -32,9 +48,17 @@ class SessionUser {
     fullName: json['fullName'] as String? ?? '',
     email: json['email'] as String? ?? '',
     role: json['role'] as String? ?? 'USER',
+    entitlements: (json['entitlements'] as List?)?.whereType<String>().toList(),
   );
 
-  Map<String, dynamic> toJson() => {'id': id, 'username': username, 'fullName': fullName, 'email': email, 'role': role};
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'username': username,
+    'fullName': fullName,
+    'email': email,
+    'role': role,
+    'entitlements': ?entitlements,
+  };
 }
 
 class Session {

@@ -2,12 +2,12 @@ import { validateServerEnvironment, startupFailure, requireDatabaseTransactions 
 
 const valid = { MONGO_URI: 'mongodb://127.0.0.1:27017/betik_test', JWT_SECRET: 'synthetic-startup-secret-at-least-32-bytes', CLIENT_URL: 'http://localhost:3000' };
 
-test('transactions are required for core actions even when print funding is disabled', async () => {
+test('transactions are required for core actions', async () => {
   const connection = hello => ({ db: { admin: () => ({ command: async () => hello }) } });
   await expect(requireDatabaseTransactions(connection({ setName: 'rs0' }))).resolves.toBeUndefined();
   await expect(requireDatabaseTransactions(connection({ msg: 'isdbgrid' }))).resolves.toBeUndefined();
   await expect(requireDatabaseTransactions(connection({ isWritablePrimary: true }))).rejects.toMatchObject({ code: 'MONGO_REPLICA_SET_REQUIRED' });
-  expect(startupFailure({ code: 'MONGO_REPLICA_SET_REQUIRED' }).message).toContain('Basımı kapatmak');
+  expect(startupFailure({ code: 'MONGO_REPLICA_SET_REQUIRED' }).message).toContain('replica set');
 });
 
 test('startup rejects missing database and signing key together without disclosing values', () => {
@@ -60,7 +60,7 @@ test.each([
   [{ code: 'ENOTFOUND' }, 'MONGO_UNREACHABLE'],
   [{ name: 'MongoParseError' }, 'MONGO_URI_INVALID'],
   [{ name: 'MongooseServerSelectionError', cause: { code: 'CERT_HAS_EXPIRED' } }, 'MONGO_TLS_FAILED'],
-  [{ extensions: { code: 'PRINT_STORAGE_UNAVAILABLE' } }, 'MONGO_REPLICA_SET_REQUIRED'],
+  [{ code: 'MONGO_REPLICA_SET_REQUIRED' }, 'MONGO_REPLICA_SET_REQUIRED'],
   [{ code: 11000 }, 'MONGO_INDEX_CONFLICT'],
   [new Error('private-value'), 'STARTUP_FAILED'],
 ])('startup failures have an actionable safe category', (error, code) => {

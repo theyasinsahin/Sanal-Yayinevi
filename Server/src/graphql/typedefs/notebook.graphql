@@ -1,0 +1,55 @@
+# Alıntı defteri: yalnızca sahibi görür. Yönetim ekranında ve herkese açık hiçbir yanıtta yer almaz.
+
+enum NotebookSource {
+  "Kitapta altı çizilen satır"
+  LINE
+  "Kaydedilen alıntı"
+  QUOTE
+}
+
+type NotebookEntry {
+  id: ID!
+  source: NotebookSource!
+  sourceId: ID!
+  text: String!
+  note: String!
+  bookId: ID!
+  bookTitle: String!
+  authorName: String!
+  chapterId: ID
+  chapterTitle: String!
+  collectionIds: [ID!]!
+  collectedAt: DateTime!
+}
+
+type NotebookPage {
+  items: [NotebookEntry!]!
+  "Seçime uyan satır sayısı"
+  total: Int!
+  page: Int!
+  pages: Int!
+  "Defterdeki bütün satırlar"
+  size: Int!
+  "Paket bitince defter okunur ve indirilir, ama değiştirilemez."
+  writable: Boolean!
+}
+
+type NotebookCollection {
+  id: ID!
+  name: String!
+  count: Int!
+}
+
+extend type Query {
+  notebook(search: String, collectionId: ID, source: NotebookSource, page: Int = 1): NotebookPage!
+  notebookCollections: [NotebookCollection!]!
+}
+
+extend type Mutation {
+  "READER_QUOTE_NOTEBOOK ister. Verilmeyen alan değişmez."
+  saveNotebookEntry(source: NotebookSource!, sourceId: ID!, note: String, collectionIds: [ID!]): NotebookEntry!
+  removeNotebookEntry(id: ID!): Status!
+  "READER_QUOTE_NOTEBOOK ister. id verilirse adı değişir."
+  saveNotebookCollection(id: ID, name: String!): NotebookCollection!
+  deleteNotebookCollection(id: ID!): Status!
+}

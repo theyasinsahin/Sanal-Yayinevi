@@ -12,7 +12,7 @@ import AdminControl from '../models/adminControl.js';
 import User from '../models/user.js';
 import Book from '../models/book.js';
 import Chapter from '../models/chapter.js';
-import { PrintApplication } from '../models/printFunding.js';
+import ModerationCase from '../models/moderationCase.js';
 import Genre from '../models/genre.js';
 import { normalizeTag } from './classificationService.js';
 import UserScore from '../models/userScore.js';
@@ -24,7 +24,7 @@ import { canReadQuote, isPublicQuote, quoteVisibilityFilter } from '../utils/quo
 async function quotePrivacyFilter(name, viewer) {
   if (name === 'Quote') {
     const privateIds = await Quote.distinct('_id', { visibility: 'PRIVATE' });
-    return { $and: [quoteVisibilityFilter(viewer), { originalQuoteId: { $nin: privateIds } }] };
+    return { $and: [quoteVisibilityFilter(viewer, { includeHeld: true }), { originalQuoteId: { $nin: privateIds } }] };
   }
   if (name === 'QuoteComment') {
     const privateIds = await Quote.distinct('_id', { visibility: 'PRIVATE', userId: { $ne: viewer._id } });
@@ -36,10 +36,10 @@ async function quotePrivacyFilter(name, viewer) {
 async function canReadQuoteRecord(name, record, viewer, session) {
   if (name === 'QuoteComment') {
     const parent = await Quote.findById(record.quoteId).session(session || null);
-    return Boolean(parent && canReadQuote(parent, viewer));
+    return Boolean(parent && canReadQuote(parent, viewer, { includeHeld: true }));
   }
   if (name !== 'Quote') return true;
-  if (!canReadQuote(record, viewer)) return false;
+  if (!canReadQuote(record, viewer, { includeHeld: true })) return false;
   if (!record.isRepost) return true;
   return isPublicQuote(await Quote.findById(record.originalQuoteId).session(session || null));
 }
@@ -92,9 +92,9 @@ export async function getAdminRecords(context, { resource: name, page = 1, limit
     const expression = new RegExp(escape(term), 'i');
     const searchable = paths.filter(field => !field.sensitive && field.type === 'String' && !field.name.includes('.') && !['content', 'description', 'normalizedText'].includes(field.name));
     const choices = searchable.map(field => ({ [field.name]: expression }));
-    if (['Book', 'Transaction'].includes(name)) {
+    if (name === 'Book') {
       const users = await User.find({ $or: ['username', 'fullName', 'email'].map(key => ({ [key]: expression })) }).select('_id').lean().exec();
-      choices.push({ [name === 'Book' ? 'authorId' : 'userId']: { $in: users.map(user => user._id) } });
+      choices.push({ authorId: { $in: users.map(user => user._id) } });
       if (name === 'Book') {
         const genres = await Genre.find({ name: expression }).select('_id').lean().exec();
         choices.push({ genreIds: { $in: genres.map(genre => genre._id) } });
@@ -148,7 +148,7 @@ async function checkedChanges(resource, changes, session) {
     if (path.instance === 'String' && (typeof value !== 'string' || value.length > (path.options.maxlength || (['content', 'text'].includes(key) ? 500000 : 20000)))) throw fail(`${key} için geçerli uzunlukta metin girin.`);
     if (path.instance === 'Number' && (typeof value !== 'number' || !Number.isFinite(value) || value < 0 || value > 1000000000)) throw fail(`${key} için geçerli bir sayı girin.`);
     if (path.instance === 'Boolean' && typeof value !== 'boolean') throw fail(`${key} için açık/kapalı değeri seçin.`);
-    const reference = path.options.ref || path.$embeddedSchemaType?.options?.ref || path.caster?.options?.ref;
+    const reference = path.options.ref || path.embeddedSchemaType?.options?.ref;
     if (path.instance === 'Array' && (!Array.isArray(value) || value.length > (reference ? 500 : 30) || value.some(item => typeof item !== 'string' || item.length > 100))) throw fail(`${key} için geçerli ve sınırlı bir liste girin.`);
     if (path.instance === 'Array' && reference) {
       if (value.some(id => !mongoose.isObjectIdOrHexString(id))) throw fail('İlişkiler geçerli kayıt kimliklerinden oluşmalı.');
@@ -200,7 +200,7 @@ export async function saveAdminRecord(context, { resource: name, id, revision, c
         updates.classificationVersion = 1;
         updates = normalizeGenre(updates, creating);
         if (updates.name && await Genre.exists({ _id: { $ne: record._id }, name: new RegExp(`^${escape(updates.name)}$`, 'i') }).session(session)) throw fail('Bu tür adı zaten kullanılıyor.');
-        if (!creating && updates.name && updates.name !== record.name) await User.updateMany({ 'authorSettings.preferredGenres': record.name }, [{ $set: { 'authorSettings.preferredGenres': { $setUnion: [{ $map: { input: '$authorSettings.preferredGenres', as: 'genre', in: { $cond: [{ $eq: ['$$genre', record.name] }, updates.name, '$$genre'] } } }, []] } } }], { session }).exec();
+        if (!creating && updates.name && updates.name !== record.name) await User.updateMany({ 'authorSettings.preferredGenres': record.name }, [{ $set: { 'authorSettings.preferredGenres': { $setUnion: [{ $map: { input: '$authorSettings.preferredGenres', as: 'genre', in: { $cond: [{ $eq: ['$$genre', record.name] }, updates.name, '$$genre'] } } }, []] } } }], { session, updatePipeline: true }).exec();
       }
       if (name === 'User') {
         if (record.isDeleted && updates.isDeleted !== false) throw fail('Bu hesabı düzenlemek için önce arşivden çıkarın.');
@@ -304,13 +304,11 @@ export async function getAdminOverview(context) {
       active: await getResource(name).model.countDocuments({ $and: [privacy], ...(getResource(name).model.schema.path('isDeleted') ? { isDeleted: { $ne: true } } : {}), ...(getResource(name).model.schema.path('isActive') ? { isActive: { $ne: false } } : {}) }).exec(),
     };
   }));
-  const [pendingBooks, pendingPrintApplications, pendingClaims, pendingSessionAccess, revenue, recent] = await Promise.all([
+  const [pendingBooks, pendingClaims, pendingModeration, recent] = await Promise.all([
     Book.countDocuments({ kind: 'PRINTED', publicationStatus: 'PENDING', isDeleted: false }).exec(),
-    PrintApplication.countDocuments({ state: 'SUBMITTED' }).exec(),
     getResource('BookClaim').model.countDocuments({ status: 'PENDING' }).exec(),
-    User.countDocuments({ isDeleted: false, isActive: { $ne: false }, 'sessionCreationAccess.status': 'PENDING' }).exec(),
-    getResource('Transaction').model.aggregate([{ $match: { status: 'SUCCESS' } }, { $group: { _id: '$currency', amount: { $sum: '$amount' }, count: { $sum: 1 } } }]).exec(),
+    ModerationCase.countDocuments({ state: { $in: ['OPEN', 'APPEALED'] } }).exec(),
     AdminAudit.find().sort({ createdAt: -1, _id: -1 }).limit(8).exec(),
   ]);
-  return { counts, pendingBooks, pendingPrintApplications, pendingClaims, pendingSessionAccess, revenue: revenue.map(item => ({ currency: item._id || 'TRY', amount: item.amount, count: item.count })), recent: recent.map(recordOf) };
+  return { counts, pendingBooks, pendingClaims, pendingModeration, recent: recent.map(recordOf) };
 }

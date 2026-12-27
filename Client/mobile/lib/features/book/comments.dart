@@ -6,11 +6,12 @@ import '../../core/models/models.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/format.dart';
 import '../../core/widgets/mentions.dart';
+import '../../core/widgets/moderation.dart';
 import '../../core/widgets/ui.dart';
 
 const _commentsQuery = r'''
 query GetCommentsByBookId($bookId: ID!) {
-  getCommentsByBookId(bookId: $bookId) { id content date parentId likedBy userId { id username fullName profilePicture } }
+  getCommentsByBookId(bookId: $bookId) { id content date parentId likedBy underReview userId { id username fullName profilePicture } }
 }''';
 
 class CommentThread {
@@ -77,7 +78,8 @@ class _CommentsSectionState extends State<CommentsSection> {
   }
 
   Future<List<BookComment>> _load() async {
-    final data = await context.services.api.run(_commentsQuery, variables: {'bookId': widget.bookId}, authenticated: false);
+    // Signed in, so that writers also get their own comments under review.
+    final data = await context.services.api.run(_commentsQuery, variables: {'bookId': widget.bookId});
     return jsonList(data['getCommentsByBookId']).map(BookComment.fromJson).toList();
   }
 
@@ -88,8 +90,9 @@ class _CommentsSectionState extends State<CommentsSection> {
     if (content.isEmpty) return;
     if (!requireMember(context, 'comment', bookTitle: widget.bookTitle, draft: content)) return;
     try {
-      await context.services.api.run(
-        r'mutation CreateComment($bookId: ID!, $content: String!) { createComment(bookId: $bookId, content: $content) { id } }',
+      await runPublishing(
+        context,
+        r'mutation CreateComment($bookId: ID!, $content: String!, $maskPersonalInfo: Boolean) { createComment(bookId: $bookId, content: $content, maskPersonalInfo: $maskPersonalInfo) { id } }',
         variables: {'bookId': widget.bookId, 'content': content},
       );
       _composer.clear();
@@ -251,8 +254,9 @@ class _CommentItemState extends State<_CommentItem> {
     try {
       // Replies are one level deep: the server attaches a reply-to-reply to
       // the root and prefixes the mention itself when it is missing.
-      await context.services.api.run(
-        r'mutation ReplyToComment($bookId: ID!, $content: String!, $parentCommentId: ID!) { replyToComment(bookId: $bookId, content: $content, parentCommentId: $parentCommentId) { id } }',
+      await runPublishing(
+        context,
+        r'mutation ReplyToComment($bookId: ID!, $content: String!, $parentCommentId: ID!, $maskPersonalInfo: Boolean) { replyToComment(bookId: $bookId, content: $content, parentCommentId: $parentCommentId, maskPersonalInfo: $maskPersonalInfo) { id } }',
         variables: {'bookId': widget.bookId, 'content': content, 'parentCommentId': widget.comment.id},
       );
       setState(() {
@@ -296,6 +300,7 @@ class _CommentItemState extends State<_CommentItem> {
           ),
           const SizedBox(height: 8),
           MentionText(comment.content),
+          ReviewNote(visible: comment.underReview),
           Row(
             children: [
               TextButton.icon(
@@ -319,6 +324,7 @@ class _CommentItemState extends State<_CommentItem> {
                 child: const Text('Yanıtla'),
               ),
               const Spacer(),
+              ReportButton(type: 'COMMENT', id: comment.id, ownerId: comment.user?.id),
               // Only the owner can delete (the server refuses everyone else,
               // including the book's author and admins — Stage 2 S-07).
               if (me != null && comment.user?.id == me)

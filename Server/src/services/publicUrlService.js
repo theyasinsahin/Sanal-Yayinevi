@@ -5,6 +5,7 @@ import Session from '../models/session.js';
 import User from '../models/user.js';
 import { findBookById } from './bookService.js';
 import { getSessionById } from './sessionService.js';
+import { canSeeChapter } from '../utils/chapterAccess.js';
 
 export const slugify = value => String(value || '').replace(/ı/g, 'i').replace(/İ/g, 'I')
   .normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
@@ -27,7 +28,7 @@ export async function permanentSlug(Model, record, title) {
     try {
       const updated = await Model.findOneAndUpdate(
         { _id: id, urlSlug: { $exists: false } },
-        { $set: { urlSlug: candidate } }, { new: true, timestamps: false }
+        { $set: { urlSlug: candidate } }, { returnDocument: 'after', timestamps: false }
       ).select('urlSlug').lean().exec();
       if (updated) return updated.urlSlug;
       return (await Model.findById(id).select('urlSlug').lean().exec()).urlSlug;
@@ -73,7 +74,7 @@ export async function resolvePublicRoute({ type, reference, legacy = false, chap
     if (!chapter) return { id: record.id, path };
     const part = await Chapter.findOne({ bookId: record._id, isDeleted: false,
       ...(legacy ? (mongoose.isObjectIdOrHexString(chapter) ? { _id: chapter } : { _id: null }) : { urlSlug: chapter }) }).exec();
-    return part ? { id: record.id, chapterId: part.id, path: await chapterPath(part) } : null;
+    return part && canSeeChapter(part, record, viewer) ? { id: record.id, chapterId: part.id, path: await chapterPath(part) } : null;
   }
   if (type === 'SESSION') {
     const match = await Session.findOne(legacy ? { _id: reference } : { urlSlug: reference }).exec();
