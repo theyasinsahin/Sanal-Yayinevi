@@ -16,7 +16,7 @@ const view = record => {
   return {
     id: String(record._id), authorId: String(populated?._id ?? record.authorId),
     author: populated ? { ...populated, id: String(populated._id) } : null,
-    newBook: record.events.newBook, newChapter: record.events.newChapter, campaign: record.events.campaign, publicRoom: record.events.publicRoom,
+    newBook: record.events.newBook, newChapter: record.events.newChapter, publicRoom: record.events.publicRoom,
     chapterBookIds: (record.chapterBookIds || []).map(String),
   };
 };
@@ -62,7 +62,7 @@ export async function updateAuthorSubscription(viewer, authorId, input) {
   await requireSignedIn(viewer);
   const record = await AuthorSubscription.findOne({ subscriberId: viewer._id, authorId });
   if (!record) throw fail('Önce yazarın zilini aç.');
-  for (const key of ['newBook', 'campaign', 'publicRoom']) if (typeof input[key] === 'boolean') record.events[key] = input[key];
+  for (const key of ['newBook', 'publicRoom']) if (typeof input[key] === 'boolean') record.events[key] = input[key];
   if (input.newChapter) record.events.newChapter = input.newChapter;
   if (input.chapterBookIds) {
     if (input.chapterBookIds.length > MAX_SELECTED_BOOKS) throw fail('Çok fazla kitap seçildi.');
@@ -86,7 +86,6 @@ const EVENTS = {
   newChapter: { type: 'AUTHOR_NEW_CHAPTER', icon: '📖',
     enabled: (record, subject) => record.events.newChapter === 'ALL' ||
       (record.events.newChapter === 'SELECTED' && (record.chapterBookIds || []).some(id => String(id) === String(subject.bookId))) },
-  campaign: { type: 'AUTHOR_CAMPAIGN', icon: '📦', enabled: record => record.events.campaign },
   publicRoom: { type: 'AUTHOR_ROOM', icon: '🕯️', enabled: record => record.events.publicRoom },
 };
 

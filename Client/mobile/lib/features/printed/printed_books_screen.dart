@@ -15,7 +15,7 @@ import '../../core/widgets/ui.dart';
 import '../book/book_card.dart';
 import '../book/classification_fields.dart';
 import '../discovery/feed_screen.dart';
-import '../funding/funding_shared.dart' show Notice;
+import '../../core/widgets/panels.dart';
 import '../shell/shell.dart';
 
 const _printedBooksQuery =

@@ -14,7 +14,6 @@ export function mobileConfigProblems(env = process.env) {
     && compareVersions(env.MOBILE_MIN_VERSION.trim(), env.MOBILE_LATEST_VERSION.trim()) > 0) {
     problems.push('MOBILE_MIN_VERSION, MOBILE_LATEST_VERSION değerinden büyük olamaz.');
   }
-  if (env.MOBILE_FUNDING_ENABLED && !['true', 'false'].includes(env.MOBILE_FUNDING_ENABLED.trim())) problems.push('MOBILE_FUNDING_ENABLED true veya false olmalı.');
   for (const [field, name] of [['androidStoreUrl', 'MOBILE_ANDROID_STORE_URL'], ['iosStoreUrl', 'MOBILE_IOS_STORE_URL']]) {
     if (env[name] && !storeUrl(env[name], STORE_HOSTS[field])) problems.push(`${name} ${STORE_HOSTS[field][0]} üzerinde bir https adresi olmalı.`);
   }
@@ -39,12 +38,9 @@ function storeUrl(value, hosts) {
 export function getMobileAppConfig(env = process.env) {
   const minimumVersion = isVersion(env.MOBILE_MIN_VERSION?.trim()) ? env.MOBILE_MIN_VERSION.trim() : '1.0.0';
   const configured = isVersion(env.MOBILE_LATEST_VERSION?.trim()) ? env.MOBILE_LATEST_VERSION.trim() : minimumVersion;
-  const flag = env.MOBILE_FUNDING_ENABLED?.trim();
   return {
     minimumVersion,
     latestVersion: compareVersions(configured, minimumVersion) < 0 ? minimumVersion : configured,
-    // Real money is not collected yet, so production hides it unless an operator opts in.
-    fundingEnabled: flag ? flag === 'true' : env.NODE_ENV !== 'production',
     androidStoreUrl: env.MOBILE_ANDROID_STORE_URL ? storeUrl(env.MOBILE_ANDROID_STORE_URL, STORE_HOSTS.androidStoreUrl) : '',
     iosStoreUrl: env.MOBILE_IOS_STORE_URL ? storeUrl(env.MOBILE_IOS_STORE_URL, STORE_HOSTS.iosStoreUrl) : '',
   };

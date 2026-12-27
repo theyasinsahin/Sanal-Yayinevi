@@ -5,7 +5,7 @@ Tarih: 1 Kasım 2026. Bu dosyadaki production işlemleri bu çalışma sırasın
 ## Canlıya çıkış kapısı
 
 - [ ] Eski Git erişimine açık secret adaylarının hangi ortamda kullanıldığı belirlendi; JWT, DB, iyzico ve SMTP için ilgili sağlayıcıda rotasyon tamamlandı. Aktiflik burada denenmedi.
-- [ ] `Server/.env` yerelde duruyor ve Git'ten çıkarılması commit'e dahil ediliyor; `.env`, `.env.prod`, yerel basım ayarları veya secret içeren loglar yeniden eklenmiyor. `.gitignore` tek başına geçmiş sızıntıyı gidermez.
+- [ ] `Server/.env` yerelde duruyor ve Git'ten çıkarılması commit'e dahil ediliyor; `.env`, `.env.prod`, yerel ayar dosyaları veya secret içeren loglar yeniden eklenmiyor. `.gitignore` tek başına geçmiş sızıntıyı gidermez.
 - [ ] Node **22.15.0 veya üstü güncel güvenlik yamalı desteklenen sürüm** ile temiz `npm ci`, test ve build tekrarlandı. Bu çalışma ortamı 22.14.0 idi; yeni transitif paketin engine uyarısı kaydedildi. Sistem Node sürümü değiştirilmedi.
 - [ ] Frontend ve backend aynı güvenlik sürümüyle birlikte devreye alınıyor. Eski Google query handoff ve kodsuz PRIVATE okuma kabul edilmeyecek; eski istemcinin bu yolları için geçiş planı gerekiyor.
 - [ ] Google GIS redirect alanında `g_csrf_token` cookie'si callback'e gerçekten ulaşabiliyor; nonce aynı tab'da korunuyor. Frontend/API farklı sitelerdeyse aynı origin üzerinden güvenli auth reverse proxy/topoloji sağlandı ve tarayıcıda doğrulandı. Cookie kontrolü atlanarak geçiş yapılmamalı. Gerçek Google giriş/kayıt/yeniden giriş testleri tamamlandı.
@@ -31,10 +31,8 @@ Tarih: 1 Kasım 2026. Bu dosyadaki production işlemleri bu çalışma sırasın
 | TRUSTED_PROXY_CIDRS | Yalnız gerçek proxy IP/CIDR listesi; varsayılan güvenilmez. Tüm internete güvenen aralık kullanmayın. HTTP ve WS IP hesabında paylaşılır |
 | TRUSTED_PROXY_HOPS | 1–5 arası tam sayı; `TRUSTED_PROXY_CIDRS` ile birlikte kullanılamaz. Proxy adresleri yayımlanmayan barındırmalar (Render gibi) içindir. Değer tahmin edilmez, aşağıdaki ölçümle belirlenir. Fazla değer sahte `X-Forwarded-For` ile IP değiştirmeye, eksik değer bütün kullanıcıların tek IP kovasını paylaşmasına yol açar |
 | GOOGLE_CLIENT_ID | Doğru Google projesinin public client ID'si; SDK audience kontrolü için zorunlu |
-| PRINT_SYSTEM_ENABLED / PRINT_PAYMENTS_MODE | Canlı tahsilat yok. Gerekli test onayı yoksa açıkça kapalı tutun. `LIVE` desteklenmez |
 | IYZICO_BASE_URL / IYZICO_API_KEY / IYZICO_SECRET_KEY | Yalnız desteklenen iyzico sandbox origin'i ve ilgili sandbox hesabı; gerçek ödeme anahtarı eklemeyin |
-| PRINT_SANDBOX_WEBHOOK_SECRET | Yerel mock sağlayıcı için ayrı en az 32 karakter; gerçek iyzico imza protokolünün yerine kullanılmaz |
-| PRINT_ADDRESS_ENCRYPTION_KEY | 32 byte / 64 hex; adresleri çözmek için eski anahtarı kaybetmeyin; JWT/webhook anahtarıyla aynı olmasın |
+| PRINT_ADDRESS_ENCRYPTION_KEY | Uygulama artık okumaz. Kaldırılan ön siparişlerin şifreli adresleri veritabanında durduğu sürece eski anahtarı yedekte saklayın |
 | EMAIL_USER / EMAIL_PASS / CONTACT_EMAIL | Deployment secret manager; SMTP app password rotasyonu ve kontrollü test alıcısı. Log/issue'ya yazmayın |
 
 Üretim ortamı dışarıdan verilen değişkenleri kullanır; yerel `.env` dosyası değiştirilmedi. Cloudinary cloud adı/preset ve Google client ID public istemci bilgisi olabilir; bu durum unsigned upload kotası/izinlerini gereksiz yapmaz.
@@ -82,13 +80,13 @@ Frontend hosting için uygulamanın gerçek Google, API/WS, medya/font kaynaklar
 
 Admin/finans audit'i transaction ile tutulur; raw DB yöneticisine karşı WORM garantisi yoktur. Uygulama hesabından ledger/event/audit update/delete yetkilerini kaldıran DB politikası ve harici değiştirilemez log gerekir. Timestamp UTC, korelasyon kimliği, aktör/işlem/sonuç/safe hata kodu kullanın. Parola, JWT, reset/kayıt kodu, sağlayıcı raw yanıtı, adres veya secret loglamayın. Tüm authentication/authorization olayları için merkezi log altyapısı bu görevde kurulmadı.
 
-Alarm örnekleri: RATE_LIMITED artışı, anormal login başarısızlığı, Google CSRF hataları, PDF yükleme hacmi, Mongo/SMTP hata oranı, worker gecikmesi, uzun GraphQL süreleri, provider signature/amount/reference uyuşmazlığı, financeIssue, bekleyen refund/rezervasyon/outbox ve ledger dengesizliği. Alarm testini gerçek kullanıcı yerine sentetik staging olayıyla yapın.
+Alarm örnekleri: RATE_LIMITED artışı, anormal login başarısızlığı, Google CSRF hataları, Mongo/SMTP hata oranı, uzun GraphQL süreleri. Alarm testini gerçek kullanıcı yerine sentetik staging olayıyla yapın.
 
-Finansal uyuşmazlıkta kampanya toplamını veya payment.state'i elle düzeltmeyin. İlgili ödeme/event/refund/audit kimliklerini koruyun; sağlayıcının doğrulanmış raporuyla uzlaştırın, gerekiyorsa kontrollü iade saga'sını tekrar çalıştırın. Finans sorunu varken üretime geçmeyin. Eski gerçek ödeme geçmişi yeni sandbox ledger'ına körlemesine taşınmaz. Banka, matbaa, kargo, chargeback ve gerçek tahsilat için ayrı entegrasyon/işletme kabulü gerekir.
+Basım fonu ve ödeme akışları 26 Aralık 2026'da kaldırıldı; canlıda para hareketi yoktur. Eski ödeme kayıtlarını elle değiştirmeyin. Abonelik ödemelerinin izleme ve uzlaştırma adımları ödeme altyapısıyla birlikte eklenecektir.
 
 ## Yedekleme, veri yaşam döngüsü ve olay müdahalesi
 
-Şifreli Mongo yedeği ve ayrı erişim kontrollü anahtar yedeği alın. Ledger/refund/audit tutarlılığını aynı recovery point ile koruyun. RPO/RTO'yu proje sahibi belirlesin; düzenli izole restore tatbikatında AES-GCM adres çözme, ledger toplamı ve worker idempotency'sini doğrulayın. Üretim yedeği bu çalışma için indirilmedi veya restore edilmedi.
+Şifreli Mongo yedeği ve ayrı erişim kontrollü anahtar yedeği alın. RPO/RTO'yu proje sahibi belirlesin; düzenli izole restore tatbikatı yapın. Üretim yedeği bu çalışma için indirilmedi veya restore edilmedi.
 
 Soft-delete gerçek fiziksel silme değildir. Hesap, adres, mesaj ve mali kayıtların saklama/silme takvimini sorumlu ekip belirlesin. Mali kayıtları rastgele silmeden mahremiyet gereksinimleriyle uzlaştırın. PDF metadatası ve depolama süresi de bu plana dahil olsun.
 

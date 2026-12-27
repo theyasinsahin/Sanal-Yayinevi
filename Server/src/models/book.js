@@ -62,26 +62,16 @@ const BookSchema = new mongoose.Schema({
     type: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Chapter' }],
     default: [],
   },
+  // FUNDING and FUNDED belong to the removed print funding system; older records can still hold them.
   status: {
     type: String,
     enum: ['DRAFT', 'WRITING', 'COMPLETED', 'FUNDING', 'FUNDED', 'PUBLISHED'],
     default: 'DRAFT'
   },
-  // Additive fields. Missing legacy values are interpreted by applicationService.
+  // Additive fields. Missing legacy values are interpreted by bookPublicationService.
   digitalStatus: { type: String, enum: ['DRAFT', 'PUBLISHED'] },
   writingStatus: { type: String, enum: ['WRITING', 'COMPLETED'] },
   completedAt: Date,
-  printRevision: { type: Number, default: 0, min: 0 },
-  printConfig: {
-    paperType: { type: String, enum: ['enzo', 'ivory', 'coated'], default: 'enzo' },
-    coverType: { type: String, enum: ['hardcover', 'paperback'], default: 'paperback' },
-    dimension: { type: String, default: '13.5x21' },
-    estimatedPageCount: { type: Number, default: 0 }
-  },
-  fundingTarget: { type: Number, default: 0 },
-  currentFunding: { type: Number, default: 0 },
-  backerCount: { type: Number, default: 0 },
-  fundingDeadline: { type: Date },
 
   // ── Soft-delete ──────────────────────────────────────────────────
   // Cascade mantığı (chapters/comments'in de soft-delete edilmesi ve

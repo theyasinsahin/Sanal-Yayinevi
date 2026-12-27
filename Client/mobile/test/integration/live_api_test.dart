@@ -20,10 +20,8 @@ import 'package:betik/core/network/subscription_client.dart';
 import 'package:betik/core/richtext/page_count.dart';
 import 'package:betik/core/richtext/paragraphs.dart';
 import 'package:betik/core/richtext/quill_html.dart';
-import 'package:betik/core/utils/format.dart';
 import 'package:betik/features/book/book_detail_screen.dart';
 import 'package:betik/features/discovery/feed_screen.dart';
-import 'package:betik/features/funding/funding_shared.dart';
 import 'package:betik/features/messaging/messages_screen.dart';
 import 'package:betik/features/reader/reader_progress.dart';
 import 'package:betik/features/reader/reading_tracker.dart';
@@ -90,7 +88,7 @@ void main() {
     });
 
     test('feed, book detail and date encodings', () async {
-      final data = await reader.api.run(bookFeedQuery, variables: {'limit': 24, 'sort': 'NEWEST', 'funding': 'ALL'});
+      final data = await reader.api.run(bookFeedQuery, variables: {'limit': 24, 'sort': 'NEWEST'});
       final books = jsonList((data['getBookFeed'] as Map)['books']).map(Book.fromJson).toList();
       expect(books, isNotEmpty);
       expect(books.first.publishDate, isNotNull, reason: 'DateTime fields are ISO strings the tolerant parser reads');
@@ -100,10 +98,7 @@ void main() {
       expect(book.isDraft, isFalse);
       expect(book.classification.format, isNotNull);
 
-      final searched = await reader.api.run(
-        bookFeedQuery,
-        variables: {'limit': 24, 'sort': 'CLOSEST_TO_TARGET', 'funding': 'ACTIVE', 'search': 'zzzz-no-such'},
-      );
+      final searched = await reader.api.run(bookFeedQuery, variables: {'limit': 24, 'sort': 'POPULAR', 'search': 'zzzz-no-such'});
       expect(jsonList((searched['getBookFeed'] as Map)['books']), isEmpty);
     });
 
@@ -422,28 +417,8 @@ void main() {
       );
     }, timeout: const Timeout(Duration(seconds: 30)));
 
-    test('funding: payment mode, overview shape, money in minor units', () async {
-      final feed = await reader.api.run(bookFeedQuery, variables: {'limit': 24, 'sort': 'NEWEST'});
-      final bookId = jsonList((feed['getBookFeed'] as Map)['books']).first['id'];
-      final data = await reader.api.run(printOverviewQuery, variables: {'bookId': bookId});
-      expect(data['printPaymentMode'], anyOf('SANDBOX', 'IYZICO_SANDBOX', 'DISABLED'));
-      final overview = data['printOverview'] as Map;
-      expect(overview['interestCount'], isA<int>());
-      final campaign = overview['campaign'];
-      if (campaign is Map) {
-        expect(campaign['targetMinor'], isA<int>());
-        expect(formatMoney(campaign['targetMinor']), startsWith('₺'));
-      }
-      final history = await reader.api.run(
-        'query MyFundingHistory(\$page: Int) { printPaymentMode myFundingPayments(page: \$page) { $paymentFields } }',
-        variables: {'page': 1},
-      );
-      expect(history['myFundingPayments'], isA<List<dynamic>>());
-    });
-
     test('roles: admin and publisher operations are refused for a member and work for the role', () async {
-      const overview =
-          'query GetAdminOverview { getAdminOverview { pendingBooks pendingPrintApplications pendingClaims pendingSessionAccess counts { resource label total active } } }';
+      const overview = 'query GetAdminOverview { getAdminOverview { pendingBooks pendingClaims counts { resource label total active } } }';
       await expectLater(reader.api.run(overview), throwsA(isA<ApiException>().having((e) => e.kind, 'kind', ApiErrorKind.forbidden)));
       final data = await admin.api.run(overview);
       expect(jsonList((data['getAdminOverview'] as Map)['counts']), isNotEmpty);
@@ -455,8 +430,8 @@ void main() {
       expect(((records['getAdminRecords'] as Map)['total'] as num) >= 4, isTrue);
 
       const catalog =
-          r'query PublisherCatalog($page: Int!, $limit: Int!, $search: String!, $funding: PublisherFundingFilter!) { publisherCatalog(page: $page, limit: $limit, search: $search, funding: $funding) { total page totalPages refreshedAt items { id title authorName writingStatus } } }';
-      const variables = {'page': 1, 'limit': 20, 'search': '', 'funding': 'ALL'};
+          r'query PublisherCatalog($page: Int!, $limit: Int!, $search: String!) { publisherCatalog(page: $page, limit: $limit, search: $search) { total page totalPages refreshedAt items { id title authorName writingStatus } } }';
+      const variables = {'page': 1, 'limit': 20, 'search': ''};
       await expectLater(reader.api.run(catalog, variables: variables), throwsA(isA<ApiException>()));
       expect((await publisher.api.run(catalog, variables: variables))['publisherCatalog'], isA<Map<dynamic, dynamic>>());
     });

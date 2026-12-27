@@ -12,8 +12,8 @@ export const publicationConfirmations = {
     tone: 'danger',
   },
   COMPLETED: {
-    title: 'Destek fonuna başvur',
-    message: 'Başvuru için kitabın yazımı tamamlandı olarak işaretlenir; okurlar kitabı okumaya devam eder. Kampanya açılana kadar bölümleri düzenleyebilirsin. Destek kampanyası sürerken bölümler ve kitap bilgileri kilitlenir, çünkü basılacak metin sabittir.',
-    confirmLabel: 'Devam et',
+    title: 'Yazımı tamamlandı olarak işaretle',
+    message: 'Okurlar ve yayınevleri kitabı “Tamamlandı” olarak görür. Okumaya devam ederler; sen de bölümleri düzenleyebilirsin. Bu işaret geri alınamaz.',
+    confirmLabel: 'Evet, tamamlandı',
   },
 };

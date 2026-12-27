@@ -6,16 +6,14 @@ const { buildSchema, graphqlSync } = require('graphql');
 const sessionSchema = buildSchema('type User { id: ID!, email: String!, role: String! } type Query { me: User }');
 
 const user = { id: 'test-publisher', username: 'publisher', fullName: 'Test Yayınevi', role: 'PUBLISHER' };
-const book = { id: '000000000000000000000001', urlSlug: 'yeni-roman', title: 'Yeni Roman', imageUrl: '', authorName: 'İpek Yazar', writingStatus: 'COMPLETED', publishDate: '2026-11-01T12:00:00.000Z', hasManuscriptReview: false, campaign: {
-  id: 'test-campaign', state: 'ACTIVE', environment: 'SANDBOX', targetMinor: 100000, acceptedMinor: 12345, supporterCount: 3, endsAt: '2099-12-01T12:00:00.000Z', updatedAt: '2026-11-01T12:00:00.000Z',
-} };
+const book = { id: '000000000000000000000001', urlSlug: 'yeni-roman', title: 'Yeni Roman', imageUrl: '', authorName: 'İpek Yazar', writingStatus: 'COMPLETED', publishDate: '2026-11-01T12:00:00.000Z', hasManuscriptReview: false };
 
 async function mockApplication(page, role = 'PUBLISHER') {
   await page.addInitScript(user => {
     localStorage.setItem('token', `fixture.${btoa(JSON.stringify({ exp: Math.floor(Date.now() / 1000) + 3600 }))}.fixture`);
     localStorage.setItem('user', JSON.stringify(user)); localStorage.setItem('userId', user.id);
   }, { ...user, role });
-  let support = 12345;
+  let title = book.title;
   const calls = [];
   await page.route('**/*', async route => {
     const request = route.request(), url = new URL(request.url());
@@ -31,21 +29,21 @@ async function mockApplication(page, role = 'PUBLISHER') {
       if (operation === 'PublisherCatalog') {
         const variables = request.postDataJSON().variables; calls.push(variables);
         return route.fulfill({ headers, json: { data: { publisherCatalog: {
-          total: 1, page: variables.page, totalPages: 1, refreshedAt: new Date().toISOString(), items: [{ ...book, campaign: { ...book.campaign, acceptedMinor: support } }],
+          total: 1, page: variables.page, totalPages: 1, refreshedAt: new Date().toISOString(), items: [{ ...book, title }],
         } } } });
       }
       const responses = {
         GetUnreadNotificationCount: { getUnreadNotificationCount: 0 }, GetUnreadMessageCount: { getUnreadMessageCount: 0 },
-        GetCommunityConfig: { getCommunityConfig: { email: '', phone: '', socials: {} } },
+        GetCommunityConfig: { getCommunityConfig: { email: '', phone: '', socials: {} } }, FooterFeatures: { appFeatures: { __typename: 'AppFeatures', subscriptions: false, roadmap: false } },
       };
       return route.fulfill({ headers, json: { data: responses[operation] || {} } });
     }
     return route.abort();
   });
-  return { calls, setSupport: value => { support = value; } };
+  return { calls, setTitle: value => { title = value; } };
 }
 
-test('publisher portal stays usable on desktop and mobile, with search, filters and fresh totals', async ({ page }, testInfo) => {
+test('publisher portal stays usable on desktop and mobile, with search and a fresh list', async ({ page }, testInfo) => {
   const app = await mockApplication(page);
   await page.goto('/publisher');
   const heading = page.getByRole('heading', { name: 'Yayınevi Portalı', exact: true });
@@ -57,12 +55,10 @@ test('publisher portal stays usable on desktop and mobile, with search, filters 
   await page.getByLabel('Kitap veya yazar ara').fill('İpek');
   await page.getByRole('button', { name: 'Ara', exact: true }).click();
   await expect.poll(() => app.calls.at(-1).search).toBe('İpek');
-  await page.getByLabel('Destek durumu').selectOption('ACTIVE');
-  await expect.poll(() => app.calls.at(-1).funding).toBe('ACTIVE');
-  app.setSupport(50000);
+  app.setTitle('Yeni Ad');
   await expect(page.getByRole('button', { name: 'Yenile' })).toBeEnabled();
   await page.getByRole('button', { name: 'Yenile' }).click();
-  await expect(page.getByText(/500,00/)).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Yeni Ad' })).toBeVisible();
   await page.screenshot({ path: testInfo.outputPath('publisher-portal.png'), fullPage: true });
 });
 

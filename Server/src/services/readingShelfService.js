@@ -6,6 +6,7 @@ import Book from '../models/book.js';
 import User from '../models/user.js';
 import { canViewLibrary } from '../utils/profileAccess.js';
 import { inactiveUserIds } from '../utils/activeUsers.js';
+import * as entitlements from './entitlementService.js';
 
 const SHELF_PAGE = 12;
 const READERS_PAGE = 20;
@@ -59,24 +60,37 @@ export async function getReadingShelf(context, { userId, shelf, page = 1 }) {
   return { items: result?.items || [], total, totalPages: Math.ceil(total / SHELF_PAGE), page, canView: true };
 }
 
-/**
- * Who reads a book, for its author (and admins). Readers who switched "Yazar beni görebilsin" off
- * are still counted and listed, without any identity.
- */
-export async function getBookReaders(context, { bookId, page = 1 }) {
+/** The book, for its author and admins, and the readers that count: not the author, not closed accounts. */
+async function readersOf(context, bookId) {
   const id = objectId(bookId, 'Geçerli bir kitap seçin.');
-  pageNumber(page);
   const viewer = await viewerFor(context);
   if (!viewer) throw fail('Giriş yapmalısınız.', 'UNAUTHENTICATED');
   const book = await Book.findOne({ _id: id, isDeleted: false, kind: { $ne: 'PRINTED' } }).select('authorId').lean().exec();
   if (!book) throw fail('Kitap bulunamadı.', 'NOT_FOUND');
   if (viewer.role !== 'ADMIN' && String(book.authorId) !== String(viewer._id)) throw fail('Okurları yalnızca kitabın yazarı görebilir.', 'FORBIDDEN');
-  const excluded = [...await inactiveUserIds(), book.authorId];
-  const match = { bookId: id, userId: { $nin: excluded } };
-  const [rows, total, finished] = await Promise.all([
-    ReadingProgress.find(match).sort({ lastReadAt: -1, _id: -1 }).skip((page - 1) * READERS_PAGE).limit(READERS_PAGE).lean().exec(),
-    ReadingProgress.countDocuments(match).exec(),
-    ReadingProgress.countDocuments({ ...match, isCompleted: true }).exec(),
+  return { bookId: id, userId: { $nin: [...await inactiveUserIds(), book.authorId] } };
+}
+const countReaders = async match => {
+  const [total, finished] = await Promise.all([ReadingProgress.countDocuments(match).exec(), ReadingProgress.countDocuments({ ...match, isCompleted: true }).exec()]);
+  return { total, finished };
+};
+
+/** The same totals for work that has already checked who asks. */
+export const readerTotals = async (bookId, authorId) => countReaders({ bookId, userId: { $nin: [...await inactiveUserIds(), authorId] } });
+
+/** How many people read and finished a book. Free for every author. */
+export const bookReaderTotals = async (context, { bookId }) => countReaders(await readersOf(context, bookId));
+
+/**
+ * Who reads a book, for its author (and admins). Readers who switched "Yazar beni görebilsin" off
+ * are still counted and listed, without any identity.
+ */
+export async function getBookReaders(context, { bookId, page = 1 }) {
+  pageNumber(page);
+  const match = await readersOf(context, bookId);
+  await entitlements.require(context, 'AUTHOR_NAMED_READERS');
+  const [rows, { total, finished }] = await Promise.all([
+    ReadingProgress.find(match).sort({ lastReadAt: -1, _id: -1 }).skip((page - 1) * READERS_PAGE).limit(READERS_PAGE).lean().exec(), countReaders(match),
   ]);
   const users = await User.find({ _id: { $in: rows.map(row => row.userId) } }).select('username fullName profilePicture privacySettings').lean().exec();
   const byId = new Map(users.map(user => [String(user._id), user]));

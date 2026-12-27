@@ -10,13 +10,16 @@ import '../../core/network/api_error.dart';
 import '../../core/richtext/page_count.dart';
 import '../../core/richtext/rich_text.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/widgets/locked_feature.dart';
 import '../../core/widgets/ui.dart';
 import '../book/book_detail_screen.dart' show updateBookStatusMutation;
 import '../book/classification_fields.dart';
+import '../sessions/sessions_screen.dart' show showCreateSessionSheet;
 import '../share/share_sheet.dart';
 import '../shell/shell.dart';
 import 'chapter_autosave.dart';
 import 'chapter_editor.dart';
+import 'chapter_schedule.dart';
 
 const _dashboardQuery =
     '''
@@ -25,7 +28,7 @@ query GetBookById(\$id: ID!) {
     publicPath id title description imageUrl kind status digitalStatus writingStatus authorId canEditContent pageCount
     author { id username fullName profilePicture }
     $classificationFields
-    chapters { id title content isHidden canReadContent accessStatus wordCount createdAt pageCount }
+    chapters { id title content isHidden canReadContent accessStatus wordCount createdAt pageCount publishAt scheduleState }
   }
 }''';
 
@@ -107,6 +110,8 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
               isHidden: chapter.isHidden,
               pageCount: chapter.pageCount,
               wordCount: chapter.wordCount,
+              publishAt: chapter.publishAt,
+              scheduleState: chapter.scheduleState,
             ),
         ]);
       }
@@ -321,7 +326,7 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
                     children: [
                       Expanded(
                         child: Text(
-                          '${selected.title}${selected.isHidden ? ' · Gizli' : ''}',
+                          '${selected.title}${_mark(selected)}',
                           style: serif(size: 17, weight: FontWeight.w700),
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
@@ -347,6 +352,16 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
                     ],
                   ),
                 ),
+                if (!book.isPrinted && !book.isDraft && selected.isHidden)
+                  ChapterScheduleBar(
+                    key: ValueKey('schedule-${selected.id}'),
+                    chapter: selected,
+                    busy: _busy,
+                    run: (action) => _runAfterSaving(() async {
+                      await action();
+                      await _load();
+                    }),
+                  ),
                 Expanded(
                   child: ChapterEditor(
                     key: ValueKey(selected.id),
@@ -361,6 +376,24 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
         ),
       ),
     );
+  }
+
+  static String _mark(ChapterDraft chapter) => chapter.scheduleState == 'SCHEDULED' ? ' · Planlı' : (chapter.isHidden ? ' · Gizli' : '');
+
+  Future<void> _openBetaRoom() async {
+    if (!(_services.auth.user?.can('AUTHOR_BETA_ROOM') ?? true)) {
+      return showModalBottomSheet<void>(
+        context: context,
+        builder: (_) => const SafeArea(
+          child: Padding(
+            padding: EdgeInsets.all(20),
+            child: LockedFeature(title: 'Beta okur odası'),
+          ),
+        ),
+      );
+    }
+    final id = await showCreateSessionSheet(context, beta: true);
+    if (id != null && mounted) await _leave(() => context.push('/session/$id'));
   }
 
   Widget _publishBar(Book book, bool isAuthor) {
@@ -398,11 +431,6 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
                   OutlinedButton(
                     onPressed: _busy ? null : () => _setStatus('COMPLETED', 'Kitabın yazım aşamasını bitirdiniz mi?'),
                     child: const Text('YAZIMI TAMAMLA'),
-                  )
-                else if (isAuthor)
-                  OutlinedButton(
-                    onPressed: () => _leave(() => context.push('/print/${book.id}')),
-                    child: const Text('DESTEK FONU İÇİN BAŞVUR / BAŞVURUMU GÖR'),
                   ),
               ],
             ],
@@ -469,6 +497,18 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
               icon: const Icon(Icons.fact_check_outlined, size: 18),
               label: const Text('ÖN DEĞERLENDİRME'),
             ),
+            const SizedBox(height: 6),
+            OutlinedButton.icon(
+              onPressed: () => _leave(() => context.push('/dashboard/${book.id}/publishing')),
+              icon: const Icon(Icons.handshake_outlined, size: 18),
+              label: const Text('YAYINEVİ'),
+            ),
+            const SizedBox(height: 6),
+            OutlinedButton.icon(
+              onPressed: _openBetaRoom,
+              icon: const Icon(Icons.meeting_room_outlined, size: 18),
+              label: const Text('BETA OKUR ODASI AÇ'),
+            ),
           ],
           const Divider(height: 28),
           TextField(
@@ -492,7 +532,7 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
               contentPadding: EdgeInsets.zero,
               selected: chapter.id == _autosave.selectedId,
               selectedTileColor: BetikColors.infoBg,
-              title: Text('${chapter.title}${chapter.isHidden ? ' · Gizli' : ''}'),
+              title: Text('${chapter.title}${_mark(chapter)}'),
               subtitle: chapter.wordCount == null ? null : Text('${chapter.wordCount} kelime · ${chapter.pageCount} sayfa'),
               onTap: () => _runAfterSaving(() async {
                 _autosave.select(chapter.id);

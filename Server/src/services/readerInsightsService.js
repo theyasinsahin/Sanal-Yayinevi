@@ -9,6 +9,7 @@ import { aiFeatureEnabled, settings } from '../config/aiAndModeration.js';
 import { inactiveUserIds } from '../utils/activeUsers.js';
 import { chapterWordCount } from '../utils/chapterLength.js';
 import { chapterBlocks } from '../utils/chapterParagraphs.js';
+import * as entitlements from './entitlementService.js';
 import { publicBookComments, publicParagraphComments, publicQuotes } from './insights/readerActivity.js';
 
 const fail = (message, code) => new GraphQLError(message, { extensions: { code } });
@@ -96,8 +97,9 @@ function summaryOf(record, openComments) {
 }
 
 /** Aggregates about the readers of one book. Never returns anything about a single reader. */
-export async function bookReaderInsights({ user }, { bookId }) {
-  const book = await ownBook(user, bookId);
+export async function bookReaderInsights(context, { bookId }) {
+  const book = await ownBook(context.user, bookId);
+  await entitlements.require(context, 'AUTHOR_CHAPTER_ANALYTICS');
   const [chapters, readers, completions, comments, bookComments, quotes, summaries] = await Promise.all([
     insightChapters(book._id).select('title content').lean(), readersOf(book), completionsOf(book),
     publicParagraphComments(book), publicBookComments(book), publicQuotes(book), ChapterInsightSummary.find({ bookId: book._id }).lean(),

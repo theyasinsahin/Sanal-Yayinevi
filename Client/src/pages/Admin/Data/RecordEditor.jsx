@@ -4,6 +4,7 @@ import { Link, useBeforeUnload, useBlocker } from 'react-router-dom';
 import { GET_ADMIN_RECORD, GET_ADMIN_RECORDS, SAVE_ADMIN_RECORD } from '../../../graphql/admin';
 import { GET_ALL_GENRES } from '../../../graphql/queries/genre';
 import { Button } from '../../../components/UI/Button';
+import AdminManuscriptReview from '../../../components/ManuscriptReview/AdminManuscriptReview';
 import { adminDate, enumLabel, fieldValue } from '../../../utils/admin';
 
 function ReferencePicker({ field, value, onChange, disabled, onReadyChange }) {
@@ -129,6 +130,7 @@ export default function RecordEditor({ resource, id, onClose, onSaved }) {
       {resource.name === 'Genre' && <p className="ui-notice">İkon gerekmez. URL adını boş bırakırsanız yeni türün adından oluşturulur. Pasif türler yeni seçimlerde görünmez; mevcut kitapların türü korunur.</p>}
       {resource.name === 'User' && <p className="ui-notice">Rol, e-posta veya aktiflik değişikliği mevcut oturumları geçersizleştirir. Kullanıcı adı değişirse profil adresi değişir.</p>}
       {resource.name === 'Book' && <div className="admin-action-row"><Link to={`/dashboard/${id}`} className="ui-text-link">Bölümler ve yayın işlemleri</Link>{record?.values.kind === 'PRINTED' && <Link to="/admin/printed-books" className="ui-text-link">Baskı ve hak incelemeleri</Link>}</div>}
+      {resource.name === 'Book' && record && record.values.kind !== 'PRINTED' && <AdminManuscriptReview bookId={id} />}
       {fields.length > 0 ? <form onSubmit={submit} className="admin-record-form">
         <div className="admin-field-grid">{fields.map(field => <div key={field.name} className={`admin-form-field ${field.type === 'Boolean' ? 'admin-check-field' : ''}`}>
           <label htmlFor={`admin-field-${field.name}`}>{field.label}{creating && resource.name === 'Genre' && field.name === 'slug' ? ' (otomatik)' : field.required ? ' *' : ''}</label>

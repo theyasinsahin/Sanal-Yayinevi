@@ -2,36 +2,36 @@
 
 ## Tasarım ve kapsam
 
-`PUBLISHER`, üye özelliklerini koruyan ve `/publisher` portalına erişebilen ek bir roldür. Adminler de portalı kullanabilir. Kitap keşfi ve destek takibi salt okunurdur; yayınevi hesaplarına moderasyon, rol atama, basım onayı, kampanya açma/kapatma, özel başvuru belgesi veya ödeme/sipariş bilgisi yetkisi verilmez.
+`PUBLISHER`, üye özelliklerini koruyan ve `/publisher` portalına erişebilen ek bir roldür. Adminler de portalı kullanabilir. Yayınevi hesaplarına moderasyon veya rol atama yetkisi verilmez.
 
-İlk sürüm bütün herkese açık dijital eserleri kapsar. Henüz yayınevi kuruluşu/kitap sahipliği ilişkisi bulunmadığından kitaplara yayınevi mülkiyeti veya münhasır erişim atamaz. Kitap/yazar araması ve destek filtreleri ilgili içerikleri bulmayı sağlar.
+Portalın iki yüzü vardır:
+
+- **Katalog:** Bütün herkese açık dijital eserler, salt okunur. Rolü olan herkes görür; kitaplara mülkiyet ya da münhasır erişim vermez.
+- **Yayınevi masası:** `PUBLISHER_OFFERS_ENABLED` açıkken ve hesap bir yayınevine üyeyse keşif, teklif gönderme, gelen talepler, fiyat tablosu ve anlaşma şablonları. Kurallar: [yayınevi teklif sistemi](publisher-offers.md). Üyeliği yönetici `/admin/publishers` ekranında verir.
 
 ## Rol atama ve erişim
 
 1. Admin hesabıyla **Yönetim → Kullanıcılar** ekranını açın.
 2. Mevcut hesabın **Rol** alanını **Yayınevi sahibi (`PUBLISHER`)** seçin ve gerekçeyle kaydedin.
 3. Rol değişikliği mevcut admin altyapısıyla işlem geçmişine yazılır ve `authVersion` artırılarak önceki oturumlar geçersiz kılınır. Kullanıcı tekrar giriş yapmalıdır.
-4. Masaüstü ve mobil menüdeki **Yayınevi Portalı** bağlantısını kullanın.
+4. Teklif sistemi kullanılacaksa hesabı **Yönetim → Yayınevleri** ekranında bir yayınevine üye yapın.
+5. Masaüstü ve mobil menüdeki **Yayınevi Portalı** bağlantısını kullanın.
 
 Kayıt ve profil düzenleme API'leri rol seçimine izin vermez. Rolün kaldırılması, hesabın pasifleştirilmesi veya silinmesi sonraki sunucu isteğinde erişimi keser. Arayüz rolü oturum doğrulamasındaki `me.role` değerinden alır. Portal yanıtları Apollo önbelleğine kaydedilmez; istek hatasında önceki portal içeriği gizlenir.
 
-## Liste ve tutarlar
+## Liste
 
 - Yayımlanmış dijital kitaplar listelenir; taslaklar, silinen kitaplar, basılı kitaplar ve silinen/pasif/eksik yazarlara ait eserler dahil edilmez. Eski kitapların eksik `digitalStatus` alanı mevcut dijital yayın kurallarıyla yorumlanır.
 - Kitap/yazar/kullanıcı adı araması en fazla 100 karakterdir, düzenli ifade karakterleri düz metin kabul edilir. Sayfalama varsayılan 20, en fazla 48 kayıttır. Sıralama yayın tarihi ve kimlikle kararlıdır.
-- Her kitabın oluşturulma tarihi ve kimliğe göre en son `FundingCampaign` kaydı gösterilir. Filtreler: tüm kitaplar, kampanya açılmış kitaplar, halen desteğe açık kitaplar ve son kampanyası başarılı olan kitaplar. Süresi bitmiş `ACTIVE` kayıtlar desteğe açık filtresinde gösterilmez.
-- Destek tutarı `acceptedMinor`, hedef `targetMinor` alanından kuruş cinsinden okunur. Rezervasyonlar ve eski `Book.currentFunding`/`fundingTarget` alanları bu hesaba katılmaz. İade edilen destekler mevcut finansal sistemdeki net kabul edilmiş tutara göre görünür. Sandbox kayıtları açıkça test kampanyası olarak etiketlenir.
 - Sayfa açıkken 30 saniyelik aralıklarla sunucudan yenilenir; gizli sekmede otomatik sorgu durur. **Yenile** anında yeni sorgu yapar. Bu mekanizma anlık sunucu yayını değildir; ekranda son yenileme zamanı gösterilir.
 
 ## Uygulama
 
-`publisherCatalog` GraphQL sorgusu her istekte aktif `PUBLISHER`/`ADMIN` rolünü veritabanından doğrular. Ayrı özet tipleri kullanır; mevcut `Book`, `User` veya yönetim alanları üzerinden özel verilere geçiş sunmaz. Tek aggregate sorgusu kitap, aktif yazar ve son kampanyayı birleştirir. Tüm kitaplar filtresinde kampanyalar yalnızca istenen sayfa için yüklenir. Kampanya filtreleri sayfalama ve sayımdan önce uygulanır.
+`publisherCatalog` GraphQL sorgusu her istekte aktif `PUBLISHER`/`ADMIN` rolünü veritabanından doğrular. Ayrı özet tipleri kullanır; mevcut `Book`, `User` veya yönetim alanları üzerinden özel verilere geçiş sunmaz. Tek aggregate sorgusu kitabı ve aktif yazarı birleştirir.
 
-Mevcut kullanıcılar için migration gerekmez; varsayılan rol `USER` kalır. `FundingCampaign` için `{ bookId: 1, createdAt: -1, _id: -1 }` indeksi son kampanya okumasını destekler. İndekslerin otomatik oluşturulmadığı ortamlarda bu ek indeks normal dağıtım prosedürüyle oluşturulmalıdır. Portal ödeme sağlayıcısını, worker'ı veya canlı tahsilatı etkinleştirmez. Bu geliştirmede üretim veritabanında işlem yapılmamıştır.
+Mevcut kullanıcılar için migration gerekmez; varsayılan rol `USER` kalır. Kampanya filtreleri ve destek tutarları, basım fonuyla birlikte 26 Aralık 2026'da kaldırıldı. Mobil uygulamadaki **Yayınevi Portalı** bağlantısı web sitesini açar. Bu geliştirmede üretim veritabanında işlem yapılmamıştır.
 
-Dağıtım sırası: sunucu şeması ve yeni rol desteği, ek okuma indeksi, ardından istemci. Yayınevi rollerini iki uygulama da güncellendikten sonra atayın.
-
-Çalışma branch'i `feature/publisher-portal` olarak oluşturuldu. Uzak `develop` güncellendikten sonra da başlangıç sürümünün 37 commit gerisinde kaldığından, güncel basım ve yetki altyapısını korumak için `develop` geçmişini içeren mevcut `fix/profile-funding-history` sürümü taban alındı. Commit, push veya merge yapılmadı.
+Dağıtım sırası: sunucu şeması ve yeni rol desteği, ardından istemci. Yayınevi rollerini iki uygulama da güncellendikten sonra atayın.
 
 ## Doğrulama
 

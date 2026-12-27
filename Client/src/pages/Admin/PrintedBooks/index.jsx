@@ -71,7 +71,7 @@ export default function AdminPrintedBooks() {
   const { data, loading, error, refetch } = useQuery(GET_PRINTED_REVIEWS, { fetchPolicy: 'network-only', pollInterval: 30000, skipPollAttempt: () => document.visibilityState === 'hidden' });
   const { data: edits, loading: editsLoading, error: editsError, refetch: refreshEdits } = useQuery(GET_PRINTED_EDIT_REVIEWS, { fetchPolicy: 'network-only', pollInterval: 30000, skipPollAttempt: () => document.visibilityState === 'hidden' });
   return <AdminLayout title="Basılı Kitaplar ve Hak Talepleri" className="admin-printed-books">
-    <p className="ui-notice">Bu ekran yayımlanmış basılı kitapların katalog ve yazar hak talepleri içindir. <Link className="ui-text-link" to="/admin/print-funding">Yeni basım ve destek başvurularını incele</Link></p>
+    <p className="ui-notice">Bu ekran yayımlanmış basılı kitapların katalog ve yazar hak talepleri içindir.</p>
     {loading && <p role="status">İstekler yükleniyor…</p>}{error && <p className="ui-notice ui-notice--error" role="alert">{error.message} <button className="ui-text-link" onClick={() => refetch()}>Tekrar dene</button></p>}
     <h2>Kitap ekleme istekleri</h2>{data?.getPrintedBookReviews?.map(item => <Review key={item.id} item={item} refresh={refetch} />)}{data?.getPrintedBookReviews?.length === 0 && <p>Bekleyen kitap isteği yok.</p>}
     <h2>Bilgi düzenleme istekleri</h2>{editsLoading && <p role="status">Düzenleme istekleri yükleniyor…</p>}{editsError && <p role="alert">{editsError.message}</p>}{edits?.getPrintedBookEditReviews?.map(item => <EditReview key={item.id} item={item} refresh={refreshEdits} />)}{edits?.getPrintedBookEditReviews?.length === 0 && <p>Bekleyen düzenleme isteği yok.</p>}

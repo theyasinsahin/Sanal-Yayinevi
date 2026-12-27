@@ -17,6 +17,8 @@ import { runDueAiJobs } from '../src/services/ai/jobs.js';
 import { fakeCalls, setFakeResponse } from '../src/services/ai/providers/fake.js';
 import { collectCommentSummaries } from '../src/services/insights/commentSummaries.js';
 import { chapterBlocks } from '../src/utils/chapterParagraphs.js';
+import Subscription from '../src/models/subscription.js';
+import { onSale, subscription } from './subscriptionFixtures.js';
 
 jest.setTimeout(60000);
 let writer, admin, publisher, readers, book, chapters;
@@ -43,6 +45,7 @@ beforeEach(async () => {
   setFakeResponse(() => answer());
   const people = await User.create(['writer', 'admin', 'publisher', ...Array.from({ length: 12 }, (_, index) => `reader${index}`)].map(username => ({ username, fullName: username, email: `${username}@test.com`, password: 'hash', role: { admin: 'ADMIN', publisher: 'PUBLISHER' }[username] || 'USER' })));
   [writer, admin, publisher, ...readers] = people;
+  await subscription(writer, 'AUTHOR');
   book = await Book.create({ title: 'Kitap', description: 'Roman', authorId: writer.id, status: 'WRITING', digitalStatus: 'PUBLISHED', imageUrl: 'https://example.com/a.jpg' });
   chapters = [];
   for (let index = 0; index < 10; index++) {
@@ -155,6 +158,27 @@ describe('comment summaries', () => {
   beforeEach(async () => {
     await read(chapters[0], readers.slice(0, 5));
     for (const [index, user] of readers.slice(0, 5).entries()) await say(chapters[0], user, `Kapı sahnesi çok iyiydi ${index}, yaz bana: 0532 123 45 67 @reader1`, { isSpoiler: index === 0 });
+  });
+
+  test('the analysis and its paid summaries need the author package', () => onSale(async () => {
+    await Subscription.deleteMany({});
+    expect(code(await run(writer))).toBe('ENTITLEMENT_REQUIRED');
+    expect(code(await run(readers[0]))).toBe('FORBIDDEN');
+    await summarise();
+    expect(fakeCalls).toHaveLength(0);
+    await subscription(writer, 'AUTHOR');
+    expect((await insights()).readers).toBe(5);
+    await collectCommentSummaries();
+    expect(await AiJob.countDocuments()).toBe(1);
+    // The package ends while the job waits.
+    await Subscription.updateMany({}, { status: 'EXPIRED', open: false });
+    await runDueAiJobs();
+    expect(fakeCalls).toHaveLength(0);
+  }));
+
+  test('it is not free before packages are on sale either', async () => {
+    await Subscription.deleteMany({});
+    expect(code(await run(writer))).toBe('ENTITLEMENT_REQUIRED');
   });
 
   test('nothing is sent while the feature is off', async () => {

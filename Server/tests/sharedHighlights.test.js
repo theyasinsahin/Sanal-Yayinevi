@@ -10,6 +10,8 @@ import SharedHighlight from '../src/models/sharedHighlight.js';
 import UserBlock from '../src/models/userBlock.js';
 import * as lines from '../src/services/sharedHighlightService.js';
 import * as blocks from '../src/services/userBlockService.js';
+import { eraseLinkedRecords } from '../src/services/userService.js';
+import { onSale, subscription } from './subscriptionFixtures.js';
 
 jest.setTimeout(30000);
 let author, me, ana, bora, outsider, book, chapter;
@@ -167,5 +169,42 @@ describe('through GraphQL', () => {
     const guest = await run(create, { chapterId: chapter.id, anchor: { paragraphIndex: 1, start: 5, end: 11, text: 'uzundu' }, recipientIds: [String(ana._id)] }, null);
     expect(guest.errors[0].message).toContain('Giriş yapmalısınız');
     expect((await run('mutation { muteHighlightSender(userId: "' + ana.id + '") { code } }', {}, null)).errors[0].message).toContain('Giriş yapmalısınız');
+  });
+});
+
+describe('the Reader package', () => {
+  const create = `mutation($chapterId: ID!, $anchor: HighlightAnchorInput!, $recipientIds: [ID!]!) { createSharedHighlight(chapterId: $chapterId, anchor: $anchor, recipientIds: $recipientIds) { id mine recipients { username } } }`;
+  const draw = (user, recipientIds) => graphql({ schema, source: create, variableValues: { chapterId: chapter.id, anchor: anchor(), recipientIds }, contextValue: { user } });
+  const refusal = result => result.errors?.[0].extensions;
+
+  test('drawing needs it once packages are on sale; seeing, hiding and deleting stay free', () => onSale(async () => {
+    expect(refusal(await draw(me, [ana.id]))).toMatchObject({ code: 'ENTITLEMENT_REQUIRED', entitlement: 'READER_UNDERLINE', plans: ['READER', 'BUNDLE'] });
+    const line = await share([ana, bora]); // drawn while it was free
+    expect(await seen(ana)).toHaveLength(1);
+    expect(await seen(me)).toHaveLength(1);
+    await lines.hideSharedHighlight(ana.id, line.id);
+    await lines.deleteSharedHighlight(me.id, line.id);
+    await subscription(me, 'READER');
+    expect((await draw(me, [ana.id])).data.createSharedHighlight.recipients).toEqual([{ username: 'ana' }]);
+  }));
+
+  test('a line for nobody else is part of the notebook, also before packages are on sale', async () => {
+    expect((await draw(me, [ana.id])).errors).toBeUndefined();
+    await SharedHighlight.deleteMany({});
+    expect(refusal(await draw(me, []))).toMatchObject({ code: 'ENTITLEMENT_REQUIRED', entitlement: 'READER_QUOTE_NOTEBOOK' });
+    await subscription(me, 'READER');
+    expect((await draw(me, [])).data.createSharedHighlight).toMatchObject({ mine: true, recipients: [] });
+    expect(await seen(ana)).toEqual([]);
+    expect(await seen(author)).toEqual([]);
+    // Sharing it later adds people to the same line.
+    expect((await draw(me, [ana.id])).data.createSharedHighlight.recipients).toHaveLength(1);
+    expect(await SharedHighlight.countDocuments()).toBe(1);
+  });
+
+  test('an account that is deleted takes only lines shown to it alone, never somebody\'s personal lines', async () => {
+    await lines.createSharedHighlight(me.id, { chapterId: chapter.id, anchor: anchor(), recipientIds: [], personal: true });
+    await share([ana], me, { paragraphIndex: 2 });
+    await eraseLinkedRecords(ana._id);
+    expect(await SharedHighlight.find().lean()).toEqual([expect.objectContaining({ recipients: [], anchor: expect.objectContaining({ paragraphIndex: 1 }) })]);
   });
 });

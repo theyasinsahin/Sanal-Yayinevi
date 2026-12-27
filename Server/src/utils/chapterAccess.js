@@ -6,10 +6,17 @@ import { canReadBook } from './bookAccess.js';
 
 export const registrationGateEnabled = () => process.env.REGISTRATION_GATE_ENABLED === 'true';
 
+const privileged = (book, user) => Boolean(user && !user.isDeleted && user.isActive !== false
+  && (user.role === 'ADMIN' || String(book?.authorId?._id || book?.authorId) === String(user._id || user.id)));
+
+/** A chapter with a publication time is not even mentioned to readers, unlike one that is simply hidden. */
+export const canSeeChapter = (chapter, book, user) => !chapter?.scheduleState || privileged(book, user);
+export const NOT_WAITING = { scheduleState: null };
+
 // Publication/author restrictions always take precedence over the registration gate.
 export function chapterAccessStatus(chapter, book, user, firstChapterId) {
   if (!canReadChapter(chapter, book, user)) {
-    return chapter?.isHidden && !chapter.isDeleted && canReadBook(book, user) ? 'HIDDEN' : 'UNAVAILABLE';
+    return chapter?.isHidden && !chapter.isDeleted && canSeeChapter(chapter, book, user) && canReadBook(book, user) ? 'HIDDEN' : 'UNAVAILABLE';
   }
   if (registrationGateEnabled() && !user && String(chapter._id || chapter.id) !== String(firstChapterId)) return 'REGISTRATION_REQUIRED';
   return 'READABLE';
@@ -17,9 +24,8 @@ export function chapterAccessStatus(chapter, book, user, firstChapterId) {
 
 export function canReadChapter(chapter, book, user) {
   if (!chapter || chapter.isDeleted || !book || book.isDeleted) return false;
-  const privileged = user && !user.isDeleted && user.isActive !== false && (user.role === 'ADMIN' || String(book.authorId?._id || book.authorId) === String(user._id || user.id));
   if (!canReadBook(book, user)) return false;
-  return !chapter.isHidden || Boolean(privileged);
+  return (!chapter.isHidden && !chapter.scheduleState) || privileged(book, user);
 }
 
 export async function readableChapter(id, user, bookId) {

@@ -3,7 +3,6 @@ import mongoose from 'mongoose';
 import Book from '../../models/book.js';
 import Chapter from '../../models/chapter.js';
 import ClassificationTerm from '../../models/classificationTerm.js';
-import { assertBookEditable } from '../bookEditLock.js';
 
 const fail = (message, code = 'BAD_USER_INPUT') => new GraphQLError(message, { extensions: { code } });
 
@@ -39,7 +38,6 @@ export async function respondChapterWarningSuggestion({ user }, { bookId, warnin
   const suggestion = (await suggestionsFor(book)).find(item => String(item.warning._id) === String(warningId));
   if (!suggestion) throw fail('Bu öneri artık geçerli değil. Sayfayı yenileyin.', 'CONFLICT');
   if (accept) {
-    await assertBookEditable(book._id);
     return Book.findOneAndUpdate({ _id: book._id, isDeleted: false }, { $addToSet: { contentWarningIds: suggestion.warning._id } }, { returnDocument: 'after' });
   }
   await Chapter.updateMany({ _id: { $in: suggestion.chapters.map(chapter => chapter.chapterId) } }, { $addToSet: { dismissedWarnings: suggestion.warning.slug } }, { timestamps: false });

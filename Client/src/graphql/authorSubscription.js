@@ -2,7 +2,7 @@ import { gql } from '@apollo/client';
 
 const SUBSCRIPTION_FIELDS = gql`
   fragment AuthorSubscriptionFields on AuthorSubscription {
-    id authorId newBook newChapter campaign publicRoom chapterBookIds
+    id authorId newBook newChapter publicRoom chapterBookIds
   }
 `;
 

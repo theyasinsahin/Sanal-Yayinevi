@@ -12,7 +12,6 @@ export function assertDockerDevelopment(env = process.env) {
   if (uri.protocol !== 'mongodb:' || uri.hostname !== 'mongo' || uri.port !== '27017'
     || uri.pathname !== '/betik_dev' || uri.username || uri.password
     || uri.searchParams.get('replicaSet') !== 'rs0') invalid();
-  if (env.PRINT_PAYMENTS_MODE !== 'SANDBOX' || env.PRINT_SYSTEM_ENABLED !== 'true') invalid();
   if (env.IYZICO_API_KEY || env.IYZICO_SECRET_KEY || env.IYZICO_BASE_URL) invalid();
   return true;
 }

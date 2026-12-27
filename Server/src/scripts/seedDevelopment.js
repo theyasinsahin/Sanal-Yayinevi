@@ -1,5 +1,4 @@
 import '../config/environment.js';
-import { mkdir, writeFile, access } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import mongoose from 'mongoose';
@@ -78,30 +77,6 @@ async function main() {
   await mongoose.connect(process.env.MONGO_URI);
   try {
     const summary = await seedDevelopmentData(process.env.DEV_SEED_PASSWORD);
-    const { initializePrintFunding } = await import('../services/print/common.js');
-    const { PrintTariff } = await import('../models/printFunding.js');
-    const { createTariff } = await import('../services/print/applicationService.js');
-    await initializePrintFunding();
-    // Preserve any tariff created or edited by the developer.
-    if (!await PrintTariff.exists({})) {
-      const admin = await User.findById(developmentIds.admin);
-      await createTariff({ user: admin }, {
-        version: 'docker-development-v1', label: 'DOCKER ÖRNEĞİ — gerçek matbaa teklifi değildir',
-        pageRates: { enzo: 10, ivory: 15, coated: 20 }, coverRates: { paperback: 1000, hardcover: 2000 },
-        dimensionBps: { '13.5x21': 10000, '16x24': 12000 }, colorBps: 20000,
-        setupMinor: 10000, packagingPerUnitMinor: 1000, shippingPerUnitMinor: 1000,
-        serviceMinor: 10000, taxBps: 2000, feeBps: 500,
-        policy: { donationMinMinor: 5000, donationMaxMinor: 10000000, quickAmountsMinor: [5000, 10000, 25000, 50000],
-          campaignDays: 30, reservationMinutes: 15, maxOrderQuantity: 10 },
-      });
-    }
-    const { samplePdf } = await import('./printSandboxSupport.js');
-    const directory = resolve('artifacts/development');
-    await mkdir(directory, { recursive: true });
-    for (const name of ['cover', 'layout', 'quote']) {
-      const file = resolve(directory, name + '.pdf');
-      try { await access(file); } catch { await writeFile(file, samplePdf('Docker sample ' + name), { flag: 'wx' }); }
-    }
     console.log(JSON.stringify({ ...summary, database: 'betik_dev', passwordPrinted: false }));
   } finally { await mongoose.disconnect(); }
 }

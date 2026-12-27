@@ -46,8 +46,6 @@ export default function AuthorBellEditor({ subscription, authorName, onError, on
         </ul>
         : <p className="author-bell-hint">Henüz yayınlanmış bir kitabı yok; yayınlandıkça burada seçebilirsin.</p>)}
     </fieldset>
-    <label className="author-bell-option"><input type="checkbox" checked={subscription.campaign} disabled={busy}
-      onChange={event => save({ campaign: event.target.checked })} /><span>Basım kampanyası başlatınca</span></label>
     <label className="author-bell-option"><input type="checkbox" checked={subscription.publicRoom} disabled={busy}
       onChange={event => save({ publicRoom: event.target.checked })} /><span>Herkese açık bir oda açınca</span></label>
     <button type="button" className="ui-text-link author-bell-close" onClick={close} disabled={busy}>Zili kapat</button>

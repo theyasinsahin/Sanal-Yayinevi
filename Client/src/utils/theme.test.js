@@ -63,3 +63,11 @@ describe('theme choice', () => {
     expect(document.documentElement).toHaveAttribute('data-theme', 'light');
   });
 });
+
+describe('reader backgrounds of the Reader package (WCAG AA)', () => {
+  const looks = { sepia: light, gray: light, night: dark };
+  test.each(Object.keys(looks).flatMap(name => ['--paper', '--paper-raised', '--paper-deep'].flatMap(surface => ['--ink', '--ink-soft', '--ink-muted', '--danger', '--success'].map(text => [name, text, surface]))))('%s: %s on %s', (name, text, surface) => {
+    const look = { ...looks[name], ...tokens(block(`[data-reader-background="${name}"] {`)) };
+    expect(contrast(look[text], look[surface])).toBeGreaterThanOrEqual(4.5);
+  });
+});

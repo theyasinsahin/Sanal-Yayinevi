@@ -16,6 +16,8 @@
 
 Sunucu ve istemci birlikte güncellenmelidir. Bölüm içerik sorgusu okuyucuda `no-cache` kullanır. Daha önce görüntülenmiş, kopyalanmış veya indirilmiş içerik geri alınamaz; görünürlük bir DRM sistemi değildir.
 
+Yayın zamanı bekleyen bölümün başlığı da okura gösterilmez: [Yazar paketi](author-package.md).
+
 ## İçerik uyarısı
 
 `istismar` başlangıç seçeneklerinden çıkarıldı. `getClassificationOptions` mevcut veritabanında aktif olsa bile bu uyarıyı döndürmez; yeni eser/sınıflandırma doğrulaması da kabul etmez. Mevcut kitap referansları silinmez. Sınıflandırma başlangıç verisi daha sonra manuel güncellenirse eski uyarı kaydı pasifleştirilir. Bu görevde üretim veritabanında işlem yapılmadı.

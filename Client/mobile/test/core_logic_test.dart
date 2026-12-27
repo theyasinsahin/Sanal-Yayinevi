@@ -10,14 +10,11 @@ import 'package:betik/core/network/api_error.dart';
 import 'package:betik/core/network/graphql_client.dart';
 import 'package:betik/core/utils/format.dart';
 import 'package:betik/core/widgets/mentions.dart';
-import 'package:betik/features/admin/admin_print_funding.dart';
 import 'package:betik/features/admin/admin_screens.dart';
 import 'package:betik/features/auth/auth_screens.dart';
 import 'package:betik/features/book/classification_fields.dart';
 import 'package:betik/features/book/comments.dart';
 import 'package:betik/features/discovery/feed_screen.dart';
-import 'package:betik/features/funding/checkout_screen.dart';
-import 'package:betik/features/funding/funding_shared.dart';
 import 'package:betik/features/messaging/messages_screen.dart';
 import 'package:betik/features/notifications/notifications_screen.dart';
 import 'package:betik/features/reader/reader_screen.dart';
@@ -142,7 +139,14 @@ void main() {
         ),
       );
       await auth.initialise();
-      final status = await auth.registerAndLogin(username: 'u', fullName: 'U', email: 'u@x.y', password: 'Aa1!aaaa', code: '000000');
+      final status = await auth.registerAndLogin(
+        username: 'u',
+        fullName: 'U',
+        email: 'u@x.y',
+        password: 'Aa1!aaaa',
+        code: '000000',
+        birthDate: '1995-03-07',
+      );
       expect(status.ok, isFalse);
       expect(status.message, 'Doğrulama kodu hatalı.');
       expect(auth.isSignedIn, isFalse);
@@ -347,17 +351,6 @@ void main() {
   });
 
   group('feed filters', () {
-    test('"Hedefe en yakın" forces ACTIVE and the previous support filter is restored afterwards', () {
-      final filters = FeedFilters()..setFunding('FUNDED');
-      filters.setSort('CLOSEST_TO_TARGET');
-      expect(filters.funding, 'ACTIVE');
-      filters.setSort('POPULAR');
-      expect(filters.funding, 'FUNDED');
-      filters.setSort('CLOSEST_TO_TARGET');
-      filters.setFunding('ALL');
-      expect(filters.sort, 'NEWEST', reason: 'leaving ACTIVE while sorted by target resets the sort');
-    });
-
     test('classification filter sends slugs', () {
       expect(const ClassificationFilterValue().toInput(), isNull);
       expect(const ClassificationFilterValue(genre: 'bilim-kurgu', tag: 'uzay').toInput(), {
@@ -379,10 +372,6 @@ void main() {
       expect(guard('/admin', signedIn: true, role: 'USER'), '/');
       expect(guard('/admin', signedIn: true, role: 'PUBLISHER'), '/');
       expect(guard('/admin', signedIn: true, role: 'ADMIN'), isNull);
-      expect(guard('/publisher'), startsWith('/login'));
-      expect(guard('/publisher', signedIn: true, role: 'USER'), '/');
-      expect(guard('/publisher', signedIn: true, role: 'PUBLISHER'), isNull);
-      expect(guard('/publisher', signedIn: true, role: 'ADMIN'), isNull);
     });
 
     test('notification targets', () {
@@ -403,12 +392,17 @@ void main() {
       expect(target('QUOTE_MENTION', {'quoteId': 'q', 'commentId': 'k'}), '/quotes/q?comment=k');
       expect(target('SESSION_REPLY', {'sessionId': 's', 'entryId': 'e'}), '/session/s?entry=e');
       expect(target('FOLLOW_REQUEST', {'requesterId': 'u'}), '/user/u');
+      expect(target('PRINT_INTEREST', {'bookId': 'b'}), '/dashboard/b/publishing');
+      expect(target('OFFER_UPDATE', {'bookId': 'b', 'offerId': 'o'}), '/dashboard/b/publishing/offer/o');
+      expect(target('OFFER_UPDATE', {'bookId': 'b', 'requestId': 'r'}), '/dashboard/b/publishing/request/r');
+      expect(target('OFFER_REQUEST', {'offerId': 'o'}), isNull);
       expect(target('BOOK_REVIEW', {'bookId': 'b'}), '/book/b');
       expect(target('BOOK_REVIEW', {'bookId': 'b'}, admin), '/admin/printed-books');
-      expect(target('PRINT_UPDATE', {'bookId': 'b', 'authorId': 'me'}), '/print/b');
-      expect(target('PRINT_UPDATE', {'bookId': 'b', 'authorId': 'x'}), '/book/b');
-      expect(target('PRINT_UPDATE', {}, admin), '/admin/print-funding');
-      expect(target('FUNDING_RECEIVED', {}), '/funding-history');
+      // Old notifications of the removed print funding system open the book.
+      expect(target('PRINT_UPDATE', {'bookId': 'b', 'authorId': 'me'}), '/book/b');
+      expect(target('PRINT_UPDATE', {}, admin), isNull);
+      expect(target('FUNDING_RECEIVED', {'bookId': 'b'}), '/book/b');
+      expect(target('FUNDING_RECEIVED', {}), isNull);
       expect(target('SOMETHING_NEW', {}), isNull);
       expect(target('AI_BUDGET', {}, admin), '/admin');
       expect(target('AI_BUDGET', {}), isNull);
@@ -502,38 +496,6 @@ void main() {
       expect(config.resolveWebAsset('/images/sessions/default-cover.jpg'), 'https://betik.example/images/sessions/default-cover.jpg');
       expect(config.resolveWebAsset('https://cdn/x.png'), 'https://cdn/x.png');
       expect(config.resolveWebAsset('data:image/png;base64,AAAA'), 'data:image/png;base64,AAAA');
-    });
-  });
-
-  group('payments', () {
-    test('idempotency key is a UUID v4 within the server pattern', () {
-      final key = newCheckoutKey();
-      expect(RegExp(r'^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$').hasMatch(key), isTrue);
-      expect(RegExp(r'^[A-Za-z0-9_-]{16,100}$').hasMatch(key), isTrue);
-      expect(newCheckoutKey(), isNot(key));
-    });
-
-    test('basket total and hosted checkout allow-list', () {
-      expect(basketTotalMinor(unitPriceMinor: 12550, quantity: 2, donationMinor: 5000), 30100);
-      expect(safeCheckoutUrl('https://sandbox-cpp.iyzipay.com/x?token=1'), isNotNull);
-      expect(safeCheckoutUrl('https://evil.example/pay'), isNull);
-      expect(safeCheckoutUrl('http://sandbox-cpp.iyzipay.com/x'), isNull);
-      expect(safeCheckoutUrl('https://user@sandbox-cpp.iyzipay.com/x'), isNull);
-      expect(safeCheckoutUrl(null), isNull);
-    });
-
-    test('status labels', () {
-      expect(statusName('CAPTURED'), 'Test ödemesi doğrulandı');
-      expect(statusName('REFUND_PENDING'), 'İade bekleniyor');
-      expect(statusName('SOMETHING'), 'SOMETHING');
-    });
-
-    test('admin state machines', () {
-      expect(productionChoices('PREPARATION', null), ['PRINTER_APPROVED', 'ISSUE', 'CANCELLED']);
-      expect(productionChoices('ISSUE', 'PRINTING'), ['PRINTING', 'CANCELLED']);
-      expect(orderChoices('PACKAGING', null), ['SHIPPED', 'ISSUE']);
-      expect(orderChoices('ISSUE', 'SHIPPED'), ['SHIPPED']);
-      expect(orderChoices('DELIVERED', null), isEmpty);
     });
   });
 

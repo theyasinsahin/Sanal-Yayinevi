@@ -6,6 +6,7 @@ import 'package:betik/core/auth/session.dart';
 import 'package:betik/core/config/app_config.dart';
 import 'package:betik/core/network/graphql_client.dart';
 import 'package:betik/core/network/subscription_client.dart';
+import 'package:betik/core/offline_library.dart';
 import 'package:betik/core/theme/app_theme.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -70,7 +71,13 @@ Map<String, dynamic> fakeError(String code, String message) => {
   ],
 };
 
-Future<void> openWidget(WidgetTester tester, FakeBackend backend, Widget child, {bool signedIn = true}) async {
+Future<void> openWidget(
+  WidgetTester tester,
+  FakeBackend backend,
+  Widget child, {
+  bool signedIn = true,
+  Future<OfflineLibrary> Function()? offline,
+}) async {
   tester.view.physicalSize = const Size(400, 900);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
@@ -85,6 +92,8 @@ Future<void> openWidget(WidgetTester tester, FakeBackend backend, Widget child, 
       api: GraphQLClient(endpoint: 'http://test', readToken: () => session?.token, httpClient: backend.client),
       subscriptions: SubscriptionClient(url: '', readToken: () => null),
       appVersion: '',
+      // Made here, outside the test's fake clock, because it works with real files.
+      offline: await offline?.call(),
     );
   }))!;
   expect(services.auth.isSignedIn, signedIn);
@@ -93,6 +102,8 @@ Future<void> openWidget(WidgetTester tester, FakeBackend backend, Widget child, 
       providers: [
         Provider<AppServices>.value(value: services),
         ChangeNotifierProvider<AuthController>.value(value: services.auth),
+        ChangeNotifierProvider<OfflineLibrary>.value(value: services.offline),
+        ChangeNotifierProvider<ReadingPreferences>.value(value: services.readingPreferences),
       ],
       child: MaterialApp.router(
         theme: buildBetikTheme(),

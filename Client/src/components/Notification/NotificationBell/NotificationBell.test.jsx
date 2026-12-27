@@ -66,6 +66,11 @@ test.each([
   ['SESSION_REPLY', { sessionId: 'session', entryId: 'entry' }, '/sessions/session#entry-entry'],
   ['COMMENT_RECEIVED', { bookId: 'book', commentId: 'comment' }, '/book-detail/book#comment-comment'],
   ['NEW_CHAPTER', { bookId: 'book', chapterId: 'chapter' }, '/book-reader/book?chapter=chapter'],
+  ['PRINT_INTEREST', { bookId: 'book' }, '/dashboard/book?panel=publishing'],
+  ['OFFER_UPDATE', { bookId: 'book', offerId: 'offer' }, '/dashboard/book?panel=publishing&teklif=offer'],
+  ['OFFER_UPDATE', { bookId: 'book', requestId: 'request' }, '/dashboard/book?panel=publishing&talep=request'],
+  ['OFFER_REQUEST', { offerId: 'offer' }, '/publisher?bolum=teklifler&teklif=offer'],
+  ['OFFER_REQUEST', { requestId: 'request' }, '/publisher?bolum=talepler&talep=request'],
   ['BOOK_LIKED', { bookId: 'book' }, '/book-detail/book'],
   ['COMMENT_RECEIVED', { bookId: 'book' }, '/book-detail/book#comments'],
   ['QUOTE_LIKED', { quoteId: 'quote' }, '/quotes/quote'],
@@ -74,15 +79,20 @@ test.each([
   ['NEW_FOLLOWER', { userId: 'follower' }, '/user/follower'],
   ['FOLLOW_REQUEST_ACCEPTED', { userId: 'writer' }, '/user/writer'],
   ['BADGE_EARNED', {}, '/profile'],
+  ['YEAR_IN_REVIEW', { year: 2027 }, '/yilin'],
   ['MODERATION', { caseId: 'k1' }, '/denetim-kararlari#karar-k1'],
-  ['PRINT_UPDATE', { bookId: 'book', authorId: 'reader' }, '/print/book'],
-  ['PRINT_UPDATE', { bookId: 'book', authorId: 'writer' }, '/book-detail/book'],
+  ['PRINT_UPDATE', { bookId: 'book', authorId: 'reader' }, '/book-detail/book'],
+  ['FUNDING_RECEIVED', { bookId: 'book' }, '/book-detail/book'],
 ])('%s uses the complete notification as a link to its target', (type, meta, path) => {
   mockNotifications = [{ id: 'n', type, meta, title: 'Haber', message: 'Ayrıntı', createdAt: String(Date.now()) }];
   show(); fireEvent.click(screen.getByRole('button', { name: 'Bildirimler' }));
   expect(screen.getByRole('link', { name: /Haber Ayrıntı/ })).toHaveAttribute('href', path);
   fireEvent.click(screen.getByText('Haber'));
   expect(screen.getByRole('button', { name: 'Bildirimler' })).toHaveAttribute('aria-expanded', 'false');
+});
+
+test('notices of the removed print funding without a book lead nowhere', () => {
+  ['PRINT_UPDATE', 'FUNDING_RECEIVED'].forEach(type => expect(notificationTarget({ type }, { role: 'ADMIN' })).toBeNull());
 });
 
 test('a finished pre-assessment leads to its report', () => {

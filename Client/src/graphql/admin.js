@@ -40,7 +40,7 @@ export const GET_ADMIN_NETWORK_DIAGNOSTICS = gql`
 export const GET_ADMIN_OVERVIEW = gql`
   query GetAdminOverview {
     getAdminOverview {
-      counts { resource label total active } pendingBooks pendingPrintApplications pendingClaims pendingSessionAccess pendingModeration revenue { currency amount count }
+      counts { resource label total active } pendingBooks pendingClaims pendingModeration
       recent { id title revision values }
     }
   }

@@ -100,6 +100,7 @@ const _intentCopy = {
   'bookmark': ('Kaldığın yeri kaybetme', 'Ayracını hesabına kaydetmek için ücretsiz hesap oluştur.'),
   'repost': ('Alıntıyı yeniden paylaş', 'Bu alıntıyı paylaşmak için ücretsiz hesap oluştur.'),
   'printed-reading': ('Okuduğun kitapları bir arada tut', 'Kitabı okuduklarına eklemek ve puan vermek için ücretsiz hesap oluştur.'),
+  'interest': ('Basılmasını iste', 'İlgini yazara göstermek için ücretsiz hesap oluştur. Ön sipariş değildir.'),
   'report': ('Bildirimin bize ulaşsın', 'Bir içeriği şikayet etmek için ücretsiz hesap oluştur.'),
   'recommendations': ('Sana özel kitaplar keşfet', 'İlgi alanlarına uygun öneriler için ücretsiz hesap oluştur.'),
 };
@@ -690,21 +691,6 @@ class PaperCard extends StatelessWidget {
       onTap: onTap,
       child: Padding(padding: padding, child: child),
     ),
-  );
-}
-
-/// "SANDBOX · Gerçek para alınmaz" — shown on every funding surface.
-class SandboxNotice extends StatelessWidget {
-  const SandboxNotice({super.key});
-  @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-    decoration: BoxDecoration(
-      color: BetikColors.sepiaLight,
-      border: Border.all(color: BetikColors.rust),
-      borderRadius: BorderRadius.circular(4),
-    ),
-    child: Text('SANDBOX · Gerçek para alınmaz', style: label(size: 11, color: BetikColors.rust)),
   );
 }
 

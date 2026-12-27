@@ -1,6 +1,6 @@
 import { eraseModerationRecords } from './moderationService.js';
 import { moderate } from './moderation/cases.js';
-import { emailChangedEmail, passwordResetEmail, registrationEmail } from '../emails/templates.js';
+import { codeEmail, emailChangedEmail, passwordResetEmail, registrationEmail } from '../emails/templates.js';
 import bcrypt from 'bcryptjs';
 import mongoose from 'mongoose';
 import jwt from 'jsonwebtoken';
@@ -19,13 +19,24 @@ import QuoteComment from '../models/quoteComment.js';
 import Message from '../models/message.js';
 import AuthorSubscription from '../models/authorSubscription.js';
 import ReadingProgress from '../models/readingProgress.js';
+import { cancelRenewalsOf, closeSubscriptionsOf } from './subscriptionService.js';
 import { eraseManuscriptReviews } from './manuscriptReviewService.js';
 import ChapterReaderStat from '../models/chapterReaderStat.js';
+import BookExport from '../models/bookExport.js';
+import ReadingDay from '../models/readingDay.js';
 import SharedHighlight from '../models/sharedHighlight.js';
+import ReadingGoal from '../models/readingGoal.js';
+import { erasePersonalRecommendations } from './personalRecommendationService.js';
+import WeeklyReport from '../models/weeklyReport.js';
+import YearInReview from '../models/yearInReview.js';
+import { eraseNotebook } from './notebookService.js';
 import HighlightMute from '../models/highlightMute.js';
+import { eraseRoomRecords } from './sessionHostService.js';
+import ComplimentaryGrant from '../models/complimentaryGrant.js';
 import UserBlock from '../models/userBlock.js';
 
-import Verification from '../models/verification.js'; // Yeni bir model gerekecek
+import { consumeEmailCode, sendEmailCode } from './emailCodeService.js';
+import { birthDateNeeded, parseBirthDate } from './birthDateService.js';
 import transporter from '../config/smtp.js';
 
 import * as BookService from './bookService.js';
@@ -41,6 +52,9 @@ import { OAuth2Client } from 'google-auth-library';
 import { paginate } from '../security/pagination.js';
 import { sendPendingWelcome } from './betikAccountService.js';
 import { requireNewUsername, generateAvailableUsername, changeUsername, usernameTaken } from './usernameService.js';
+import { eraseOfferRecords } from './offerRetention.js';
+import PrintInterest from '../models/printInterest.js';
+import RoadmapVote from '../models/roadmapVote.js';
 
 const emailPattern = email => new RegExp(`^${email.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i');
 const tokenHash = value => crypto.createHash('sha256').update(value).digest('hex');
@@ -88,6 +102,34 @@ export const changeEmail = async (userId, { newEmail, currentPassword }) => {
   } catch {
     return { code: 200, message: 'E-posta güncellendi; bilgilendirme e-postası gönderilemedi.' };
   }
+};
+
+// ── Hesap: Değişen e-postayı yeniden doğrulama ────────────────────
+export const requestEmailVerification = async user => {
+  if (user.isVerified) throw new GraphQLError('E-posta adresin zaten doğrulanmış.', { extensions: { code: 'CONFLICT' } });
+  try { await sendEmailCode(user.email, code => codeEmail({ code, purpose: 'EMAIL' })); }
+  catch { throw new GraphQLError('E-posta şu anda gönderilemiyor. Lütfen biraz sonra tekrar deneyin.', { extensions: { code: 'EMAIL_UNAVAILABLE' } }); }
+  return { code: 200, message: 'Doğrulama kodu e-posta adresine gönderildi.' };
+};
+export const confirmEmailVerification = async (user, code) => {
+  try { await consumeEmailCode(user.email, code); }
+  catch (error) { throw new GraphQLError(error.message, { extensions: { code: 'BAD_USER_INPUT' } }); }
+  // The address in the filter: the code says nothing about one set in the meantime.
+  const verified = await User.findOneAndUpdate({ _id: user._id, email: user.email, isDeleted: false }, { $set: { isVerified: true } }, { returnDocument: 'after' });
+  if (!verified) throw new GraphQLError('E-posta adresin değişmiş. Yeni bir kod iste.', { extensions: { code: 'CONFLICT' } });
+  return verified;
+};
+
+// ── Hesap: Doğum tarihi ───────────────────────────────────────────
+/** Whoever was never asked gives the date once; a given date can be corrected once, after that support does it. */
+export const updateBirthDate = async (user, birthDate) => {
+  parseBirthDate(birthDate);
+  if (!birthDateNeeded(user) && user.birthDate === birthDate) return user;
+  const first = birthDateNeeded(user);
+  const updated = await User.findOneAndUpdate({ _id: user._id, isDeleted: false, ...(first ? { birthDateSource: { $ne: 'USER' } } : { birthDateSource: 'USER', birthDateCorrectedAt: null }) },
+    { $set: { birthDate, birthDateSource: 'USER', birthDateCorrectedAt: first ? null : new Date() } }, { returnDocument: 'after' });
+  if (!updated) throw new GraphQLError('Doğum tarihi bir kez düzeltilebilir. Yeniden değiştirmek için destek ekibine yaz.', { extensions: { code: 'CONFLICT' } });
+  return updated;
 };
 
 export const forgotPassword = async (email) => {
@@ -184,10 +226,11 @@ export const updateAuthorSettings = async (userId, input) => {
     await saveUserPreference(userId, genres.map(genre => genre._id));
   }
   user.authorSettings ??= {};
-  const { copyrightNote, weeklyWordGoal, preferredGenres } = input;
+  const { copyrightNote, weeklyWordGoal, preferredGenres, publishingVisible } = input;
   if (copyrightNote != null) user.authorSettings.copyrightNote = copyrightNote;
   if ('weeklyWordGoal' in input) user.authorSettings.weeklyWordGoal = weeklyWordGoal;
   if (preferredGenres != null) user.authorSettings.preferredGenres = preferredGenres;
+  if (publishingVisible != null) user.authorSettings.publishingVisible = publishingVisible;
   user.markModified('authorSettings');
   return user.save();
 };
@@ -202,6 +245,7 @@ export const deactivateAccount = async (userId) => {
   user.isActive = false;
   user.authVersion = (user.authVersion ?? 0) + 1;
   await user.save();
+  await cancelRenewalsOf(user._id);
 
   return { code: 200, message: 'Hesabınız devre dışı bırakıldı.' };
 };
@@ -235,18 +279,32 @@ export const deactivateAccount = async (userId) => {
  * Başkasının paylaştığı çizgilerden yalnız bu kişi alıcı olarak çıkarılır; kimseye gösterilecek alıcısı kalmayan çizgi silinir.
  */
 export async function eraseLinkedRecords(objectId) {
+  // Lines shown to nobody but this member go; personal lines of others, which have no recipient, stay.
+  await SharedHighlight.deleteMany({ recipients: [objectId] });
   await Promise.all([
     AuthorSubscription.deleteMany({ $or: [{ subscriberId: objectId }, { authorId: objectId }] }),
     ReadingProgress.deleteMany({ userId: objectId }),
+    ComplimentaryGrant.deleteMany({ userId: objectId }),
     ChapterReaderStat.deleteMany({ userId: objectId }),
+    ReadingDay.deleteMany({ userId: objectId }),
+    BookExport.deleteMany({ authorId: objectId }),
+    eraseRoomRecords(objectId),
+    PrintInterest.deleteMany({ userId: objectId }),
+    RoadmapVote.deleteMany({ userId: objectId }),
+    eraseOfferRecords(objectId),
     eraseModerationRecords(objectId),
     eraseManuscriptReviews(objectId),
+    closeSubscriptionsOf(objectId),
     SharedHighlight.deleteMany({ ownerId: objectId }),
+    eraseNotebook(objectId),
+    WeeklyReport.deleteMany({ userId: objectId }),
+    YearInReview.deleteMany({ userId: objectId }),
+    ReadingGoal.deleteMany({ userId: objectId }),
+    erasePersonalRecommendations(objectId),
     HighlightMute.deleteMany({ $or: [{ userId: objectId }, { mutedUserId: objectId }] }),
     UserBlock.deleteMany({ $or: [{ blockerId: objectId }, { blockedId: objectId }] }),
     SharedHighlight.updateMany({ $or: [{ recipients: objectId }, { hiddenBy: objectId }] }, { $pull: { recipients: objectId, hiddenBy: objectId } }),
   ]);
-  await SharedHighlight.deleteMany({ recipients: { $size: 0 } });
 }
 
 export const deleteAccountCompletely = async (userId) => {
@@ -292,6 +350,7 @@ export const deleteAccountCompletely = async (userId) => {
     deletedAt: now,
     isActive: false,
     contactDetails: [],
+    $unset: { birthDate: 1, birthDateSource: 1, birthDateCorrectedAt: 1, personalRecommendations: 1 },
   });
 
   return { code: 200, message: 'Hesabınız silindi.' };
@@ -321,6 +380,8 @@ const client = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
 // fonksiyonu kullanır. Böylece iki farklı giriş noktasında Google
 // doğrulama/kullanıcı oluşturma mantığı birbirinden sapmaz.
 // The callback route turns these into specific login-page messages instead of one generic failure.
+// Its own key: a registration token can never be used as a session, nor the other way round.
+const registrationSecret = () => crypto.createHmac('sha256', process.env.JWT_SECRET).update('google-registration').digest('hex');
 const googleFailure = (message, googleCode) => Object.assign(new Error(message), { googleCode });
 
 export const authenticateWithGoogleCredential = async (idToken, { requireNonce = false } = {}) => {
@@ -352,34 +413,13 @@ export const authenticateWithGoogleCredential = async (idToken, { requireNonce =
     if (user && (user.googleSubject && user.googleSubject !== payload.sub || !email.endsWith('@gmail.com') && !payload.hd)) throw googleFailure('Bu hesaba mevcut parolanızla giriş yapın; Google bağlantısı ayrıca doğrulanmalıdır.', 'google_use_password');
   }
 
-  let isNewAccount = false;
   if (!user) {
     // Silinmiş bir hesapla aynı e-posta varsa net bir hata ver
-    const deletedUser = await User.findOne({ email, isDeleted: true });
-    if (deletedUser) {
-      throw googleFailure('Bu e-posta adresine ait hesap silinmiş.', 'account_deleted');
-    }
-
-    // 4. Kullanıcı yoksa YENİ KAYIT oluştur. Ad soyaddan müsait bir kullanıcı adı seçilir; aynı anda
-    // başka biri aynı adı alırsa kayıt bozulmaz, sıradaki adla tekrar denenir.
-    const password = await bcrypt.hash(crypto.randomBytes(32).toString('hex'), 12);
-    for (let attempt = 0; ; attempt++) {
-      user = new User({
-        fullName: name || email.split('@')[0],
-        email: email,
-        username: await generateAvailableUsername({ fullName: name, email }),
-        password,
-        googleSubject: payload.sub,
-        isVerified: true,
-        profilePicture: highResPicture,
-        welcomePending: true,
-      });
-      try { await user.save(); break; } catch (failure) {
-        const usernameClash = failure?.code === 11000 && (failure.keyPattern?.username || failure.keyPattern?.usernameKey);
-        if (!usernameClash || attempt >= 4) throw failure;
-      }
-    }
-    isNewAccount = true;
+    if (await User.exists({ email, isDeleted: true })) throw googleFailure('Bu e-posta adresine ait hesap silinmiş.', 'account_deleted');
+    // 4. Yeni kişi: hesap, doğum tarihi verilince açılır (completeGoogleRegistration).
+    const fullName = name || email.split('@')[0];
+    const registrationToken = jwt.sign({ sub: payload.sub, email, fullName, picture: highResPicture }, registrationSecret(), { expiresIn: '15m' });
+    return { token: null, user: null, registrationToken, fullName, loginNonce: payload.nonce };
   }
 
   if (user.loginBlocked) throw new Error('Giriş bilgileri geçersiz.');
@@ -391,7 +431,35 @@ export const authenticateWithGoogleCredential = async (idToken, { requireNonce =
   // 5. Kendi JWT token'ını üret
   const authToken = jwt.sign({ userId: user._id, version: user.authVersion ?? 0 }, process.env.JWT_SECRET, { expiresIn: '1d' });
 
-  return { token: authToken, user, loginNonce: payload.nonce, isNewAccount };
+  return { token: authToken, user, loginNonce: payload.nonce };
+};
+
+const accountExists = () => new GraphQLError('Bu hesap zaten açılmış. Google ile giriş yap.', { extensions: { code: 'CONFLICT' } });
+/**
+ * Second step for somebody new from Google. The signed token stands for the Google answer that was just verified;
+ * it opens an account and never signs in to an existing one.
+ */
+export const completeGoogleRegistration = async ({ registrationToken, birthDate }) => {
+  let google;
+  try { google = jwt.verify(registrationToken, registrationSecret(), { algorithms: ['HS256'], maxAge: '15m' }); }
+  catch { throw new GraphQLError('Google ile kaydın süresi doldu. Google ile yeniden devam et.', { extensions: { code: 'REGISTRATION_EXPIRED' } }); }
+  parseBirthDate(birthDate);
+  const { sub, email, fullName, picture } = google;
+  if (await User.exists({ $or: [{ googleSubject: sub, isDeleted: false }, { email: emailPattern(email) }] })) throw accountExists();
+
+  // Ad soyaddan müsait bir kullanıcı adı seçilir; aynı anda başka biri aynı adı alırsa sıradaki adla tekrar denenir.
+  const password = await bcrypt.hash(crypto.randomBytes(32).toString('hex'), 12);
+  let user;
+  for (let attempt = 0; ; attempt++) {
+    user = new User({ fullName, email, username: await generateAvailableUsername({ fullName, email }), password, googleSubject: sub, birthDate, birthDateSource: 'USER', isVerified: true, profilePicture: picture, welcomePending: true });
+    try { await user.save(); break; } catch (failure) {
+      if (failure?.code !== 11000) throw failure;
+      if (!failure.keyPattern?.username && !failure.keyPattern?.usernameKey) throw accountExists();
+      if (attempt >= 4) throw failure;
+    }
+  }
+  await sendPendingWelcome(user);
+  return { token: jwt.sign({ userId: user._id, version: user.authVersion ?? 0 }, process.env.JWT_SECRET, { expiresIn: '1d' }), user };
 };
 
 // GraphQL mutation — mevcut popup akışını kullanan istemciler için korunuyor
@@ -435,52 +503,24 @@ export const sendRegistrationCode = async (email, username) => {
   const existingUser = await User.findOne({ email: emailPattern(email) });
   if (existingUser) throw new Error('E-posta veya kullanıcı adı zaten kullanımda.');
 
-  const code = crypto.randomInt(0, 1000000).toString().padStart(6, '0');
-  const codeHash = await bcrypt.hash(code, 10);
-
-  const previousVerification = await Verification.findOneAndUpdate(
-    { email },
-    { code: codeHash, attempts: 0, createdAt: Date.now() },
-    { upsert: true, returnDocument: 'before' }
-  );
-
-  try { await transporter.sendMail({
-    from: { name: 'Betik', address: process.env.EMAIL_USER },
-    to: email,
-    ...registrationEmail({ code, username }),
-  }); } catch (error) {
-    try {
-      const filter = { email, code: codeHash };
-      if (previousVerification) await Verification.updateOne(filter, { $set: { code: previousVerification.code, attempts: previousVerification.attempts || 0, createdAt: previousVerification.createdAt } });
-      else await Verification.deleteOne(filter);
-    } catch { console.error('SECURITY_REGISTRATION_CODE_ROLLBACK_FAILED'); }
-    throw error;
-  }
+  await sendEmailCode(email, code => registrationEmail({ code, username }));
 
   return { code: 200, message: 'Doğrulama kodu e-postanıza gönderildi.' };
 };
 
 // 2. ADIM: ASIL KAYIT (REGISTER)
-export const registerUser = async ({ username, fullName, email, password, code }, { startSession = false } = {}) => {
+export const registerUser = async ({ username, fullName, email, password, code, birthDate }, { startSession = false } = {}) => {
   email = normalizeEmail(email);
   username = await requireNewUsername(username);
   if (typeof fullName !== 'string' || fullName.trim().length < 2 || fullName.length > 120) throw new Error('Ad soyad 2–120 karakter olmalı.');
   moderate('PROFILE', { fullName }, { lexiconOnly: ['fullName'], holdable: false });
   const passwordError = validatePassword(password);
   if (passwordError) throw new Error(passwordError);
+  parseBirthDate(birthDate);
 
-  if (typeof code !== 'string' || !/^\d{6}$/.test(code)) throw new Error('Geçersiz veya süresi dolmuş doğrulama kodu.');
-  const verification = await Verification.findOneAndUpdate({ email, createdAt: { $gt: new Date(Date.now() - 600000) }, $or: [{ attempts: { $lt: 5 } }, { attempts: { $exists: false } }] }, { $inc: { attempts: 1 } }, { returnDocument: 'after' });
-  // Legacy unexpired codes remain usable during rollout, with the same attempt cap.
-  const validCode = verification && (verification.code.startsWith('$2') ? await bcrypt.compare(code, verification.code) : [code, tokenHash(code)].includes(verification.code));
-  if (!validCode) {
-    throw new Error('Geçersiz veya süresi dolmuş doğrulama kodu.');
-  }
-
-  const consumed = await Verification.deleteOne({ _id: verification._id, code: verification.code, attempts: verification.attempts });
-  if (!consumed.deletedCount) throw new Error('Geçersiz veya süresi dolmuş doğrulama kodu.');
+  await consumeEmailCode(email, code);
   const hashedPassword = await bcrypt.hash(password, 12);
-  const user = new User({ username, fullName: fullName.trim(), email, password: hashedPassword, isVerified: true, welcomePending: true });
+  const user = new User({ username, fullName: fullName.trim(), email, password: hashedPassword, birthDate, birthDateSource: 'USER', isVerified: true, welcomePending: true });
   try { await user.save(); } catch (failure) {
     if (failure?.code === 11000 && (failure.keyPattern?.username || failure.keyPattern?.usernameKey)) throw usernameTaken();
     throw failure;

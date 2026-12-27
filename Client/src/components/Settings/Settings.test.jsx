@@ -11,7 +11,7 @@ import { GET_ALL_GENRES } from '../../graphql/queries/genre';
 
 jest.mock('../../context/AuthContext', () => ({ useAuth: () => ({ logout: jest.fn() }) }));
 jest.mock('@mui/icons-material', () => Object.fromEntries(
-  ['Save', 'ManageAccounts', 'Lock', 'Notifications', 'AutoStories', 'Palette', 'DeleteForever', 'Visibility', 'VisibilityOff'].map(name => [name, () => null]),
+  ['Save', 'ManageAccounts', 'Lock', 'Notifications', 'AutoStories', 'Palette', 'DeleteForever', 'CardMembership', 'Visibility', 'VisibilityOff'].map(name => [name, () => null]),
 ));
 const showToast = jest.fn();
 const profile = {

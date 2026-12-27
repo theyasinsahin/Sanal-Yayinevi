@@ -7,6 +7,7 @@ import User from '../src/models/user.js';
 import Session from '../src/models/session.js';
 import SessionEntry from '../src/models/sessionEntry.js';
 import Notification from '../src/models/notification.js';
+import { subscription } from './subscriptionFixtures.js';
 import * as sessions from '../src/services/sessionService.js';
 
 jest.setTimeout(30000);
@@ -15,7 +16,8 @@ beforeAll(connect);
 afterAll(closeDatabase);
 afterEach(clearDatabase);
 beforeEach(async () => {
-  [owner, reader, other] = await User.create(['owner', 'reader', 'other'].map(username => ({ username, fullName: username, email: `${username}@test.com`, password: 'hash', sessionCreationAccess: { status: 'APPROVED' } })));
+  [owner, reader, other] = await User.create(['owner', 'reader', 'other'].map(username => ({ username, fullName: username, email: `${username}@test.com`, password: 'hash' })));
+  await subscription(owner, 'HOST'); // some tests open a second room
   session = await sessions.createSession(owner.id, { title: 'Reading room', type: 'OPEN' });
 });
 const add = (user = reader, content = 'Entry', room = session, code) => sessions.addSessionEntry(user.id, room.id, content, code);

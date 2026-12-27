@@ -22,21 +22,26 @@ import models from './src/models/index.js';
 import { ensureBetikAccount } from './src/services/betikAccountService.js';
 import { authenticateUser } from './src/utils/auth.js';
 import formatError from './src/utils/formatError.js';
-import paymentRoutes from './src/routes/paymentRoutes.js';
 import googleAuthRoutes from './src/routes/googleAuthRoutes.js';
 import socialShareRoutes from './src/routes/socialShareRoutes.js';
 import { compressResponses, operationTiming } from './src/config/httpPerformance.js';
 import { createLoaders } from './src/graphql/loaders.js';
-import printRoutes from './src/routes/printRoutes.js';
 import chapterMusicRoutes from './src/routes/chapterMusicRoutes.js';
-import { initializePrintFunding } from './src/services/print/common.js';
-import { startPrintWorker } from './src/services/print/worker.js';
 import { startAiWorker } from './src/services/ai/jobs.js';
 import './src/services/moderation/classifier.js';
 import './src/services/insights/commentSummaries.js';
 import './src/services/manuscript/reviewJob.js';
+import { startScheduler } from './src/services/scheduler.js';
+import './src/services/subscriptionJobs.js';
+import './src/services/authorJobs.js';
+import './src/services/offerJobs.js';
+import './src/services/sessionJobs.js';
+import bookExportRoutes from './src/routes/bookExportRoutes.js';
+import './src/services/readerJobs.js';
+import notebookRoutes from './src/routes/notebookRoutes.js';
+import reportRoutes from './src/routes/reportRoutes.js';
+import subscriptionRoutes, { subscriptionWebhook } from './src/routes/subscriptionRoutes.js';
 import { startKeepAlive, KEEP_ALIVE_PATH } from './src/services/keepAlive.js';
-import { printSystemEnabled } from './src/services/print/paymentConfig.js';
 import { validateServerEnvironment, startupFailure, requireDatabaseTransactions } from './src/config/startup.js';
 
 // 2. PubSub instance — tüm uygulama bu tek instance'ı kullanır
@@ -45,7 +50,7 @@ export { pubsub };
 
 // 3. Sunucuyu Başlatma Fonksiyonu
 const startServer = async () => {
-  let httpServer, wsServer, serverCleanup, server, stopWorker, stopAiWorker, stopKeepAlive;
+  let httpServer, wsServer, serverCleanup, server, stopAiWorker, stopScheduler, stopKeepAlive;
   try {
     const { port: PORT } = validateServerEnvironment();
     const app = express();
@@ -64,10 +69,7 @@ const startServer = async () => {
     await connectDB();
     await requireDatabaseTransactions(mongoose.connection);
     await SecurityRateBucket.createIndexes();
-    if (printSystemEnabled()) {
-      await initializePrintFunding();
-      await models.Notification.createIndexes();
-    }
+    await models.Notification.createIndexes();
 
     // A name clash must not keep the site down; sign-ups keep their welcome pending meanwhile.
     await ensureBetikAccount().catch(() => console.error('BETIK_ACCOUNT_UNAVAILABLE'));
@@ -83,13 +85,19 @@ const startServer = async () => {
       exposedHeaders: ['Server-Timing'],
     }));
 
-    // Verify webhook bytes and receive private PDF uploads before JSON parsing.
-    app.use('/api/print', printRoutes);
+    // Music uploads are read as raw bytes, so they come before JSON parsing.
     app.use('/api/chapters', chapterMusicRoutes);
+    // Payment notifications are signed, so they are checked on their own, small body.
+    app.post('/api/subscriptions/webhook', subscriptionWebhook);
     app.use(express.json({ limit: '2mb', inflate: false }));
     app.use(express.urlencoded({ extended: false, limit: '16kb', parameterLimit: 20, inflate: false }));
-    app.use('/api/payment', paymentRoutes);
     app.use('/share', socialShareRoutes);
+    app.use('/api/subscriptions', subscriptionRoutes);
+    app.use('/api/exports', bookExportRoutes);
+    app.use('/api/notebook', notebookRoutes);
+    app.use('/api/reports', reportRoutes);
+    // GraphQL answers on every other path, so an unknown REST address must stop here.
+    app.use('/api', (_req, res) => res.status(404).json({ error: 'NOT_FOUND' }));
 
     // Google Identity Services'ın ux_mode="redirect" modunda POST ettiği
     // credential'ı karşılayan endpoint. Bu, tarayıcının gerçek bir sayfa
@@ -188,15 +196,13 @@ const startServer = async () => {
 
     await new Promise((resolve, reject) => {
       httpServer.once('error', reject);
-      httpServer.listen({ port: PORT, ...(process.env.BETIK_ISOLATED_PRINT_SANDBOX === 'true' ? { host: '127.0.0.1' } : {}) }, () => {
+      httpServer.listen({ port: PORT }, () => {
         httpServer.removeListener('error', reject);
         resolve();
       });
     });
-    // Application notifications also need delivery when funding is disabled.
-    // Maintenance only touches money/provider state if sandboxEnabled() is true.
-    stopWorker = startPrintWorker();
     stopAiWorker = startAiWorker();
+    stopScheduler = startScheduler();
     stopKeepAlive = startKeepAlive();
     console.log(`🚀 Server hazır: http://localhost:${PORT}`);
     console.log(`🔌 WebSocket hazır: ws://localhost:${PORT}/graphql`);
@@ -204,8 +210,8 @@ const startServer = async () => {
   } catch (e) {
     const failure = startupFailure(e);
     console.error(`Server başlatılamadı [${failure.code}].\n${failure.message}`);
-    stopWorker?.();
     stopAiWorker?.();
+    stopScheduler?.();
     stopKeepAlive?.();
     // A failed index build, Apollo startup or listen must release DB/WS handles.
     // Apollo's drain plugin disposes WebSockets too. Disposing twice can hang

@@ -1,6 +1,5 @@
 import { WORK_CLASSIFICATION_FIELDS } from '../classification';
 import { gql } from '@apollo/client';
-import { BOOK_FUNDING_FIELDS } from './book';
 
 export const GET_BOOK_VIEWER = gql`
   query GetBookViewer($id: ID!) {
@@ -10,9 +9,7 @@ export const GET_BOOK_VIEWER = gql`
 
 export const PROFILE_BOOK_FIELDS = gql`
   ${WORK_CLASSIFICATION_FIELDS}
-  ${BOOK_FUNDING_FIELDS}
   fragment ProfileBookFields on Book {
-    ...BookFundingFields
     publicPath
     kind printedAuthor publisher publicationYear isbn
     status id title
@@ -39,6 +36,8 @@ export const GET_USER_BY_ID = gql`
           canMessage
           isSearchIndexable
           weeklyWritingWords
+          bundleBadge
+          packageFrame
           usernameChangeAvailableAt
           privacySettings { isProfilePublic isLibraryPublic isFollowListPublic allowMessages showInSearchEngines authorCanSeeReading showFriendHighlights }
           notificationSettings { newFollower mentionInSession mentionInComment bookComment bookLike quoteLike sessionReply }
@@ -113,5 +112,12 @@ export const CHECK_USERNAME_AVAILABILITY = gql`
     checkUsernameAvailability(username: $username, fullName: $fullName) {
       username available reason suggestions
     }
+  }
+`;
+
+// Private to the member; nothing here is part of a profile.
+export const MY_ACCOUNT = gql`
+  query MyAccount {
+    me { id isVerified birthDate birthDateNeeded canCorrectBirthDate }
   }
 `;

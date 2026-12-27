@@ -26,6 +26,8 @@ const ReadingProgressSchema = new mongoose.Schema({
     type: Boolean,
     default: false,
   },
+  // When the last chapter was finished; empty again if a new chapter reopens the book. Older records have none.
+  completedAt: { type: Date, default: null },
 }, { timestamps: true });
 
 // Bir kullanıcı bir kitap için tek kayıt tutabilir

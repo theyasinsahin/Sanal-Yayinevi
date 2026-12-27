@@ -3,7 +3,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MockedProvider } from '@apollo/client/testing';
 import { createMemoryRouter, RouterProvider } from 'react-router-dom';
 import RecordEditor from './RecordEditor';
-import { GET_ADMIN_RECORDS, SAVE_ADMIN_RECORD } from '../../../graphql/admin';
+import { GET_ADMIN_RECORD, GET_ADMIN_RECORDS, SAVE_ADMIN_RECORD } from '../../../graphql/admin';
 
 const reference = (type = 'ObjectId', required = true) => ({ name: 'ownerId', label: 'İlişkili kullanıcı', type, required, editable: true, sensitive: false, reference: 'User', enumValues: [] });
 const request = { query: GET_ADMIN_RECORDS, variables: { resource: 'User', page: 1, limit: 25, search: '', state: 'ACTIVE' } };
@@ -91,4 +91,14 @@ test('an unavailable optional reference does not block unrelated edits', async (
   await screen.findByText(/Seçilebilecek ilişkili kayıt yok/);
   expect(screen.getByLabelText('İlişkili kullanıcı')).not.toBeRequired();
   expect(save).toBeEnabled();
+});
+
+test.each([['DIGITAL', true], ['PRINTED', false]])('a %s book record offers the pre-assessment: %s', async (kind, offered) => {
+  const resource = { name: 'Book', label: 'Kitaplar', description: '', fields: [] };
+  const router = createMemoryRouter([{ path: '/', element: <RecordEditor resource={resource} id="book-1" onClose={jest.fn()} onSaved={jest.fn()} /> }]);
+  render(<MockedProvider addTypename={false} mocks={[{ request: { query: GET_ADMIN_RECORD, variables: { resource: 'Book', id: 'book-1' } },
+    result: { data: { getAdminRecord: { id: 'book-1', title: 'Fener', revision: 'v1', values: { kind }, references: [] } } } }]}><RouterProvider router={router} /></MockedProvider>);
+  expect(await screen.findByRole('link', { name: 'Bölümler ve yayın işlemleri' })).toBeInTheDocument();
+  await screen.findByRole('heading', { name: 'Fener' });
+  expect(Boolean(screen.queryByText('Yapay zekâ ön değerlendirmesi'))).toBe(offered);
 });

@@ -3,7 +3,7 @@
 Yazar, kitabı için yapay zekâdan bir ön değerlendirme raporu ister. Rapor bir karar değildir: hiçbir başvuruyu onaylamaz, reddetmez veya sıralamaz. Her ekranda bu açıkça yazar.
 
 ## Akış
-1. Yazar, yazı masasındaki **Ön Değerlendirme** sekmesinde metin ölçülerini ve en yüksek maliyeti görür. Basım başvurusu sayfası aynı sekmeye bağlanır.
+1. Yazar, yazı masasındaki **Ön Değerlendirme** sekmesinde metin ölçülerini ve en yüksek maliyeti görür.
 2. İlk istekte onay metnini kabul eder. Onay sürümüyle saklanır (`ManuscriptReviewConsent`) ve istenen an geri çekilir.
 3. İstek arka plan kuyruğuna girer. Önce bölümlerden notlar çıkarılır, sonra notlardan rapor yazılır. Rapor hazır olunca yazara bildirim gider.
 4. Yazar isterse raporu yayınevleriyle paylaşır ve paylaşımı durdurur. Yeni rapor kendiliğinden paylaşılmaz.
@@ -11,10 +11,10 @@ Yazar, kitabı için yapay zekâdan bir ön değerlendirme raporu ister. Rapor b
 | Kim | Ne görür |
 | --- | --- |
 | Yazar | Kendi raporu, onayı, paylaşım durumu; mobilde raporun özeti |
-| Yönetici | Basım başvurusu incelemesinde salt okunur rapor, gerçek maliyet ve kendi puan formu |
+| Yönetici | Yönetim → Veriler → Kitaplar içindeki kitap kaydında salt okunur rapor, gerçek maliyet ve kendi puan formu |
 | Yayınevi | Yalnızca yayımlanmış ve yazarın paylaştığı kitabın raporu (`publisherManuscriptReview`) |
 
-Yalnızca yazar istekte bulunabilir, çünkü onay ona aittir. Başvuru incelemedeyse veya onaylandıysa sabitlenmiş basım sürümü, diğer durumda gizli bölümler dahil kayıtlı metin okunur.
+Yalnızca yazar istekte bulunabilir, çünkü onay ona aittir. Gizli bölümler dahil kayıtlı metin okunur.
 
 ## Rapor
 Özet; tür, okur kitlesi ve içerik uyarısı önerileri; tutarsızlıklar; güçlü ve geliştirilecek yönler; beş başlıkta (kurgu, karakter, dil, özgünlük, pazar uygunluğu) 1-5 puan ve gerekçe. Metin ölçüleri ve benzer basılı kitaplar yapay zekâsız hesaplanır. Model yalnızca verilen listeden numara seçer; listede olmayan öneri atılır, bu yüzden var olmayan bir tür veya kitap gösterilemez.
@@ -32,7 +32,7 @@ Yalnızca yazar istekte bulunabilir, çünkü onay ona aittir. Başvuru inceleme
 | --- | --- | --- |
 | `AI_MANUSCRIPT_REVIEW_ENABLED` | kapalı | Özelliği açar |
 | `MANUSCRIPT_REVIEW_MAX_USD` | 0,5 | Kitap başına en yüksek maliyet |
-| `MANUSCRIPT_REVIEWS_PER_MONTH` | 5 | Bir yazarın 30 günde değerlendirebileceği farklı metin |
+| `MANUSCRIPT_REVIEWS_PER_MONTH` | 2 | Bir yazarın 30 günde değerlendirebileceği farklı metin |
 
 ### Ortak yapay zekâ ayarları
 | Değişken | Varsayılan | Anlamı |

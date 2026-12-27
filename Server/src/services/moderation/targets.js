@@ -36,7 +36,7 @@ async function readableRoom(sessionId, viewer) {
 const bookIsReadable = async (id, viewer) => canReadBook(await Book.findById(id).lean(), viewer);
 
 const TEXT_HOLD = { held: { moderationState: HELD }, open: { moderationState: 'VISIBLE' } };
-const CHAPTER_HOLD = { held: { isHidden: true, heldByReview: true }, open: { isHidden: false, heldByReview: false } };
+const CHAPTER_HOLD = { held: { isHidden: true, heldByReview: true, publishAt: null, scheduleState: null }, open: { isHidden: false, heldByReview: false } };
 
 /**
  * What can be reported and moderated. `resource` is the name in the admin data screen, whose audited writes carry out
@@ -63,7 +63,7 @@ export const targets = {
   BOOK: { model: Book, resource: 'Book', label: 'kitabın', author: record => record.authorId || record.submittedBy, book: record => record._id, text: record => `${record.title}\n\n${record.description || ''}`,
     readable: (record, viewer) => canReadBook(record, viewer) },
   // Rooms and profiles have no archive of their own: a moderator closes the room or clears the profile text.
-  SESSION: { model: Session, resource: 'Session', label: 'odan', author: record => record.createdBy, text: record => `${record.title}\n\n${record.description || ''}`,
+  SESSION: { model: Session, resource: 'Session', label: 'odan', author: record => record.createdBy, text: record => `${record.title}\n\n${record.description || ''}${record.rules ? `\n\n${record.rules}` : ''}`,
     readable: (record, viewer) => readableRoom(record._id, viewer), removal: () => ({ isActive: false }) },
   PROFILE: { model: User, resource: 'User', label: 'profil metnin', author: record => record._id, text: record => `${record.fullName || record.username}\n\n${record.bio || ''}`,
     readable: record => record.isActive !== false,

@@ -109,11 +109,6 @@ int? parseTlToMinor(String input) {
   return lira * 100 + int.parse(fraction);
 }
 
-String formatPercent(num value) {
-  final text = value.toStringAsFixed(1);
-  return '%${text.endsWith('.0') ? text.substring(0, text.length - 2) : text}';
-}
-
 /// Turkish-aware lower-casing (`I` → `ı`, `İ` → `i`) for local filtering.
 String trLower(String value) => value.replaceAll('I', 'ı').replaceAll('İ', 'i').toLowerCase();
 

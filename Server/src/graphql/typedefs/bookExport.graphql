@@ -1,0 +1,43 @@
+enum BookExportFormat {
+  "Print-ready book block, 13.5 × 21 cm."
+  PDF
+  EPUB
+}
+
+enum BookExportState {
+  QUEUED
+  RUNNING
+  READY
+  FAILED
+}
+
+enum BookExportFailure {
+  "The text was edited before the file was made."
+  CHANGED
+  TOO_LARGE
+  ERROR
+}
+
+"A file of an author's own book. Ready files are downloaded from /api/exports/{id} with the session token."
+type BookExport {
+  id: ID!
+  format: BookExportFormat!
+  state: BookExportState!
+  failure: BookExportFailure
+  includeHidden: Boolean!
+  sizeBytes: Int
+  pages: Int
+  omittedPictures: Int!
+  missingCharacters: [String!]!
+  createdAt: DateTime!
+  expiresAt: DateTime!
+}
+
+extend type Query {
+  bookExports(bookId: ID!): [BookExport!]!
+}
+
+extend type Mutation {
+  "Needs AUTHOR_PRINT_EXPORT. The same text returns the file that is already there."
+  requestBookExport(bookId: ID!, format: BookExportFormat!, includeHidden: Boolean = false): BookExport!
+}

@@ -4,7 +4,7 @@ const user = { __typename: 'User', id: 'reader', username: 'okur', fullName: 'Te
 const writer = { ...user, id: 'writer', username: 'yazar', fullName: 'Test Yazar', role: 'USER' };
 const at = '2026-12-24T09:00:00.000Z';
 const entry = { __typename: 'SessionEntry', id: 'entry-1', sessionId: 'room', content: 'Odadaki ilk yazı.', likedBy: [], likeCount: 0, underReview: false, createdAt: at, user: writer };
-const session = { __typename: 'Session', id: 'room', publicPath: '/oturum/kitap-sohbeti', title: 'Kitap sohbeti', description: 'Birlikte okuyalım.', coverImageUrl: '', type: 'OPEN', isActive: true, tags: [], participantCount: 1, viewerCanEnter: true, createdAt: at, updatedAt: at, createdBy: writer };
+const session = { __typename: 'Session', purpose: 'ROOM', id: 'room', publicPath: '/oturum/kitap-sohbeti', title: 'Kitap sohbeti', description: 'Birlikte okuyalım.', coverImageUrl: '', type: 'OPEN', isActive: true, tags: [], participantCount: 1, viewerCanEnter: true, createdAt: at, updatedAt: at, createdBy: writer };
 const person = { __typename: 'ModerationPerson', id: 'writer', username: 'yazar', fullName: 'Test Yazar' };
 const moderationCase = { __typename: 'ModerationCase', id: 'k1', targetType: 'COMMENT', targetId: 'c1', targetState: 'HELD', place: {}, book: { __typename: 'ModerationBook', id: 'b1', title: 'Deniz Feneri' },
   author: person, source: 'USER_REPORT', categories: ['HARASSMENT', 'HATE'], priority: 2, state: 'OPEN', resolution: null, resolutionNote: null, resolvedAt: null, reportCount: 1, snapshot: 'İncelenmesi istenen yorum metni burada durur.', createdAt: at, reviewer: null,
@@ -13,10 +13,10 @@ const moderationCase = { __typename: 'ModerationCase', id: 'k1', targetType: 'CO
 const decision = { __typename: 'MyModerationCase', id: 'k1', targetType: 'COMMENT', state: 'RESOLVED', resolution: 'REMOVED', resolutionNote: 'Hakaret içeriyor.', resolvedAt: at, snapshot: 'Kaldırılan yorum', canAppeal: true, appealText: null, appealAccepted: null, appealNote: null, createdAt: at };
 const term = (id, slug, name) => ({ __typename: 'ClassificationTerm', id, slug, name, isActive: true });
 const empty = names => Object.fromEntries(names.split(' ').map(name => [name, null]));
-const book = { ...empty('isbn printedAuthor publisher publicationYear publicationStatus purchaseUrl originalTitle translator preparedBy editionNumber coverDesigner pageDesigner printingPlace publicationEvidenceUrl reviewNote canEditContent submittedBy myClaim myEditRequest publishDate format targetAudience stats fundingTarget currentFunding'),
+const book = { ...empty('isbn printedAuthor publisher publicationYear publicationStatus purchaseUrl originalTitle translator preparedBy editionNumber coverDesigner pageDesigner printingPlace publicationEvidenceUrl reviewNote canEditContent submittedBy myClaim myEditRequest publishDate format targetAudience stats'),
   __typename: 'Book', id: 'b1', publicPath: '/kitap/deniz-feneri', kind: 'DIGITAL', title: 'Deniz Feneri', description: 'Bir roman', imageUrl: '', genres: [], classificationTags: [], narrativeFeatures: [], contentWarnings: [], classificationStatus: 'COMPLETE',
-  pageCount: 1, authorId: user.id, author: user, commentCount: 0, likedBy: [], comments: [], tags: [], backerCount: 0, status: 'WRITING', digitalStatus: 'PUBLISHED', writingStatus: 'WRITING', editLocked: false,
-  chapters: [{ __typename: 'Chapter', id: 'ch1', title: 'Fırtına', content: '<p>Gece boyunca rüzgâr dinmedi.</p>', music: null, isHidden: false, canReadContent: true, accessStatus: 'READABLE', wordCount: 4, createdAt: at, pageCount: 1 }] };
+  pageCount: 1, authorId: user.id, author: user, commentCount: 0, likedBy: [], comments: [], tags: [], status: 'WRITING', digitalStatus: 'PUBLISHED', writingStatus: 'WRITING',
+  chapters: [{ __typename: 'Chapter', id: 'ch1', title: 'Fırtına', content: '<p>Gece boyunca rüzgâr dinmedi.</p>', music: null, isHidden: false, canReadContent: true, accessStatus: 'READABLE', wordCount: 4, publishAt: null, scheduleState: null, createdAt: at, pageCount: 1 }] };
 const suggestion = (warning, reason) => ({ __typename: 'ChapterWarningSuggestion', warning, chapters: [{ __typename: 'ChapterWarningSource', chapterId: 'ch1', title: 'Fırtına', reason }] });
 
 async function mockApi(page) {
@@ -45,7 +45,7 @@ async function mockApi(page) {
       ResolvePublicRoute: { resolvePublicRoute: { __typename: 'PublicRoute', id: 'room', path: session.publicPath, chapterId: null } },
       Me: { me: user }, GetSession: { getSession: session }, GetSessionEntries: { getSessionEntries: [entry] },
       GetUnreadNotificationCount: { getUnreadNotificationCount: 0 }, GetUnreadMessageCount: { getUnreadMessageCount: 0 },
-      GetCommunityConfig: { getCommunityConfig: { email: '', phone: '', socials: {} } },
+      GetCommunityConfig: { getCommunityConfig: { email: '', phone: '', socials: {} } }, FooterFeatures: { appFeatures: { __typename: 'AppFeatures', subscriptions: false, roadmap: false } },
       AddSessionEntry: { addSessionEntry: { ...entry, id: 'entry-2', content: 'Ara beni: [telefon gizlendi]', underReview: true, user } },
       ReportContent: { reportContent: { __typename: 'ReportResult', alreadyReported: false } },
       ModerationQueue: { moderationQueue: { __typename: 'ModerationPage', total: 1, page: 1, totalPages: 1, openCount: 1, appealedCount: 0, items: [moderationCase] } },

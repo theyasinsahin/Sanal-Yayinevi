@@ -13,7 +13,7 @@ import '../../core/widgets/moderation.dart';
 import '../../core/widgets/ui.dart';
 import '../book/classification_fields.dart';
 import '../book/comments.dart';
-import '../funding/funding_shared.dart' show Notice, PanelCard;
+import '../../core/widgets/panels.dart';
 import '../quotes/quote_card.dart';
 
 /// Detail layout of a `PRINTED` catalogue book (F-PRINTED-04…07,

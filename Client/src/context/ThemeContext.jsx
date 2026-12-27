@@ -2,12 +2,14 @@ import React, { createContext, useCallback, useContext, useEffect, useMemo, useS
 import { THEME_CHOICES, THEME_KEY, applyTheme, resolveTheme, storedThemeChoice, systemPrefersDark } from '../utils/theme';
 
 // Outside the provider (isolated tests, embedded views) the page stays light and nothing is stored.
-const ThemeContext = createContext({ choice: 'system', theme: 'light', setThemeChoice: () => {} });
+const ThemeContext = createContext({ choice: 'system', theme: 'light', setThemeChoice: () => {}, setThemeOverride: () => {} });
 
 export function ThemeProvider({ children }) {
   const [choice, setChoice] = useState(storedThemeChoice);
   const [systemDark, setSystemDark] = useState(systemPrefersDark);
-  const theme = resolveTheme(choice, systemDark);
+  // A page may bring its own light or dark look while it is open (the reader's backgrounds); the choice stays as it is.
+  const [override, setThemeOverride] = useState(null);
+  const theme = override || resolveTheme(choice, systemDark);
 
   useEffect(() => { applyTheme(theme); }, [theme]);
 
@@ -33,7 +35,7 @@ export function ThemeProvider({ children }) {
     try { localStorage.setItem(THEME_KEY, next); } catch { /* The choice still applies until the page closes. */ }
   }, []);
 
-  const value = useMemo(() => ({ choice, theme, setThemeChoice }), [choice, theme, setThemeChoice]);
+  const value = useMemo(() => ({ choice, theme, setThemeChoice, setThemeOverride }), [choice, theme, setThemeChoice]);
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
 }
 

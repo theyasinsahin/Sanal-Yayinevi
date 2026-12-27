@@ -7,7 +7,7 @@ import { AiError } from '../ai/errors.js';
 import { defineAiJob, enqueueAiJob } from '../ai/jobs.js';
 import { hashInput } from '../ai/llmClient.js';
 import { chapterPrompt, shortTextPrompt } from '../ai/prompts/moderation.js';
-import { digitalState } from '../print/applicationService.js';
+import { digitalState } from '../bookPublicationService.js';
 import { settings } from '../../config/aiAndModeration.js';
 import { HELD } from '../../utils/moderationVisibility.js';
 import { openCase } from './cases.js';

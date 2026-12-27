@@ -142,7 +142,7 @@ const MobileMenu = ({ isOpen, onClose }) => {
             </>
           )}
 
-          <p className="mobile-menu-colophon">Yaz · Oku · Destekle · Bastır</p>
+          <p className="mobile-menu-colophon">Yaz · Oku · Paylaş · Bastır</p>
         </div>
       </div>
     </>

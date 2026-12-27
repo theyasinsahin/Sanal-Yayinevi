@@ -13,12 +13,18 @@ export function notificationTarget(notification, user) {
     case 'POINTS_EARNED': return null;
     case 'AI_BUDGET': return user?.role === 'ADMIN' ? '/admin' : null;
     case 'MANUSCRIPT_REVIEW': return bookId ? `/dashboard/${bookId}?panel=review` : null;
+    case 'YEAR_IN_REVIEW': return '/yilin';
+    case 'PRINT_INTEREST': return bookId ? `/dashboard/${bookId}?panel=publishing` : null;
+    case 'OFFER_UPDATE': return bookId ? `/dashboard/${bookId}?panel=publishing${segment(meta.offerId) ? `&teklif=${segment(meta.offerId)}` : segment(meta.requestId) ? `&talep=${segment(meta.requestId)}` : ''}` : null;
+    case 'OFFER_REQUEST': return `/publisher${segment(meta.offerId) ? `?bolum=teklifler&teklif=${segment(meta.offerId)}` : segment(meta.requestId) ? `?bolum=talepler&talep=${segment(meta.requestId)}` : ''}`;
     case 'MODERATION': return `/denetim-kararlari${segment(meta.caseId) ? `#karar-${segment(meta.caseId)}` : ''}`;
     case 'BOOK_REVIEW': return user?.role === 'ADMIN' ? '/admin/printed-books' : bookId ? `/book-detail/${bookId}` : '/printed-books';
     case 'NEW_CHAPTER': return bookId ? `/book-reader/${bookId}${chapterId ? `?chapter=${chapterId}` : ''}` : null;
     case 'AUTHOR_NEW_BOOK':
     case 'AUTHOR_CAMPAIGN': return bookId ? `/book-detail/${bookId}` : null;
     case 'AUTHOR_NEW_CHAPTER': return bookId ? `/book-reader/${bookId}${chapterId ? `?chapter=${chapterId}` : ''}` : null;
+    case 'SESSION_EVENT':
+    case 'SESSION_COHOST':
     case 'AUTHOR_ROOM': return sessionId ? `/sessions/${sessionId}` : null;
     case 'BOOK_LIKED': return bookId ? `/book-detail/${bookId}` : null;
     case 'COMMENT_RECEIVED':
@@ -33,8 +39,9 @@ export function notificationTarget(notification, user) {
     case 'FOLLOW_REQUEST_ACCEPTED':
     case 'NEW_FOLLOWER': return userId ? `/user/${userId}` : null;
     case 'BADGE_EARNED': return '/profile';
-    case 'PRINT_UPDATE': return bookId ? (meta.authorId === user?.id ? `/print/${bookId}` : `/book-detail/${bookId}`) : user?.role === 'ADMIN' ? '/admin/print-funding' : '/funding-history';
-    case 'FUNDING_RECEIVED': return bookId ? `/print/${bookId}` : '/funding-history';
+    // Kept for notifications sent by the removed print funding system.
+    case 'PRINT_UPDATE':
+    case 'FUNDING_RECEIVED': return bookId ? `/book-detail/${bookId}` : null;
     default: return null;
   }
 }

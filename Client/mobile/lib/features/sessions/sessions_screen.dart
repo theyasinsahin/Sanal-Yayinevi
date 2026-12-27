@@ -13,11 +13,9 @@ import '../../core/utils/format.dart';
 import '../../core/widgets/mentions.dart';
 import '../../core/widgets/moderation.dart';
 import '../../core/widgets/ui.dart';
-import '../funding/funding_shared.dart' show Notice;
+import '../../core/widgets/panels.dart';
 import '../share/share_sheet.dart';
 import '../writing/image_upload.dart';
-
-const _accessFields = 'status reason requestedAt reviewedAt reviewNote revision user { id username fullName email }';
 
 class SessionCover extends StatelessWidget {
   const SessionCover(this.url, {super.key, this.height = 140});
@@ -246,9 +244,8 @@ class _SessionsScreenState extends State<SessionsScreen> with AutomaticKeepAlive
   }
 }
 
-/// Session-creation permission (F-SESS-02): NONE → request form, PENDING →
-/// waiting + "Durumu yenile", REJECTED → note + re-request, APPROVED →
-/// "+ Oturum Aç". Polled every 30 s like the website.
+/// Who can open a session (F-SESS-02): every member once a month, counted from
+/// the last one they opened, also when it was closed or deleted.
 class SessionAccessPanel extends StatefulWidget {
   const SessionAccessPanel({super.key, required this.onCreated});
   final VoidCallback onCreated;
@@ -258,34 +255,6 @@ class SessionAccessPanel extends StatefulWidget {
 }
 
 class _SessionAccessPanelState extends State<SessionAccessPanel> {
-  final _reason = TextEditingController();
-  final _loader = GlobalKey<LoaderState<Json>>();
-  String? _error;
-
-  @override
-  void dispose() {
-    _reason.dispose();
-    super.dispose();
-  }
-
-  Future<void> _request() async {
-    final reason = _reason.text.trim();
-    if (reason.length < 10 || reason.length > 1000) {
-      return setState(() => _error = 'Lütfen en az 10 karakterlik bir açıklama yazın.');
-    }
-    setState(() => _error = null);
-    try {
-      await context.services.api.run(
-        'mutation RequestSessionAccess(\$reason: String!) { requestSessionCreationAccess(reason: \$reason) { $_accessFields } }',
-        variables: {'reason': reason},
-      );
-      _reason.clear();
-      await _loader.currentState?.reload(silent: true);
-    } on ApiException catch (error) {
-      if (mounted) setState(() => _error = error.message);
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     if (!context.services.auth.isSignedIn) {
@@ -294,71 +263,57 @@ class _SessionAccessPanelState extends State<SessionAccessPanel> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Oturum oluşturma iznine ücretsiz başvurabilirsiniz.', style: sans(size: 13.5)),
+            Text('Herkes ayda bir oturum açabilir.', style: sans(size: 13.5)),
             TextButton(
               onPressed: () => context.push('/login?returnTo=${Uri.encodeComponent('/sessions')}'),
-              child: const Text('Başvurmak için giriş yapın'),
+              child: const Text('Oturum açmak için giriş yap'),
             ),
           ],
         ),
       );
     }
     return Loader<Json>(
-      key: _loader,
-      pollEvery: const Duration(seconds: 30),
       load: () async {
-        final data = await context.services.api.run('query MySessionAccess { mySessionCreationAccess { $_accessFields } }');
-        return Map<String, dynamic>.from(data['mySessionCreationAccess'] as Map);
+        final data = await context.services.api.run(
+          'query SessionAllowance { sessionAllowance { canOpen closed unlimited types nextAt } }',
+        );
+        return Map<String, dynamic>.from(data['sessionAllowance'] as Map);
       },
       errorBuilder: (context, error, retry) => Notice(errorMessage(error), error: true),
-      builder: (context, access, loader) {
-        final status = jsonString(access['status'], 'NONE');
-        if (status == 'APPROVED') {
-          return FilledButton.icon(
-            onPressed: () async {
-              final created = await showCreateSessionSheet(context);
-              if (created == true) widget.onCreated();
-            },
-            icon: const Icon(Icons.add, size: 18),
-            label: const Text('OTURUM AÇ'),
+      builder: (context, allowance, loader) {
+        if (jsonBool(allowance['closed'])) return const Notice('Oturum açman yönetici tarafından kapatıldı.');
+        final nextAt = parseApiDate(allowance['nextAt']);
+        if (nextAt != null) {
+          return Notice(
+            'Bu ayki oturumunu açtın. Yeni oturumunu ${formatDateTime(nextAt)} itibarıyla açabilirsin. Kapatılan ve silinen oturumlar da sayılır.',
           );
         }
-        if (status == 'PENDING') {
-          return PaperCard(
-            color: BetikColors.sepiaLight,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text('Oturum açma başvurunuz yönetici onayını bekliyor.', style: sans(size: 13.5)),
-                const SizedBox(height: 6),
-                OutlinedButton(onPressed: () => loader.reload(silent: true), child: const Text('DURUMU YENİLE')),
-              ],
+        if (!jsonBool(allowance['canOpen'])) return const SizedBox.shrink();
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            FilledButton.icon(
+              onPressed: () async {
+                final created = await showCreateSessionSheet(
+                  context,
+                  types: [for (final type in allowance['types'] as List? ?? const []) '$type'],
+                );
+                if (created == null) return;
+                widget.onCreated();
+                await loader.reload(silent: true);
+              },
+              icon: const Icon(Icons.add, size: 18),
+              label: const Text('OTURUM AÇ'),
             ),
-          );
-        }
-        return PaperCard(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text('Oturum açmak ister misin?', style: serif(size: 17, weight: FontWeight.w700)),
-              if (status == 'REJECTED') ...[
-                const SizedBox(height: 6),
-                Notice('Önceki başvurunuz onaylanmadı.${jsonString(access['reviewNote']).isEmpty ? '' : ' Not: ${access['reviewNote']}'}'),
-              ],
-              const SizedBox(height: 8),
-              LabeledField(
-                label: 'Nasıl oturumlar düzenlemek istiyorsunuz?',
-                required: true,
-                child: TextField(controller: _reason, minLines: 2, maxLines: 6, maxLength: 1000),
-              ),
-              if (_error != null)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 8),
-                  child: Text(_error!, style: sans(size: 13, color: BetikColors.danger)),
+            if (!jsonBool(allowance['unlimited']))
+              Padding(
+                padding: const EdgeInsets.only(top: 6),
+                child: Text(
+                  'Ayda bir oturum açabilirsin. Kapatsan ya da silsen de yenisi için bir ay beklersin.',
+                  style: sans(size: 12.5, color: BetikColors.graphite),
                 ),
-              BusyButton(onPressed: _request, label: status == 'REJECTED' ? 'Yeniden izin iste' : 'Oturum açma izni iste'),
-            ],
-          ),
+              ),
+          ],
         );
       },
     );
@@ -367,17 +322,24 @@ class _SessionAccessPanelState extends State<SessionAccessPanel> {
 
 /// Create-session sheet (F-SESS-03). Server limits: title ≤150, description
 /// ≤500, private code 4–72 characters, cover must be a Cloudinary URL.
-Future<bool?> showCreateSessionSheet(BuildContext context) => showModalBottomSheet<bool>(
+/// With [beta], the one private room an author opens for test readers. Answers the id of the new room.
+Future<String?> showCreateSessionSheet(BuildContext context, {bool beta = false, List<String>? types}) => showModalBottomSheet<String>(
   context: context,
   isScrollControlled: true,
   builder: (context) => Padding(
     padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
-    child: const _CreateSessionForm(),
+    child: _CreateSessionForm(beta: beta, types: types),
   ),
 );
 
 class _CreateSessionForm extends StatefulWidget {
-  const _CreateSessionForm();
+  const _CreateSessionForm({required this.beta, this.types});
+  final bool beta;
+
+  /// What the member may open; null when the server has not said.
+  final List<String>? types;
+  bool allows(String type) => types?.contains(type) ?? true;
+
   @override
   State<_CreateSessionForm> createState() => _CreateSessionFormState();
 }
@@ -388,7 +350,7 @@ class _CreateSessionFormState extends State<_CreateSessionForm> {
   final _code = TextEditingController();
   final _tag = TextEditingController();
   final List<String> _tags = [];
-  String _type = 'OPEN';
+  late String _type = widget.beta ? 'PRIVATE' : 'OPEN';
   String _cover = '';
   String? _error;
 
@@ -416,7 +378,7 @@ class _CreateSessionFormState extends State<_CreateSessionForm> {
     }
     setState(() => _error = null);
     try {
-      await runPublishing(
+      final data = await runPublishing(
         context,
         'mutation CreateSession(\$input: CreateSessionInput!) { createSession(input: \$input) { $sessionFields } }',
         variables: {
@@ -425,12 +387,13 @@ class _CreateSessionFormState extends State<_CreateSessionForm> {
             'description': _description.text.trim(),
             'coverImageUrl': _cover,
             'type': _type,
+            if (widget.beta) 'purpose': 'BETA',
             'tags': _tags,
             if (_type == 'PRIVATE') 'accessCode': _code.text.trim(),
           },
         },
       );
-      if (mounted) Navigator.of(context).pop(true);
+      if (mounted) Navigator.of(context).pop(jsonString(jsonMap(data['createSession'])?['id']));
     } on ApiException catch (error) {
       if (mounted) setState(() => _error = error.message);
     }
@@ -444,7 +407,14 @@ class _CreateSessionFormState extends State<_CreateSessionForm> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text('Oturum Aç', style: serif(size: 20, weight: FontWeight.w700)),
+          Text(widget.beta ? 'Beta Okur Odası Aç' : 'Oturum Aç', style: serif(size: 20, weight: FontWeight.w700)),
+          if (widget.beta) ...[
+            const SizedBox(height: 6),
+            Text(
+              'Metnini yayınlamadan önce okuyacak kişiler için özel bir oda. Listede yalnızca sen görürsün; erişim kodunu okurlarına sen verirsin.',
+              style: sans(size: 13, color: BetikColors.graphite),
+            ),
+          ],
           const SizedBox(height: 12),
           LabeledField(
             label: 'Kapak (isteğe bağlı)',
@@ -471,19 +441,21 @@ class _CreateSessionFormState extends State<_CreateSessionForm> {
             label: 'Açıklama',
             child: MentionField(controller: _description, hintText: 'Kısa bir açıklama ekleyin...', maxLength: 500, minLines: 2),
           ),
-          LabeledField(
-            label: 'Oturum türü',
-            child: SegmentedButton<String>(
-              showSelectedIcon: false,
-              segments: const [
-                ButtonSegment(value: 'OPEN', label: Text('Herkese Açık')),
-                ButtonSegment(value: 'FOLLOWERS_ONLY', label: Text('Takipçilere')),
-                ButtonSegment(value: 'PRIVATE', label: Text('Özel')),
-              ],
-              selected: {_type},
-              onSelectionChanged: (selection) => setState(() => _type = selection.first),
+          if (!widget.beta)
+            LabeledField(
+              label: 'Oturum türü',
+              hint: widget.allows('PRIVATE') ? null : 'Takipçilere özel ve kodlu oturumlar hesabında açık değil.',
+              child: SegmentedButton<String>(
+                showSelectedIcon: false,
+                segments: [
+                  const ButtonSegment(value: 'OPEN', label: Text('Herkese Açık')),
+                  ButtonSegment(value: 'FOLLOWERS_ONLY', label: const Text('Takipçilere'), enabled: widget.allows('FOLLOWERS_ONLY')),
+                  ButtonSegment(value: 'PRIVATE', label: const Text('Özel'), enabled: widget.allows('PRIVATE')),
+                ],
+                selected: {_type},
+                onSelectionChanged: (selection) => setState(() => _type = selection.first),
+              ),
             ),
-          ),
           if (_type == 'PRIVATE')
             LabeledField(
               label: 'Erişim Kodu',

@@ -105,8 +105,15 @@ Future<TestUser> registerUser(Harness h, String prefix) async {
   final mail = await h.waitUntil(() => h.latestMail(to: email), what: 'registration mail');
   final code = RegExp(r'\b(\d{6})\b').firstMatch('${mail['text']}')!.group(1)!;
   final data = await api.run(
-    r'mutation($username: String!, $fullName: String!, $email: String!, $password: String!, $code: String!) { registerAndLogin(username: $username, fullName: $fullName, email: $email, password: $password, code: $code) { code message user { id } } }',
-    variables: {'username': username, 'fullName': 'Doğrulama ${prefix.toUpperCase()}', 'email': email, 'password': password, 'code': code},
+    r'mutation($username: String!, $fullName: String!, $email: String!, $password: String!, $code: String!, $birthDate: String!) { registerAndLogin(username: $username, fullName: $fullName, email: $email, password: $password, code: $code, birthDate: $birthDate) { code message user { id } } }',
+    variables: {
+      'username': username,
+      'fullName': 'Doğrulama ${prefix.toUpperCase()}',
+      'email': email,
+      'password': password,
+      'code': code,
+      'birthDate': '1995-03-07',
+    },
   );
   final user = ((data['registerAndLogin'] as Map)['user'] as Map)['id'] as String;
   return TestUser(email, username, password, user);

@@ -5,6 +5,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import ManuscriptReview from './index';
 import AdminManuscriptReview from './AdminManuscriptReview';
 import PublisherManuscriptReview from './PublisherManuscriptReview';
+import { MY_ENTITLEMENTS } from '../../hooks/useEntitlement';
 import * as api from '../../graphql/manuscriptReview';
 
 const metrics = { __typename: 'ManuscriptMetrics', words: 52000, chapters: 12, estimatedPages: 208, averageSentenceWords: 11.4, readability: 72, dialogueRatio: 0.31, lexicalDiversity: 0.64 };
@@ -33,6 +34,14 @@ test('asks for consent once, before the first request', async () => {
   expect(await screen.findByText(/^Sırada\./)).toBeInTheDocument();
   expect(consented).toHaveBeenCalledTimes(1); expect(requested).toHaveBeenCalledTimes(1);
   await waitFor(() => expect(screen.queryByRole('button', { name: 'Ön değerlendirme iste' })).not.toBeInTheDocument());
+});
+
+test('without the package nothing is asked for, not even consent, and an earlier report stays readable', async () => {
+  show([{ request: { query: MY_ENTITLEMENTS }, result: { data: { me: { __typename: 'User', id: 'u1', entitlements: [] } } } }, ...reads(review({ outdated: true }), estimate())]);
+  expect(await screen.findByRole('complementary', { name: 'Paket gerekiyor' })).toHaveTextContent('Yazar ve Betik Yerlisi');
+  expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: 'Ön değerlendirme iste' })).not.toBeInTheDocument();
+  expect(screen.getByText('Bir fener bekçisinin hikâyesi.')).toBeInTheDocument();
 });
 
 test('a text over the cost limit cannot be sent', async () => {

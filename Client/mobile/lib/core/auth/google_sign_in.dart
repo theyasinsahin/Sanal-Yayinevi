@@ -175,11 +175,19 @@ String googleBackendMessage(ApiException error) {
   return googleFailedMessage;
 }
 
-enum GoogleSignInOutcome { signedIn, cancelled }
+enum GoogleSignInOutcome { signedIn, cancelled, registrationNeeded }
+
+class GoogleSignInResult {
+  const GoogleSignInResult(this.outcome, [this.registration]);
+  final GoogleSignInOutcome outcome;
+
+  /// Set only for [GoogleSignInOutcome.registrationNeeded].
+  final GoogleRegistration? registration;
+}
 
 /// The whole flow: Google account → ID token → `googleAuth` → session.
 /// Throws [GoogleSignInFailure] with a message for the screen.
-Future<GoogleSignInOutcome> signInWithGoogle(GoogleIdTokenSource identity, AuthController auth) async {
+Future<GoogleSignInResult> signInWithGoogle(GoogleIdTokenSource identity, AuthController auth) async {
   if (!identity.isConfigured) throw const GoogleSignInFailure(googleNotConfiguredMessage, configuration: true);
   final String? token;
   try {
@@ -189,13 +197,14 @@ Future<GoogleSignInOutcome> signInWithGoogle(GoogleIdTokenSource identity, AuthC
   } catch (error) {
     throw GoogleSignInFailure(googleFailedMessage, cause: error);
   }
-  if (token == null) return GoogleSignInOutcome.cancelled;
+  if (token == null) return const GoogleSignInResult(GoogleSignInOutcome.cancelled);
   try {
-    await auth.loginWithGoogleIdToken(token);
+    final registration = await auth.loginWithGoogleIdToken(token);
+    if (registration != null) return GoogleSignInResult(GoogleSignInOutcome.registrationNeeded, registration);
   } on ApiException catch (error) {
     // Let the next attempt choose a different Google account.
     unawaited(identity.signOut());
     throw GoogleSignInFailure(googleBackendMessage(error), cause: error);
   }
-  return GoogleSignInOutcome.signedIn;
+  return const GoogleSignInResult(GoogleSignInOutcome.signedIn);
 }

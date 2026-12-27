@@ -23,6 +23,13 @@ Renk kuralı: bileşen CSS'inde sabit renk yazmayın. Saydamlık için `color-mi
 ## Yardımcı sınıflar (`index.css`)
 `.stamp` damga · `.type-label` küçük etiket · `.type-caret` daktilo imleci · `.ruled-paper` çizgili kâğıt · `.cta` ofset gölgeli çağrı düğmesi · `.open-book-shell` açık kitap yerleşimi (iki sayfa, ortada cilt gölgesi). Kullanılmayan varyantlar (`.cta--accent`, `.ruled-paper--no-margin`, `.type-display/-highlight/-strike/-underline`) sistem sözlüğünün parçası olarak bırakıldı.
 
+## Paket, defter, oda ve yayınevi sayfaları
+- **Turuncu yaklaşık onda birdir:** zemin kâğıt, yazı mürekkep; turuncu sayfanın ana sayısında, seçili sekmede, ana düğmede ve bölüm başlığındaki küçük ayraçta (logodaki ayraç) durur.
+- **Bir ekranda bir manşet:** karnede okuma süresi, yazarın Yayınevi sekmesinde "Basılsa alırım" sayısı dolu turuncu kutudadır, kalan sayılar sade kutudadır.
+- **Durum, düğmeye benzemez:** "Yazımı tamamlandı", "Yanıtlandı" gibi durumlar `--accent-soft` zeminli ve çerçevesizdir; döndürülmez.
+- **Yan yana kartlarda düğmeler aynı çizgide biter:** ek bağlantılar düğmenin üstüne yazılır.
+- Renk tek başına anlam taşımaz: paket çerçevesinin adı ipucu ve ekran okuyucu metninde de yazar.
+
 ## Kurallar
 - **Dekoratif metin gerçek `aria-hidden` öğedir**, CSS `content` değil (damgalar, running head, folio, ataş).
 - **Döndürme yalnızca dekoratif katmanlarda**; girdi, etiket ve düğmeler düz kalır. 640px altında döndürme sıfırlanır. Kart eğimi için `--tilt` özel özelliği kullanılır; hover dönüşümü ayrıdır.

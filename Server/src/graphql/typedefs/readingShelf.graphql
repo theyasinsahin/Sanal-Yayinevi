@@ -48,7 +48,15 @@ type BookReaderPage {
   totalPages: Int!
 }
 
+type BookReaderTotals {
+  total: Int!
+  finished: Int!
+}
+
 extend type Query {
   getReadingShelf(userId: ID!, shelf: ReadingShelf!, page: Int = 1): ReadingShelfPage!
+  "How many people read and finished a book. Free for its author."
+  bookReaderTotals(bookId: ID!): BookReaderTotals!
+  "Who they are; needs AUTHOR_NAMED_READERS. Readers who hide stay anonymous."
   getBookReaders(bookId: ID!, page: Int = 1): BookReaderPage!
 }

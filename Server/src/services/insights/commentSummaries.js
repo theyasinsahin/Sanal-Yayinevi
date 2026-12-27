@@ -12,6 +12,7 @@ import { defineAiJob, enqueueAiJob } from '../ai/jobs.js';
 import { estimateTokens, hashInput } from '../ai/llmClient.js';
 import { commentSummaryPrompt as prompt } from '../ai/prompts/readerInsights.js';
 import { maskText } from '../ai/privacy.js';
+import * as entitlements from '../entitlementService.js';
 import { insightChapters, insightScope } from '../readerInsightsService.js';
 import { publicBookComments, publicParagraphComments } from './readerActivity.js';
 
@@ -84,7 +85,8 @@ function affordableTokens(spent) {
 
 async function run(job, ask) {
   const book = await Book.findOne({ _id: job.targetId, isDeleted: false }).select('authorId').lean();
-  if (!book) return;
+  // The package may have ended while the job waited. Summaries cost money and only its owner could read them.
+  if (!book || !await entitlements.has(book.authorId, 'AUTHOR_CHAPTER_ANALYTICS')) return;
   let done = 0;
   for (const { chapterId, content, comments, contentHash } of await dueSummaries(book)) {
     const [usage] = await AiUsage.aggregate([{ $match: { jobId: job._id } }, { $group: { _id: null, usd: { $sum: '$costUsd' } } }]);
@@ -115,6 +117,7 @@ export async function collectCommentSummaries() {
   const ids = [...await ParagraphComment.aggregate(enough), ...await Comment.aggregate(enough)].map(row => row._id);
   const recent = await AiJob.distinct('targetId', { type: 'SUMMARIZE_COMMENTS', createdAt: { $gt: new Date(Date.now() - 24 * HOUR) } });
   for (const book of await Book.find({ _id: { $in: ids, $nin: recent }, isDeleted: false, kind: { $ne: 'PRINTED' } }).select('authorId').lean()) {
+    if (!await entitlements.has(book.authorId, 'AUTHOR_CHAPTER_ANALYTICS')) continue;
     const due = await dueSummaries(book);
     if (due.length) await enqueueAiJob({ type: 'SUMMARIZE_COMMENTS', targetType: 'BOOK', targetId: book._id, inputHash: inputHash(due) });
   }

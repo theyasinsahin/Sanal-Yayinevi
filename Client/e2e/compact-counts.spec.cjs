@@ -9,7 +9,7 @@ const books = values.map((value, index) => ({
   author, authorId: author.id, format: null, genres: [], classificationTags: [], narrativeFeatures: [],
   targetAudience: null, contentWarnings: [], classificationStatus: 'COMPLETE',
   stats: { __typename: 'BookStats', views: value, likes: value, shares: 0 }, commentCount: value,
-  fundingSummary: null, currentFunding: 0, fundingTarget: 0, backerCount: 0, likedBy: [], tags: [], chapters: [],
+  likedBy: [], tags: [], chapters: [],
   purchaseUrl: null, publicationEvidenceUrl: null, reviewNote: null, canEditContent: false, submittedBy: null, myClaim: null,
 }));
 
@@ -19,7 +19,7 @@ async function mockCounts(page) {
   const profile = { ...author, email: '', role: 'USER', bio: '', usersBooks: books,
     followers: Array(21530).fill(follower), following: Array(1000).fill(follower),
     followStatus: 'NONE', canViewProfile: true, canViewLibrary: true, canViewFollowList: true, canMessage: false,
-    isSearchIndexable: true, weeklyWritingWords: 0, privacySettings: null, notificationSettings: null, authorSettings: null,
+    isSearchIndexable: true, weeklyWritingWords: 0, bundleBadge: false, packageFrame: null, privacySettings: null, notificationSettings: null, authorSettings: null,
     createdAt: '2026-11-01T12:00:00.000Z' };
   const quote = { __typename: 'Quote', id: 'quote', text: 'Sayaçlar büyüdüğünde de okunabilir olmalı.', note: '', visibility: 'PUBLIC',
     chapterTitle: '', chapterIndex: 0, pageNumber: null, likedBy: Array(21530).fill('reader'), isRepost: false,
@@ -38,11 +38,10 @@ async function mockCounts(page) {
       GetUserById: { getUserById: profile }, GetQuotesByUser: { getQuotesByUser: [quote] },
       GetUserScore: { getUserScore: { id: 'score', totalPoints: 2147483647, dailyPoints: 0, weeklyPoints: 0, monthlyPoints: 0, stats: null } },
       GetUserBadges: { getUserBadges: [] }, GetBookDetail: { getBookById: books[2] },
+      BookPrintInterest: { getBookById: { __typename: 'Book', id: books[2].id, printInterest: null } },
       GetCommentsByBookId: { getCommentsByBookId: [] }, GetQuotesByBook: { getQuotesByBook: [] },
-      GetBookBackers: { getBookBackers: [] },
       GetBookTopQuotes: { top: { __typename: 'QuotePage', total: 0, items: [] }, all: { __typename: 'QuotePage', total: 0 } },
-      PrintOverview: { printPaymentMode: 'DISABLED', printOverview: null },
-      GetCommunityConfig: { getCommunityConfig: { email: '', phone: '', socials: {} } },
+      GetCommunityConfig: { getCommunityConfig: { email: '', phone: '', socials: {} } }, FooterFeatures: { appFeatures: { __typename: 'AppFeatures', subscriptions: false, roadmap: false } },
     };
     if (!responses[operationName]) unexpected.push(operationName);
     return route.fulfill({ headers, json: { data: responses[operationName] || {} } });

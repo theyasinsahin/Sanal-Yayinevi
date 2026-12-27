@@ -44,6 +44,7 @@ extend type Query {
 }
 
 extend type Mutation {
+  "READER_UNDERLINE ister. Alıcı verilmezse çizgi kişiseldir ve READER_QUOTE_NOTEBOOK da ister."
   createSharedHighlight(chapterId: ID!, anchor: HighlightAnchorInput!, recipientIds: [ID!]!): SharedHighlight!
   deleteSharedHighlight(id: ID!): Status!
   hideSharedHighlight(id: ID!): Status!

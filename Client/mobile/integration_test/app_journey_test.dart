@@ -128,7 +128,6 @@ void main() {
       ('/printed-books', 'Basılı Kitaplar', '14_printed_books'),
       ('/messages', 'Mesaj göndereceğin kişiyi ara', '15_messages'),
       ('/notifications', 'Bildirimler', '16_notifications'),
-      ('/funding-history', 'Desteklerim ve ön siparişlerim', '17_funding_history'),
       ('/authors', 'Betik / Topluluk', '18_authors'),
     ]) {
       path == '/quotes' || path == '/sessions' ? router().go(path) : router().push(path);

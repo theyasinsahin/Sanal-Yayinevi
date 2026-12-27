@@ -14,8 +14,9 @@ import { CONSENT_TEXT, CONSENT_VERSION } from './manuscript/consentText.js';
 import { manuscriptMetrics } from './manuscript/metrics.js';
 import { REVIEW_JOB, reviewCost } from './manuscript/reviewJob.js';
 import { manuscriptOf } from './manuscript/text.js';
-import { digitalState } from './print/applicationService.js';
+import { digitalState } from './bookPublicationService.js';
 import { requirePublisher } from './publisherService.js';
+import * as entitlements from './entitlementService.js';
 
 const MOST_TRIES = 3, MONTH = 30 * 24 * 60 * 60 * 1000;
 const fail = (message, code = 'BAD_USER_INPUT') => new GraphQLError(message, { extensions: { code } });
@@ -85,7 +86,7 @@ const consentState = consent => ({ version: CONSENT_VERSION, text: CONSENT_TEXT,
 export async function manuscriptReviewEstimate({ user }, { bookId }) {
   const book = await bookFor(user, bookId, { adminToo: true }), manuscript = await manuscriptOf(book);
   const estimatedUsd = manuscript.chapters.length ? reviewCost(manuscript.chapters) : 0;
-  return { enabled: aiFeatureEnabled('MANUSCRIPT_REVIEW'), source: manuscript.versionId ? 'PRINT_VERSION' : 'CHAPTERS', metrics: manuscriptMetrics(manuscript.chapters), estimatedUsd: usd(estimatedUsd),
+  return { enabled: aiFeatureEnabled('MANUSCRIPT_REVIEW'), source: 'CHAPTERS', metrics: manuscriptMetrics(manuscript.chapters), estimatedUsd: usd(estimatedUsd),
     limitUsd: settings.reviewMaxUsd, withinLimit: estimatedUsd <= settings.reviewMaxUsd, alreadyReviewed: Boolean(await ManuscriptReview.exists({ bookId: book._id, contentHash: manuscript.contentHash, report: { $exists: true } })),
     consent: consentState(await activeConsent(book.authorId)) };
 }
@@ -107,8 +108,9 @@ export async function setManuscriptReviewConsent({ user }, { accept, version }) 
 }
 
 /** Starts a review of the current text, or returns the earlier one of the same text. */
-export async function requestManuscriptReview({ user }, { bookId }) {
-  const book = await bookFor(user, bookId);
+export async function requestManuscriptReview(context, { bookId }) {
+  const { user } = context, book = await bookFor(user, bookId);
+  await entitlements.require(context, 'AUTHOR_MANUSCRIPT_REVIEW');
   if (!aiFeatureEnabled('MANUSCRIPT_REVIEW')) throw fail('Ön değerlendirme şu anda kapalı.', 'FEATURE_DISABLED');
   const consent = await activeConsent(book.authorId);
   if (!consent) throw fail('Ön değerlendirme için önce onay vermelisin.', 'CONSENT_REQUIRED');
@@ -127,7 +129,7 @@ export async function requestManuscriptReview({ user }, { bookId }) {
   const job = await enqueueAiJob({ type: REVIEW_JOB, targetType: 'BOOK', targetId: _id, inputHash: `${manuscript.contentHash}:${tries}`, runAfter: new Date(Date.now() + 2000) });
   if (earlier) await ManuscriptReview.updateOne({ _id, tries: earlier.tries }, { $set: { tries, consentId: consent._id, estimateUsd }, $push: { jobIds: job._id } });
   else {
-    try { await ManuscriptReview.create({ _id, ...key, authorId: book.authorId, versionId: manuscript.versionId, consentId: consent._id, estimateUsd, metrics, tries, jobIds: [job._id] }); }
+    try { await ManuscriptReview.create({ _id, ...key, authorId: book.authorId, consentId: consent._id, estimateUsd, metrics, tries, jobIds: [job._id] }); }
     catch (error) { if (error.code !== 11000) throw error; }
   }
   return present(await ManuscriptReview.findOne(key).lean(), user);

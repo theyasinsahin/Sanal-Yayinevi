@@ -2,17 +2,8 @@ import { WORK_CLASSIFICATION_FIELDS } from '../classification';
 import { gql } from '@apollo/client';
 import { PRINTED_BOOK_FIELDS } from '../printedBooks';
 
-export const BOOK_FUNDING_FIELDS = gql`
-  fragment BookFundingFields on Book {
-    fundingSummary {
-      id state environment targetMinor acceptedMinor remainingMinor progressPercent isOpen goalReached endsAt
-    }
-  }
-`;
-
 export const BOOK_CARD_FIELDS = gql`
   ${WORK_CLASSIFICATION_FIELDS}
-  ${BOOK_FUNDING_FIELDS}
   fragment BookCardFields on Book {
     id publicPath title description imageUrl pageCount publishDate status
     kind printedAuthor publisher publicationYear isbn
@@ -20,15 +11,14 @@ export const BOOK_CARD_FIELDS = gql`
     ...WorkClassificationFields
     stats { views likes }
     likedByViewer
-    commentCount currentFunding fundingTarget backerCount
-    ...BookFundingFields
+    commentCount
   }
 `;
 
 export const GET_BOOK_FEED = gql`
   ${BOOK_CARD_FIELDS}
-  query GetBookFeed($limit: Int, $after: String, $sort: BookSort, $classification: ClassificationFilter, $search: String, $funding: BookFundingFilter) {
-    getBookFeed(limit: $limit, after: $after, sort: $sort, classification: $classification, search: $search, funding: $funding) {
+  query GetBookFeed($limit: Int, $after: String, $sort: BookSort, $classification: ClassificationFilter, $search: String) {
+    getBookFeed(limit: $limit, after: $after, sort: $sort, classification: $classification, search: $search) {
       books { ...BookCardFields }
       endCursor hasNextPage
     }
@@ -46,7 +36,7 @@ export const GET_BOOK_DETAIL = gql`
   query GetBookDetail($id: ID!) {
     getBookById(id: $id) {
       ...BookCardFields ...PrintedBookFields
-      authorId likedBy tags editLocked
+      authorId likedBy tags
       chapters { id title createdAt pageCount isHidden canReadContent accessStatus wordCount }
     }
   }
@@ -54,10 +44,8 @@ export const GET_BOOK_DETAIL = gql`
 
 export const GET_BOOKS = gql`
   ${WORK_CLASSIFICATION_FIELDS}
-  ${BOOK_FUNDING_FIELDS}
   query GetAllBooks{
     getAllBooks{
-      ...BookFundingFields
       publicPath
         id,
         title,
@@ -107,9 +95,6 @@ export const GET_BOOKS = gql`
         createdAt,
         updatedAt
         status
-        backerCount
-        fundingTarget
-        currentFunding
         tags
     }
   }
@@ -171,18 +156,14 @@ export const GET_BOOK_BY_ID = gql`
         title
         content
         music { url title duration publicId }
-        isHidden canReadContent accessStatus wordCount
+        isHidden canReadContent accessStatus wordCount publishAt scheduleState
         createdAt
         pageCount
       }
       tags
-      backerCount
-      fundingTarget
-      currentFunding
       status
       digitalStatus
       writingStatus
-      editLocked
     }
   }
 `;
@@ -213,17 +194,6 @@ export const GET_BOOK_READER_DATA = gql`
 export const GET_READING_CHAPTER = gql`
   query GetReadingChapter($bookId: ID!, $chapterId: ID!) {
     getReadingChapter(bookId: $bookId, chapterId: $chapterId) { music { url title duration publicId } id title content isHidden canReadContent accessStatus wordCount pageCount }
-  }
-`;
-
-export const GET_BOOK_BACKERS = gql`
-  query GetBookBackers($bookId: ID!) {
-    getBookBackers(bookId: $bookId) {
-      id
-      username
-      fullName
-      profilePicture
-    }
   }
 `;
 

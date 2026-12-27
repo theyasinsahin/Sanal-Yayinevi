@@ -28,6 +28,8 @@ const SessionEntrySchema = new mongoose.Schema({
   // ── Soft-delete ──────────────────────────────────────────────────
   moderationState: moderationStateField,
   adminArchiveId: { type: mongoose.Schema.Types.ObjectId, ref: 'AdminAudit' },
+  // Set when somebody who runs the room took it out, not its writer.
+  removedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
   isDeleted: { type: Boolean, default: false },
   deletedAt: { type: Date, default: null },
 }, { timestamps: true });

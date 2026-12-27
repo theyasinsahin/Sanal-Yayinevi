@@ -23,7 +23,7 @@ beforeAll(connect, 60000);
 beforeEach(async () => {
   process.env.JWT_SECRET = 'security-regression-synthetic-secret-only';
   process.env.CLIENT_URL = 'https://synthetic.example.test';
-  [owner, reader] = await User.create(['owner', 'reader'].map(username => ({ username, fullName: username, email: `${username}@example.test`, password: bcrypt.hashSync(password, 4), sessionCreationAccess: { status: 'APPROVED' } })));
+  [owner, reader] = await User.create(['owner', 'reader'].map(username => ({ username, fullName: username, email: `${username}@example.test`, password: bcrypt.hashSync(password, 4) })));
   sendMail.mockClear();
 });
 afterEach(clearDatabase);
@@ -60,7 +60,7 @@ test('invalid and expired reset links retain a safe actionable error in producti
 
 test('registration explicitly rejects expired codes before Mongo TTL deletion', async () => {
   await Verification.create({ email: 'new@example.test', code: '123456', createdAt: new Date(Date.now() - 601000) });
-  await expect(users.registerUser({ username: 'new', fullName: 'New', email: 'new@example.test', password, code: '123456' })).rejects.toThrow();
+  await expect(users.registerUser({ username: 'new', fullName: 'New', email: 'new@example.test', password, birthDate: '1990-05-20', code: '123456' })).rejects.toThrow();
   expect(await User.exists({ email: 'new@example.test' })).toBeNull();
 });
 
@@ -70,7 +70,7 @@ test('new registration codes use a salted slow hash and can be consumed only onc
   const stored = await Verification.findOne({ email: 'new@example.test' });
   expect(stored.code).toMatch(/^\$2/); expect(stored.code).not.toContain(code);
   expect(await bcrypt.compare(code, stored.code)).toBe(true);
-  const args = { email: 'new@example.test', username: 'new', fullName: 'New User', password, code };
+  const args = { email: 'new@example.test', username: 'new', fullName: 'New User', password, code, birthDate: '1990-05-20' };
   const outcomes = await Promise.allSettled([users.registerUser(args), users.registerUser(args)]);
   expect(outcomes.filter(result => result.status === 'fulfilled')).toHaveLength(1);
 });
@@ -80,7 +80,7 @@ test('an already delivered registration code still works after a failed resend',
   const code = sendMail.mock.calls[0][0].text.match(/\b\d{6}\b/)[0];
   sendMail.mockRejectedValueOnce(new Error('synthetic SMTP outage'));
   await expect(users.sendRegistrationCode('new@example.test', 'new')).rejects.toThrow();
-  await expect(users.registerUser({ email: 'new@example.test', username: 'new', fullName: 'New User', password, code })).resolves.toHaveProperty('code', 200);
+  await expect(users.registerUser({ email: 'new@example.test', username: 'new', fullName: 'New User', password, code, birthDate: '1990-05-20' })).resolves.toHaveProperty('code', 200);
 });
 
 test('an already delivered password-reset link still works after a failed resend', async () => {
@@ -101,8 +101,8 @@ test('registration status payloads cannot bypass error masking and expose SMTP i
 
 test('wrong verification attempts cannot be followed by a successful guess after the attempt budget', async () => {
   await Verification.create({ email: 'new@example.test', code: '123456' });
-  for (let i = 0; i < 5; i++) await expect(users.registerUser({ username: 'new', fullName: 'New', email: 'new@example.test', password, code: '654321' })).rejects.toThrow();
-  await expect(users.registerUser({ username: 'new', fullName: 'New', email: 'new@example.test', password, code: '123456' })).rejects.toThrow();
+  for (let i = 0; i < 5; i++) await expect(users.registerUser({ username: 'new', fullName: 'New', email: 'new@example.test', password, birthDate: '1990-05-20', code: '654321' })).rejects.toThrow();
+  await expect(users.registerUser({ username: 'new', fullName: 'New', email: 'new@example.test', password, birthDate: '1990-05-20', code: '123456' })).rejects.toThrow();
 });
 
 test('legacy hostile chapter HTML is cleaned on output and newly written HTML is cleaned in storage', async () => {

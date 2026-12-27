@@ -5,6 +5,7 @@ import { Button } from '../../UI/Button';
 import { Input } from '../../UI/Input';
 import { Textarea } from '../../UI/Textarea';
 import { GET_ALL_GENRES } from '../../../graphql/queries/genre';
+import PublishingSettings from './PublishingSettings';
 import { UPDATE_AUTHOR_SETTINGS_MUTATION } from '../../../graphql/mutations/user';
 
 export default function AuthorSettings({ profile, onUpdate, showToast }) {
@@ -62,6 +63,7 @@ export default function AuthorSettings({ profile, onUpdate, showToast }) {
       {genresError && <p role="alert">Türler yüklenemedi. <button onClick={() => refetch()}>Tekrar dene</button></p>}
       <GenrePreferenceChoices genres={(data?.getAllGenres || []).filter(genre => genre.isActive)} selected={form.preferredGenres} onChange={values => set('preferredGenres', values)} valueKey="name" disabled={loading} />
     </fieldset>
+    <PublishingSettings showToast={showToast} />
     {dirty && <div className="settings-actions"><Button onClick={handleSave} isLoading={loading}>Kaydet</Button></div>}
   </div>;
 }

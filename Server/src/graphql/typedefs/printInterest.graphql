@@ -1,0 +1,15 @@
+"\"Basılsa alırım\": interest without any obligation. Never a sale."
+type PrintInterest {
+  count: Int!
+  "Whether the signed-in member is on the list."
+  mine: Boolean!
+}
+
+extend type Book {
+  "Only for finished, published digital books while the feature is on."
+  printInterest: PrintInterest
+}
+
+extend type Mutation {
+  setPrintInterest(bookId: ID!, interested: Boolean!): Book!
+}

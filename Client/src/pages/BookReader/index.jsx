@@ -24,6 +24,7 @@ import { GET_MY_COMMENTED_CHAPTERS } from '../../graphql/queries/paragraphCommen
 import { useReadingPreferences } from '../../context/ReadingPreferencesContext';
 import ReadingSizeSlider from '../../components/UI/ReadingSizeSlider';
 import ThemeSwitch from '../../components/UI/ThemeSwitch';
+import ReaderAppearance from '../../components/ReaderPackage/ReaderAppearance';
 
 
 
@@ -347,6 +348,7 @@ const BookReaderContent = ({ resolvedId, resolvedChapterId } = {}) => {
             <span className="reader-theme-label">Tema</span>
             <ThemeSwitch label="Okuma teması" />
           </div>
+          {user && <ReaderAppearance />}
         </div>
 
         <div className="chapters-list">
@@ -457,7 +459,7 @@ const BookReaderContent = ({ resolvedId, resolvedChapterId } = {}) => {
                 if (first) navigate(`${readerPath(book)}?chapter=${first.id}`, { replace: true });
               }}>İlk açık bölümü oku</button>
               <button className="ui-text-link" onClick={() => navigate(bookPath(book))}>Kitap detayına dön</button>
-            </RegistrationCard> : locked ? currentChapter.accessStatus === 'UNAVAILABLE' ? <p role="status">Bu bölüm artık erişilebilir değil. Kitabın diğer bölümlerine dönebilirsin.</p> : <HiddenChapterNotice chapter={currentChapter} bookId={bookId} /> : chapterLoading && !chapterReady ? <p role="status">Bölüm yükleniyor...</p> : chapterError || !chapterReady ?
+            </RegistrationCard> : locked ? currentChapter.accessStatus === 'UNAVAILABLE' ? <p role="status">Bu bölüm artık erişilebilir değil. Kitabın diğer bölümlerine dönebilirsin.</p> : <HiddenChapterNotice chapter={currentChapter} /> : chapterLoading && !chapterReady ? <p role="status">Bölüm yükleniyor...</p> : chapterError || !chapterReady ?
               <p className="ui-notice" role="alert">Bölüm yüklenemedi. <button className="ui-text-link" onClick={() => refetchChapter()}>Tekrar dene</button></p> : <ParagraphRenderer
               key={currentChapter.id}
               restoreParagraphIndex={restoreParagraphIndex}

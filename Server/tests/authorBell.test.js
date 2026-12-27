@@ -7,8 +7,9 @@ import Book from '../src/models/book.js';
 import Chapter from '../src/models/chapter.js';
 import Notification from '../src/models/notification.js';
 import AuthorSubscription from '../src/models/authorSubscription.js';
-import { updateDigitalStatus } from '../src/services/print/applicationService.js';
+import { updateDigitalStatus } from '../src/services/bookPublicationService.js';
 import { notifyAuthorSubscribers } from '../src/services/authorSubscriptionService.js';
+import { subscription } from './subscriptionFixtures.js';
 import { createSession } from '../src/services/sessionService.js';
 import chapterResolvers from '../src/graphql/resolvers/chapter.js';
 
@@ -20,18 +21,17 @@ afterEach(async () => { jest.restoreAllMocks(); await clearDatabase(); });
 beforeEach(async () => {
   [author, reader, follower, stranger] = await User.create(['author', 'reader', 'follower', 'stranger'].map(username => ({
     username, fullName: username === 'author' ? 'Ayşe Yazar' : username, email: `${username}@example.test`, password: 'hash',
-    sessionCreationAccess: { status: username === 'author' ? 'APPROVED' : 'NONE' },
   })));
 });
 const run = (source, variables, user) => graphql({ schema, source, variableValues: variables, contextValue: { user } });
-const ring = (viewer = reader, authorId = author.id) => run('mutation($a:ID!){subscribeToAuthor(authorId:$a){id newBook newChapter campaign publicRoom chapterBookIds}}', { a: authorId }, viewer);
+const ring = (viewer = reader, authorId = author.id) => run('mutation($a:ID!){subscribeToAuthor(authorId:$a){id newBook newChapter publicRoom chapterBookIds}}', { a: authorId }, viewer);
 const notices = (type, user = reader) => Notification.find({ userId: user.id, type }).lean();
 const settle = () => new Promise(resolve => setTimeout(resolve, 150));
 
 test('ringing the bell needs no follow, defaults to everything and cannot be set for yourself', async () => {
   const result = await ring();
   expect(result.errors).toBeUndefined();
-  expect(result.data.subscribeToAuthor).toMatchObject({ newBook: true, newChapter: 'ALL', campaign: true, publicRoom: true, chapterBookIds: [] });
+  expect(result.data.subscribeToAuthor).toMatchObject({ newBook: true, newChapter: 'ALL', publicRoom: true, chapterBookIds: [] });
   expect((await ring()).errors).toBeUndefined();
   expect(await AuthorSubscription.countDocuments()).toBe(1);
   expect((await ring(author, author.id)).errors[0].message).toMatch('Kendi hesabın');
@@ -53,10 +53,10 @@ test('the reader chooses events and which books announce new chapters, limited t
   await ring();
   const mine = await Book.create({ title: 'Seçilen', authorId: author.id, status: 'WRITING' });
   const foreign = await Book.create({ title: 'Başkası', authorId: stranger.id, status: 'WRITING' });
-  const update = await run(`mutation($a:ID!,$i:AuthorSubscriptionInput!){updateAuthorSubscription(authorId:$a,input:$i){newBook newChapter campaign publicRoom chapterBookIds}}`,
+  const update = await run(`mutation($a:ID!,$i:AuthorSubscriptionInput!){updateAuthorSubscription(authorId:$a,input:$i){newBook newChapter publicRoom chapterBookIds}}`,
     { a: author.id, i: { newBook: false, newChapter: 'SELECTED', publicRoom: false, chapterBookIds: [mine.id, foreign.id] } }, reader);
   expect(update.errors).toBeUndefined();
-  expect(update.data.updateAuthorSubscription).toEqual({ newBook: false, newChapter: 'SELECTED', campaign: true, publicRoom: false, chapterBookIds: [mine.id] });
+  expect(update.data.updateAuthorSubscription).toEqual({ newBook: false, newChapter: 'SELECTED', publicRoom: false, chapterBookIds: [mine.id] });
   const list = await run('query{myAuthorSubscriptions{authorId author{username} newChapter books{id title}}}', {}, reader);
   expect(list.data.myAuthorSubscriptions).toEqual([{ authorId: author.id, author: { username: 'author' }, newChapter: 'SELECTED', books: [{ id: mine.id, title: 'Seçilen' }] }]);
   expect((await run('mutation($a:ID!){updateAuthorSubscription(authorId:$a,input:{newBook:true}){newBook}}', { a: author.id }, stranger)).errors[0].message).toMatch('Önce yazarın zilini aç');
@@ -97,6 +97,7 @@ test('new chapters honour the book choice, hidden chapters and drafts stay quiet
 
 test('only open rooms are announced; followers-only and private rooms are not', async () => {
   await ring();
+  await subscription(author, 'HOST'); // more than one room a month
   await createSession(author.id, { title: 'Sabah Okuma', type: 'OPEN' });
   await createSession(author.id, { title: 'Takipçi Odası', type: 'FOLLOWERS_ONLY' });
   await createSession(author.id, { title: 'Gizli Oda', type: 'PRIVATE', accessCode: 'abcd1234' });
@@ -112,19 +113,19 @@ test('readers who are deactivated or removed are skipped and an event never noti
   await ring(); await ring(stranger);
   await User.updateOne({ _id: stranger.id }, { isActive: false });
   const args = { subjectId: 'event-1', title: 'T', message: 'M' };
-  expect(await notifyAuthorSubscribers(author.id, 'campaign', args)).toBe(1);
+  expect(await notifyAuthorSubscribers(author.id, 'newBook', args)).toBe(1);
   // The repeat is skipped by the unique key, so nobody was notified and the count must say so.
-  expect(await notifyAuthorSubscribers(author.id, 'campaign', args)).toBe(0);
-  expect(await notices('AUTHOR_CAMPAIGN')).toHaveLength(1);
-  expect(await notices('AUTHOR_CAMPAIGN', stranger)).toHaveLength(0);
+  expect(await notifyAuthorSubscribers(author.id, 'newBook', args)).toBe(0);
+  expect(await notices('AUTHOR_NEW_BOOK')).toHaveLength(1);
+  expect(await notices('AUTHOR_NEW_BOOK', stranger)).toHaveLength(0);
 });
 
 test('the count only includes readers who really received the notice when part of a batch repeats', async () => {
   await ring();
   const args = { subjectId: 'event-2', title: 'T', message: 'M' };
-  expect(await notifyAuthorSubscribers(author.id, 'campaign', args)).toBe(1);
+  expect(await notifyAuthorSubscribers(author.id, 'newBook', args)).toBe(1);
   await ring(stranger);
-  expect(await notifyAuthorSubscribers(author.id, 'campaign', args)).toBe(1);
-  expect(await notices('AUTHOR_CAMPAIGN')).toHaveLength(1);
-  expect(await notices('AUTHOR_CAMPAIGN', stranger)).toHaveLength(1);
+  expect(await notifyAuthorSubscribers(author.id, 'newBook', args)).toBe(1);
+  expect(await notices('AUTHOR_NEW_BOOK')).toHaveLength(1);
+  expect(await notices('AUTHOR_NEW_BOOK', stranger)).toHaveLength(1);
 });

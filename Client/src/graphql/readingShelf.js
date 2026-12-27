@@ -11,10 +11,16 @@ export const GET_READING_SHELF = gql`
   }
 `;
 
+export const BOOK_READER_TOTALS = gql`
+  query BookReaderTotals($bookId: ID!) {
+    bookReaderTotals(bookId: $bookId) { total finished }
+  }
+`;
+
 export const GET_BOOK_READERS = gql`
   query GetBookReaders($bookId: ID!, $page: Int) {
     getBookReaders(bookId: $bookId, page: $page) {
-      total finished page totalPages
+      total page totalPages
       items { id hidden isCompleted completedChapterCount lastReadAt reader { id username fullName profilePicture } }
     }
   }

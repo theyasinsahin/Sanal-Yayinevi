@@ -5,20 +5,18 @@ import 'core/app_services.dart';
 import 'core/models/models.dart';
 import 'core/network/api_error.dart';
 import 'core/widgets/ui.dart';
-import 'features/admin/admin_print_funding.dart';
 import 'features/admin/admin_screens.dart';
 import 'features/auth/auth_screens.dart';
 import 'features/book/book_detail_screen.dart';
 import 'features/community/community_screens.dart';
 import 'features/discovery/feed_screen.dart';
 import 'features/discovery/landing_screen.dart';
-import 'features/funding/checkout_screen.dart';
-import 'features/funding/print_application_screen.dart';
 import 'features/messaging/messages_screen.dart';
 import 'features/notifications/notifications_screen.dart';
 import 'features/printed/printed_books_screen.dart';
 import 'features/profile/profile_screen.dart';
 import 'features/quotes/quotes_screen.dart';
+import 'features/reader/offline_screens.dart';
 import 'features/reader/reader_chrome.dart';
 import 'features/reader/reader_screen.dart';
 import 'features/score/leaderboard_screen.dart';
@@ -28,11 +26,12 @@ import 'features/shell/shell.dart';
 import 'features/writing/create_book_screen.dart';
 import 'features/writing/dashboard_screen.dart';
 import 'features/writing/manuscript_review_screen.dart';
+import 'features/writing/publisher_offers_screen.dart';
 import 'features/writing/reader_insights_screen.dart';
 
 /// Routes that need a signed-in member (web `ProtectedRoute`).
 const _memberPrefixes = [
-  '/create-book', '/dashboard/', '/print/', '/funding-history', '/donate/', '/payment/success', '/messages', '/notifications', //
+  '/create-book', '/dashboard/', '/messages', '/notifications', //
 ];
 
 /// Guard decision for [location] (F-AUTH-09). Convenience only: the server
@@ -40,13 +39,8 @@ const _memberPrefixes = [
 ///
 /// * member routes → `/login?returnTo=…` for guests;
 /// * `/admin…` → `/` unless the role is ADMIN;
-/// * `/publisher` → `/login` for guests, `/` for members without the role.
 String? guardRedirect({required String location, required String path, required bool signedIn, String? role}) {
   if (path.startsWith('/admin')) return role == 'ADMIN' ? null : '/';
-  if (path == '/publisher') {
-    if (!signedIn) return '/login?returnTo=${Uri.encodeComponent(location)}';
-    return role == 'PUBLISHER' || role == 'ADMIN' ? null : '/';
-  }
   if (!signedIn && _memberPrefixes.any((prefix) => path == prefix || path.startsWith(prefix))) {
     return '/login?returnTo=${Uri.encodeComponent(location)}';
   }
@@ -137,6 +131,11 @@ GoRouter buildRouter(AppServices services) {
           scrollToComments: query(state, 'comments') != null || query(state, 'comment') != null,
         ),
       ),
+      GoRoute(path: '/offline', builder: (_, _) => const OfflineBooksScreen()),
+      GoRoute(
+        path: '/offline/:bookId',
+        builder: (_, state) => OfflineReaderScreen(bookId: param(state, 'bookId')),
+      ),
       GoRoute(
         path: '/reader/:bookId',
         builder: (_, state) => ReaderScreen(
@@ -193,19 +192,16 @@ GoRouter buildRouter(AppServices services) {
         builder: (_, state) => ManuscriptReviewScreen(bookId: param(state, 'bookId')),
       ),
       GoRoute(
-        path: '/print/:bookId',
-        builder: (_, state) => PrintApplicationScreen(bookId: param(state, 'bookId')),
+        path: '/dashboard/:bookId/publishing',
+        builder: (_, state) => PublisherOffersScreen(bookId: param(state, 'bookId')),
       ),
       GoRoute(
-        path: '/donate/:bookId',
-        builder: (_, state) => CheckoutScreen(bookId: param(state, 'bookId')),
+        path: '/dashboard/:bookId/publishing/:kind/:id',
+        builder: (_, state) => OfferDetailScreen(id: param(state, 'id'), isOffer: param(state, 'kind') == 'offer'),
       ),
-      GoRoute(path: '/funding-history', builder: (_, _) => const FundingHistoryScreen()),
-      GoRoute(path: '/payment/success', redirect: (_, _) => '/funding-history'),
-      GoRoute(
-        path: '/payment/failure',
-        builder: (_, state) => PaymentFailureScreen(reason: query(state, 'reason')),
-      ),
+      // Addresses of the removed print funding pages that were shared outside still open the book.
+      GoRoute(path: '/donate/:bookId', redirect: (_, state) => '/book/${param(state, 'bookId')}'),
+      GoRoute(path: '/print/:bookId', redirect: (_, state) => '/book/${param(state, 'bookId')}'),
       GoRoute(path: '/messages', builder: (_, _) => const MessagesScreen()),
       GoRoute(
         path: '/messages/:id',
@@ -214,12 +210,10 @@ GoRouter buildRouter(AppServices services) {
       GoRoute(path: '/notifications', builder: (_, _) => const NotificationsScreen()),
 
       // --- Roles --------------------------------------------------------------
-      GoRoute(path: '/publisher', builder: (_, _) => const PublisherPortalScreen()),
       GoRoute(path: '/admin', builder: (_, _) => const AdminOverviewScreen()),
       GoRoute(path: '/admin/users', redirect: (_, _) => '/admin/data/User'),
       GoRoute(path: '/admin/books', redirect: (_, _) => '/admin/data/Book'),
       GoRoute(path: '/admin/genres', redirect: (_, _) => '/admin/data/Genre'),
-      GoRoute(path: '/admin/transactions', redirect: (_, _) => '/admin/data/Transaction'),
       GoRoute(
         path: '/admin/data',
         builder: (_, state) => AdminDataScreen(key: ValueKey(state.uri.toString())),
@@ -240,9 +234,7 @@ GoRouter buildRouter(AppServices services) {
             AdminRecordEditorScreen(key: ValueKey(state.uri.toString()), resource: param(state, 'resource'), id: param(state, 'id')),
       ),
       GoRoute(path: '/admin/schemas', builder: (_, _) => const AdminDataScreen(schemaOnly: true)),
-      GoRoute(path: '/admin/session-access', builder: (_, _) => const AdminSessionAccessScreen()),
       GoRoute(path: '/admin/printed-books', builder: (_, _) => const AdminPrintedBooksScreen()),
-      GoRoute(path: '/admin/print-funding', builder: (_, _) => const AdminPrintFundingScreen()),
 
       // --- Website URLs (shared links, e-mails, deep links) -----------------
       // Canonical slug URLs and the legacy id URLs of the website resolve

@@ -40,54 +40,6 @@ class ReasonBadge extends StatelessWidget {
   }
 }
 
-/// Campaign strip on cards: "Desteğe açık / Test kampanyası / raised /
-/// target / Tamamlanma".
-class BookFundingProgress extends StatelessWidget {
-  const BookFundingProgress(this.funding, {super.key});
-  final FundingSummary funding;
-
-  @override
-  Widget build(BuildContext context) {
-    final percent = funding.progressPercent.clamp(0, 100).toDouble();
-    return Container(
-      padding: const EdgeInsets.all(10),
-      decoration: BoxDecoration(
-        color: BetikColors.sepiaLight,
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: BetikColors.borderMedium),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Wrap(
-            spacing: 8,
-            runSpacing: 2,
-            alignment: WrapAlignment.spaceBetween,
-            children: [
-              Text(
-                funding.goalReached ? 'Hedef tamamlandı' : (funding.isOpen ? 'Desteğe açık' : 'Kampanya kapalı'),
-                style: sans(size: 12.5, weight: FontWeight.w700),
-              ),
-              if (funding.environment == 'SANDBOX') Text('Test kampanyası', style: sans(size: 11, color: BetikColors.rust)),
-            ],
-          ),
-          const SizedBox(height: 6),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(4),
-            child: LinearProgressIndicator(value: percent / 100, minHeight: 6),
-          ),
-          const SizedBox(height: 6),
-          Text(
-            '${formatMoneyTl(funding.acceptedMinor)} / ${formatMoneyTl(funding.targetMinor)} hedef',
-            style: sans(size: 12, color: BetikColors.graphite),
-          ),
-          Text('Tamamlanma: ${formatPercent(percent)}', style: sans(size: 11.5, color: BetikColors.ashGray)),
-        ],
-      ),
-    );
-  }
-}
-
 String truncateDescription(String description) {
   if (description.trim().isEmpty) return 'Henüz açıklama eklenmemiş.';
   return description.length > 120 ? '${description.substring(0, 120)}...' : description;
@@ -149,7 +101,6 @@ class BookCard extends StatelessWidget {
                   runSpacing: 4,
                   children: [
                     if (book.isPopular) const TagChip('Popüler', dark: true),
-                    if (book.status == 'FUNDING') const TagChip('Basım bilgileri'),
                     if (book.status == 'PUBLISHED') const TagChip('Yayımlandı'),
                     for (final chip in chips.take(3)) TagChip(chip),
                   ],
@@ -189,7 +140,6 @@ class BookCard extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                 ),
                 const SizedBox(height: 8),
-                if (book.funding != null) ...[BookFundingProgress(book.funding!), const SizedBox(height: 8)],
                 if (book.readingMinutes > 0) Text('~${book.readingMinutes} DK OKUMA', style: label(size: 10.5)),
                 Wrap(
                   crossAxisAlignment: WrapCrossAlignment.center,

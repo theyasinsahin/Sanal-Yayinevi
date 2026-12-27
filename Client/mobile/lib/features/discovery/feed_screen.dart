@@ -16,22 +16,14 @@ import '../book/book_card.dart';
 
 const bookFeedQuery =
     '''
-query GetBookFeed(\$limit: Int, \$after: String, \$sort: BookSort, \$classification: ClassificationFilter, \$search: String, \$funding: BookFundingFilter) {
-  getBookFeed(limit: \$limit, after: \$after, sort: \$sort, classification: \$classification, search: \$search, funding: \$funding) {
+query GetBookFeed(\$limit: Int, \$after: String, \$sort: BookSort, \$classification: ClassificationFilter, \$search: String) {
+  getBookFeed(limit: \$limit, after: \$after, sort: \$sort, classification: \$classification, search: \$search) {
     books { $bookCardFields }
     endCursor hasNextPage
   }
 }''';
 
-const sortLabels = {
-  'NEWEST': 'En Yeni',
-  'POPULAR': 'En Popüler',
-  'OLDEST': 'En Eski',
-  'UPDATED': 'En Son Güncellenen',
-  'CLOSEST_TO_TARGET': 'Hedefe en yakın',
-};
-
-const fundingLabels = {'ALL': 'Tüm kitaplar', 'ACTIVE': 'Desteği açık kitaplar', 'FUNDED': 'Hedefini tamamlayan kitaplar'};
+const sortLabels = {'NEWEST': 'En Yeni', 'POPULAR': 'En Popüler', 'OLDEST': 'En Eski', 'UPDATED': 'En Son Güncellenen'};
 
 /// Single-select classification filter (slugs), shared by the feed and the
 /// printed catalogue.
@@ -76,9 +68,7 @@ class ClassificationFilterValue {
 class FeedFilters extends ChangeNotifier {
   String search = '';
   String sort = 'NEWEST';
-  String funding = 'ALL';
   ClassificationFilterValue classification = const ClassificationFilterValue();
-  String _fundingBeforeClosest = 'ALL';
 
   void setSearch(String value) {
     final next = value.length > 100 ? value.substring(0, 100) : value;
@@ -87,27 +77,9 @@ class FeedFilters extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// "Hedefe en yakın" only makes sense for open campaigns: the server
-  /// forces `funding = ACTIVE` for it. The website leaves the support
-  /// filter on ACTIVE after the user picks another sort (Stage 2 B-11); the
-  /// app restores the filter the user had chosen before.
   void setSort(String value) {
     if (value == sort) return;
-    if (value == 'CLOSEST_TO_TARGET') {
-      _fundingBeforeClosest = funding;
-      funding = 'ACTIVE';
-    } else if (sort == 'CLOSEST_TO_TARGET') {
-      funding = _fundingBeforeClosest;
-    }
     sort = value;
-    notifyListeners();
-  }
-
-  void setFunding(String value) {
-    if (value == funding) return;
-    funding = value;
-    if (value != 'ACTIVE' && sort == 'CLOSEST_TO_TARGET') sort = 'NEWEST';
-    _fundingBeforeClosest = value;
     notifyListeners();
   }
 
@@ -119,15 +91,12 @@ class FeedFilters extends ChangeNotifier {
   void reset() {
     search = '';
     sort = 'NEWEST';
-    funding = 'ALL';
-    _fundingBeforeClosest = 'ALL';
     classification = const ClassificationFilterValue();
     notifyListeners();
   }
 
   int get activeCount =>
       (sort == 'NEWEST' ? 0 : 1) +
-      (funding == 'ALL' ? 0 : 1) +
       [
         classification.format,
         classification.genre,
@@ -135,12 +104,6 @@ class FeedFilters extends ChangeNotifier {
         classification.audience,
         classification.tag,
       ].where((value) => value != null).length;
-
-  String get title => switch (funding) {
-    'ACTIVE' => 'Desteği Açık Kitaplar',
-    'FUNDED' => 'Hedefini Tamamlayan Kitaplar',
-    _ => 'Keşfet',
-  };
 }
 
 /// Cursor-paged feed loader with de-duplication; a response that belongs
@@ -307,7 +270,6 @@ class _AllBooksTabState extends State<_AllBooksTab> with AutomaticKeepAliveClien
     final classification = _filters.classification.toInput();
     _feed.load({
       'sort': _filters.sort,
-      'funding': _filters.funding,
       if (_filters.search.trim().isNotEmpty) 'search': _filters.search.trim(),
       if (classification != null) 'classification': classification,
     });
@@ -352,7 +314,7 @@ class _AllBooksTabState extends State<_AllBooksTab> with AutomaticKeepAliveClien
             Row(
               children: [
                 Expanded(
-                  child: Text(_filters.title, style: serif(size: 20, weight: FontWeight.w700)),
+                  child: Text('Keşfet', style: serif(size: 20, weight: FontWeight.w700)),
                 ),
                 OutlinedButton.icon(
                   onPressed: () => showFeedFilters(context, _filters),
@@ -437,18 +399,6 @@ Future<void> showFeedFilters(BuildContext context, FeedFilters filters) => showM
           ),
           ClassificationFilterPanel(value: filters.classification, onChanged: filters.setClassification),
           const SizedBox(height: 8),
-          const Label('Destek durumu', color: BetikColors.inkBlack),
-          RadioGroup<String>(
-            groupValue: filters.funding,
-            onChanged: (value) => filters.setFunding(value ?? 'ALL'),
-            child: Column(
-              children: [
-                for (final entry in fundingLabels.entries)
-                  RadioListTile<String>(value: entry.key, title: Text(entry.value), dense: true, contentPadding: EdgeInsets.zero),
-              ],
-            ),
-          ),
-          const SizedBox(height: 8),
           const Label('Sırala', color: BetikColors.inkBlack),
           RadioGroup<String>(
             groupValue: filters.sort,
@@ -456,13 +406,7 @@ Future<void> showFeedFilters(BuildContext context, FeedFilters filters) => showM
             child: Column(
               children: [
                 for (final entry in sortLabels.entries)
-                  RadioListTile<String>(
-                    value: entry.key,
-                    title: Text(entry.value),
-                    subtitle: entry.key == 'CLOSEST_TO_TARGET' ? const Text('Yalnızca desteği açık kitapları gösterir.') : null,
-                    dense: true,
-                    contentPadding: EdgeInsets.zero,
-                  ),
+                  RadioListTile<String>(value: entry.key, title: Text(entry.value), dense: true, contentPadding: EdgeInsets.zero),
               ],
             ),
           ),

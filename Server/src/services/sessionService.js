@@ -5,7 +5,11 @@ import { moderate } from './moderation/cases.js';
 import { notifyUser } from './notificationService.js';
 import { notifyMentions } from './mentionService.js';
 import { notifyAuthorSubscribers } from './authorSubscriptionService.js';
+import { openingRight } from './sessionAllowanceService.js';
+import { isSessionManager } from '../utils/sessionManagers.js';
 import { inactiveUserIds } from '../utils/activeUsers.js';
+import * as entitlements from './entitlementService.js';
+import Book from '../models/book.js';
 import Session from '../models/session.js';
 import SessionEntry from '../models/sessionEntry.js';
 import User from '../models/user.js';
@@ -51,8 +55,7 @@ const checkAccess = async (session, userId) => {
     const isFollower = creator?.followers
       ?.map(id => id.toString())
       .includes(userId.toString());
-    const isCreator = session.createdBy.toString() === userId.toString();
-    if (!isFollower && !isCreator) {
+    if (!isFollower && !isSessionManager(session, userId)) {
       throw await followersOnlyError(session, userId);
     }
     return true;
@@ -71,11 +74,11 @@ const populateEntry = (query) => {
 async function mentionSession(userId, session, content, entryId) {
   const creator = session.type === 'FOLLOWERS_ONLY' ? await User.findById(session.createdBy).select('followers') : null;
   const participants = session.type === 'PRIVATE'
-    ? new Set([String(session.createdBy), ...(await SessionEntry.distinct('userId', { sessionId: session._id, isDeleted: false })).map(String)]) : null;
+    ? new Set([String(session.createdBy), ...(session.coHostIds || []).map(String), ...(await SessionEntry.distinct('userId', { sessionId: session._id, isDeleted: false })).map(String)]) : null;
   return notifyMentions({ actorId: userId, content, type: 'SESSION_MENTION', message: `${session.title} odasında etiketlendin.`,
     meta: { sessionId: String(session._id), ...(entryId ? { entryId: String(entryId) } : {}) },
     canAccess: recipient => session.type === 'FOLLOWERS_ONLY'
-      ? String(recipient._id) === String(session.createdBy) || creator?.followers.some(id => String(id) === String(recipient._id))
+      ? isSessionManager(session, recipient._id) || creator?.followers.some(id => String(id) === String(recipient._id))
       : session.type !== 'PRIVATE' || participants.has(String(recipient._id)),
   });
 }
@@ -86,15 +89,34 @@ async function mentionSession(userId, session, content, entryId) {
 // (query zaten sonuç döndürmediği için ekstra kontrol gerekmiyor).
 
 export const createSession = async (userId, input) => {
-  const user = await User.findOne({ _id: userId, isDeleted: false, isActive: { $ne: false } }).select('sessionCreationAccess');
-  if (user?.sessionCreationAccess?.status !== 'APPROVED') {
-    throw new Error('Oda açmak için yönetici onaylı oda açma izni gerekir.');
-  }
+  const right = await openingRight(userId, input.type);
+  if (!right.freeAfter) return openSession(userId, input);
+  await Session.init(); // The index is what keeps two requests at once from using one monthly right twice.
+  try { return await openSession(userId, input, 'ROOM', right.freeAfter); }
+  catch (error) { if (error.code === 11000 && error.keyPattern?.freeAfter) throw right.used(); throw error; }
+};
 
+const betaRoomError = (message, code) => new GraphQLError(message, { extensions: { code } });
+/** The one private room of an author for test readers. It comes with the author package and does not use the monthly room. */
+export async function createBetaRoom(context, input) {
+  const userId = context.user?._id || context.user?.id;
+  await entitlements.require(context, 'AUTHOR_BETA_ROOM');
+  if (input.type !== 'PRIVATE') throw betaRoomError('Beta okur odası özel oda olmalı.', 'BAD_USER_INPUT');
+  if (!await Book.exists({ authorId: userId, isDeleted: false, kind: { $ne: 'PRINTED' } })) throw betaRoomError('Beta okur odası için önce bir kitap oluştur.', 'BAD_USER_INPUT');
+  await Session.init(); // The index is what keeps two requests at once from opening two rooms.
+  try { return await openSession(userId, input, 'BETA'); }
+  catch (error) {
+    if (error.code === 11000 && error.keyPattern?.createdBy) throw betaRoomError('Zaten açık bir beta okur odan var. Yenisini açmak için önce onu kapat.', 'CONFLICT');
+    throw error;
+  }
+}
+
+async function openSession(userId, input, purpose = 'ROOM', freeAfter) {
   const { type, accessCode, tags } = input;
   // Only open rooms are public; the texts of closed ones are looked at when somebody reports them.
   const check = type === 'OPEN' ? moderate('SESSION', { title: input.title, description: input.description }, { maskPersonalInfo: input.maskPersonalInfo, holdable: false }) : null;
   const { title, description } = check?.values ?? input;
+  if (description?.length > 500) throw new GraphQLError('Oda açıklaması en çok 500 karakter olabilir.', { extensions: { code: 'BAD_USER_INPUT' } });
 
   // PRIVATE ise accessCode zorunlu
   if (type === 'PRIVATE') {
@@ -108,8 +130,10 @@ export const createSession = async (userId, input) => {
     description: description ?? '',
     coverImageUrl: normalizeSessionCover(input.coverImageUrl),
     type,
+    purpose,
     createdBy: userId,
     tags: tags ?? [],
+    ...(freeAfter && { freeAfter }),
   };
 
   // PRIVATE ise kodu hashle
@@ -132,10 +156,12 @@ export const createSession = async (userId, input) => {
   }
 
   return Session.findById(session._id).populate('createdBy', 'username fullName profilePicture');
-};
+}
 
-export const getSessions = async (limit = 20, offset = 0) => {
-  return Session.find({ isActive: true, isDeleted: false, createdBy: { $nin: await inactiveUserIds() } })
+export const getSessions = async (limit = 20, offset = 0, viewerId = null) => {
+  // The name of a beta room can give away an unpublished book, so only its owner finds it in the list.
+  const listed = { $or: [{ purpose: { $ne: 'BETA' } }, ...(viewerId ? [{ createdBy: viewerId }, { coHostIds: viewerId }] : [])] };
+  return Session.find({ isActive: true, isDeleted: false, createdBy: { $nin: await inactiveUserIds() }, ...listed })
     .populate('createdBy', 'username fullName profilePicture')
     .sort({ createdAt: -1 })
     .skip(offset)
@@ -165,8 +191,7 @@ export const getSessionById = async (sessionId, userId, { enforceFollowers = tru
   // engelleniyor — davranış artık tutarlı.
   if (session.type === 'FOLLOWERS_ONLY' && enforceFollowers) {
     if (!userId) throw await followersOnlyError(session, userId);
-    const isCreator = session.createdBy._id.toString() === userId.toString();
-    if (!isCreator) {
+    if (!isSessionManager(session, userId)) {
       const creator = await User.findById(session.createdBy._id).select('followers');
       const isFollower = creator?.followers
         ?.map(id => id.toString())
@@ -185,6 +210,7 @@ export const closeSession = async (sessionId, userId) => {
     throw new Error('Odayı yalnızca açan kişi kapatabilir.');
   }
   session.isActive = false;
+  session.closedAt = new Date();
   await session.save();
   return true;
 };
@@ -197,11 +223,11 @@ export const addSessionEntry = async (userId, sessionId, content, accessCode = n
   if (!session.isActive) throw new Error('Bu oda kapatılmış.');
 
   // PRIVATE tipinde accessCode ile doğrulama
-  if (session.type === 'PRIVATE') {
+  if (session.type === 'PRIVATE' && !isSessionManager(session, userId)) {
     if (!accessCode) throw new Error('Erişim kodu gereklidir.');
     const isValid = await validSessionCode(session, accessCode, userId, context);
     if (!isValid) throw new Error('Erişim kodu hatalı.');
-  } else {
+  } else if (session.type !== 'PRIVATE') {
     await checkAccess(session, userId);
   }
 
@@ -259,7 +285,7 @@ export async function getSessionEntry(sessionId, entryId, userId, accessCode, co
 export async function requireSessionRead(sessionId, userId, accessCode, context) {
   const session = await getSessionById(sessionId, userId);
   if (!session) throw new Error('Oda bulunamadı.');
-  if (session.type === 'PRIVATE' && String(session.createdBy._id || session.createdBy) !== String(userId)) {
+  if (session.type === 'PRIVATE' && !isSessionManager(session, userId)) {
     if (!await validSessionCode(session, accessCode, userId, context)) throw new Error('Özel oda için geçerli erişim kodu gereklidir.');
   }
   return session;
@@ -275,8 +301,7 @@ export const readSessionEntries = async (sessionId, limit = 30, offset = 0, user
   // engelleniyor.
   if (session.type === 'FOLLOWERS_ONLY') {
     if (!userId) throw await followersOnlyError(session, userId);
-    const isCreator = session.createdBy.toString() === userId.toString();
-    if (!isCreator) {
+    if (!isSessionManager(session, userId)) {
       const creator = await User.findById(session.createdBy).select('followers');
       const isFollower = creator?.followers
         ?.map(id => id.toString())
@@ -297,18 +322,20 @@ export const readSessionEntries = async (sessionId, limit = 30, offset = 0, user
 export const deleteSessionEntry = async (entryId, userId) => {
   const entry = await SessionEntry.findOne({ _id: entryId, isDeleted: false });
   if (!entry) throw new Error('Yazı bulunamadı.');
-  if (entry.userId.toString() !== userId.toString()) {
-    throw new Error('Sadece kendi yazılarınızı silebilirsiniz.');
+  const sessionId = entry.sessionId, ownerId = entry.userId;
+  if (String(ownerId) !== String(userId)) {
+    const room = await Session.findOne({ _id: sessionId, isDeleted: false }).select('createdBy coHostIds');
+    // The people who run a room take texts out of it; a co-host does not touch what the owner wrote.
+    if (!room || !isSessionManager(room, userId) || String(room.createdBy) === String(ownerId)) throw new Error('Sadece kendi yazılarınızı silebilirsiniz.');
+    entry.removedBy = userId;
   }
-
-  const sessionId = entry.sessionId;
 
   entry.isDeleted = true;
   entry.deletedAt = new Date();
   await entry.save();
 
-  // Kullanıcının bu oturumda başka (silinmemiş) yazısı kaldı mı?
-  const remainingEntry = await SessionEntry.findOne({ sessionId, userId, isDeleted: false });
+  // Yazının sahibinin bu oturumda başka (silinmemiş) yazısı kaldı mı?
+  const remainingEntry = await SessionEntry.findOne({ sessionId, userId: ownerId, isDeleted: false });
   if (!remainingEntry) {
     await Session.findByIdAndUpdate(sessionId, {
       $inc: { participantCount: -1 },
@@ -340,7 +367,7 @@ export const verifySessionAccessCode = async (sessionId, accessCode, context) =>
   const session = await Session.findOne({ _id: sessionId, isDeleted: false, createdBy: { $nin: await inactiveUserIds() } });
 
   if (!session) throw new Error('Oda bulunamadı.');
-  if (session.type !== 'PRIVATE') return true;
+  if (session.type !== 'PRIVATE' || isSessionManager(session, context?.user?._id)) return true;
   if (!session.accessCode) return false;
   return validSessionCode(session, accessCode, context?.user?._id, context);
 };

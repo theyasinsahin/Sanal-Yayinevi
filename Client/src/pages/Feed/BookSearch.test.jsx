@@ -13,7 +13,7 @@ jest.mock('../../context/AuthContext', () => ({ useAuth: () => ({ user: null }) 
 jest.mock('@mui/icons-material', () => ({ Search: () => null }));
 jest.mock('../../components/Layout/MainLayout', () => ({ MainLayout: ({ children }) => <div>{children}</div> }));
 jest.mock('../../components/Landing/HowItWorks', () => () => null);
-jest.mock('../../components/Landing/TrustedPublishers', () => () => null);
+jest.mock('../../components/Landing/PublisherOffers', () => () => null);
 jest.mock('../../components/Books/BookCard', () => ({ book, skeleton }) => skeleton ? <div />
   : <a href={book.publicPath} data-testid="book-card">{book.title}</a>);
 
@@ -21,7 +21,7 @@ const book = (id, title) => ({
   __typename: 'Book', format: null, genres: [], classificationTags: [], narrativeFeatures: [], targetAudience: null, contentWarnings: [], classificationStatus: 'NEEDS_REVIEW', id, publicPath: `/kitap/${id}`, title, description: '', imageUrl: '', pageCount: 10,
   status: 'WRITING', kind: 'DIGITAL', likedByViewer: false, publishDate: null, printedAuthor: null, publisher: null,
   publicationYear: null, isbn: null, author: null, classification: null,
-  stats: { __typename: 'BookStats', likes: 0, views: 0 }, commentCount: 0, currentFunding: 0, fundingTarget: 0, backerCount: 0, fundingSummary: null,
+  stats: { __typename: 'BookStats', likes: 0, views: 0 }, commentCount: 0,
 });
 const quotedBook = book('quoted', 'Kıyıda Bir Sabah');
 const otherBook = book('other', 'Başka Bir Kitap');

@@ -128,18 +128,6 @@ void main() {
       'genres': [
         {'id': 'g', 'slug': 'fantastik', 'name': 'Fantastik'},
       ],
-      'fundingSummary': {
-        'id': 'c',
-        'state': 'ACTIVE',
-        'environment': 'SANDBOX',
-        'targetMinor': 450000,
-        'acceptedMinor': 10000,
-        'remainingMinor': 440000,
-        'progressPercent': 2.2,
-        'isOpen': true,
-        'goalReached': false,
-        'endsAt': '2026-12-14T00:00:00.000Z',
-      },
     });
     await tester.pumpWidget(
       MediaQuery(
@@ -153,8 +141,6 @@ void main() {
     expect(find.text('~8 DK OKUMA'), findsOneWidget);
     expect(find.text('Popüler'), findsOneWidget);
     expect(find.text('${'a' * 120}...'), findsOneWidget);
-    expect(find.text('100,00 TL / 4.500,00 TL hedef'), findsOneWidget);
-    expect(find.text('Tamamlanma: %2.2'), findsOneWidget);
   });
 
   testWidgets('book card without a page count (recommendations) shows no page badge and no reading time, like the website', (tester) async {

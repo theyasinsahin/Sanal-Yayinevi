@@ -15,6 +15,7 @@ import '../../core/widgets/ui.dart';
 import '../book/book_card.dart';
 import '../printed/printed_detail.dart';
 import '../quotes/quotes_screen.dart';
+import '../reader/offline_screens.dart';
 import '../share/share_sheet.dart';
 import '../shell/shell.dart';
 import '../writing/image_upload.dart';
@@ -22,7 +23,6 @@ import 'settings.dart';
 
 const _profileBookFields =
     '''
-$fundingSummaryFields
 publicPath kind printedAuthor publisher publicationYear isbn status digitalStatus writingStatus id title
 author { $userFields }
 imageUrl description pageCount
@@ -59,8 +59,17 @@ class OwnProfileTab extends StatelessWidget {
   Widget build(BuildContext context) {
     final auth = context.watch<AuthController>();
     final id = auth.userId;
-    if (id == null) return const SignInRequired(returnTo: '/profile', message: 'Profilinizi görmek için giriş yapmalısınız.');
-    return ProfileView(key: ValueKey(id), userId: id, initialTab: initialTab);
+    // The kept books stay in reach without a connection and after the session's time is over.
+    return Column(
+      children: [
+        const OfflineShelfLink(),
+        Expanded(
+          child: id == null
+              ? const SignInRequired(returnTo: '/profile', message: 'Profilinizi görmek için giriş yapmalısınız.')
+              : ProfileView(key: ValueKey(id), userId: id, initialTab: initialTab),
+        ),
+      ],
+    );
   }
 }
 
@@ -339,15 +348,6 @@ class _Header extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           if (isOwn) ...[
-            SizedBox(
-              width: double.infinity,
-              child: OutlinedButton.icon(
-                onPressed: () => context.push('/funding-history'),
-                icon: const Icon(Icons.receipt_long, size: 18),
-                label: const Text('DESTEKLERİM'),
-              ),
-            ),
-            const SizedBox(height: 8),
             Row(
               children: [
                 Expanded(

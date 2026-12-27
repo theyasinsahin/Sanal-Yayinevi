@@ -23,7 +23,7 @@ export const settings = Object.freeze({
   // A manuscript review whose highest possible cost is above this, in US dollars, is not started.
   get reviewMaxUsd() { return positive('MANUSCRIPT_REVIEW_MAX_USD', 0.5); },
   // New texts one author may have reviewed in 30 days, so that one person cannot use up the monthly budget.
-  get reviewsPerMonth() { return Math.ceil(positive('MANUSCRIPT_REVIEWS_PER_MONTH', 5)); },
+  get reviewsPerMonth() { return Math.ceil(positive('MANUSCRIPT_REVIEWS_PER_MONTH', 2)); },
   // This many different people reporting one short text hides it until an administrator decides.
   get reportsToHold() { return Math.ceil(positive('MODERATION_REPORTS_TO_HOLD', 3)); },
   // Short texts wait this long for others, because one request can check many of them.
@@ -39,7 +39,7 @@ export const settings = Object.freeze({
 });
 
 // Each LLM feature has its own switch. Only the exact value "true" turns one on, so all of them are off by default.
-const FLAGS = Object.freeze({ READER_INSIGHTS: 'AI_READER_INSIGHTS_ENABLED', MANUSCRIPT_REVIEW: 'AI_MANUSCRIPT_REVIEW_ENABLED', MODERATION: 'AI_MODERATION_ENABLED' });
+const FLAGS = Object.freeze({ READER_INSIGHTS: 'AI_READER_INSIGHTS_ENABLED', MANUSCRIPT_REVIEW: 'AI_MANUSCRIPT_REVIEW_ENABLED', MODERATION: 'AI_MODERATION_ENABLED', RECOMMENDATIONS: 'AI_RECOMMENDATIONS_ENABLED' });
 export const AI_FEATURES = Object.freeze(Object.keys(FLAGS));
 export const aiFeatureEnabled = (feature, env = process.env) => Boolean(FLAGS[feature]) && env[FLAGS[feature]] === 'true';
 

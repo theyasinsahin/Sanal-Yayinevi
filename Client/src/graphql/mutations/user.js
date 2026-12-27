@@ -23,7 +23,18 @@ export const GOOGLE_AUTH = gql`
   mutation GoogleAuth($token: String!) {
     googleAuth(token: $token) {
       token
+      registrationToken
+      fullName
       user { id username fullName email role }
+    }
+  }
+`;
+
+export const COMPLETE_GOOGLE_REGISTRATION = gql`
+  mutation CompleteGoogleRegistration($registrationToken: String!, $birthDate: String!) {
+    completeGoogleRegistration(registrationToken: $registrationToken, birthDate: $birthDate) {
+      token
+      user { id username fullName email role profilePicture }
     }
   }
 `;
@@ -37,18 +48,18 @@ export const SEND_REGISTRATION_CODE = gql`
 export const REGISTER = gql`
   mutation Register(
     $username: String!, $fullName: String!,
-    $email: String!,   $password: String!, $code: String!
+    $email: String!,   $password: String!, $code: String!, $birthDate: String!
   ) {
     register(username: $username, fullName: $fullName,
-             email: $email, password: $password, code: $code) {
+             email: $email, password: $password, code: $code, birthDate: $birthDate) {
       code message
     }
   }
 `;
 
 export const REGISTER_AND_LOGIN = gql`
-  mutation RegisterAndLogin($username: String!, $fullName: String!, $email: String!, $password: String!, $code: String!) {
-    registerAndLogin(username: $username, fullName: $fullName, email: $email, password: $password, code: $code) {
+  mutation RegisterAndLogin($username: String!, $fullName: String!, $email: String!, $password: String!, $code: String!, $birthDate: String!) {
+    registerAndLogin(username: $username, fullName: $fullName, email: $email, password: $password, code: $code, birthDate: $birthDate) {
       code message token user { id username fullName email role }
     }
   }
@@ -106,6 +117,20 @@ export const CHANGE_PASSWORD_MUTATION = gql`
     changePassword(currentPassword: $currentPassword, newPassword: $newPassword) {
       code message
     }
+  }
+`;
+
+export const REQUEST_EMAIL_CODE = gql`
+  mutation RequestEmailCode { requestEmailCode { code message } }
+`;
+
+export const CONFIRM_EMAIL_CODE = gql`
+  mutation ConfirmEmailCode($code: String!) { confirmEmailCode(code: $code) { id isVerified } }
+`;
+
+export const UPDATE_BIRTH_DATE = gql`
+  mutation UpdateBirthDate($birthDate: String!) {
+    updateBirthDate(birthDate: $birthDate) { id birthDate birthDateNeeded canCorrectBirthDate }
   }
 `;
 

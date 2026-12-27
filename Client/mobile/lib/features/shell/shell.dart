@@ -91,6 +91,7 @@ class AppDrawer extends StatelessWidget {
     final auth = context.watch<AuthController>();
     final badges = context.watch<BadgeController>();
     final user = auth.user;
+    final webUrl = context.services.config.webUrl;
 
     Widget item(IconData icon, String title, String path, {Widget? trailing, bool go = false}) => ListTile(
       leading: Icon(icon),
@@ -149,8 +150,14 @@ class AppDrawer extends StatelessWidget {
                 '/notifications',
                 trailing: badge(badges.notifications, BetikColors.notificationBadge),
               ),
-              item(Icons.receipt_long, 'Desteklerim', '/funding-history'),
-              if (user.isPublisher) item(Icons.business, 'Yayınevi Portalı', '/publisher'),
+              // The portal exists only on the website.
+              if (user.isPublisher && webUrl.isNotEmpty)
+                ListTile(
+                  leading: const Icon(Icons.business),
+                  title: const Text('Yayınevi Portalı'),
+                  trailing: const Icon(Icons.open_in_new, size: 18),
+                  onTap: () => openExternal(context, '$webUrl/publisher'),
+                ),
               if (user.isAdmin) item(Icons.admin_panel_settings, 'Yönetim Paneli', '/admin'),
             ] else ...[
               item(Icons.login, 'Giriş Yap', '/login'),

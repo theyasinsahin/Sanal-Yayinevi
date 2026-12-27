@@ -58,14 +58,10 @@ export const UPDATE_BOOK_STATUS_MUTATION = gql`
   mutation UpdateBookStatus(
     $bookId: ID!
     $status: String!
-    $fundingTarget: Float
-    $printConfig: PrintConfigInput # Backend'de tanımladığımız Input Type ismi
   ) {
     updateBookStatus(
       bookId: $bookId
       status: $status
-      fundingTarget: $fundingTarget
-      printConfig: $printConfig
     ) {
       publicPath
       id
@@ -73,15 +69,6 @@ export const UPDATE_BOOK_STATUS_MUTATION = gql`
       status
       digitalStatus
       writingStatus
-      fundingTarget
-      currentFunding
-      backerCount
-      printConfig {
-        paperType
-        coverType
-        dimension
-        estimatedPageCount
-      }
     }
   }
 `;

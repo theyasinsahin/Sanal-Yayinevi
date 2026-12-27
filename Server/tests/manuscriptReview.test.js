@@ -13,7 +13,6 @@ import ManuscriptEditorScore from '../src/models/manuscriptEditorScore.js';
 import ManuscriptReview, { RUBRIC } from '../src/models/manuscriptReview.js';
 import ManuscriptReviewConsent from '../src/models/manuscriptReviewConsent.js';
 import Notification from '../src/models/notification.js';
-import { BookPrintVersion, PrintApplication } from '../src/models/printFunding.js';
 import User from '../src/models/user.js';
 import { evaluateManuscriptReviews, spearman } from '../src/scripts/evaluateManuscriptReviews.js';
 import { runDueAiJobs } from '../src/services/ai/jobs.js';
@@ -24,6 +23,8 @@ import { manuscriptMetrics } from '../src/services/manuscript/metrics.js';
 import { reviewCost } from '../src/services/manuscript/reviewJob.js';
 import { manuscriptParts } from '../src/services/manuscript/text.js';
 import { deleteAccountCompletely } from '../src/services/userService.js';
+import Subscription from '../src/models/subscription.js';
+import { onSale, subscription } from './subscriptionFixtures.js';
 
 jest.setTimeout(60000);
 let writer, admin, publisher, other, book, genres, warnings;
@@ -155,12 +156,10 @@ describe('report', () => {
     expect(ok(await view()).failure).toContain('değişti');
   });
 
-  test('a print application under review is assessed by its locked text', async () => {
-    const id = () => new mongoose.Types.ObjectId();
-    const version = await BookPrintVersion.create({ bookId: book.id, authorId: writer.id, title: 'Deniz Feneri', authorName: 'w', chapters: [{ sourceId: id(), title: 'Kilitli', content: '<p>Kilitli sürümün metni.</p>' }], contentHash: 'x', specification: { a: 1 }, declarations: { a: 1 } });
-    await PrintApplication.create({ bookId: book.id, authorId: writer.id, versionId: version._id, tariffId: id(), state: 'SUBMITTED' });
-    expect(await reviewed()).toMatchObject({ source: 'PRINT_VERSION', metrics: { chapters: 1 } });
-    expect(fakeCalls[0].content).toContain('Kilitli sürümün metni.');
+  test('an old report made from a print application still says so', async () => {
+    expect(await reviewed()).toMatchObject({ source: 'CHAPTERS' });
+    await ManuscriptReview.updateOne({ bookId: book.id }, { versionId: new mongoose.Types.ObjectId() });
+    expect(ok(await view())).toMatchObject({ source: 'PRINT_VERSION' });
   });
 });
 
@@ -200,6 +199,26 @@ describe('limits', () => {
     await Chapter.updateOne({ title: 'Bir' }, { content: '<p>Başka metin.</p>' });
     expect(code(await request())).toBe('RATE_LIMITED');
   });
+
+  test('two texts in 30 days by default, whatever happens to the rest', async () => {
+    await reviewed();
+    for (const [text, expected] of [['İkinci', undefined], ['Üçüncü', 'RATE_LIMITED']]) {
+      await Chapter.updateOne({ title: 'Bir' }, { content: `<p>${text} metin.</p>` });
+      expect(code(await request())).toBe(expected);
+    }
+  });
+
+  test('a new review needs the author package; an earlier report stays readable without it', () => onSale(async () => {
+    ok(await consent());
+    expect(code(await request())).toBe('ENTITLEMENT_REQUIRED');
+    expect(await ManuscriptReview.countDocuments()).toBe(0);
+    const paid = await subscription(writer, 'AUTHOR');
+    await reviewed();
+    await Subscription.updateOne({ _id: paid._id }, { status: 'EXPIRED', open: false });
+    expect(ok(await view()).state).toBe('DONE');
+    await Chapter.updateOne({ title: 'Bir' }, { content: '<p>Yeni metin.</p>' });
+    expect(code(await request())).toBe('ENTITLEMENT_REQUIRED');
+  }));
 
   test('switched off, nothing can be started but earlier reports stay readable', async () => {
     await reviewed();

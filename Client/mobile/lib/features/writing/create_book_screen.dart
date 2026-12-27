@@ -11,7 +11,7 @@ import '../../core/widgets/moderation.dart';
 import '../../core/widgets/ui.dart';
 import '../book/classification_fields.dart';
 import '../discovery/feed_screen.dart';
-import '../funding/funding_shared.dart' show Notice;
+import '../../core/widgets/panels.dart';
 import '../shell/shell.dart';
 import 'image_upload.dart';
 

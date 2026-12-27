@@ -38,9 +38,10 @@ const Map<String, LegalDocument> legalDocuments = {
       "Okurların ve yazarların hakları",
       "Okurlar sunulan erişim kapsamında eserleri okuyabilir ve etkileşim kurabilir. Eserin okunabilir olması kopyalama, yeniden yayımlama veya ticari kullanım izni vermez. Yazarların eserlerini düzenleme olanakları ile okurların gizlilik tercihleri mevcut hesap ve eser araçları üzerinden yönetilir.",
     ),
+    // TODO(HUKUK): abonelik, cayma ve iade, yayınevi teklifi ve komisyon koşulları hukukçu tarafından yazılacak.
     (
-      "Destek ve fiziksel basım",
-      "Bir destek hedefi, maliyet tahmini veya dijital yayın durumu basım garantisi oluşturmaz. Ödeme ve destek akışları için tutar, alıcı, kullanım amacı, basım koşulları, hedefe ulaşılamaması ve iptal/iade süreçleri işlem öncesinde açıkça belirtilmelidir. Bu taslak fiyat, iade süresi veya basım tarihi taahhüt etmez; ücretli işlemler için ayrı hukuki inceleme gerekir.",
+      "Abonelikler ve yayınevi teklifleri",
+      "Bu bölüm hazırlanıyor (taslak sürüm: 2026-12-27). Ücretli abonelikler ile yazar ve yayınevi arasındaki teklifler bu metin tamamlanmadan açılmaz. Okur ilgisi veya dijital yayın durumu basım garantisi oluşturmaz.",
     ),
     (
       "Hesap ve içerik silme",
@@ -72,9 +73,10 @@ const Map<String, LegalDocument> legalDocuments = {
       "İletişim formu",
       "İletişim formundaki ad soyad, e-posta adresi, konu ve mesaj, talebi yanıtlamak amacıyla sunucudan yapılandırılmış e-posta hizmetine iletilir. Bu yeni akış mesajı ayrıca bir iletişim koleksiyonuna kaydetmez; e-posta kutusunda ve servis kayıtlarında saklama oluşabilir. Hassas bilgi paylaşmamanız önerilir.",
     ),
+    // TODO(KVKK): kaldırılan basım fonundan kalan kayıtların saklama süresi ve abonelik ödemelerinde işlenecek veriler, doğum tarihinin amacı (13 ve 18 yaş sınırı) ile günlük okuma kaydı yazılacak.
     (
       "İşlem ve güvenlik kayıtları",
-      "Destek işlemlerinde kullanıcı ve kitap ilişkisi, tutar, para birimi, işlem durumu, ödeme sağlayıcısı ve işlem referansı tutulur. Ödeme başlatma kodu ad, e-posta ve istemci IP bilgisini ödeme sağlayıcısına iletebilir. Form isteklerinde kötüye kullanımı sınırlamak için IP bazlı sayaçlar sunucu belleğinde kısa süreli tutulur. Barındırma ve ödeme hizmetlerinin ayrıca tuttuğu kayıtlar kendi hizmet yapılandırmalarıyla birlikte incelenmelidir.",
+      "Form isteklerinde kötüye kullanımı sınırlamak için IP bazlı sayaçlar sunucu belleğinde kısa süreli tutulur. Barındırma hizmetlerinin ayrıca tuttuğu kayıtlar kendi hizmet yapılandırmalarıyla birlikte incelenmelidir.",
     ),
     (
       "Bülten tercihleri",
@@ -86,7 +88,7 @@ const Map<String, LegalDocument> legalDocuments = {
     ),
     (
       "Tarayıcı depolaması ve üçüncü taraflar",
-      "Giriş belirteci ve bazı tercihler tarayıcı depolamasında tutulur. Görsel akışlarında Cloudinary, Google girişinde Google, e-posta akışlarında yapılandırılmış Gmail/SMTP hizmeti ve ödeme kodunda Iyzico entegrasyonu bulunur. Hizmet çalışanı önbelleği uygulama varlıklarını saklayabilir. Sunucu barındırma, veritabanı konumu, fiilî ödeme veri alanları, ek çerezler ve alıcı ülkeler ayrıca doğrulanmalıdır.",
+      "Giriş belirteci ve bazı tercihler tarayıcı depolamasında tutulur. Görsel akışlarında Cloudinary, Google girişinde Google, e-posta akışlarında yapılandırılmış Gmail/SMTP hizmeti bulunur. Hizmet çalışanı önbelleği uygulama varlıklarını saklayabilir. Sunucu barındırma, veritabanı konumu, ek çerezler ve alıcı ülkeler ayrıca doğrulanmalıdır.",
     ),
     (
       "Aktarım ve güvenlik",

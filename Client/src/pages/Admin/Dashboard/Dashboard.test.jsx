@@ -10,7 +10,7 @@ const usageMock = (values = {}) => ({ request: { query: GET_AI_USAGE_SUMMARY }, 
   budgetUsd: 25, spentUsd: 1.5, model: 'claude-haiku-5-5', waitingJobs: 2, pausedJobs: 0, failedJobs: 1,
   features: [{ feature: 'MODERATION', enabled: true, requests: 120, costUsd: 0.0042 }, { feature: 'MANUSCRIPT_REVIEW', enabled: false, requests: 0, costUsd: 0 }], ...values,
 } } } });
-const emptyOverview = { request: { query: GET_ADMIN_OVERVIEW }, result: { data: { getAdminOverview: { counts: [], pendingBooks: 0, pendingPrintApplications: 0, pendingClaims: 0, pendingSessionAccess: 0, pendingModeration: 0, revenue: [], recent: [] } } } };
+const emptyOverview = { request: { query: GET_ADMIN_OVERVIEW }, result: { data: { getAdminOverview: { counts: [], pendingBooks: 0, pendingClaims: 0, pendingModeration: 0, recent: [] } } } };
 const open = mocks => render(<MockedProvider addTypename={false} mocks={mocks}><MemoryRouter><Overview /></MemoryRouter></MockedProvider>);
 
 test('dashboard shows the AI spending of the month and which features are on', async () => {
@@ -31,16 +31,13 @@ test('dashboard says when the budget holds work back, and an error there leaves 
   expect(screen.getByRole('heading', { name: 'İnceleme bekleyenler' })).toBeInTheDocument();
 });
 
-test('dashboard shows real aggregate counts, review queues and separately formatted currencies', async () => {
+test('dashboard shows real aggregate counts, and review queues', async () => {
   render(<MockedProvider addTypename={false} mocks={[{ request: { query: GET_ADMIN_OVERVIEW }, result: { data: { getAdminOverview: {
-    counts: [{ resource: 'Book', label: 'Kitaplar', total: 45, active: 40 }], pendingBooks: 3, pendingPrintApplications: 1, pendingClaims: 2, pendingSessionAccess: 4, pendingModeration: 6,
-    revenue: [{ currency: 'TRY', amount: 100, count: 1 }, { currency: 'USD', amount: 20, count: 1 }], recent: [],
+    counts: [{ resource: 'Book', label: 'Kitaplar', total: 45, active: 40 }], pendingBooks: 3, pendingClaims: 2, pendingModeration: 6,
+    recent: [],
   } } } }, usageMock()]}><MemoryRouter><Overview /></MemoryRouter></MockedProvider>);
   expect(await screen.findByText('45')).toBeInTheDocument();
-  expect(screen.getByRole('link', { name: '1 basım başvurusu' })).toHaveAttribute('href', '/admin/print-funding');
   expect(screen.getByRole('link', { name: /3 basılı kitap katalog isteği/ })).toHaveAttribute('href', '/admin/printed-books');
-  expect(screen.getByRole('link', { name: /4 oturum oluşturma izni/ })).toHaveAttribute('href', '/admin/session-access');
-  expect(screen.getByText(/₺100,00/)).toBeInTheDocument();
-  expect(screen.getByText(/\$20,00/)).toBeInTheDocument();
+  expect(screen.queryByText(/basım başvurusu|ödeme/i)).not.toBeInTheDocument();
   expect(screen.queryByText(/Grafik Alanı/)).not.toBeInTheDocument();
 });

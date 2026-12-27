@@ -1,0 +1,36 @@
+Betik · Haftalık okuma karnen: 240 dakika
+
+BETİK
+Bu hafta böyle okudun.
+
+Bu hafta (4 Ocak – 10 Ocak) 240 dakika okudun. Önceki haftadan 60 dakika fazla.
+
+Kitap: 2
+Bölüm: 9
+Aktif gün: 5
+Kesintisiz seri: 8 gün
+Puan: 255
+
+Türlere göre
+Roman: 160 dk
+Şiir: 80 dk
+
+Kazandığın rozetler
+⏱️ Okur
+
+Yaklaştığın rozetler
+📚 Kitap Kurdu: 60 dakika okuma kaldı
+
+Haftanın satırı
+“Gece uzundu ve kimse uyumuyordu.” — Fener
+
+Belki seversin
+Fener (Deniz Yılmaz): https://example.test/book-detail/ornek
+
+Karnemi aç:
+https://example.test/karne/2027-01-04
+
+E-postayı kapat:
+https://example.test/api/reports/unsubscribe?token=example-preview-token
+
+Betik · Her hikâye bir okurla büyür.

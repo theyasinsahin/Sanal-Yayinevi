@@ -6,7 +6,6 @@ const authenticate = jest.fn();
 jest.unstable_mockModule('../src/services/userService.js', () => ({ authenticateWithGoogleCredential: authenticate }));
 jest.unstable_mockModule('../src/security/rateLimit.js', () => ({ consumeRate: jest.fn() }));
 const { default: googleRoutes, expireCsrfCookies } = await import('../src/routes/googleAuthRoutes.js');
-const { default: paymentRoutes } = await import('../src/routes/paymentRoutes.js');
 let server, baseUrl;
 const previousClientUrl = process.env.CLIENT_URL;
 beforeAll(async () => {
@@ -14,7 +13,6 @@ beforeAll(async () => {
   const app = express();
   app.use(express.urlencoded({ extended: false }));
   app.use('/auth/google', googleRoutes);
-  app.use('/payment', paymentRoutes);
   server = app.listen(0, '127.0.0.1');
   await once(server, 'listening');
   baseUrl = `http://127.0.0.1:${server.address().port}`;
@@ -36,7 +34,7 @@ test('a missing Google credential returns to login without invoking authenticati
   expect(authenticate).not.toHaveBeenCalled();
 });
 test('a verified callback forwards only the allowed public session fields', async () => {
-  authenticate.mockResolvedValue({ token: 'test-jwt', user: { _id: 'user', username: 'reader', fullName: 'Türkçe + İsim', email: 'reader@test.com', role: 'USER', isPremium: false, profilePicture: '', password: 'secret-hash', passwordResetToken: 'private-reset-token' } });
+  authenticate.mockResolvedValue({ token: 'test-jwt', user: { _id: 'user', username: 'reader', fullName: 'Türkçe + İsim', email: 'reader@test.com', role: 'USER', profilePicture: '', password: 'secret-hash', passwordResetToken: 'private-reset-token' } });
   const result = await post('/auth/google/callback', { credential: 'verified-credential' });
   expect(result.status).toBe(302);
   expect(authenticate).toHaveBeenCalledWith('verified-credential', { requireNonce: true });
@@ -49,6 +47,13 @@ test('a verified callback forwards only the allowed public session fields', asyn
   expect(user).toMatchObject({ id: 'user', fullName: 'Türkçe + İsim', role: 'USER' });
   expect(user.password).toBeUndefined();
   expect(user.passwordResetToken).toBeUndefined();
+});
+
+test('somebody without an account is sent on to give a birth date, without a session', async () => {
+  authenticate.mockResolvedValue({ token: null, user: null, registrationToken: 'kayit.belirteci', fullName: 'Türkçe + İsim', loginNonce: 'n1' });
+  const location = new URL((await post('/auth/google/callback', { credential: 'verified-credential' })).headers.get('location'));
+  expect(location.pathname).toBe('/auth/callback');
+  expect(Object.fromEntries(new URLSearchParams(location.hash.slice(1)))).toEqual({ registration: 'kayit.belirteci', name: 'Türkçe + İsim', nonce: 'n1' });
 });
 
 test.each([undefined, '', 'wrong-csrf-token'])('Google callback clears stale CSRF cookies and returns to login (%s)', async csrf => {
@@ -92,9 +97,4 @@ test.each([
   const result = await post('/auth/google/callback', { credential: 'valid-credential' });
   expect(result.status).toBe(302);
   expect(result.headers.get('location')).toBe(`https://client.example.test/login?error=${code}`);
-});
-test('legacy payment callbacks explicitly return gone and never process a posted payment', async () => {
-  const result = await post('/payment/callback', { token: 'legacy-provider-token', status: 'SUCCESS' });
-  expect(result.status).toBe(410);
-  expect(await result.json()).toMatchObject({ error: 'LEGACY_PAYMENT_DISABLED' });
 });

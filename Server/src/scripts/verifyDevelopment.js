@@ -5,7 +5,6 @@ import { getClassificationOptions } from '../services/classificationService.js';
 import Badge from '../models/badge.js';
 import User from '../models/user.js';
 import Book from '../models/book.js';
-import { PrintTariff } from '../models/printFunding.js';
 
 try {
   assertDockerDevelopment();
@@ -21,11 +20,10 @@ try {
     contentWarnings: options.contentWarnings.length,
     badges: await Badge.countDocuments(),
     adminAccount: Boolean(await User.exists({ email: 'admin@betik-dev.invalid', role: 'ADMIN', isActive: true, isDeleted: false })),
-    sandboxTariff: Boolean(await PrintTariff.exists({ environment: 'SANDBOX' })),
     missingBookDescriptions: await Book.countDocuments({ isDeleted: false, description: null }),
   };
   const ready = checks.replicaSet && checks.formats > 0 && checks.genres > 0 && checks.badges > 0
-    && checks.adminAccount && checks.sandboxTariff && checks.missingBookDescriptions === 0;
+    && checks.adminAccount && checks.missingBookDescriptions === 0;
   console.log(JSON.stringify({ database: 'betik_dev', ready, checks }, null, 2));
   if (!ready) {
     console.error('Yerel başlangıç verileri eksik. ./dev seed çalıştırın; yönetici tarafından pasifleştirilen kayıtları ayrıca inceleyin.');

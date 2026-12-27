@@ -8,7 +8,7 @@ import AuthorBellEditor from './AuthorBellEditor';
 import './AuthorBell.css';
 
 /**
- * The bell on an author's profile: notifications about new books, chapters, campaigns and open rooms
+ * The bell on an author's profile: notifications about new books, chapters and open rooms
  * without following (following needs the author's approval). Opens a small panel to choose events.
  */
 export default function AuthorBell({ authorId, authorName, showToast }) {

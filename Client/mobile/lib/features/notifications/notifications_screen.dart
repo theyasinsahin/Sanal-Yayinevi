@@ -34,6 +34,12 @@ String? notificationTarget(AppNotification notification, SessionUser? user) {
       return isAdmin ? '/admin' : null;
     case 'MANUSCRIPT_REVIEW':
       return bookId == null ? null : '/dashboard/$bookId/review';
+    case 'PRINT_INTEREST':
+      return bookId == null ? null : '/dashboard/$bookId/publishing';
+    case 'OFFER_UPDATE':
+      final offerId = segment(meta['offerId']), requestId = segment(meta['requestId']);
+      if (bookId == null) return null;
+      return '/dashboard/$bookId/publishing${offerId != null ? '/offer/$offerId' : (requestId != null ? '/request/$requestId' : '')}';
     case 'BOOK_REVIEW':
       return isAdmin ? '/admin/printed-books' : (bookId != null ? '/book/$bookId' : '/printed-books');
     case 'NEW_CHAPTER':
@@ -50,17 +56,17 @@ String? notificationTarget(AppNotification notification, SessionUser? user) {
       return quoteId == null ? null : '/quotes/$quoteId${commentId != null ? '?comment=$commentId' : ''}';
     case 'QUOTE_LIKED':
       return quoteId == null ? null : '/quotes/$quoteId';
+    case 'SESSION_EVENT' || 'SESSION_COHOST':
+      return sessionId == null ? null : '/session/$sessionId';
     case 'SESSION_MENTION' || 'SESSION_REPLY':
       return sessionId == null ? null : '/session/$sessionId${entryId != null ? '?entry=$entryId' : ''}';
     case 'FOLLOW_REQUEST' || 'FOLLOW_REQUEST_ACCEPTED' || 'NEW_FOLLOWER':
       return userId == null ? null : '/user/$userId';
     case 'BADGE_EARNED':
       return '/profile';
-    case 'PRINT_UPDATE':
-      if (bookId != null) return meta['authorId'] == user?.id ? '/print/$bookId' : '/book/$bookId';
-      return isAdmin ? '/admin/print-funding' : '/funding-history';
-    case 'FUNDING_RECEIVED':
-      return bookId != null ? '/print/$bookId' : '/funding-history';
+    // Kept for notifications sent by the removed print funding system.
+    case 'PRINT_UPDATE' || 'FUNDING_RECEIVED':
+      return bookId == null ? null : '/book/$bookId';
     default:
       return null;
   }

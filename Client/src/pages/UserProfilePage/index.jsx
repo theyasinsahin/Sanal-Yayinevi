@@ -27,6 +27,7 @@ import PrintedReadingLibrary from '../../components/Books/PrintedReadingLibrary'
 import ReadingShelf from '../../components/Books/ReadingShelf';
 import ProfileQuoteGroups from '../../components/Quote/ProfileQuoteGroups';
 import UserSettings from '../../components/Settings/UserSettings';
+import ReaderTools from '../../components/ReaderPackage/ReaderTools';
 import Leaderboard from '../../components/Score/Leaderboard';
 
 import ProfileCard from './ProfileCard';
@@ -292,7 +293,7 @@ const UserProfile = ({ resolvedId } = {}) => {
                 {activeTab === 'works' && worksPanel}
                 {activeTab === 'library' && canViewLibrary && libraryPanel}
                 {activeTab === 'quotes' && quotesPanel}
-                {activeTab === 'activity' && isMe && <Leaderboard variant="section" />}
+                {activeTab === 'activity' && isMe && <><ReaderTools /><Leaderboard variant="section" /></>}
                 {activeTab === 'settings' && isMe && <UserSettings key={profile.id} profile={profile} onUpdate={() => refetch()} showToast={showToast} />}
               </div>
             </>}
