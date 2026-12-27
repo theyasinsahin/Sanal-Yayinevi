@@ -24,6 +24,8 @@ npm.cmd --prefix Client run test:ci
 
 `test:ci`, izleme moduna girmeden bir kez çalışır. `--runInBand` test dosyalarını sırayla çalıştırır; her backend test grubunun geçici veritabanı başlatması nedeniyle bu mod yerelde daha az kaynak kullanır. İkinci komut birinci komutun başarısızlığını gizleyebileceğinden her komutun sonucunu ayrı kontrol edin. PowerShell'de son komutun çıkış kodu `$LASTEXITCODE` ile görülebilir; başarılı sonuç `0` olur.
 
+Bütün sunucu testleri tek süreçte artık belleğe sığmıyor. `docker/checks.sh` (`./dev check`, `./dev test server` ve GitHub kontrolü) bu yüzden onları art arda dört parçada koşar; test atlanmaz. Docker dışında aynısı için komutu `-- --shard=1/4` ile başlayıp `4/4`'e kadar dört kez çalıştırın.
+
 Sadece test özeti için komutların sonuna `-- --silent` ekleyebilirsiniz. Bu seçenek testleri atlamaz; test içindeki konsol çıktılarını bastırır. İlk hata incelemesinde `--silent` kullanmayın.
 
 ## Seçili testler
