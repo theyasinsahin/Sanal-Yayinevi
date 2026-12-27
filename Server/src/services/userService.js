@@ -26,6 +26,7 @@ import BookExport from '../models/bookExport.js';
 import ReadingDay from '../models/readingDay.js';
 import SharedHighlight from '../models/sharedHighlight.js';
 import HighlightMute from '../models/highlightMute.js';
+import { eraseRoomRecords } from './sessionHostService.js';
 import ComplimentaryGrant from '../models/complimentaryGrant.js';
 import UserBlock from '../models/userBlock.js';
 
@@ -279,6 +280,7 @@ export async function eraseLinkedRecords(objectId) {
     ChapterReaderStat.deleteMany({ userId: objectId }),
     ReadingDay.deleteMany({ userId: objectId }),
     BookExport.deleteMany({ authorId: objectId }),
+    eraseRoomRecords(objectId),
     PrintInterest.deleteMany({ userId: objectId }),
     eraseOfferRecords(objectId),
     eraseModerationRecords(objectId),

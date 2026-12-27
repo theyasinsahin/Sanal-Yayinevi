@@ -45,6 +45,8 @@ const SessionCreationAccessSchema = new mongoose.Schema({
   reviewedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
   reviewNote: { type: String, default: '', maxlength: 500 },
   revision: { type: Number, default: 0, min: 0 },
+  // Set by an administrator: this member opens no room, whatever package they have.
+  closedAt: { type: Date, default: null },
 }, { _id: false });
 
 // Optional phone number and social accounts; each entry carries its own audience.

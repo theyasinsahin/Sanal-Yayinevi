@@ -2,6 +2,8 @@ import mongoose from 'mongoose';
 import { GraphQLError } from 'graphql';
 import User from '../models/user.js';
 import AdminAudit from '../models/adminAudit.js';
+import { text, transact } from '../utils/serviceGuards.js';
+import { usernameKey } from '../utils/usernamePolicy.js';
 import { requireAdmin } from '../utils/adminAccess.js';
 
 const fail = (message, code = 'BAD_USER_INPUT') => new GraphQLError(message, { extensions: { code } });
@@ -11,7 +13,7 @@ const view = user => {
   const access = user.sessionCreationAccess || {};
   return { user, status: access.status || 'NONE', reason: access.reason || '', reviewNote: access.reviewNote || '',
     requestedAt: access.requestedAt?.toISOString() || null, reviewedAt: access.reviewedAt?.toISOString() || null,
-    revision: access.revision || 0 };
+    revision: access.revision || 0, closedAt: access.closedAt?.toISOString() || null };
 };
 async function member(context) {
   const id = context.user?._id || context.user?.id;
@@ -46,6 +48,28 @@ export async function getSessionAccessRequests(context, { status = 'PENDING', pa
     User.countDocuments(filter).exec(),
   ]);
   return { items: users.map(view), total, page, totalPages: Math.ceil(total / 20) };
+}
+
+/** Members an administrator has closed room opening for, newest first. */
+export async function closedSessionHosts(context) {
+  await requireAdmin(context);
+  const users = await User.find({ ...active, 'sessionCreationAccess.closedAt': { $type: 'date' } }).select(fields).sort({ 'sessionCreationAccess.closedAt': -1 }).limit(100).exec();
+  return users.map(view);
+}
+
+/** Stops a member from opening rooms, or lets them again. It outranks both the approval and the host package. */
+export async function setSessionHostClosed(context, { username, closed, reason }) {
+  reason = text(reason, 'Gerekçe', 5, 500);
+  const name = text(username, 'Kullanıcı adı', 1, 60).replace(/^@/, '');
+  await AdminAudit.init();
+  return transact(async session => {
+    const admin = await requireAdmin(context, session);
+    const user = await User.findOneAndUpdate({ $or: [{ username: name }, { usernameKey: usernameKey(name) }], ...active },
+      { $set: { 'sessionCreationAccess.closedAt': closed ? new Date() : null } }, { returnDocument: 'after', session }).select(fields).exec();
+    if (!user) throw fail('Bu kullanıcı adıyla açık bir hesap bulunamadı.', 'NOT_FOUND');
+    await AdminAudit.create([{ actorId: admin._id, resource: 'User', recordId: user.id, action: closed ? 'SESSION_HOST_CLOSE' : 'SESSION_HOST_REOPEN', reason, fields: ['sessionCreationAccess'] }], { session });
+    return view(user);
+  });
 }
 
 export async function reviewSessionAccess(context, { userId, revision, approve, note = '' }) {

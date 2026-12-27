@@ -13,6 +13,8 @@ type SessionCreationAccess {
   reviewedAt: String
   reviewNote: String!
   revision: Int!
+  "Set when an administrator closed room opening for this member, whatever package they have."
+  closedAt: String
 }
 
 type SessionAccessRequestPage {
@@ -24,10 +26,14 @@ type SessionAccessRequestPage {
 
 extend type Query {
   mySessionCreationAccess: SessionCreationAccess!
+  "Administrators only."
+  closedSessionHosts: [SessionCreationAccess!]!
   sessionAccessRequests(status: SessionAccessStatus = PENDING, page: Int = 1): SessionAccessRequestPage!
 }
 
 extend type Mutation {
   requestSessionCreationAccess(reason: String!): SessionCreationAccess!
+  "Administrators only; the reason is kept in the audit log."
+  setSessionHostClosed(username: String!, closed: Boolean!, reason: String!): SessionCreationAccess!
   reviewSessionCreationAccess(userId: ID!, revision: Int!, approve: Boolean!, note: String): SessionCreationAccess!
 }

@@ -15,9 +15,15 @@ const GUARDS = {
   AUTHOR_SCHEDULED_CHAPTERS: ['scheduleChapter'],
   AUTHOR_PRINT_EXPORT: ['requestBookExport'],
   AUTHOR_PUBLISHER_REQUESTS: ['estimatePrint', 'sendOfferRequest'],
+  HOST_MULTI_ROOMS: ['createSession'],
+  HOST_PRIVATE_ROOMS: ['createSession'],
+  HOST_SCHEDULE: ['scheduleSessionEvent'],
+  HOST_COHOST: ['setSessionCoHosts'],
+  HOST_ROOM_STATS: ['sessionStats'],
+  HOST_ARCHIVE: ['saveSessionNote', 'sessionArchive'],
+  HOST_ROOM_PAGE: ['updateSessionPage'],
 };
 const PENDING = {
-  6: ['HOST_MULTI_ROOMS', 'HOST_PRIVATE_ROOMS', 'HOST_SCHEDULE', 'HOST_COHOST', 'HOST_ROOM_STATS', 'HOST_ARCHIVE', 'HOST_ROOM_PAGE'],
   7: ['READER_UNDERLINE', 'READER_QUOTE_NOTEBOOK', 'READER_WEEKLY_REPORT', 'READER_AI_RECOMMENDATIONS', 'READER_GOALS', 'READER_OFFLINE', 'READER_THEMES'],
   8: ['BUNDLE_BADGE', 'EARLY_ACCESS', 'ROADMAP_VOTE'],
 };

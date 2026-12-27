@@ -43,11 +43,15 @@ export async function has(userId, key, options) {
   return (await list(userId, options)).has(key);
 }
 
+/** The refusal every locked feature answers with; clients show the package card for it. */
+export const lockedError = (key, message = 'Bu özellik hesabında açık değil.') =>
+  new GraphQLError(message, { extensions: { code: 'ENTITLEMENT_REQUIRED', entitlement: key, plans: plansWith(key) } });
+
 /** For resolvers and services: throws unless the signed-in member has the right. Uses the per-request cache. */
 export async function require(context, key) {
   if (!ENTITLEMENTS.includes(key)) throw new Error(`Unknown entitlement: ${key}`);
   const userId = context.user?._id || context.user?.id;
   if (!userId) throw new GraphQLError('Giriş yapmalısınız.', { extensions: { code: 'UNAUTHENTICATED' } });
   if ((await getLoaders(context).entitlements.load(userId)).has(key)) return;
-  throw new GraphQLError('Bu özellik hesabında açık değil.', { extensions: { code: 'ENTITLEMENT_REQUIRED', entitlement: key, plans: plansWith(key) } });
+  throw lockedError(key);
 }

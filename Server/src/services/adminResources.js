@@ -18,7 +18,7 @@ const definitions = {
   Quote: ['Alıntılar', 'Alıntı metni, notu ve spoiler/moderasyon durumu.', ['text', 'note', 'isSpoiler', 'repostComment', 'isDeleted']],
   QuoteComment: ['Alıntı yorumları', 'Alıntılara yapılan yorumlar.', ['content', 'isDeleted']],
   ParagraphComment: ['Paragraf yorumları', 'Kitap paragraflarına yapılan yorumlar.', ['content', 'isDeleted']],
-  Session: ['Odalar', 'Etkinlik başlığı, açıklaması, kapağı ve açık/kapalı durumu. Katılım türü ve erişim kodu birlikte yönetilir.', ['title', 'description', 'coverImageUrl', 'tags', 'isActive']],
+  Session: ['Odalar', 'Etkinlik başlığı, açıklaması, kapağı, kuralları ve açık/kapalı durumu. Katılım türü ve erişim kodu birlikte yönetilir.', ['title', 'description', 'rules', 'coverImageUrl', 'tags', 'isActive']],
   SessionEntry: ['Oda yazıları', 'Odalara gönderilen yazılar ve moderasyon durumu.', ['content', 'isDeleted']],
   Badge: ['Rozetler', 'Rozet tanımı ve kazanma eşiği. Önceden kazanılmış rozetler geri alınmaz. Aynı istatistiği sayan rozetlerden kullanıcıya yalnız en yüksek eşikli olan gösterilir.', ['key', 'name', 'description', 'icon', 'condition.stat', 'condition.threshold'], true],
   Notification: ['Bildirimler', 'Gönderilmiş bildirimler ve okunma durumu.', ['title', 'message', 'isRead']],

@@ -1,8 +1,12 @@
 // src/graphql/resolvers/session.js
 import * as SessionService from '../../services/sessionService.js';
+import * as allowance from '../../services/sessionAllowanceService.js';
+import * as hosts from '../../services/sessionHostService.js';
+import * as events from '../../services/sessionEventService.js';
 import { withFilter } from 'graphql-subscriptions';
 import { pubsub } from '../../config/pubsub.js';
 import { underReview } from '../../utils/moderationVisibility.js';
+import { isSessionManager, isSessionOwner } from '../../utils/sessionManagers.js';
 import { sessionCover } from '../../utils/sessionCover.js';
 
 const NEW_SESSION_ENTRY = 'NEW_SESSION_ENTRY';
@@ -49,6 +53,12 @@ const serializeEntry = (entry) => {
 
 export default {
   Query: {
+    sessionAllowance: (_, __, context) => allowance.sessionAllowance(context),
+    sessionStats: (_, args, context) => hosts.sessionStats(context, args),
+    sessionArchive: (_, args, context) => hosts.sessionArchive(context, args),
+    sessionEvents: (_, args, context) => events.sessionEvents(context, args),
+    upcomingSessionEvents: (_, args, context) => events.upcomingSessionEvents(context, args),
+    sessionNotes: (_, args, context) => events.sessionNotes(context, args),
     getSessionEntry: async (_, { sessionId, entryId, accessCode }, context) => serializeEntry(
       await SessionService.getSessionEntry(sessionId, entryId, context.user?._id, accessCode, context)
     ),
@@ -82,6 +92,14 @@ export default {
   },
 
   Mutation: {
+    updateSessionPage: (_, args, context) => hosts.updateSessionPage(context, args),
+    setSessionCoHosts: (_, args, context) => hosts.setSessionCoHosts(context, args),
+    leaveSessionCoHosts: (_, args, context) => hosts.leaveSessionCoHosts(context, args),
+    scheduleSessionEvent: (_, args, context) => events.scheduleSessionEvent(context, args),
+    cancelSessionEvent: (_, args, context) => events.cancelSessionEvent(context, args),
+    setSessionEventReminder: (_, args, context) => events.setSessionEventReminder(context, args),
+    saveSessionNote: (_, args, context) => events.saveSessionNote(context, args),
+    deleteSessionNote: (_, args, context) => events.deleteSessionNote(context, args),
     updateSessionCover: async (_, { sessionId, coverImageUrl }, { user }) => {
       if (!user) throw new Error('Giriş yapmalısınız.');
       return serializeSession(await SessionService.updateSessionCover(user, sessionId, coverImageUrl));
@@ -152,6 +170,14 @@ export default {
     purpose: parent => parent.purpose || 'ROOM',
     id: (parent) => parent._id?.toString() ?? parent.id,
 
+    rules: parent => parent.rules || '',
+    viewerRole: (parent, _, { user }) => !user ? null : isSessionOwner(parent, user._id) ? 'OWNER' : isSessionManager(parent, user._id) ? 'COHOST' : null,
+    coHosts: async (parent, _, { User }) => {
+      if (!parent.coHostIds?.length) return [];
+      const people = await User.find({ _id: { $in: parent.coHostIds }, isDeleted: false, isActive: { $ne: false } }).select('username fullName profilePicture');
+      return parent.coHostIds.map(id => people.find(person => person.id === String(id))).filter(Boolean);
+    },
+
     createdBy: async (parent, _, { User }) => {
       const creator = parent.createdBy;
       if (!creator) return null;
@@ -165,8 +191,9 @@ export default {
     viewerCanEnter: (parent, _, { user }) => {
       if (parent.type !== 'FOLLOWERS_ONLY') return true;
       if (!user) return false;
+      if (isSessionManager(parent, user._id)) return true;
       const creatorId = String(parent.createdBy?.id ?? parent.createdBy?._id ?? parent.createdBy);
-      return creatorId === String(user._id) || (user.following || []).some(id => String(id) === creatorId);
+      return (user.following || []).some(id => String(id) === creatorId);
     },
 
     createdAt: (parent) =>
