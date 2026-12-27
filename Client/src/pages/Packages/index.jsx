@@ -21,7 +21,7 @@ const PITCH = {
 const FREE = [
   'Sınırsız okuma ve sınırsız kitap paylaşma', 'Alıntı paylaşma', 'Arkadaşlarının seninle paylaştığı altı çizili satırları görme',
   'Okuma puanı, rozetler ve sıralama', 'Okuduklarına benzer kitap önerileri', 'Yazarlara toplam okur ve bitiren sayısı',
-  '“Basılsa alırım” demek', 'Odalara katılmak ve ayda bir oda açmak', 'Yayınevlerinden gelen teklifleri görmek',
+  '“Basılmasını istiyorum” demek', 'Odalara katılmak ve ayda bir oda açmak', 'Yayınevlerinden gelen teklifleri görmek',
   'Yol haritasında oy vermek',
 ];
 const checkoutPath = (plan, period, student) => `/paketler/odeme?paket=${plan}&donem=${period === 'YEARLY' ? 'yillik' : 'aylik'}${student ? '&fiyat=ogrenci' : ''}`;

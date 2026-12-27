@@ -38,6 +38,7 @@ import { Textarea } from '../../components/UI/Textarea';
 import ReportButton from '../../components/Moderation/ReportButton';
 import BookFollowButton from '../../components/Books/BookFollowButton';
 import PrintInterestButton from '../../components/Books/PrintInterestButton';
+import InfoTip from '../../components/UI/InfoTip';
 import ConfirmDialog from '../../components/UI/ConfirmDialog';
 import BookReaders from '../../components/Books/BookReaders';
 import { publicationConfirmations } from '../../utils/publicationConfirmations';
@@ -372,14 +373,10 @@ const BookDetailPage = ({ resolvedId } = {}) => {
                   <Link to={readerPath(book)} className="btn btn-primary btn-large">
                     <MenuBook aria-hidden="true" /> Kitabı Oku
                   </Link>
-                  {isCompleted && !isDraft && <PrintInterestButton bookId={book.id} own={Boolean(isAuthor)} />}
-                </div>
-                {/* Ş6: takip etmek ikincil ikonların arasında kaybolmasın; okuma eylemlerinin hemen altında.
-                    Tamamlanan kitaba yeni bölüm gelmez; orada takip, öteki ikincil eylemlerin yanındadır. */}
-                {!isCompleted && <div className="detail-follow-row">
+                  {/* Ş6: takip etmek ikincil ikonların arasında kaybolmasın; okuma eyleminin yanında, aynı boyda. */}
                   <BookFollowButton bookId={book.id} prominent />
-                  <span className="detail-follow-hint">Yeni bölüm eklenince bildirim al.</span>
-                </div>}
+                  <InfoTip label="Takip etmek ne sağlar?" className="detail-follow-info">Yeni bölüm eklenince bildirim al.</InfoTip>
+                </div>
                 <div className="secondary-actions">
                    <button
                      type="button"
@@ -403,7 +400,6 @@ const BookDetailPage = ({ resolvedId } = {}) => {
                      {isSaved ? <Bookmark aria-hidden="true" /> : <BookmarkBorder aria-hidden="true" />}
                      <span aria-hidden="true">{isSaved ? 'Kaydedildi' : 'Kaydet'}</span>
                    </button>
-                   {isCompleted && <BookFollowButton bookId={book.id} />}
                    {book.status !== 'DRAFT' && <BookShareButton book={book} variant="ghost" />}
                    {!isDraft && <ReportButton type="BOOK" id={book.id} ownerId={book.author?.id || book.authorId} label="Kitabı şikayet et" />}
                 </div>
@@ -461,6 +457,7 @@ const BookDetailPage = ({ resolvedId } = {}) => {
               </div>}
               <ClassificationSummary book={book} />
               {(isAuthor || isAdmin) && <ClassificationEditor key={book.id} book={book} />}
+              {isCompleted && !isDraft && <PrintInterestButton bookId={book.id} own={Boolean(isAuthor)} />}
               {book.chapters?.length > 0 && <section className="detail-contents" id="icindekiler" aria-labelledby="detail-contents-title">
                 <Typography variant="h5" tag="h2" className="detail-section-title" id="detail-contents-title">İçindekiler <span className="detail-contents-count">· {book.chapters.length} bölüm</span></Typography>
                 <ol>{book.chapters.slice(0, visibleChapters).map((chapter, index) => {

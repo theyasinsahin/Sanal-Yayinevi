@@ -1,0 +1,6 @@
+.info-tip { position: relative; display: inline-flex; }
+.info-tip__mark { display: grid; place-items: center; width: 28px; height: 44px; padding: 0; border: 0; border-radius: var(--radius-sm); background: none; color: var(--ink-soft); cursor: help; }
+.info-tip__mark:hover, .info-tip__mark:focus-visible { color: var(--accent-strong); }
+.info-tip__mark:focus-visible { outline: 2px solid var(--accent); }
+.info-tip__text { position: absolute; right: 0; bottom: 100%; z-index: 5; width: max-content; max-width: 18rem; padding: 0.5rem 0.75rem; border-radius: var(--radius-md); background: var(--ink); color: var(--paper-light); font-family: var(--font-ui); font-size: var(--fs-small); line-height: 1.4; visibility: hidden; opacity: 0; transition: opacity var(--dur-fast) var(--ease-out); }
+.info-tip:hover .info-tip__text, .info-tip:focus-within .info-tip__text { visibility: visible; opacity: 1; }

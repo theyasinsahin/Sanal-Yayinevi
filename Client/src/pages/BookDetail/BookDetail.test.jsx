@@ -20,7 +20,7 @@ jest.mock('../../components/Books/BookFollowButton', () => () => null);
 jest.mock('../../components/Comments/CommentList', () => () => null);
 jest.mock('../../components/Quote/QuoteCard', () => ({ quote }) => <p data-testid="quote-card">{quote.text}</p>);
 jest.mock('../../components/Messaging/ShareModal', () => ({ __esModule: true, default: ({ attachedBookId, currentUserId }) => <div role="dialog" aria-label="Betik mesajı">{attachedBookId} / {currentUserId}</div> }));
-jest.mock('@mui/icons-material', () => Object.fromEntries(['FlagOutlined', 'AddPhotoAlternate', 'ArrowBack', 'FavoriteBorder', 'Favorite', 'BookmarkBorder', 'Bookmark', 'MenuBook', 'AutoStoriesOutlined', 'Check', 'Edit', 'Delete', 'CardGiftcard', 'Comment', 'CheckCircle', 'Error', 'Info', 'Close', 'Warning'].map(name => [name, () => null])));
+jest.mock('@mui/icons-material', () => Object.fromEntries(['FlagOutlined', 'AddPhotoAlternate', 'ArrowBack', 'FavoriteBorder', 'Favorite', 'BookmarkBorder', 'Bookmark', 'MenuBook', 'InfoOutlined', 'Edit', 'Delete', 'CardGiftcard', 'Comment', 'CheckCircle', 'Error', 'Info', 'Close', 'Warning'].map(name => [name, () => null])));
 
 const baseBook = { id: 'book-1', kind: 'DIGITAL', title: 'Paylaşılacak kitap', description: 'Kitabın tanıtım metni.', status: 'WRITING', authorId: 'author', author: { id: 'author', username: 'author', fullName: 'Yazar' }, chapters: [], likedBy: [], stats: { likes: 0 }, pageCount: 200, imageUrl: '', tags: [], commentCount: 0 };
 let book, topQuotes;
@@ -286,20 +286,20 @@ test('following the book has its own row under the reading actions', () => {
   expect(within(screen.getByRole('region', { name: 'Kitabın başlık sayfası' })).getByText('Yeni bölüm eklenince bildirim al.')).toBeInTheDocument();
 });
 
-test('a finished book asks about print beside the read action, a book still being written does not', () => {
-  book = { ...book, status: 'COMPLETED', digitalStatus: 'PUBLISHED', writingStatus: 'COMPLETED' };
+test('a finished book asks about print above its contents, a book still being written does not', () => {
+  book = { ...book, status: 'COMPLETED', digitalStatus: 'PUBLISHED', writingStatus: 'COMPLETED', chapters: [{ id: 'c1', title: 'Birinci' }] };
   const original = useQuery.getMockImplementation();
   useQuery.mockImplementation((document, options) => document === PRINT_INTEREST
     ? { data: { getBookById: { id: 'book-1', printInterest: { count: 3, mine: false } } } } : original(document, options));
   const view = show();
-  const interest = screen.getByRole('button', { name: 'Basılsa alırım' });
+  const interest = screen.getByRole('button', { name: 'Basılmasını istiyorum' });
   const follows = (first, second) => Boolean(first.compareDocumentPosition(second) & Node.DOCUMENT_POSITION_FOLLOWING);
-  expect(follows(screen.getByRole('link', { name: /Kitabı Oku/ }), interest)).toBe(true);
-  expect(follows(interest, screen.getByRole('button', { name: 'Beğen' }))).toBe(true);
-  expect(screen.queryByText('Yeni bölüm eklenince bildirim al.')).not.toBeInTheDocument();
+  expect(screen.getByRole('heading', { name: 'Bu kitabın basılmasını istiyorum' })).toBeInTheDocument();
+  expect(follows(screen.getByRole('button', { name: 'Beğen' }), interest)).toBe(true);
+  expect(follows(interest, screen.getByRole('heading', { name: /İçindekiler/ }))).toBe(true);
+  expect(screen.getByRole('button', { name: 'Takip etmek ne sağlar?' })).toHaveAccessibleDescription('Yeni bölüm eklenince bildirim al.');
   view.unmount();
   book = { ...book, status: 'WRITING', writingStatus: 'WRITING' };
   show();
-  expect(screen.queryByRole('button', { name: 'Basılsa alırım' })).not.toBeInTheDocument();
-  expect(screen.getByText('Yeni bölüm eklenince bildirim al.')).toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: 'Basılmasını istiyorum' })).not.toBeInTheDocument();
 });

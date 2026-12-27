@@ -47,7 +47,7 @@ export function PublisherForm({ publisher, onSaved, onCancel }) {
   };
   return <form onSubmit={submit} aria-label={publisher ? `${publisher.name} kaydı` : 'Yeni yayınevi'}>
     <div className="publishing-fields">{field('name', 'Yayınevi adı', { required: true, maxLength: 120 })}{field('shortName', 'Kısa ad', { required: true, maxLength: 40 })}
-      {field('interestThreshold', 'Gereken “Basılsa alırım” sayısı', { type: 'number', min: 100, max: 300, required: true })}{field('responseDays', 'Yanıt süresi (gün)', { type: 'number', min: 1, max: 90, required: true })}</div>
+      {field('interestThreshold', 'Gereken “Basılmasını istiyorum” sayısı', { type: 'number', min: 100, max: 300, required: true })}{field('responseDays', 'Yanıt süresi (gün)', { type: 'number', min: 1, max: 90, required: true })}</div>
     <Textarea name={`intro-${id}`} label="Tanıtım" rows={3} maxLength={1000} value={form.intro} onChange={event => set('intro', event.target.value)} />
     <div style={{ width: 120, height: 120, marginBottom: '1rem' }}><ImageUpload label="Logo yükle" aspectRatio={1} maxWidth={400} currentImage={form.logoUrl} onUploadSuccess={url => set('logoUrl', url)} onError={setError} /></div>
     <details><summary>Yayımladığı türler ({form.genreIds.length})</summary>{genres.map(genre => <label key={genre.id} className="publishing-check"><input type="checkbox" checked={form.genreIds.includes(genre.id)} onChange={() => set('genreIds', form.genreIds.includes(genre.id) ? form.genreIds.filter(item => item !== genre.id) : [...form.genreIds, genre.id])} /> {genre.name}</label>)}</details>

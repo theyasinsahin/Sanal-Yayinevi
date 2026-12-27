@@ -1,6 +1,6 @@
-# "Basılsa alırım"
+# "Bu kitabın basılmasını istiyorum"
 
-Okur, tamamlanmış ve yayında olan dijital bir kitap için "basılsa alırım" der. Ücretsizdir, satın alma sözü değildir ve para toplanmaz. Bayrak: `PRINT_INTEREST_ENABLED` (varsayılan kapalı).
+Okur, tamamlanmış ve yayında olan dijital bir kitap için "Basılmasını istiyorum" der. Ücretsizdir, satın alma sözü değildir ve para toplanmaz. Bayrak: `PRINT_INTEREST_ENABLED` (varsayılan kapalı).
 
 ## Kurallar
 
@@ -11,7 +11,7 @@ Okur, tamamlanmış ve yayında olan dijital bir kitap için "basılsa alırım"
 - Yazar 50, 100 ve 200'e ulaşınca birer kez bildirim alır. Sayı düşüp yeniden yükselirse bildirim tekrarlanmaz.
 - Yayınevine her yerde "bağlayıcı olmayan ilgi" olarak gösterilir, kimlerin kayıt verdiği hiçbir yanıtta yoktur.
 
-Kitap sayfasında düğme "Kitabı Oku"nun hemen yanındadır; üye olmayan da görür, basınca kayıt istenir. Tamamlanan kitaba yeni bölüm gelmediği için "Takip Et" orada beğeni ve kaydetmenin yanında durur.
+Kitap sayfasında içindekilerin üstünde kendi kutusu vardır; üye olmayan da görür, basınca kayıt istenir.
 
 Sayı, yazarın [yayınevine talep](publisher-offers.md) gönderebilmesinin koşuludur.
 
