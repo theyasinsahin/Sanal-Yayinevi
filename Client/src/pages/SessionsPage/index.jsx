@@ -204,21 +204,6 @@ export const CreateSessionModal = ({ onClose, onCreate, creating = false, beta =
   );
 };
 
-// Shown once per browser on the first visit: testers did not know what a "room" is for.
-const ROOMS_INTRO_KEY = 'betik:rooms-intro-seen';
-const introSeen = () => { try { return localStorage.getItem(ROOMS_INTRO_KEY) === '1'; } catch { return true; } };
-function RoomsIntro() {
-  const [visible, setVisible] = useState(() => !introSeen());
-  if (!visible) return null;
-  const dismiss = () => { try { localStorage.setItem(ROOMS_INTRO_KEY, '1'); } catch { /* storage blocked */ } setVisible(false); };
-  return (
-    <aside className="rooms-intro" aria-label="Odalar nedir?">
-      <p><strong>Odalar nedir?</strong> Bir konu ya da kitap etrafında okurların ve yazarların birlikte yazıştığı ortak sayfalardır; bir odaya gir, düşünceni yaz, başkalarının yazdıklarını beğen.</p>
-      <Button variant="outline" size="small" onClick={dismiss}>Anladım</Button>
-    </aside>
-  );
-}
-
 export const SessionCard = ({ session }) => {
   const { user } = useAuth();
   // O5: a followers-only room the viewer may not enter shows a warning instead of opening.
@@ -355,7 +340,6 @@ const SessionsPage = () => {
           </PageMasthead>
 
           {allowance?.nextAt && !canCreate && <EntitlementCard entitlement="HOST_MULTI_ROOMS" title="Bu ayki odanı açtın"><p>Yeni odanı {nextRoomDay(allowance.nextAt)} itibarıyla açabilirsin. Kapatılan ve silinen odalar da sayılır. Beklemeden yeni oda açmak pakete dahil.</p></EntitlementCard>}
-          <RoomsIntro />
           <Upcoming signedIn={Boolean(user)} />
           {user && (params.get('arsiv') ? <Archive /> : <p className="sessions-archive-link"><Link to="/odalar?arsiv=1">Kapanan odalarım</Link></p>)}
           {user && params.get('yeni') === 'beta' && <BetaRoom onCreate={createSession} creating={creating} onClose={closeBeta} />}

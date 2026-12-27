@@ -39,18 +39,6 @@ test('sessions without a cover preserve their content and readable links without
   expect(within(card).getByRole('link', { name: new RegExp(session.title) })).toHaveAttribute('href', session.publicPath);
 });
 
-test('the first visit explains what rooms are, once', () => {
-  localStorage.clear();
-  const view = show();
-  const intro = screen.getByRole('complementary', { name: 'Odalar nedir?' });
-  expect(intro).toHaveTextContent('birlikte yazıştığı ortak sayfalardır');
-  fireEvent.click(within(intro).getByRole('button', { name: 'Anladım' }));
-  expect(screen.queryByRole('complementary', { name: 'Odalar nedir?' })).not.toBeInTheDocument();
-  view.unmount(); show();
-  expect(screen.queryByRole('complementary', { name: 'Odalar nedir?' })).not.toBeInTheDocument();
-  localStorage.clear();
-});
-
 test.each([[{ id: 'reader' }, false], [null, true]])('a followers-only room the viewer may not enter warns instead of opening', (viewer, guest) => {
   useAuth.mockReturnValue({ user: viewer });
   useGetSessions.mockReturnValue({ sessions: [{ ...session, type: 'FOLLOWERS_ONLY', viewerCanEnter: false }], loading: false, hasMore: false });
