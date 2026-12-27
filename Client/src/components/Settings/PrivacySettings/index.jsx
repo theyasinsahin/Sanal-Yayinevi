@@ -4,6 +4,7 @@ import { useMutation } from '@apollo/client';
 import { Save } from '@mui/icons-material';
 import { Button } from '../../UI/Button';
 import { UPDATE_PRIVACY_SETTINGS_MUTATION } from '../../../graphql/mutations/user';
+import { PersonalRecommendationsSwitch } from '../../ReaderPackage/ReaderSwitches';
 import MutedSendersList from '../../SharedHighlight/MutedSendersList';
 import BlockedUsersList from '../../Block/BlockedUsersList';
 
@@ -179,6 +180,7 @@ const PrivacySettings = ({ profile, onUpdate, showToast }) => {
         </div>
       </div>
 
+      <PersonalRecommendationsSwitch showToast={showToast} />
       <MutedSendersList showToast={showToast} />
       <BlockedUsersList showToast={showToast} />
 

@@ -1,0 +1,69 @@
+/* Okur paketi: defter, karne, hedefler, kişisel öneri ve okuma görünümü. */
+.reader-page { display: grid; gap: 1.5rem; padding: 2rem 0 4rem; color: var(--ink-soft); overflow-wrap: anywhere; }
+.reader-page > *, .reader-section > * { min-width: 0; }
+.reader-section { min-width: 0; margin: 0 0 1.5rem; padding: 1rem 1.1rem; border: 1px solid var(--rule); border-radius: var(--radius-lg); background: var(--paper-raised); color: var(--ink-soft); }
+.reader-page .reader-section, .reader-page .page-masthead { margin-bottom: 0; }
+.reader-section h2, .personal-picks h2 { margin: 0 0 0.6rem; font-size: 1.15rem; color: var(--ink); }
+.reader-section p { margin: 0 0 0.6rem; line-height: 1.55; }
+.reader-note { font-size: 0.875rem; color: var(--ink-muted); }
+.reader-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+.reader-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap: 0.75rem 1rem; }
+.reader-fields label { display: grid; gap: 0.35rem; font-weight: 600; color: var(--ink); }
+.reader-fields input, .reader-fields select { width: 100%; min-width: 0; min-height: 46px; padding: 0.5rem 0.75rem; border: 1px solid var(--rule-strong); border-radius: var(--radius-md); background: var(--paper); color: var(--ink); font: inherit; font-weight: 400; }
+.reader-fields :focus-visible, .notebook-chips button:focus-visible, .reader-links a:focus-visible, .reader-look summary:focus-visible { outline: 2px solid var(--ember-deep); outline-offset: 2px; }
+.reader-links { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 0.75rem; margin: 0; padding: 0; list-style: none; }
+.reader-links a { display: grid; gap: 0.25rem; height: 100%; padding: 0.85rem 1rem; border: 1px solid var(--rule-strong); border-radius: var(--radius-md); color: var(--ink-soft); text-decoration: none; }
+.reader-links a:hover { background: var(--paper-deep); }
+.reader-links strong { color: var(--ink); }
+
+.reading-goals { margin: 0 0 1rem; padding: 0; list-style: none; }
+.reading-goal { padding: 0.75rem 0; border-top: 1px solid var(--rule); }
+.reading-goal p { margin: 0.35rem 0 0; font-size: 0.9rem; }
+.reading-goal__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.25rem 1rem; color: var(--ink); }
+.reading-goal__bar { height: 10px; margin-top: 0.4rem; border-radius: var(--radius-full); background: var(--paper-inset); overflow: hidden; }
+.reading-goal__bar span { display: block; height: 100%; background: var(--ember); }
+.reading-goal-form { display: grid; gap: 0.75rem; }
+.reading-goal-form p { margin: 0; }
+
+.notebook-chips { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 0.75rem; }
+.notebook-chips button { min-height: 44px; padding: 0.4rem 0.9rem; border: 1px solid var(--rule-strong); border-radius: var(--radius-md); background: transparent; color: var(--ink); font: inherit; cursor: pointer; }
+.notebook-chips button[aria-pressed='true'] { background: var(--ink); color: var(--paper); }
+.notebook-list { display: grid; gap: 1rem; margin: 0; padding: 0; list-style: none; }
+.notebook-entry { min-width: 0; padding: 1rem 1.1rem; border: 1px solid var(--rule); border-radius: var(--radius-lg); background: var(--paper-raised); }
+.notebook-entry blockquote, .recap-line { margin: 0 0 0.5rem; font-family: var(--font-reader); font-size: 1.05rem; line-height: 1.7; color: var(--ink); white-space: pre-line; }
+.notebook-entry p { margin: 0 0 0.6rem; }
+.notebook-note { white-space: pre-line; line-height: 1.55; }
+.notebook-tags { display: flex; flex-wrap: wrap; gap: 0.35rem; margin: 0 0 0.6rem; padding: 0; list-style: none; font-size: 0.85rem; }
+.notebook-tags li { padding: 0.15rem 0.6rem; border-radius: var(--radius-sm); background: var(--paper-inset); color: var(--ink); }
+.notebook-form { margin-top: 0.75rem; }
+.notebook-checks { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; margin: 0 0 1rem; padding: 0; border: 0; }
+.notebook-checks legend { font-weight: 600; color: var(--ink); }
+.notebook-checks label { display: flex; align-items: center; gap: 0.5rem; min-height: 44px; cursor: pointer; }
+.notebook-checks input { width: 1.2rem; height: 1.2rem; accent-color: var(--ink); }
+
+.recap-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); gap: 0.75rem; margin: 0; }
+.recap-facts > div { padding: 0.85rem 1rem; border: 1px solid var(--rule); border-radius: var(--radius-lg); background: var(--paper-raised); }
+.recap-facts dt { font-size: 0.85rem; color: var(--ink-muted); }
+.recap-facts dd { margin: 0.2rem 0 0; font-size: 1.5rem; font-weight: 700; color: var(--ink); }
+.recap-facts small { display: block; font-size: 0.8rem; font-weight: 400; color: var(--ink-muted); }
+.recap-genres, .recap-list, .recap-badges { margin: 0; padding: 0; list-style: none; }
+.recap-genres li { display: grid; grid-template-columns: minmax(0, 9rem) minmax(0, 1fr) auto; align-items: center; gap: 0.75rem; min-height: 36px; }
+.recap-genres__bar { height: 10px; border-radius: var(--radius-full); background: var(--paper-inset); overflow: hidden; }
+.recap-genres__bar i { display: block; height: 100%; background: var(--ember); }
+.recap-list li { display: flex; justify-content: space-between; gap: 1rem; padding: 0.5rem 0; border-top: 1px solid var(--rule); }
+.recap-list li > :last-child { flex: none; }
+.recap-badges li { padding: 0.35rem 0; }
+
+.personal-picks { margin-bottom: 2.5rem; }
+.personal-picks > p { margin: 0 0 1rem; }
+
+.reader-look { margin-top: 1rem; }
+.reader-look summary { display: flex; align-items: center; min-height: 44px; font: 600 0.9rem var(--font-ui); color: var(--ink); cursor: pointer; }
+.reader-look fieldset { min-width: 0; margin: 0 0 0.75rem; padding: 0; border: 0; }
+.reader-look legend { margin-bottom: 0.3rem; font: 600 0.8rem var(--font-ui); color: var(--ink-muted); }
+.reader-look__options { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+.reader-look__options label { position: relative; cursor: pointer; }
+.reader-look__options input { position: absolute; opacity: 0; }
+.reader-look__options span { display: inline-flex; align-items: center; min-height: 40px; padding: 0.3rem 0.75rem; border: 1px solid var(--rule-strong); border-radius: var(--radius-md); font-size: 0.85rem; color: var(--ink); }
+.reader-look__options input:checked + span { background: var(--ink); color: var(--paper); }
+.reader-look__options input:focus-visible + span { outline: 2px solid var(--ember-deep); outline-offset: 2px; }

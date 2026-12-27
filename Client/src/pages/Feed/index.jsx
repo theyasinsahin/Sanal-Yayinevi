@@ -21,6 +21,7 @@ import { Typography } from '../../components/UI/Typography';
 import { Button } from '../../components/UI/Button';
 import { PageMasthead } from '../../components/UI/PageMasthead';
 
+import PersonalPicks from '../../components/ReaderPackage/PersonalPicks';
 import { useUserPreference, useRecommendations } from '../../hooks/useRecommendations';
 
 import './FeedPage.css';
@@ -306,6 +307,7 @@ const FeedPage = () => {
                     <FeedOnboarding onComplete={handleOnboardingComplete} />
                   ) : (
                     <>
+                      <PersonalPicks />
                       <div className="feed-header">
                         <Typography variant="h4" tag="h2" weight="bold">Senin için</Typography>
                         <Typography variant="body" color="muted">

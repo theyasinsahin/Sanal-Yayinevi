@@ -32,9 +32,9 @@ const SECTIONS = [
 ];
 
 const UserSettings = ({ profile, onUpdate, showToast }) => {
-  // Reminder e-mails and the payment result open the subscription section directly.
+  // Links in e-mails and on the payment result page open their section directly.
   const [params] = useSearchParams();
-  const [activeSection, setActiveSection] = useState(params.get('bolum') === 'abonelik' ? 'subscription' : 'account');
+  const [activeSection, setActiveSection] = useState({ abonelik: 'subscription', bildirimler: 'notifications', gizlilik: 'privacy' }[params.get('bolum')] || 'account');
 
   const sharedProps = { profile, onUpdate, showToast };
 

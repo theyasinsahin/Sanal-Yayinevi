@@ -67,6 +67,8 @@ const LeaderboardPage = lazy(() => import('./pages/LeaderboardPage'));
 const MessagesPage = lazy(() => import('./pages/MessagesPage'));
 const SessionsPage = lazy(() => import('./pages/SessionsPage'));
 const SessionDetail = lazy(() => import('./pages/SessionDetail'));
+const NotebookPage = lazy(() => import('./pages/Notebook'));
+const WeeklyReportPage = lazy(() => import('./pages/WeeklyReport'));
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage'));
 const AdminDashboard = lazy(() => import('./pages/Admin/Dashboard'));
 const AdminUsers = lazy(() => import('./pages/Admin/Users'));
@@ -193,6 +195,9 @@ const router = createBrowserRouter([
         element: <ProtectedRoute><BookDashboard /></ProtectedRoute>
       },
       { path: '/denetim-kararlari', element: <ProtectedRoute><ModerationDecisions /></ProtectedRoute> },
+      { path: '/defterim', element: <ProtectedRoute><NotebookPage /></ProtectedRoute> },
+      { path: '/karne', element: <ProtectedRoute><WeeklyReportPage /></ProtectedRoute> },
+      { path: '/karne/:week', element: <ProtectedRoute><WeeklyReportPage /></ProtectedRoute> },
       { path: '/paketler', element: <PackagesPage /> },
       { path: '/paketler/odeme', element: <ProtectedRoute><PackageCheckout /></ProtectedRoute> },
       { path: '/abonelik/sonuc', element: <SubscriptionResult /> },

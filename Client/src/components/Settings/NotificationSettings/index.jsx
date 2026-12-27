@@ -4,6 +4,7 @@ import { useMutation } from '@apollo/client';
 import { Save } from '@mui/icons-material';
 import { Button } from '../../UI/Button';
 import AuthorBellList from '../../Follow/AuthorBell/AuthorBellList';
+import { WeeklyReportSwitch } from '../../ReaderPackage/ReaderSwitches';
 import { UPDATE_NOTIFICATION_SETTINGS_MUTATION } from '../../../graphql/mutations/user';
 
 // Gruplar ve satırlar
@@ -92,6 +93,7 @@ const NotificationSettings = ({ profile, onUpdate, showToast }) => {
         </div>
       ))}
 
+      <WeeklyReportSwitch showToast={showToast} />
       <AuthorBellList showToast={showToast} />
 
       {dirty && (

@@ -24,6 +24,7 @@ import { GET_MY_COMMENTED_CHAPTERS } from '../../graphql/queries/paragraphCommen
 import { useReadingPreferences } from '../../context/ReadingPreferencesContext';
 import ReadingSizeSlider from '../../components/UI/ReadingSizeSlider';
 import ThemeSwitch from '../../components/UI/ThemeSwitch';
+import ReaderAppearance from '../../components/ReaderPackage/ReaderAppearance';
 
 
 
@@ -347,6 +348,7 @@ const BookReaderContent = ({ resolvedId, resolvedChapterId } = {}) => {
             <span className="reader-theme-label">Tema</span>
             <ThemeSwitch label="Okuma teması" />
           </div>
+          {user && <ReaderAppearance />}
         </div>
 
         <div className="chapters-list">

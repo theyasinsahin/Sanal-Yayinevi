@@ -234,6 +234,50 @@
   --dur-cinema: 1100ms;
   --paper-grain: var(--grain);
 }
+/* Okur paketinin okuma görünümü: ReaderAppearance, okuyucu açıkken <html data-reader-…> yazar. Gece, koyu temanın üstüne gelir.
+   src/utils/theme.test.js her arka planın kontrastını ölçer. */
+@font-face { font-family: 'Libre Baskerville'; src: url('./assets/fonts/reader/LibreBaskerville.ttf') format('truetype'); font-weight: 400 700; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Libre Baskerville'; src: url('./assets/fonts/reader/LibreBaskerville-Italic.ttf') format('truetype'); font-weight: 400 700; font-style: italic; font-display: swap; }
+@font-face { font-family: 'Inter'; src: url('./assets/fonts/reader/Inter.ttf') format('truetype'); font-weight: 100 900; font-style: normal; font-display: swap; }
+:root[data-reader-font="literata"] { --font-reader: var(--font-book); }
+:root[data-reader-font="courier"] { --font-reader: var(--font-type); }
+:root[data-reader-font="baskerville"] { --font-reader: 'Libre Baskerville', Georgia, serif; }
+:root[data-reader-font="inter"] { --font-reader: 'Inter', system-ui, sans-serif; }
+:root[data-reader-spacing="tight"] { --reader-leading: 1.55; }
+:root[data-reader-spacing="wide"] { --reader-leading: 2.15; }
+:root[data-reader-width="narrow"] { --reader-width: 600px; }
+:root[data-reader-width="wide"] { --reader-width: 960px; }
+:root[data-reader-background="sepia"] {
+  --paper: #f1e4c8;
+  --paper-raised: #f7ecd5;
+  --paper-deep: #e7d8b8;
+  --paper-inset: #dccba8;
+  --paper-edge: #cdb98f;
+  --ink: #3b2c1a;
+  --ink-soft: #4d3c27;
+  --ink-muted: #624f36;
+}
+:root[data-reader-background="gray"] {
+  --paper: #e6e7e8;
+  --paper-raised: #eff0f1;
+  --paper-deep: #dbdddf;
+  --paper-inset: #cfd2d4;
+  --paper-edge: #bfc3c6;
+  --ink: #202427;
+  --ink-soft: #363b3f;
+  --ink-muted: #4c5358;
+}
+:root[data-theme="dark"][data-reader-background="night"] {
+  --paper: #050505;
+  --paper-raised: #0f0f0f;
+  --paper-deep: #000000;
+  --paper-inset: #000000;
+  --paper-edge: #2a2a2a;
+  --ink: #c9c4b8;
+  --ink-soft: #b3aea2;
+  --ink-muted: #96917f;
+}
+
 /* Okuma fontu tercihi: ReadingPreferencesContext <html data-reading-font> yazar. */
 :root[data-reading-font="typewriter"] { --font-reader: var(--font-type); }
 
