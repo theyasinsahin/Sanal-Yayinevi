@@ -49,7 +49,8 @@ import './BookDashboard.css';
 const ReaderInsights = lazy(() => import('../../components/ReaderInsights'));
 const ManuscriptReview = lazy(() => import('../../components/ManuscriptReview'));
 const BookExport = lazy(() => import('../../components/BookExport'));
-const VIEWS = [['write', 'Yazı'], ['insights', 'Okur Analizi'], ['review', 'Ön Değerlendirme'], ['export', 'Dışa Aktar']];
+const AuthorPublishingTab = lazy(() => import('../../components/Publishing/AuthorPublishingTab'));
+const VIEWS = [['write', 'Yazı'], ['insights', 'Okur Analizi'], ['review', 'Ön Değerlendirme'], ['export', 'Dışa Aktar'], ['publishing', 'Yayınevi']];
 
 // Bölüm satırı damgası: kitap taslaksa hepsi taslak; yayındaki kitapta gizli bölümler ayrılır.
 const CHAPTER_STAMPS = { draft: 'Taslak', hidden: 'Gizli', scheduled: 'Planlı', live: 'Yayında' };
@@ -531,7 +532,7 @@ const BookDashboard = () => {
         {book.kind !== 'PRINTED' && <nav className="dashboard-views" aria-label="Kitap paneli bölümleri">{VIEWS.map(([id, label]) =>
           <button key={id} type="button" aria-current={view === id ? 'page' : undefined} onClick={() => openView(id)}>{label}</button>)}</nav>}
         {view !== 'write' ? (
-          <div className="dashboard-panel"><Suspense fallback={<p role="status">Yükleniyor…</p>}>{view === 'insights' ? <ReaderInsights bookId={book.id} /> : view === 'review' ? <ManuscriptReview bookId={book.id} /> : <BookExport book={fetchedBook || book} />}</Suspense></div>
+          <div className="dashboard-panel"><Suspense fallback={<p role="status">Yükleniyor…</p>}>{view === 'insights' ? <ReaderInsights bookId={book.id} /> : view === 'review' ? <ManuscriptReview bookId={book.id} /> : view === 'publishing' ? <AuthorPublishingTab book={book} /> : <BookExport book={fetchedBook || book} />}</Suspense></div>
         ) : selectedChapter ? (
           <>
             <header className="editor-topbar">

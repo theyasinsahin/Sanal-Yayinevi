@@ -25,6 +25,7 @@ import 'features/shell/shell.dart';
 import 'features/writing/create_book_screen.dart';
 import 'features/writing/dashboard_screen.dart';
 import 'features/writing/manuscript_review_screen.dart';
+import 'features/writing/publisher_offers_screen.dart';
 import 'features/writing/reader_insights_screen.dart';
 
 /// Routes that need a signed-in member (web `ProtectedRoute`).
@@ -183,6 +184,14 @@ GoRouter buildRouter(AppServices services) {
       GoRoute(
         path: '/dashboard/:bookId/review',
         builder: (_, state) => ManuscriptReviewScreen(bookId: param(state, 'bookId')),
+      ),
+      GoRoute(
+        path: '/dashboard/:bookId/publishing',
+        builder: (_, state) => PublisherOffersScreen(bookId: param(state, 'bookId')),
+      ),
+      GoRoute(
+        path: '/dashboard/:bookId/publishing/:kind/:id',
+        builder: (_, state) => OfferDetailScreen(id: param(state, 'id'), isOffer: param(state, 'kind') == 'offer'),
       ),
       // Addresses of the removed print funding pages that were shared outside still open the book.
       GoRoute(path: '/donate/:bookId', redirect: (_, state) => '/book/${param(state, 'bookId')}'),

@@ -78,6 +78,9 @@ const ModerationDecisions = lazy(() => import('./pages/ModerationDecisions'));
 const PackagesPage = lazy(() => import('./pages/Packages'));
 const PackageCheckout = lazy(() => import('./pages/Packages/Checkout'));
 const SubscriptionResult = lazy(() => import('./pages/Packages/Result'));
+const AdminPublishers = lazy(() => import('./pages/Admin/Publishers'));
+const AdminSuccessFees = lazy(() => import('./pages/Admin/SuccessFees'));
+const BeforeSigningPage = lazy(() => import('./pages/Community/BeforeSigning'));
 const AdminSubscriptions = lazy(() => import('./pages/Admin/Subscriptions'));
 const AdminSessionAccess = lazy(() => import('./pages/Admin/SessionAccess'));
 
@@ -171,6 +174,7 @@ const router = createBrowserRouter([
       { path: "/printed-books", element: <PrintedBooksPage /> },
       { path: "/about", element: <AboutPage /> },
       { path: "/contact", element: <ContactPage /> },
+      { path: "/imza-oncesi", element: <BeforeSigningPage /> },
       { path: "/terms", element: <LegalPage kind="terms" /> },
       { path: "/privacy", element: <LegalPage kind="privacy" /> },
       { path: "/newsletter", element: <NewsletterPage /> },
@@ -243,6 +247,8 @@ const router = createBrowserRouter([
       { path: '/admin/printed-books', element: <AdminRoute><AdminPrintedBooks /></AdminRoute> },
       { path: '/admin/moderation', element: <AdminRoute><AdminModeration /></AdminRoute> },
       { path: '/admin/subscriptions', element: <AdminRoute><AdminSubscriptions /></AdminRoute> },
+      { path: '/admin/publishers', element: <AdminRoute><AdminPublishers /></AdminRoute> },
+      { path: '/admin/success-fees', element: <AdminRoute><AdminSuccessFees /></AdminRoute> },
       { path: '/admin/session-access', element: <AdminRoute><AdminSessionAccess /></AdminRoute> },
       { path: "*", element: <NotFoundPage /> }
     ]

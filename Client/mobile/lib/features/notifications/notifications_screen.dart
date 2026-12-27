@@ -34,6 +34,12 @@ String? notificationTarget(AppNotification notification, SessionUser? user) {
       return isAdmin ? '/admin' : null;
     case 'MANUSCRIPT_REVIEW':
       return bookId == null ? null : '/dashboard/$bookId/review';
+    case 'PRINT_INTEREST':
+      return bookId == null ? null : '/dashboard/$bookId/publishing';
+    case 'OFFER_UPDATE':
+      final offerId = segment(meta['offerId']), requestId = segment(meta['requestId']);
+      if (bookId == null) return null;
+      return '/dashboard/$bookId/publishing${offerId != null ? '/offer/$offerId' : (requestId != null ? '/request/$requestId' : '')}';
     case 'BOOK_REVIEW':
       return isAdmin ? '/admin/printed-books' : (bookId != null ? '/book/$bookId' : '/printed-books');
     case 'NEW_CHAPTER':

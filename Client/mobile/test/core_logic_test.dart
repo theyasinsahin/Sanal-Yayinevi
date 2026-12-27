@@ -392,6 +392,10 @@ void main() {
       expect(target('QUOTE_MENTION', {'quoteId': 'q', 'commentId': 'k'}), '/quotes/q?comment=k');
       expect(target('SESSION_REPLY', {'sessionId': 's', 'entryId': 'e'}), '/session/s?entry=e');
       expect(target('FOLLOW_REQUEST', {'requesterId': 'u'}), '/user/u');
+      expect(target('PRINT_INTEREST', {'bookId': 'b'}), '/dashboard/b/publishing');
+      expect(target('OFFER_UPDATE', {'bookId': 'b', 'offerId': 'o'}), '/dashboard/b/publishing/offer/o');
+      expect(target('OFFER_UPDATE', {'bookId': 'b', 'requestId': 'r'}), '/dashboard/b/publishing/request/r');
+      expect(target('OFFER_REQUEST', {'offerId': 'o'}), isNull);
       expect(target('BOOK_REVIEW', {'bookId': 'b'}), '/book/b');
       expect(target('BOOK_REVIEW', {'bookId': 'b'}, admin), '/admin/printed-books');
       // Old notifications of the removed print funding system open the book.

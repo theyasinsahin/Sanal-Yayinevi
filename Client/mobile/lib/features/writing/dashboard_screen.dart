@@ -499,6 +499,12 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
             ),
             const SizedBox(height: 6),
             OutlinedButton.icon(
+              onPressed: () => _leave(() => context.push('/dashboard/${book.id}/publishing')),
+              icon: const Icon(Icons.handshake_outlined, size: 18),
+              label: const Text('YAYINEVİ'),
+            ),
+            const SizedBox(height: 6),
+            OutlinedButton.icon(
               onPressed: _openBetaRoom,
               icon: const Icon(Icons.meeting_room_outlined, size: 18),
               label: const Text('BETA OKUR ODASI AÇ'),

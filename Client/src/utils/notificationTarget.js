@@ -13,6 +13,9 @@ export function notificationTarget(notification, user) {
     case 'POINTS_EARNED': return null;
     case 'AI_BUDGET': return user?.role === 'ADMIN' ? '/admin' : null;
     case 'MANUSCRIPT_REVIEW': return bookId ? `/dashboard/${bookId}?panel=review` : null;
+    case 'PRINT_INTEREST': return bookId ? `/dashboard/${bookId}?panel=publishing` : null;
+    case 'OFFER_UPDATE': return bookId ? `/dashboard/${bookId}?panel=publishing${segment(meta.offerId) ? `&teklif=${segment(meta.offerId)}` : segment(meta.requestId) ? `&talep=${segment(meta.requestId)}` : ''}` : null;
+    case 'OFFER_REQUEST': return `/publisher${segment(meta.offerId) ? `?bolum=teklifler&teklif=${segment(meta.offerId)}` : segment(meta.requestId) ? `?bolum=talepler&talep=${segment(meta.requestId)}` : ''}`;
     case 'MODERATION': return `/denetim-kararlari${segment(meta.caseId) ? `#karar-${segment(meta.caseId)}` : ''}`;
     case 'BOOK_REVIEW': return user?.role === 'ADMIN' ? '/admin/printed-books' : bookId ? `/book-detail/${bookId}` : '/printed-books';
     case 'NEW_CHAPTER': return bookId ? `/book-reader/${bookId}${chapterId ? `?chapter=${chapterId}` : ''}` : null;

@@ -53,3 +53,5 @@
 .publisher-cover { border-radius: 2px 4px 4px 2px; background: var(--ink); color: var(--paper); font-family: var(--font-display); box-shadow: var(--shadow-book); }
 .publisher-empty, .publisher-error { border: 2px dashed var(--ink-faint); border-radius: var(--radius-lg); background: var(--paper-raised); font-family: var(--font-body); font-style: italic; }
 .publisher-muted, .publisher-list-heading > p { color: var(--ink-muted); }
+
+.publisher-offers { max-width: none; padding: 0; }

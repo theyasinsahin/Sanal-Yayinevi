@@ -15,6 +15,7 @@ import '../share/share_sheet.dart';
 import '../shell/shell.dart';
 import 'classification_fields.dart';
 import 'comments.dart';
+import 'print_interest.dart';
 
 const bookDetailQuery =
     '''
@@ -137,6 +138,7 @@ class _BookDetailScreenState extends State<BookDetailScreen> {
                     PrintedBookDetail(book: book, isAdmin: isAdmin, onChanged: _reload)
                   else ...[
                     _DigitalHeader(book: book, saved: data.saved, onChanged: _reload),
+                    if (!book.isDraft) PrintInterestCard(bookId: book.id, isAuthor: isAuthor),
                     if (isAuthor || isAdmin) ...[
                       const SizedBox(height: 16),
                       _AuthorControls(book: book, isAuthor: isAuthor, onChanged: _reload),

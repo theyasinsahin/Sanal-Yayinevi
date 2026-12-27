@@ -2,6 +2,7 @@ import { graphql } from 'graphql';
 import schema from '../src/graphql/schema.js';
 import { connect, clearDatabase, closeDatabase } from './db.js';
 import { member } from './subscriptionFixtures.js';
+import { adult, finishedBook, ok, openPublishing, partner, run } from './publishingFixtures.js';
 import Book from '../src/models/book.js';
 import Chapter from '../src/models/chapter.js';
 import ReadingProgress from '../src/models/readingProgress.js';
@@ -18,7 +19,7 @@ import { startReadingSession, reportReadingTime } from '../src/services/readingS
 import { addSessionEntry } from '../src/services/sessionService.js';
 
 // What no package may ever lock. Runs with subscriptions on sale and members who have no package at all.
-// Later stages add: print interest and received publisher offers (4, 5), the year in review (9).
+// A later stage adds the year in review (9).
 let author, reader, book, chapter;
 beforeAll(async () => { process.env.SUBSCRIPTIONS_ENABLED = 'true'; await connect(); await scores.initializeScores(); await ReadingSession.init(); });
 afterAll(async () => { delete process.env.SUBSCRIPTIONS_ENABLED; await closeDatabase(); });
@@ -73,4 +74,15 @@ test('seeing a line somebody shared with you', async () => {
   author.following = [reader._id]; await author.save();
   await createSharedHighlight(author.id, { chapterId: chapter.id, recipientIds: [reader.id], anchor: { paragraphIndex: 0, start: 5, end: 11, text: 'uzundu', prefix: 'Gece ', suffix: ' ve kimse uyumuyordu.' } });
   expect(await getSharedHighlights(chapter.id, reader)).toHaveLength(1);
+});
+
+test('saying "Basılsa alırım", and answering an offer from a publisher', async () => {
+  const close = openPublishing();
+  try {
+    const writer = await adult(), { book: finished } = await finishedBook(writer), { user: editor } = await partner();
+    expect((await ok(run(`mutation { setPrintInterest(bookId: "${finished.id}", interested: true) { printInterest { count mine } } }`, reader))).setPrintInterest.printInterest).toEqual({ count: 1, mine: true });
+    const { sendPublisherOffer: { id } } = await ok(run(`mutation { sendPublisherOffer(bookId: "${finished.id}", dealType: TRADITIONAL, validDays: 10, terms: { royaltyPercent: 10, advance: false, printRun: 1000, rightsYears: 2, ebookRights: false }) { id } }`, editor));
+    expect((await ok(run('{ myPublisherOffers { total } }', writer))).myPublisherOffers.total).toBe(1);
+    expect((await ok(run(`mutation { respondToOffer(id: "${id}", accept: true) { status } }`, writer))).respondToOffer.status).toBe('ACCEPTED_FOR_TALKS');
+  } finally { close(); }
 });

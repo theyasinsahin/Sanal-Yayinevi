@@ -6,7 +6,7 @@ const TTL = 30 * 60 * 1000;
 // After sign-in the destination page has to pick the intent up quickly; an unclaimed one must not
 // send the same browser tab somewhere else on a later sign-in.
 const READY_TTL = 5 * 60 * 1000;
-const actions = new Set(['read', 'save', 'follow', 'like', 'comment-like', 'comment', 'reply', 'paragraph-comment', 'quote', 'quote-comment', 'repost', 'bookmark', 'recommendations', 'printed-reading', 'bell', 'report']);
+const actions = new Set(['read', 'save', 'follow', 'like', 'comment-like', 'comment', 'reply', 'paragraph-comment', 'quote', 'quote-comment', 'repost', 'bookmark', 'recommendations', 'printed-reading', 'bell', 'report', 'interest']);
 
 export function safeReturnTo(value) {
   if (typeof value !== 'string' || value.length > 2048 || !value.startsWith('/') || /[\\\s]/.test(value) || [...value].some(char => char.charCodeAt(0) < 32) || value.startsWith('//')) return null;

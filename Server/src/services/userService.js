@@ -219,10 +219,11 @@ export const updateAuthorSettings = async (userId, input) => {
     await saveUserPreference(userId, genres.map(genre => genre._id));
   }
   user.authorSettings ??= {};
-  const { copyrightNote, weeklyWordGoal, preferredGenres } = input;
+  const { copyrightNote, weeklyWordGoal, preferredGenres, publishingVisible } = input;
   if (copyrightNote != null) user.authorSettings.copyrightNote = copyrightNote;
   if ('weeklyWordGoal' in input) user.authorSettings.weeklyWordGoal = weeklyWordGoal;
   if (preferredGenres != null) user.authorSettings.preferredGenres = preferredGenres;
+  if (publishingVisible != null) user.authorSettings.publishingVisible = publishingVisible;
   user.markModified('authorSettings');
   return user.save();
 };

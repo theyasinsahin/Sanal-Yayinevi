@@ -4,12 +4,14 @@ import { Link } from 'react-router-dom';
 import { MainLayout } from '../../components/Layout/MainLayout';
 import { Button } from '../../components/UI/Button';
 import PublisherManuscriptReview from '../../components/ManuscriptReview/PublisherManuscriptReview';
+import { PORTAL_FEATURES } from '../../graphql/publishing';
 import { PUBLISHER_CATALOG } from '../../graphql/publisher';
+import OfferSections from './OfferSections';
 import './PublisherPortal.css';
 
 const date = value => value ? new Date(value).toLocaleString('tr-TR') : '—';
 
-export default function PublisherPortal() {
+function Catalog() {
   const [draft, setDraft] = useState('');
   const [selection, setSelection] = useState({ page: 1, search: '' });
   const { data, loading, error, refetch } = useQuery(PUBLISHER_CATALOG, {
@@ -23,12 +25,7 @@ export default function PublisherPortal() {
     event.preventDefault();
     setSelection(current => ({ ...current, search: draft.trim(), page: 1 }));
   };
-  return <MainLayout><div className="publisher-page">
-    <header className="publisher-header">
-      <div><p className="publisher-eyebrow">BETİK · YAYINEVLERİ İÇİN</p><h1>Yayınevi Portalı</h1>
-        <p>Betik’te yayınlanan eserleri keşfedin.</p></div>
-      <Button variant="outline" disabled={loading} onClick={() => refetch().catch(() => {})}>Yenile</Button>
-    </header>
+  return <>
     <section className="publisher-toolbar" aria-label="Kitap araması">
       <form onSubmit={applySearch} className="publisher-search">
         <label htmlFor="publisher-search">Kitap veya yazar ara</label>
@@ -39,6 +36,7 @@ export default function PublisherPortal() {
     <div className="publisher-list-heading">
       <h2>Dijital kitaplar</h2>
       {catalog && <p>{catalog.total} kitap · Son yenileme: <time dateTime={catalog.refreshedAt}>{date(catalog.refreshedAt)}</time></p>}
+      <Button variant="outline" size="small" disabled={loading} onClick={() => refetch().catch(() => {})}>Yenile</Button>
     </div>
     {loading && <p role="status">Kitaplar güncelleniyor…</p>}
     {error && <div className="publisher-error" role="alert"><p>Portal verileri alınamadı. Erişiminiz değiştiyse yeniden giriş yapın; bağlantınızı kontrol ederek tekrar deneyebilirsiniz.</p><Button variant="outline" onClick={() => refetch().catch(() => {})}>Tekrar dene</Button></div>}
@@ -60,5 +58,15 @@ export default function PublisherPortal() {
       <span>Sayfa {catalog.page} / {Math.max(1, catalog.totalPages)}</span>
       <Button variant="outline" disabled={loading || selection.page >= catalog.totalPages} onClick={() => setSelection(current => ({ ...current, page: current.page + 1 }))}>Sonraki</Button>
     </nav>}
+  </>;
+}
+
+/** The catalogue alone until publisher offers are switched on; then one section per kind of work. */
+export default function PublisherPortal() {
+  const { data, loading } = useQuery(PORTAL_FEATURES);
+  return <MainLayout><div className="publisher-page">
+    <header className="publisher-header"><div><p className="publisher-eyebrow">BETİK · YAYINEVLERİ İÇİN</p><h1>Yayınevi Portalı</h1>
+      <p>Betik’te yayınlanan eserleri keşfedin.</p></div></header>
+    {loading ? <p role="status">Portal açılıyor…</p> : data?.appFeatures.publisherOffers ? <OfferSections catalog={<Catalog />} /> : <Catalog />}
   </div></MainLayout>;
 }

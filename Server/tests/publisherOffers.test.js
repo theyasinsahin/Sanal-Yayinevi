@@ -53,7 +53,8 @@ test('one open offer per publisher and book, also at the same moment; another pu
 });
 
 test('nothing can be sent to an author who does not want offers', async () => {
-  await User.updateOne({ _id: author._id }, { 'authorSettings.publishingVisible': false }); expect(code(await send())).toBe('OFFERS_CLOSED');
+  // The author's own switch in the settings.
+  await ok(run('mutation { updateAuthorSettings(authorSettings: { publishingVisible: false }) { id } }', author)); expect(code(await send())).toBe('OFFERS_CLOSED');
   await User.updateOne({ _id: author._id }, { 'authorSettings.publishingVisible': true, birthDate: `${new Date().getFullYear() - 15}-01-01` }); expect(code(await send())).toBe('OFFERS_CLOSED');
   await User.updateOne({ _id: author._id }, { birthDate: '1990-01-01' });
   const block = blocked => run(`mutation { blockPublisher(publisherId: "${house.id}", blocked: ${blocked}) }`, author);

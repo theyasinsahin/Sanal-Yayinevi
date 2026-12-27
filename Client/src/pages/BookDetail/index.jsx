@@ -37,6 +37,7 @@ import ShowMore, { SHOW_MORE_STEP } from '../../components/UI/ShowMore';
 import { Textarea } from '../../components/UI/Textarea';
 import ReportButton from '../../components/Moderation/ReportButton';
 import BookFollowButton from '../../components/Books/BookFollowButton';
+import PrintInterestButton from '../../components/Books/PrintInterestButton';
 import ConfirmDialog from '../../components/UI/ConfirmDialog';
 import BookReaders from '../../components/Books/BookReaders';
 import { publicationConfirmations } from '../../utils/publicationConfirmations';
@@ -377,6 +378,7 @@ const BookDetailPage = ({ resolvedId } = {}) => {
                   <BookFollowButton bookId={book.id} prominent />
                   <span className="detail-follow-hint">Yeni bölüm eklenince bildirim al.</span>
                 </div>
+                {book.kind !== 'PRINTED' && !isDraft && <PrintInterestButton bookId={book.id} own={Boolean(isAuthor)} />}
                 <div className="secondary-actions">
                    <button
                      type="button"

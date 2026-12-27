@@ -14,6 +14,7 @@ const messages = {
   bookmark: ['Kaldığın yeri kaybetme', 'Ayracını hesabına kaydetmek için ücretsiz hesap oluştur.'],
   repost: ['Alıntıyı yeniden paylaş', 'Bu alıntıyı paylaşmak için ücretsiz hesap oluştur.'],
   'printed-reading': ['Okuduğun kitapları bir arada tut', 'Kitabı okuduklarına eklemek ve puan vermek için ücretsiz hesap oluştur.'],
+  interest: ['Basılmasını iste', 'İlgini yazara göstermek için ücretsiz hesap oluştur. Ön sipariş değildir.'],
   report: ['Bildirimin bize ulaşsın', 'Bir içeriği şikayet etmek için ücretsiz hesap oluştur.'],
   recommendations: ['Sana özel kitaplar keşfet', 'İlgi alanlarına uygun öneriler için ücretsiz hesap oluştur.'],
 };
