@@ -1,6 +1,7 @@
 import React from 'react';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import InstallPrompt from './index';
+import { ThemeProvider } from '../../context/ThemeContext';
 jest.mock('@mui/icons-material', () => require('../../../test-support/icons.cjs'));
 
 const key = 'betik_install_prompt_dismissed_at';
@@ -60,4 +61,10 @@ test('iOS instructions are offered after a delay and timers are cancelled on unm
   expect(screen.getByText(/Ana Ekrana Ekle/)).toBeInTheDocument();
   unmount();
   expect(jest.getTimerCount()).toBe(0);
+});
+test.each([['dark', 'betik-amblem-beyaz.svg'], ['light', 'betik-amblem.svg']])('the banner logo stays visible on the %s theme', (theme, file) => {
+  localStorage.setItem('app_theme', theme);
+  render(<ThemeProvider><InstallPrompt /></ThemeProvider>);
+  act(() => { window.dispatchEvent(installEvent('accepted')); });
+  expect(screen.getByRole('img', { name: 'Betik logosu', hidden: true })).toHaveAttribute('src', `/images/logo/${file}`);
 });
