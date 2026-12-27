@@ -7,3 +7,7 @@ export const LEGAL_DOCUMENTS = Object.freeze({
     body: 'TODO(HUKUK): Dijital hizmetin hemen başlaması ve cayma hakkı istisnası (Mesafeli Sözleşmeler Yönetmeliği md. 15/ğ) metni henüz yazılmadı. Bu bir yer tutucudur, hukuki metin değildir.' }),
 });
 export const PURCHASE_CONSENTS = Object.freeze(['PRE_INFORMATION', 'WITHDRAWAL_WAIVER']);
+
+// Asked again for every publisher and stored with the request.
+export const DOSSIER_CONSENT = Object.freeze({ version: 'taslak-2026-12-27', title: 'Kitap dosyasının yayınevine aktarılması',
+  body: 'TODO(KVKK): Yazarın kitap dosyasının seçtiği yayınevine aktarılmasına ilişkin aydınlatma ve açık rıza metni henüz yazılmadı. Bu bir yer tutucudur, hukuki metin değildir.' });

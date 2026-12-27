@@ -7,6 +7,8 @@ import Book from '../models/book.js';
 import Chapter from '../models/chapter.js';
 import Quote from '../models/quote.js';
 import { heldFilter } from '../utils/moderationVisibility.js';
+import PrintInterest from '../models/printInterest.js';
+import { interestCounts } from '../services/printInterestService.js';
 import * as entitlements from '../services/entitlementService.js';
 import { inactiveUserIds } from '../utils/activeUsers.js';
 
@@ -44,6 +46,17 @@ export function createLoaders() {
         for (const record of records) liked.add(`${viewer}:${record._id}`);
       }
       return keys.map(key => liked.has(key));
+    }, { maxBatchSize: 100 }),
+    printInterestCounts: new DataLoader(async ids => {
+      const counts = await interestCounts(ids);
+      return ids.map(id => counts.get(String(id)) || 0);
+    }, { cacheKeyFn: String, maxBatchSize: 100 }),
+    // Keys are `${viewerId}:${bookId}`, one viewer per request.
+    viewerPrintInterest: new DataLoader(async keys => {
+      const pairs = keys.map(key => key.split(':'));
+      const records = await PrintInterest.find({ userId: pairs[0][0], bookId: { $in: pairs.map(([, book]) => book) } }).select('bookId').lean();
+      const wanted = new Set(records.map(record => String(record.bookId)));
+      return pairs.map(([, book]) => wanted.has(book));
     }, { maxBatchSize: 100 }),
     commentCounts: new DataLoader(async ids => {
       const counts = await Comment.aggregate([

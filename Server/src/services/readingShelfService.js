@@ -75,6 +75,9 @@ const countReaders = async match => {
   return { total, finished };
 };
 
+/** The same totals for work that has already checked who asks. */
+export const readerTotals = async (bookId, authorId) => countReaders({ bookId, userId: { $nin: [...await inactiveUserIds(), authorId] } });
+
 /** How many people read and finished a book. Free for every author. */
 export const bookReaderTotals = async (context, { bookId }) => countReaders(await readersOf(context, bookId));
 

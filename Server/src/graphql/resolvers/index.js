@@ -1,6 +1,7 @@
 import publicUrlResolvers from './publicUrl.js';
 import mentionResolvers from './mention.js';
 import publisherResolvers from './publisher.js';
+import publishingResolvers from './publishing.js';
 import adminResolvers from './admin.js';
 import aiResolvers from './ai.js';
 import manuscriptReviewResolvers from './manuscriptReview.js';
@@ -45,6 +46,7 @@ export default [
     mentionResolvers,
     chapterMusicResolvers,
     publisherResolvers,
+    publishingResolvers,
     classificationResolvers,
     adminResolvers,
     catalogResolvers,

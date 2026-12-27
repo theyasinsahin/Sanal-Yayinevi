@@ -1,3 +1,5 @@
+import { featureEnabled } from '../../config/environment.js';
+import { isFinishedAndPublic, setPrintInterest } from '../../services/printInterestService.js';
 import { GraphQLError } from 'graphql';
 import { validateClassification } from '../../services/classificationService.js';
 import { heldFilter } from '../../utils/moderationVisibility.js';
@@ -100,6 +102,8 @@ export default {
         return BookService.incrementViews(id);
     },
 
+    setPrintInterest: (_, args, context) => setPrintInterest(context, args),
+
     likeBook: async (_, { bookId }, { user }) => {
         if(!user) throw new Error("Giriş yapmalısınız");
         
@@ -139,6 +143,16 @@ export default {
       const viewer = context.user?._id || context.user?.id;
       if (!viewer) return false;
       return getLoaders(context).viewerLikes.load(`${viewer}:${parent._id || parent.id}`);
+    },
+
+    // Null while the feature is off, and for books that cannot be printed yet: clients then show nothing.
+    printInterest: async (parent, _, context) => {
+      if (!featureEnabled('printInterest')) return null;
+      const book = parent.status === undefined ? await getLoaders(context).books.load(parent._id || parent.id) : parent;
+      if (!isFinishedAndPublic(book)) return null;
+      const bookId = String(book._id), viewer = context.user?._id || context.user?.id, loaders = getLoaders(context);
+      const [count, mine] = await Promise.all([loaders.printInterestCounts.load(bookId), viewer ? loaders.viewerPrintInterest.load(`${viewer}:${bookId}`) : false]);
+      return { count, mine };
     },
 
     commentCount: async (parent, args, context) => {

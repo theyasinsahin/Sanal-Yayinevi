@@ -40,6 +40,8 @@ const policies = {
   reportContent: [30, 15 * 60000], appealModeration: [10, 15 * 60000],
   startSubscription: [10, 15 * 60000], resumeSubscription: [10, 15 * 60000], retrySubscriptionPayment: [5, 15 * 60000],
   requestStudentCode: [5, 15 * 60000], confirmStudentCode: [10, 15 * 60000],
+  setPrintInterest: [60, 15 * 60000],
+  estimatePrint: [120, 15 * 60000], sendOfferRequest: [10, 60 * 60000], sendOfferMessage: [60, 15 * 60000], shareOfferContact: [10, 15 * 60000],
   requestManuscriptReview: [10, 15 * 60000], setManuscriptReviewConsent: [20, 15 * 60000],
 };
 export async function limitOperation(context, name, args, mutation) {

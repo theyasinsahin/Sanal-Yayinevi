@@ -9,7 +9,7 @@ const fieldsOf = type => Object.keys(schema.getType(type).getFields());
 
 test('no print funding operation is left in the schema', () => {
   const operations = [...fieldsOf('Query'), ...fieldsOf('Mutation')];
-  expect(operations.filter(name => /funding|campaign|tariff|refund|preorder|transaction|backer|initializePayment|printApplication|printOverview|printPayment|printOrder|printCheckout|printInterest|printMaintenance/i.test(name))).toEqual([]);
+  expect(operations.filter(name => /funding|campaign|tariff|refund|preorder|transaction|backer|initializePayment|printApplication|printOverview|printPayment|printOrder|printCheckout|printMaintenance/i.test(name))).toEqual([]);
 });
 
 test('no print funding type is left in the schema', () => {

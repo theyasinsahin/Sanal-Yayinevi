@@ -46,6 +46,8 @@ import { OAuth2Client } from 'google-auth-library';
 import { paginate } from '../security/pagination.js';
 import { sendPendingWelcome } from './betikAccountService.js';
 import { requireNewUsername, generateAvailableUsername, changeUsername, usernameTaken } from './usernameService.js';
+import { eraseOfferRecords } from './offerRetention.js';
+import PrintInterest from '../models/printInterest.js';
 
 const emailPattern = email => new RegExp(`^${email.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i');
 const tokenHash = value => crypto.createHash('sha256').update(value).digest('hex');
@@ -276,6 +278,8 @@ export async function eraseLinkedRecords(objectId) {
     ChapterReaderStat.deleteMany({ userId: objectId }),
     ReadingDay.deleteMany({ userId: objectId }),
     BookExport.deleteMany({ authorId: objectId }),
+    PrintInterest.deleteMany({ userId: objectId }),
+    eraseOfferRecords(objectId),
     eraseModerationRecords(objectId),
     eraseManuscriptReviews(objectId),
     closeSubscriptionsOf(objectId),
