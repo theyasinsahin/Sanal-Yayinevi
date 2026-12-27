@@ -52,6 +52,9 @@ test('a reader starts the trial through the payment page and sees the open packa
   await page.getByRole('radio', { name: 'Yıllık' }).check();
   await expect(card).toContainText('449,00');
   await page.getByRole('radio', { name: 'Aylık' }).check();
+  // The buttons of packages that stand side by side share one line, also beside the card with the student price.
+  const buttons = await page.locator('.package-card').evaluateAll(cards => cards.map(item => ({ top: Math.round(item.getBoundingClientRect().top), button: item.querySelector('.package-card__actions .btn')?.getBoundingClientRect().bottom })));
+  for (const one of buttons) for (const other of buttons) if (one.button && other.button && one.top === other.top) expect(Math.abs(one.button - other.button)).toBeLessThan(1);
   await card.getByRole('link', { name: '7 gün ücretsiz dene' }).click();
 
   await expect(page).toHaveURL(/\/paketler\/odeme\?paket=READER&donem=aylik$/);

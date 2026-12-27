@@ -12,7 +12,7 @@ const sessions = ['Haydi dökülün', long, 'Sizden bu oda altında şemsiye bet
   tags: index === 1 ? ['kitap', 'fikir'] : [], isActive: true, participantCount: 3, createdAt: '2026-11-01T12:00:00.000Z', createdBy: user, viewerCanEnter: true, participants: [],
 }));
 const profile = { ...user, email: '', role: 'USER', bio: '', usersBooks: [], followers: [], following: [], followStatus: 'NONE', canViewProfile: true, canViewLibrary: true,
-  canViewFollowList: true, canMessage: false, isSearchIndexable: true, weeklyWritingWords: 0, bundleBadge: false, privacySettings: null, notificationSettings: null, authorSettings: null, createdAt: '2026-11-01T12:00:00.000Z' };
+  canViewFollowList: true, canMessage: false, isSearchIndexable: true, weeklyWritingWords: 0, bundleBadge: false, packageFrame: null, privacySettings: null, notificationSettings: null, authorSettings: null, createdAt: '2026-11-01T12:00:00.000Z' };
 
 test.beforeEach(async ({ page }) => {
   await page.route('**/*', async route => {

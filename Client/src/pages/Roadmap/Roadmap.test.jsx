@@ -1,5 +1,5 @@
 import React from 'react';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { useMutation, useQuery } from '@apollo/client';
 import RoadmapPage from './index';
@@ -55,9 +55,18 @@ test('administrators add and edit items', async () => {
   expect(calls.get(docs.SAVE_ROADMAP_ITEM)).toHaveBeenLastCalledWith({ variables: { id: 'a', input: { title: 'Sesli kitap', description: '', status: 'ARCHIVED' } } });
 });
 
-test('the badge switch is there only for members with the package', async () => {
-  const showToast = jest.fn(); answer = { data: { me: { id: 'u', role: 'USER', entitlements: ['BUNDLE_BADGE'], bundleBadgeHidden: false } } };
-  const { unmount } = show(<BundleBadgeSwitch showToast={showToast} />); screen.getByLabelText('“Yerli” rozetini göster').click(); await settle();
-  expect(calls.get(docs.SET_BUNDLE_BADGE_HIDDEN)).toHaveBeenCalledWith({ variables: { hidden: true } }); expect(showToast).toHaveBeenCalledWith('“Yerli” rozeti gizlendi.', 'success'); unmount();
-  answer.data.me.entitlements = []; expect(show(<BundleBadgeSwitch showToast={showToast} />).container).toBeEmptyDOMElement();
+test('administrators delete an item after a question that names the votes', async () => {
+  answer = { data: { adminRoadmap: [item('a', 'Sesli kitap')] } }; answer.data.adminRoadmap[0].votes = 3; show(<AdminRoadmap />);
+  await press('Sesli kitap: sil'); const dialog = screen.getByRole('alertdialog'); expect(dialog).toHaveTextContent('3 oyu kalıcı olarak silinir');
+  fireEvent.click(within(dialog).getByRole('button', { name: 'Vazgeç' })); expect(calls.get(docs.DELETE_ROADMAP_ITEM)).not.toHaveBeenCalled();
+  await press('Sesli kitap: sil'); fireEvent.click(within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Sil' })); await settle();
+  expect(calls.get(docs.DELETE_ROADMAP_ITEM)).toHaveBeenCalledWith({ variables: { id: 'a' } }); expect(refetch).toHaveBeenCalled(); expect(screen.queryByRole('alertdialog')).toBeNull();
+});
+
+test('the frame switch is there for every member with a package, and for whoever hid it before', async () => {
+  const showToast = jest.fn(); answer = { data: { me: { id: 'u', role: 'USER', packageFrame: 'READER', bundleBadgeHidden: false } } };
+  const { unmount } = show(<BundleBadgeSwitch showToast={showToast} />); screen.getByLabelText('Paket çerçevemi göster').click(); await settle();
+  expect(calls.get(docs.SET_BUNDLE_BADGE_HIDDEN)).toHaveBeenCalledWith({ variables: { hidden: true } }); expect(showToast).toHaveBeenCalledWith('Paket çerçeven gizlendi.', 'success'); unmount();
+  Object.assign(answer.data.me, { packageFrame: null, bundleBadgeHidden: true }); const hidden = show(<BundleBadgeSwitch showToast={showToast} />); expect(screen.getByLabelText('Paket çerçevemi göster')).not.toBeChecked(); hidden.unmount();
+  answer.data.me.bundleBadgeHidden = false; expect(show(<BundleBadgeSwitch showToast={showToast} />).container).toBeEmptyDOMElement();
 });

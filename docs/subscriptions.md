@@ -21,7 +21,7 @@ Fiyatlar KDV dahildir ve kuruş cinsinden tam sayı olarak tutulur. Her pakette 
 
 ## Satış kapalıyken
 
-`SUBSCRIPTIONS_ENABLED=false` iken bugün ücretsiz olan özellikler herkese açıktır (`FREE_UNTIL_SALE`), onaylı oda sahipleri oda haklarını korur, yeni ücretli özellikler yalnızca yöneticilere ve ücretsiz paket verilenlere açıktır. `/paketler` fiyat göstermez.
+`SUBSCRIPTIONS_ENABLED=false` iken bugün ücretsiz olan özellikler herkese açıktır (`FREE_UNTIL_SALE`; Okur Analizi ve dışa aktarma bunlara dahil değildir, ilk günden ücretlidir), onaylı oda sahipleri oda haklarını korur, yeni ücretli özellikler yalnızca yöneticilere ve ücretsiz paket verilenlere açıktır. `/paketler` fiyat göstermez.
 
 ## Satın alma ve yenileme
 
@@ -39,11 +39,15 @@ Kurallar:
 - Alt bilgideki "Paketler" bağlantısı yalnız satış açıkken görünür.
 - Hesap silinince abonelik iptal edilir, kişi bağı ve fatura bilgisi silinir, ödeme kaydı kalır.
 
+## Paket çerçevesi
+
+Paketi olan üyenin profil fotoğrafının çevresinde ince bir çerçeve olur ve profile bakan herkes görür (`User.packageFrame`). Okur mavi, Yazar kiremit, Ev Sahibi hardal, Betik Yerlisi çift turuncu çizgidir; renkler `index.css` içindeki `--package-*` tokenlarıdır. Ücretsiz verilen paket de sayılır. Birden çok paketi olanda sıra Yerli, Yazar, Ev Sahibi, Okur'dur. Yöneticiler paket almadan bütün haklara sahip olduğu için çerçeve taşımaz. Üye çerçeveyi ve rozeti Ayarlar › Gizlilik'ten birlikte gizler. Hangi paketin alındığı başkalarına göründüğü için gizlilik metninde yeri olmalıdır (`TODO(KVKK)`, [liste](legal-todo.md)).
+
 ## Betik Yerlisi'nin kendi hakları
 
-- **"Yerli" rozeti:** Profilde adın yanında görünür. Üye, Ayarlar › Gizlilik'ten gizleyebilir; gizlemek paket bittikten sonra da açıktır. Yöneticiler paket almadan bütün haklara sahip olduğu için rozet taşımaz.
+- **"Yerli" rozeti:** Profilde adın yanında görünür. Paket çerçevesiyle birlikte gizlenir (aşağıda).
 - **Erken erişim:** Bitmiş ama bayrağı kapalı bir özellik `EARLY_ACCESS_FEATURES` ile Yerli üyelere açılır. Özelliğin `config/earlyAccess.js` içinde bir satırı olmalı ve servisi `requireFeature` sormalıdır. Bugün yalnızca `yearInReview` uygundur ve varsayılan olarak hiçbir özellik erken açık değildir.
-- **Yol haritası:** Yönetici maddeleri `/admin/roadmap` ekranında yazar. Herkes `/yol-haritasi` sayfasını okur, yalnızca Yerli üyeler "Oylamada" durumundaki maddelere oy verir. Üye başına madde başına bir oy vardır, geri alınabilir ve puan kazandırmaz. Maddeler silinmez, arşivlenir. Oylar hesapla birlikte silinir.
+- **Yol haritası:** Yönetici maddeleri `/admin/roadmap` ekranında yazar. Herkes `/yol-haritasi` sayfasını okur, yalnızca Yerli üyeler "Oylamada" durumundaki maddelere oy verir. Üye başına madde başına bir oy vardır, geri alınabilir ve puan kazandırmaz. Arşivlenen madde listeden kalkar, oyları durur. Silinen madde oylarıyla birlikte kalıcı olarak gider; başlığı denetim kaydında kalır. Oylar hesapla birlikte silinir.
 
 ## Mobil
 

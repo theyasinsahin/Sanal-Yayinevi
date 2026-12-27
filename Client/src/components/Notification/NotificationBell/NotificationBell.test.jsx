@@ -79,6 +79,7 @@ test.each([
   ['NEW_FOLLOWER', { userId: 'follower' }, '/user/follower'],
   ['FOLLOW_REQUEST_ACCEPTED', { userId: 'writer' }, '/user/writer'],
   ['BADGE_EARNED', {}, '/profile'],
+  ['YEAR_IN_REVIEW', { year: 2027 }, '/yilin'],
   ['MODERATION', { caseId: 'k1' }, '/denetim-kararlari#karar-k1'],
   ['PRINT_UPDATE', { bookId: 'book', authorId: 'reader' }, '/book-detail/book'],
   ['FUNDING_RECEIVED', { bookId: 'book' }, '/book-detail/book'],

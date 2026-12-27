@@ -65,7 +65,7 @@ test('the notebook and the weekly report fit the screen', async ({ page }, testI
 
 test('goals stand on the own activity tab', async ({ page }, testInfo) => {
   await mockServer(page, reader, answers(READER, {
-    GetUserById: () => ({ getUserById: typed('User', { ...reader, followStatus: 'NONE', blockedByMe: false, canViewProfile: true, canViewLibrary: true, canViewFollowList: true, canMessage: false, isSearchIndexable: true, weeklyWritingWords: 0, bundleBadge: false, usernameChangeAvailableAt: null,
+    GetUserById: () => ({ getUserById: typed('User', { ...reader, followStatus: 'NONE', blockedByMe: false, canViewProfile: true, canViewLibrary: true, canViewFollowList: true, canMessage: false, isSearchIndexable: true, weeklyWritingWords: 0, bundleBadge: false, packageFrame: null, usernameChangeAvailableAt: null,
       privacySettings: null, notificationSettings: null, authorSettings: null, usersBooks: [], bio: '', contactDetails: [], createdAt: at, followers: [], following: [] }) }),
     GetQuotesByUser: () => ({ getQuotesByUser: [] }), GetProfileSavedBooks: () => ({ getUserById: typed('User', { id: 'reader', savedBooks: [] }) }), GetFollowedBooks: () => ({ getFollowedBooks: [] }), GetUserBadges: () => ({ getUserBadges: [] }),
     ReaderTools: () => ({ appFeatures: features, me: typed('User', { id: 'reader', entitlements: READER }) }),

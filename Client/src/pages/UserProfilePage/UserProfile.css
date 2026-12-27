@@ -63,6 +63,12 @@
   border-radius: var(--radius-md);
   border: 1px solid var(--rule-strong);
 }
+/* Paketin ince çerçevesi: fotoğraftan küçük bir boşlukla ayrılır. Betik Yerlisi'nde çizgi çifttir; adı ekran okuyucuya ve fare ipucuna yazılır. */
+.package-frame { margin: 5px; border-color: transparent; outline: 2px solid var(--frame); outline-offset: 3px; }
+.package-frame--reader { --frame: var(--package-reader); }
+.package-frame--author { --frame: var(--package-author); }
+.package-frame--host { --frame: var(--package-host); }
+.package-frame--bundle { --frame: var(--package-bundle); outline: 5px double var(--frame); outline-offset: 2px; margin: 7px; }
 .profile-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .profile-avatar-fallback { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; color: var(--ink-muted); }
 .profile-avatar-fallback svg { font-size: 3.5rem; }

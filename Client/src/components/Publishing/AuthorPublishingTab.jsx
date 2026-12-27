@@ -139,7 +139,7 @@ export default function AuthorPublishingTab({ book }) {
   if (offerId) return <div className="publishing"><ReceivedOffer id={offerId} back={() => go({})} changed={refresh} /></div>;
   if (requestId) return <div className="publishing"><SentRequest id={requestId} back={() => go({})} changed={refresh} labels={labels} /></div>;
   return <section className="publishing" aria-label="Yayınevi">
-    <header><h2>Yayınevi</h2><p>{publishing && <>“Basılsa alırım” diyen: <strong>{publishing.interestCount.toLocaleString('tr-TR')}</strong>. </>}Betik sözleşmenin tarafı değildir. <Link to="/imza-oncesi">İmzadan önce nelere bakmalı?</Link></p></header>
+    <header className="publishing-lead">{publishing && <p className="publishing-lead__count"><strong>{publishing.interestCount.toLocaleString('tr-TR')}</strong> okur “Basılsa alırım” dedi</p>}<div><h2>Yayınevi</h2><p>Betik sözleşmenin tarafı değildir. <Link to="/imza-oncesi">İmzadan önce nelere bakmalı?</Link></p></div></header>
     {main.error && !publishing && <p role="alert">{main.error.message} <Button type="button" variant="link" onClick={refresh}>Tekrar dene</Button></p>}
     {!publishing && !main.error && <p role="status">Yükleniyor…</p>}
     <section aria-label="Gelen teklifler"><h3>Gelen teklifler</h3><p className="publishing-note">Teklif almak ve yanıtlamak ücretsizdir. Kabul etmek yalnızca görüşme açar, hiçbir şey imzalamış olmazsın.</p>

@@ -20,6 +20,7 @@ Koddaki metinler yer tutucudur. Aşağıdakiler tamamlanmadan ilgili bayrak üre
 | Doğum tarihinin amacı ve saklanması | Yayına çıkış (kayıtta zorunlu) |
 | Yazarın adlı okur listesinde ad, okunan bölüm, bitirme ve son okuma tarihi | Yayına çıkış |
 | Öğrenci e-postası; iyzico'ya aktarılan müşteri bilgisi (iyzico kimlik no, telefon ve şehir alanı istiyor) | `SUBSCRIPTIONS_ENABLED` |
+| Profildeki paket çerçevesi: hangi paketin alındığı herkese görünür, üye gizleyebilir | `SUBSCRIPTIONS_ENABLED` |
 | Günlük okuma kaydı ve 14 ay saklama | `READING_HISTORY_ENABLED` |
 | Haftalık karne ve 13 ay saklama; e-postanın hukuki dayanağı | `WEEKLY_REPORT_ENABLED` |
 | Yılın özetinin hesap boyunca saklanması | `YEAR_IN_REVIEW_ENABLED` |

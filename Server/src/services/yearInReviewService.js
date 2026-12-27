@@ -14,7 +14,8 @@ import { MIN_READERS_FOR_RATE } from '../config/publishing.js';
 import { earlyFeatureNames, featureEnabled } from '../config/environment.js';
 import { serverUrl } from '../utils/serverUrl.js';
 import { fail, int } from '../utils/serviceGuards.js';
-import { requireFeature } from './bundleService.js';
+import { featureOpenFor, requireFeature } from './bundleService.js';
+import { notifyUser } from './notificationService.js';
 import { recap } from './readingRecap.js';
 
 const FEATURE = 'yearInReview';
@@ -102,7 +103,16 @@ export function yearInReviewSlot(now) {
   return edition ? `${year}-${edition.final ? 'final' : 'december'}` : null;
 }
 
-/** Prepares the summary of everyone who read, earned points or was read this year. Others get theirs when they open the page. */
+/** The summary is a surprise: nothing on the site mentions it before this notification, which each member gets once a year. */
+async function announce(userId, record) {
+  if (!hasActivity(record.data) || !await featureOpenFor({ user: { _id: userId } }, FEATURE)) return;
+  try {
+    await notifyUser(userId, null, { type: 'YEAR_IN_REVIEW', icon: '🎁', title: 'Sana bir sürprizimiz var', message: `${record.year} yılındaki okumalarından senin için bir şey hazırladık. Betik’in web sitesinde seni bekliyor.`,
+      meta: { year: record.year }, dedupKey: `year-in-review:${userId}:${record.year}` });
+  } catch (error) { if (error.code !== 11000) throw error; }
+}
+
+/** Prepares the summary of everyone who read, earned points or was read this year, and tells them. Others get theirs when they open the page. */
 export async function runYearInReviews({ now = new Date() } = {}) {
   const year = latestYear(now), edition = open() && editionOf(year, now);
   if (!edition) return;
@@ -113,7 +123,11 @@ export async function runYearInReviews({ now = new Date() } = {}) {
     const id = _id && String(_id);
     if (!id || seen.has(id)) continue;
     seen.add(id);
-    try { if (await User.exists({ _id: id, isDeleted: false, isActive: { $ne: false } })) await ensureYear(id, year, now); }
+    try {
+      if (!await User.exists({ _id: id, isDeleted: false, isActive: { $ne: false } })) continue;
+      const record = await ensureYear(id, year, now);
+      if (record) await announce(id, record);
+    }
     catch (error) { console.error('Year in review failed:', error.name); }
   }
 }

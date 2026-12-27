@@ -65,7 +65,7 @@ function Catalog() {
 export default function PublisherPortal() {
   const { data, loading } = useQuery(PORTAL_FEATURES);
   return <MainLayout><div className="publisher-page">
-    <header className="publisher-header"><div><p className="publisher-eyebrow">BETİK · YAYINEVLERİ İÇİN</p><h1>Yayınevi Portalı</h1>
+    <header className="publisher-header"><div><p className="publisher-eyebrow">BETİK · YAYINEVLERİ İÇİN</p><h1>Yayınevi <em>Portalı</em></h1>
       <p>Betik’te yayınlanan eserleri keşfedin.</p></div></header>
     {loading ? <p role="status">Portal açılıyor…</p> : data?.appFeatures.publisherOffers ? <OfferSections catalog={<Catalog />} /> : <Catalog />}
   </div></MainLayout>;

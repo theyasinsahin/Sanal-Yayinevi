@@ -45,6 +45,7 @@ beforeEach(async () => {
   setFakeResponse(() => answer());
   const people = await User.create(['writer', 'admin', 'publisher', ...Array.from({ length: 12 }, (_, index) => `reader${index}`)].map(username => ({ username, fullName: username, email: `${username}@test.com`, password: 'hash', role: { admin: 'ADMIN', publisher: 'PUBLISHER' }[username] || 'USER' })));
   [writer, admin, publisher, ...readers] = people;
+  await subscription(writer, 'AUTHOR');
   book = await Book.create({ title: 'Kitap', description: 'Roman', authorId: writer.id, status: 'WRITING', digitalStatus: 'PUBLISHED', imageUrl: 'https://example.com/a.jpg' });
   chapters = [];
   for (let index = 0; index < 10; index++) {
@@ -160,6 +161,7 @@ describe('comment summaries', () => {
   });
 
   test('the analysis and its paid summaries need the author package', () => onSale(async () => {
+    await Subscription.deleteMany({});
     expect(code(await run(writer))).toBe('ENTITLEMENT_REQUIRED');
     expect(code(await run(readers[0]))).toBe('FORBIDDEN');
     await summarise();
@@ -173,6 +175,11 @@ describe('comment summaries', () => {
     await runDueAiJobs();
     expect(fakeCalls).toHaveLength(0);
   }));
+
+  test('it is not free before packages are on sale either', async () => {
+    await Subscription.deleteMany({});
+    expect(code(await run(writer))).toBe('ENTITLEMENT_REQUIRED');
+  });
 
   test('nothing is sent while the feature is off', async () => {
     delete process.env.AI_READER_INSIGHTS_ENABLED;

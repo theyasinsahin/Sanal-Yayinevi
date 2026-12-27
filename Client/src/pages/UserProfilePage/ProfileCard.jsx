@@ -13,15 +13,18 @@ import BlockButton from '../../components/Block/BlockButton';
 import SocialShareButton from '../../components/Sharing/SocialShareButton';
 import ContactDetails from './ContactDetails';
 import ContactDetailsEditor from './ContactDetailsEditor';
+import { PACKAGE_NAMES } from '../../utils/packages';
 
-function Avatar({ src, name, editing, editImage, onUpload }) {
+function Avatar({ src, name, frame, editing, editImage, onUpload }) {
   const [broken, setBroken] = useState(false);
   useEffect(() => { setBroken(false); }, [src]);
   if (editing) return <div className="profile-avatar is-editing"><ImageUpload currentImage={editImage} onUploadSuccess={onUpload} /></div>;
-  return <div className="profile-avatar">
+  const member = PACKAGE_NAMES[frame] && `${PACKAGE_NAMES[frame]} paketi üyesi`;
+  return <div className={`profile-avatar${member ? ` package-frame package-frame--${frame.toLowerCase()}` : ''}`} title={member || undefined}>
     {src && !broken
       ? <img src={src} alt={name} referrerPolicy="no-referrer" onError={() => setBroken(true)} />
       : <span className="profile-avatar-fallback"><Person aria-hidden="true" /></span>}
+    {member && <span className="sr-only">{member}</span>}
   </div>;
 }
 
@@ -56,7 +59,7 @@ export default function ProfileCard({
 
     <div className="profile-card-body">
       <div className="profile-id-head">
-        <Avatar src={profile.profilePicture} name={profile.fullName || profile.username} editing={editing}
+        <Avatar src={profile.profilePicture} name={profile.fullName || profile.username} frame={profile.packageFrame} editing={editing}
           editImage={form.profilePicture} onUpload={url => onFormChange({ ...form, profilePicture: url })} />
         {!editing && <div className="profile-id-names">
           <h1 className="profile-name">{profile.fullName || profile.username}</h1>

@@ -107,6 +107,8 @@
 .dashboard-publish-bar p { margin: .2rem 0 0; font-size: .8rem; }
 .dashboard-publish-bar .btn { flex-shrink: 0; min-height: 40px; padding: .45rem .75rem; text-transform: none; letter-spacing: 0; }
 .dashboard-publish-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+.dashboard-done { display: inline-flex; align-items: center; gap: .4rem; min-height: 40px; padding: 0 .85rem; border-radius: var(--radius-md); background: var(--accent-soft); color: var(--accent-strong); font-size: .85rem; font-weight: 600; white-space: nowrap; }
+.dashboard-done svg { font-size: 1.1rem; }
 .dashboard-publish-mobile-status { display: none; }
 .editor-topbar {
   min-height: 56px;

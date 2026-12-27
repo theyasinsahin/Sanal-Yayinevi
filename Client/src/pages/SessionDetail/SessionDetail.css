@@ -25,7 +25,6 @@
   align-items: center;
   width: 100%;
   box-sizing: border-box;
-  margin-top: 4rem; /* Navbar'ın üstüne gelmesini engellemek için */
 }
 
 /* Sadece bu sayfa için kapsayıcıyı daraltıyoruz ki yazılar çok uzayıp göz yormasın */
@@ -34,25 +33,6 @@
   margin: 0 auto;
   width: 100%;
   box-sizing: border-box;
-}
-
-/* --- GERİ BUTONU --- */
-.session-detail-back {
-  background: none;
-  border: none;
-  color: var(--sd-text-muted);
-  font-size: 0.95rem;
-  font-weight: 500;
-  cursor: pointer;
-  padding: 0;
-  margin-bottom: 32px;
-  display: flex;
-  align-items: center;
-  transition: color 0.2s ease;
-}
-
-.session-detail-back:hover {
-  color: var(--sd-text-main);
 }
 
 /* --- KAHRAMAN ALANI (HERO / BAŞLIK) --- */
@@ -64,15 +44,6 @@
 }
 
 .session-detail-cover { display: block; width: 100%; aspect-ratio: 16 / 7; object-fit: cover; border-radius: var(--sd-radius); margin-bottom: 1rem; background: var(--sd-border); }
-.session-detail-cover-actions { display: flex; justify-content: flex-end; margin-bottom: 1.5rem; }
-
-.session-detail-hero-meta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  align-items: center;
-}
-
 .session-detail-tag {
   font-size: 0.85rem;
   color: var(--sd-primary);
@@ -80,14 +51,6 @@
   padding: 4px 10px;
   border-radius: var(--radius-md);
   font-weight: 500;
-}
-
-.session-detail-hero-title-row {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 16px;
 }
 
 .session-detail-title {
@@ -109,17 +72,6 @@
   margin: 0;
   overflow-wrap: break-word;
   word-break: break-word;
-}
-
-/* Hero Yazar Bilgisi */
-.session-detail-hero-footer {
-  margin-top: 12px;
-}
-
-.session-detail-author {
-  display: flex;
-  align-items: center;
-  gap: 12px;
 }
 
 .session-detail-avatar {
@@ -144,15 +96,6 @@
 .session-detail-author-name {
   font-weight: 600;
   color: var(--sd-text-main);
-}
-
-.session-detail-author-sep {
-  color: var(--sd-border);
-}
-
-.session-detail-participant-count {
-  color: var(--sd-text-muted);
-  font-size: 0.9rem;
 }
 
 .session-detail-divider {
@@ -534,8 +477,7 @@
 /* --- RESPONSIVE TASARIM --- */
 @media (max-width: 640px) {
   .session-detail {
-    padding: 20px 16px 60px;
-    margin-top: 5rem;
+    padding: 0 0 60px;
   }
 
   .session-access-gate {
@@ -544,19 +486,6 @@
 
   .session-access-gate-inner {
     padding: 28px 20px;
-  }
-
-  .session-detail-hero {
-    margin-bottom: 28px;
-  }
-
-  .session-detail-hero-title-row {
-    gap: 12px;
-  }
-
-  .session-detail-hero-title-row .btn,
-  .session-detail-hero-title-row button {
-    flex-shrink: 0;
   }
 
   .entry-composer {
@@ -577,10 +506,6 @@
     height: 36px;
   }
 
-  .session-detail-title {
-    font-size: 1.75rem;
-  }
-  
   .entry-card-content {
     font-size: 1rem;
   }
@@ -599,31 +524,37 @@
 }
 
 @media (max-width: 380px) {
-  .session-detail {
-    padding: 16px 12px 48px;
-  }
-
   .entry-card {
     padding: 16px 12px;
-  }
-
-  .session-detail-title {
-    font-size: 1.5rem;
   }
 }
 
 /* ── Edebi salon: oturum bir okuma odası defteri (yalnızca sunum) ──
    Girdiler imza defteri satırları gibi; kendi girdim kenarında vurgu şeridi taşır. */
-.session-detail { padding-top: calc(var(--navbar-height) + 1.5rem); }
+.session-detail { padding-top: calc(var(--navbar-height) + clamp(0.5rem, 2vw, 1.5rem)); }
 
-.session-detail-back { color: var(--ink); font-family: var(--font-ui); font-weight: 600; }
+/* Üst satır: solda dönüş, sağda odanın türü. Kapak ve başlık hemen altında başlar. */
+.session-detail-topline { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 44px; margin-bottom: 0.5rem; }
+.session-detail-badges { display: inline-flex; gap: 0.4rem; }
+.session-detail-back { display: inline-flex; align-items: center; gap: 0.35rem; min-height: 44px; padding: 0; border: 0; background: none; color: var(--ink); font: 600 0.95rem var(--font-ui); cursor: pointer; }
+.session-detail-back svg { color: var(--accent); }
 .session-detail-back:hover { color: var(--accent-strong); }
+.session-detail-hero { gap: 0.75rem; margin-bottom: 1.5rem; }
+.session-detail-tags { display: flex; flex-wrap: wrap; gap: 0.35rem 0.9rem; }
+.session-detail-hero-footer { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 1rem; }
+.session-detail-author { display: inline-flex; align-items: center; gap: 0.6rem; min-height: 44px; text-decoration: none; }
+.session-detail-author:hover .session-detail-author-name { text-decoration: underline; }
+.session-detail-counts { display: inline-flex; gap: 1rem; font-size: 0.9rem; color: var(--ink-muted); }
+.session-detail-counts > span + span { padding-left: 1rem; border-left: 1px solid var(--rule-strong); }
+.session-detail-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+.session-detail-actions:empty { display: none; }
+.session-detail-actions .btn { min-height: 44px; }
 
 .session-detail-cover { border: 1px solid var(--paper-edge); border-radius: var(--radius-sm); box-shadow: var(--shadow-paper); }
 
 .session-detail-title {
   font-family: var(--font-display);
-  font-size: clamp(1.7rem, 4vw, 2.4rem);
+  font-size: clamp(1.6rem, 4vw, 2.4rem);
   font-weight: var(--font-display-weight);
   line-height: 1.08;
   letter-spacing: 0;
@@ -631,7 +562,7 @@
   overflow-wrap: break-word;
 }
 .session-detail-description { font-family: var(--font-body); font-style: italic; color: var(--ink-muted); }
-.session-detail-tag { border-bottom: 1px dashed var(--ink-faint); border-radius: 0; background: none; color: var(--accent-strong); font-family: var(--font-ui); font-weight: 600; }
+.session-detail-tag { padding: 0; border-radius: 0; background: none; color: var(--accent-strong); font-family: var(--font-ui); font-weight: 600; }
 .session-detail-divider { height: 4px; border: 0; border-top: 1px solid var(--ink); border-bottom: 1px solid var(--paper-edge); background: none; }
 
 .entry-composer {
@@ -656,3 +587,11 @@
 
 /* Takipçiye özel oda: odaya almadan açıklama */
 .session-detail-followers-only { display: grid; justify-items: start; gap: 1rem; max-width: 40rem; margin: 3rem auto; }
+
+@media (max-width: 640px) {
+  .session-detail-description { font-size: 1rem; }
+  .session-detail-cover { margin-bottom: 0.75rem; }
+  .session-detail-divider { margin-bottom: 1.5rem; }
+  /* Araçlar satırı eşit paylaşır; yarım kalan satır oluşmaz. */
+  .session-detail-actions .btn { flex: 1 1 9rem; }
+}

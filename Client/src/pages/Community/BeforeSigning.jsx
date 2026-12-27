@@ -17,7 +17,7 @@ export default function BeforeSigningPage() {
   return <Page document title="İmzadan önce" description="Bir yayıneviyle sözleşme imzalamadan önce bakman gereken konular.">
     <p className="stamp community-draft-stamp" aria-hidden="true">Taslak · Hukuki inceleme bekliyor</p>
     <p className="ui-notice ui-notice--warning">Bu liste taslaktır ve hukuki tavsiye değildir (sürüm: {CHECKLIST_VERSION}). İmzadan önce sözleşmeyi bir avukata göster.</p>
-    {ITEMS.map(([title, body]) => <section key={title}><h2>{title}</h2><p>{body}</p></section>)}
+    <div className="community-checklist">{ITEMS.map(([title, body]) => <section key={title}><h2>{title}</h2><p>{body}</p></section>)}</div>
     <section><h2>Betik’in yeri</h2><p>Betik yazarla yayınevini buluşturur, sözleşmenin tarafı değildir. Betik’te bir teklifi kabul etmek yalnızca görüşme açar, hiçbir hakkını devretmez.</p></section>
   </Page>;
 }

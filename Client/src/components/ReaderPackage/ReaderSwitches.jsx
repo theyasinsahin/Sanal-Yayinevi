@@ -30,14 +30,15 @@ export function WeeklyReportSwitch({ showToast }) {
   </div>;
 }
 
-/** The “Yerli” badge on the profile. Only members who have it see the switch. */
+/** What others see of the package on the profile. Members without a package have nothing to hide, unless they hid it earlier. */
 export function BundleBadgeSwitch({ showToast }) {
   const { data } = useQuery(BUNDLE_BADGE, { fetchPolicy: 'cache-and-network' });
   const [change, saving] = useSwitch(SET_BUNDLE_BADGE_HIDDEN, showToast);
-  if (!data?.me || data.me.role === 'ADMIN' || !data.me.entitlements.includes('BUNDLE_BADGE')) return null;
-  return <div className="settings-group"><span className="settings-group-label">Betik Yerlisi</span>
-    <Row label="“Yerli” rozetini göster" sub="Profiline bakan herkes Betik Yerlisi paketinin üyesi olduğunu görür. Kapatırsan rozet kimseye görünmez." checked={!data.me.bundleBadgeHidden} disabled={saving}
-      onChange={event => change({ hidden: !event.target.checked }, event.target.checked ? '“Yerli” rozeti profilinde görünüyor.' : '“Yerli” rozeti gizlendi.')} />
+  if (!data?.me || data.me.role === 'ADMIN' || !(data.me.packageFrame || data.me.bundleBadgeHidden)) return null;
+  return <div className="settings-group"><span className="settings-group-label">Paketim</span>
+    {/* TODO(KVKK): others can see which package a member has; the privacy text has to say so. */}
+    <Row label="Paket çerçevemi göster" sub="Profil fotoğrafının çevresindeki ince çerçeveden herkes hangi pakette olduğunu görür. Kapatırsan çerçeve ve “Yerli” rozeti kimseye görünmez." checked={!data.me.bundleBadgeHidden} disabled={saving}
+      onChange={event => change({ hidden: !event.target.checked }, event.target.checked ? 'Paket çerçeven profilinde görünüyor.' : 'Paket çerçeven gizlendi.')} />
   </div>;
 }
 

@@ -55,3 +55,8 @@
 .publisher-muted, .publisher-list-heading > p { color: var(--ink-muted); }
 
 .publisher-offers { max-width: none; padding: 0; }
+.publisher-header h1 em { font-weight: 500; color: var(--accent-strong); }
+.publisher-book .publishing-facts { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.publisher-book .publishing-facts > div:first-child dd { color: var(--accent-strong); }
+.publisher-book .publishing-facts dd { font: 700 1.25rem var(--font-type); }
+.publisher-book .publishing-facts > div { display: flex; flex-direction: column; justify-content: space-between; }

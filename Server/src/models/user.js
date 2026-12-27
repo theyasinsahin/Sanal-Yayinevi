@@ -87,7 +87,7 @@ const User = new mongoose.Schema({
   birthDateSource: { type: String, enum: ['DEFAULT', 'USER'] },
   birthDateCorrectedAt: { type: Date, default: null },
   personalRecommendations: { type: Boolean, default: false },
-  // Betik Yerlisi members wear a "Yerli" badge unless they hide it (bundleService).
+  // Hides what others see of the package: the frame around the picture and the "Yerli" badge (bundleService).
   bundleBadgeHidden: { type: Boolean, default: false },
   // The look of the reader in the Reader package (readerAppearanceService).
   readerAppearance: { type: new mongoose.Schema({

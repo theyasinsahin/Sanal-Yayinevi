@@ -24,6 +24,10 @@ test('a host plans a meeting and reads the numbers of the room', async ({ page }
     ScheduleSessionEvent: ({ input }) => { const event = meeting({ title: input.title, startsAt: input.startsAt, reminderCount: 0 }); events.push(event); return { scheduleSessionEvent: event }; },
   }));
   await page.goto(`/sessions/${room.id}`);
+  // The room starts right under the site header, without an empty band.
+  const back = page.getByRole('button', { name: 'Odalara Dön' }); await expect(back).toBeVisible();
+  const [bar, top] = await Promise.all([page.locator('.navigation-bar').first().boundingBox(), back.boundingBox()]);
+  expect(top.y - bar.y - bar.height).toBeGreaterThanOrEqual(0); expect(top.y - bar.y - bar.height).toBeLessThan(40);
   await page.getByRole('button', { name: 'Oturum planla' }).click();
   await page.getByLabel('Oturum başlığı').fill('İkinci buluşma');
   await fits(page); await page.screenshot({ path: testInfo.outputPath('oda-planlama.png'), fullPage: true });

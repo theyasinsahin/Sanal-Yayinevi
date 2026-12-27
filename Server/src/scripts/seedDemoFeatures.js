@@ -130,7 +130,7 @@ export async function seedDemoFeatures({ now = new Date() } = {}) {
   await put(SessionEvent, 1, { sessionId: room, createdBy: member('selin'), title: 'Birlikte mektup yazıyoruz', startsAt: ahead(3), durationMinutes: 90 });
   await put(SessionEvent, 2, { sessionId: roomId('Polisiye'), createdBy: member('kerem'), title: 'Kilitli oda gecesi', startsAt: ahead(6), durationMinutes: 60 });
   await put(SessionNote, 1, { sessionId: room, authorId: member('selin'), text: 'Geçen buluşmada yarım kalan mektupları konuştuk. Gelecek hafta herkes hiç göndermediği bir mektubu getirsin.', publishedAt: ago(4) });
-  const items = [['Sesli okuma', 'Bölümleri dinleyebilmek.', 'PLANNED', 34], ['Okuma arkadaşı', 'Bir arkadaşla aynı kitabı aynı hızda okumak.', 'PLANNED', 21], ['Yılın özeti', 'Yıl sonunda okuma ve yazma kartların.', 'BUILDING', 0], ['Alıntı defteri', 'Altını çizdiklerin ve alıntıların tek yerde.', 'DONE', 0]];
+  const items = [['Sesli okuma', 'Bölümleri dinleyebilmek.', 'PLANNED', 34], ['Okuma arkadaşı', 'Bir arkadaşla aynı kitabı aynı hızda okumak.', 'PLANNED', 21], ['Okuma kulübü takvimi', 'Kulübünün buluşmalarını tek takvimde görmek.', 'BUILDING', 0], ['Alıntı defteri', 'Altını çizdiklerin ve alıntıların tek yerde.', 'DONE', 0]];
   for (const [index, [title, description, status, votes]] of items.entries()) {
     await put(RoadmapItem, index + 1, { title, description, status });
     for (let n = 1; n <= votes; n++) await put(RoadmapVote, index * 100 + n, { itemId: oid(RoadmapItem, index + 1), userId: oid(User, n) });

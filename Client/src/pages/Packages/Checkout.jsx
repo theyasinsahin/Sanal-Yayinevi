@@ -66,7 +66,7 @@ export default function PackageCheckout() {
   }
 
   return <MainLayout><div className="packages-page"><Container maxWidth="7xl"><div className="package-checkout">
-    <PageMasthead eyebrow="Ödeme" title={resumed ? 'Aboneliğini yeniden başlat' : 'Paketini başlat'} />
+    <PageMasthead eyebrow="Ödeme" title={resumed ? 'Aboneliğini yeniden başlat' : <>Paketini <em>başlat</em></>} />
     {loading && !data && <p role="status">Ödeme bilgileri yükleniyor…</p>}
     <Feedback error={loadError && !data && 'Ödeme bilgileri yüklenemedi. Sayfayı yenileyip yeniden dene.'} />
     {data && !(item?.onSale && price) && <><p className="ui-notice" role="status">Bu paket şu anda satışta değil.</p><Link className="ui-text-link" to="/paketler">Paketlere dön</Link></>}

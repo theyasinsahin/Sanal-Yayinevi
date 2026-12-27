@@ -24,6 +24,6 @@ export const plansWith = entitlement => PLAN_CODES.filter(code => PLANS[code].en
 /** The price in kuruş, or null when this package is not offered that way (students: monthly Reader only). */
 export const priceOf = (code, period, variant = 'STANDARD') => PLANS[code]?.prices[variant === 'STUDENT' ? `STUDENT_${period}` : period] ?? null;
 
-/** What is free today stays free for everybody while subscriptions are switched off. */
-export const FREE_UNTIL_SALE = Object.freeze(['READER_UNDERLINE', 'AUTHOR_NAMED_READERS', 'AUTHOR_CHAPTER_ANALYTICS', 'AUTHOR_MANUSCRIPT_REVIEW']);
+/** What is free today stays free for everybody while subscriptions are switched off. Reader insights never were live, so they start as a paid right. */
+export const FREE_UNTIL_SALE = Object.freeze(['READER_UNDERLINE', 'AUTHOR_NAMED_READERS', 'AUTHOR_MANUSCRIPT_REVIEW']);
 export const APPROVED_HOST_UNTIL_SALE = Object.freeze(['HOST_MULTI_ROOMS', 'HOST_PRIVATE_ROOMS']);

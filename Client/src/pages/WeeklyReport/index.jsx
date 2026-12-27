@@ -27,7 +27,7 @@ function Numbers({ report }) {
   const previous = report.previous || {};
   const facts = [['Okuma süresi', `${count(report.minutes)} dk`, compared(report.minutes, previous.minutes)], ['Okunan bölüm', count(report.chapters), compared(report.chapters, previous.chapters)],
     ['Okuduğun gün', count(report.activeDays), compared(report.activeDays, previous.activeDays)], ['Kesintisiz seri', `${count(report.streak)} gün`], ['Kitap', count(report.books)], ['Kazandığın puan', count(report.points), compared(report.points, previous.points)]];
-  return <dl className="recap-facts">{facts.map(([label, value, note]) => <div key={label}><dt>{label}</dt><dd>{value}{note && <small>{note}</small>}</dd></div>)}</dl>;
+  return <dl className="recap-facts recap-facts--lead">{facts.map(([label, value, note]) => <div key={label}><dt>{label}</dt><dd>{value}{note && <small>{note}</small>}</dd></div>)}</dl>;
 }
 
 export function Recap({ report }) {

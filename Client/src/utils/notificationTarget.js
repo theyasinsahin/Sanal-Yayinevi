@@ -13,6 +13,7 @@ export function notificationTarget(notification, user) {
     case 'POINTS_EARNED': return null;
     case 'AI_BUDGET': return user?.role === 'ADMIN' ? '/admin' : null;
     case 'MANUSCRIPT_REVIEW': return bookId ? `/dashboard/${bookId}?panel=review` : null;
+    case 'YEAR_IN_REVIEW': return '/yilin';
     case 'PRINT_INTEREST': return bookId ? `/dashboard/${bookId}?panel=publishing` : null;
     case 'OFFER_UPDATE': return bookId ? `/dashboard/${bookId}?panel=publishing${segment(meta.offerId) ? `&teklif=${segment(meta.offerId)}` : segment(meta.requestId) ? `&talep=${segment(meta.requestId)}` : ''}` : null;
     case 'OFFER_REQUEST': return `/publisher${segment(meta.offerId) ? `?bolum=teklifler&teklif=${segment(meta.offerId)}` : segment(meta.requestId) ? `?bolum=talepler&talep=${segment(meta.requestId)}` : ''}`;

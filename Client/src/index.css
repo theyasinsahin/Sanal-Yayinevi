@@ -29,6 +29,12 @@
   --accent-ink: var(--accent-strong);
   --accent-contrast: var(--ink);
 
+  /* --- PAKETLER: profil fotoğrafının ince çerçevesi. Durum renklerinin mürekkeplerinden gelir, koyu temada kendiliğinden açılır. --- */
+  --package-reader: var(--info);
+  --package-author: var(--accent-strong);
+  --package-host: var(--warning);
+  --package-bundle: var(--accent);
+
   /* --- BASE PALETTE: paper & ink (override these for a dark theme) --- */
   --paper: #f7f3ea;          /* page background */
   --paper-raised: #fbf8f2;   /* cards, sheets */
@@ -735,3 +741,18 @@ code {
 .btn-primary { box-shadow: var(--shadow-sm); }
 .btn-primary:hover:not(:disabled) { background: var(--accent-hover); border-color: var(--accent-hover); color: var(--accent-contrast); box-shadow: var(--shadow-md); }
 .btn-primary:active:not(:disabled) { box-shadow: var(--shadow-sm); }
+
+/* === BÖLÜM BAŞLIĞI ===
+   Logodaki turuncu ayracın küçüğü: paket, defter, oda, yol haritası ve yayınevi sayfalarında bölümün başladığı yeri gösterir. */
+.reader-section > h2::before, .room-section h2::before, .roadmap-page h2::before, .package-free h2::before,
+.publishing > section > h3::before, .publisher-offers > section > h3::before, .insights > section > h3::before, .book-export > section > h3::before {
+  content: '';
+  display: inline-block;
+  width: 0.5em;
+  height: 0.8em;
+  margin-right: 0.5em;
+  background: var(--accent);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 72%, 0 100%);
+}
+/* Turuncu ikon kutusu */
+.reader-icon { display: inline-grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: var(--radius-md); background: var(--accent); color: var(--accent-contrast); font-style: normal; }

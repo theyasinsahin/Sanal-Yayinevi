@@ -52,7 +52,7 @@ export async function adminRoadmap(context) {
   return views(await RoadmapItem.find().sort({ createdAt: -1 }).limit(LIMIT).exec(), null);
 }
 
-/** Items are archived, never deleted, so nobody's vote disappears by a slip. */
+/** Archiving takes an item off the list and keeps its votes; deleteRoadmapItem removes both for good. */
 export async function saveRoadmapItem(context, { id: itemId, input }) {
   if (itemId) id(itemId);
   const values = { title: text(input.title, 'Başlık', 3, 120), description: text(input.description || '', 'Açıklama', 0, 1000), status: input.status };
@@ -67,4 +67,18 @@ export async function saveRoadmapItem(context, { id: itemId, input }) {
     return item;
   });
   return (await views([saved], null))[0];
+}
+
+/** Removes an item together with its votes. The audit keeps its title. */
+export async function deleteRoadmapItem(context, { id: itemId }) {
+  id(itemId);
+  await AdminAudit.init();
+  return transact(async session => {
+    const admin = await requireAdmin(context, session);
+    const item = await RoadmapItem.findByIdAndDelete(itemId, { session });
+    if (!item) throw fail('Madde bulunamadı.', 'NOT_FOUND');
+    await RoadmapVote.deleteMany({ itemId: item._id }, { session });
+    await AdminAudit.create([{ actorId: admin._id, resource: 'RoadmapItem', recordId: item.id, action: 'ROADMAP_DELETE', reason: `“${item.title}” oylarıyla birlikte silindi.`, fields: [] }], { session });
+    return true;
+  });
 }

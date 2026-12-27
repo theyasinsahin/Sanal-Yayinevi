@@ -87,6 +87,12 @@ describe('identity card', () => {
     expect(screen.queryByText('Kitap')).not.toBeInTheDocument();
   });
 
+  test('everybody sees the frame of the package, and hears its name', () => {
+    visitor(); profile.packageFrame = 'AUTHOR'; const { container } = show();
+    expect(container.querySelector('.package-frame--author')).toHaveAttribute('title', 'Yazar paketi üyesi'); expect(screen.getByText('Yazar paketi üyesi')).toBeInTheDocument();
+    cleanup(); profile.packageFrame = null; expect(show().container.querySelector('.package-frame')).toBeNull();
+  });
+
   test('the account email is not part of the profile, even for the owner', () => {
     profile.email = 'okur@example.test';
     show();

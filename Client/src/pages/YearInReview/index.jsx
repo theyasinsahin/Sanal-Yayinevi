@@ -15,7 +15,7 @@ import { Recap } from '../WeeklyReport';
 import '../../components/ReaderPackage/ReaderPackage.css';
 
 const count = value => value.toLocaleString('tr-TR');
-const Facts = ({ rows }) => <dl className="recap-facts">{rows.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>;
+const Facts = ({ rows, lead }) => <dl className={`recap-facts${lead ? ' recap-facts--lead' : ''}`}>{rows.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>;
 const Source = ({ line, children }) => <p className="reader-note">{line.bookId ? <Link to={`/book-detail/${line.bookId}`}>{line.bookTitle}</Link> : line.bookTitle}{children}</p>;
 
 function AuthorYear({ author }) {
@@ -45,7 +45,7 @@ export default function YearInReviewPage() {
       {years.length > 1 && <div className="reader-fields"><label htmlFor="review-year">Yıl<select id="review-year" value={review.year} onChange={event => navigate(`/yilin/${event.target.value}`)}>
         {[...new Set([review.year, ...years])].sort().reverse().map(item => <option key={item} value={item}>{item}</option>)}</select></label></div>}
       {!review.final && <p className="reader-note">25 Aralık’a kadar olan günler sayıldı. Yılın son günleri ocak ayında eklenecek.</p>}
-      {review.hasActivity ? <Facts rows={[['Okuma süresi', `${count(review.minutes)} dk`], ['Kitap', count(review.books)], ['Bitirdiğin kitap', count(review.finishedBooks)], ['Okunan bölüm', count(review.chapters)], ['Okuduğun gün', count(review.activeDays)],
+      {review.hasActivity ? <Facts lead rows={[['Okuma süresi', `${count(review.minutes)} dk`], ['Kitap', count(review.books)], ['Bitirdiğin kitap', count(review.finishedBooks)], ['Okunan bölüm', count(review.chapters)], ['Okuduğun gün', count(review.activeDays)],
         ['En uzun seri', `${count(review.longestStreak)} gün`], ['Kazandığın puan', count(review.points)]]} /> : <p>Bu yıl için bir kayıt yok. Yeni yılın özeti ilk sayfayla başlar. <Link to="/feed">Kitaplara bak</Link></p>}
       {review.hasActivity && <div className="reader-actions"><Button variant="outline" isLoading={busy} onClick={() => picture(review.imageUrl, 'okuma-yilim')}>Okur kartını indir</Button>
         {review.authorImageUrl && <Button variant="outline" isLoading={busy} onClick={() => picture(review.authorImageUrl, 'yazarlik-yilim')}>Yazar kartını indir</Button>}</div>}

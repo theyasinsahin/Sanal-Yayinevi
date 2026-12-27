@@ -38,7 +38,7 @@ function Entry({ entry, collections, writable, busy, editing, onEdit, onSave, on
   const about = entry.text.length > 40 ? `${entry.text.slice(0, 40)}…` : entry.text;
   return <li className="notebook-entry">
     <blockquote>{entry.text}</blockquote>
-    <p className="reader-note"><Link to={`/book-detail/${entry.bookId}`}>{entry.bookTitle}</Link>{entry.authorName && `, ${entry.authorName}`}{entry.chapterTitle && ` · ${entry.chapterTitle}`} · {day(entry.collectedAt)}</p>
+    <p className="notebook-source"><Link to={`/book-detail/${entry.bookId}`}>{entry.bookTitle}</Link><span>{[entry.authorName, entry.chapterTitle, day(entry.collectedAt)].filter(Boolean).join(' · ')}</span></p>
     {editing ? <EntryForm entry={entry} collections={collections} busy={busy} onSave={onSave} onCancel={() => onEdit(false)} /> : <>
       {entry.note && <p className="notebook-note"><strong>Notun:</strong> {entry.note}</p>}
       {names.length > 0 && <ul className="notebook-tags" aria-label="Koleksiyonlar">{names.map(name => <li key={name}>{name}</li>)}</ul>}
@@ -88,24 +88,29 @@ export default function NotebookPage() {
     setAsking(null);
   };
   const filtered = Boolean(search || source || collectionId);
-  return <MainLayout><Container maxWidth="4xl"><div className="reader-page">
-    <PageMasthead eyebrow="Yalnız sana görünür" title="Alıntı defterim" description="Altını çizdiğin satırlar ve kaydettiğin alıntılar burada kendiliğinden toplanır." />
+  return <MainLayout><Container maxWidth="6xl"><div className="reader-page">
+    <PageMasthead eyebrow="Yalnız sana görünür" title={<>Alıntı <em>defterim</em></>} description="Altını çizdiğin satırlar ve kaydettiğin alıntılar burada kendiliğinden toplanır." />
     <Feedback error={error ? 'Defter yüklenemedi. Lütfen sayfayı yenile.' : failure} />
     {!notebook && !error && <p role="status">Defter yükleniyor…</p>}
     {notebook && !writable && <EntitlementCard entitlement="READER_QUOTE_NOTEBOOK">{notebook.size > 0 && <p>Defterin duruyor: okuyabilir ve indirebilirsin. Not yazmak ve yeni satır toplamak için paket gerekir.</p>}</EntitlementCard>}
     {notebook && (writable || notebook.size > 0) && <>
+      <div className="notebook-layout"><div className="notebook-side">
       <Collections items={collections} chosen={collectionId} writable={writable} busy={busy} onChoose={value => choose(setCollection, value)}
         onSave={variables => change(() => saveCollection({ variables }))} onDelete={collection => setAsking({ collection })} />
+      <section className="reader-section" aria-label="Defterini indir"><h2>Defterini indir</h2>
+        <p className="reader-note">{collectionId ? 'Yalnız açık olan koleksiyon iner.' : 'Bütün satırların ve notların tek dosyada.'}</p>
+        <div className="reader-actions"><Button size="small" disabled={busy || !notebook.size} onClick={() => download('pdf')}>PDF indir</Button><Button variant="outline" size="small" disabled={busy || !notebook.size} onClick={() => download('md')}>Markdown indir</Button></div></section>
+      </div><div className="notebook-main">
       <div className="reader-fields">
         <label htmlFor="notebook-search">Defterde ara<input id="notebook-search" type="search" maxLength={100} value={typed} onChange={event => setTyped(event.target.value)} /></label>
         <label htmlFor="notebook-source">Göster<select id="notebook-source" value={source} onChange={event => choose(setSource, event.target.value)}>{Object.entries(SOURCES).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
       </div>
-      <div className="reader-actions"><span role="status">{notebook.total.toLocaleString('tr-TR')} satır</span>
-        <Button variant="outline" size="small" disabled={busy || !notebook.size} onClick={() => download('pdf')}>PDF indir</Button><Button variant="outline" size="small" disabled={busy || !notebook.size} onClick={() => download('md')}>Markdown indir</Button></div>
+      <p className="notebook-count" role="status">{notebook.total.toLocaleString('tr-TR')} satır</p>
       {notebook.items.length ? <ul className="notebook-list">{notebook.items.map(entry => <Entry key={entry.id} entry={entry} collections={collections} writable={writable} busy={busy} editing={editing === entry.id}
         onEdit={open => setEditing(open ? entry.id : null)} onSave={values => save(entry, values)} onRemove={() => setAsking({ entry })} onPicture={format => picture(entry, format)} />)}</ul>
         : <p>{filtered ? 'Bu seçime uyan satır yok.' : 'Defterin henüz boş. Kitap okurken bir satır seç; altını çizdiğin ya da alıntı olarak kaydettiğin her satır buraya gelir.'}</p>}
       {notebook.pages > 1 && <Pager page={page} setPage={setPage} count={page < notebook.pages ? 20 : 0} />}
+      </div></div>
     </>}
     {asking && <ConfirmDialog tone="danger" busy={busy} onConfirm={confirm} onCancel={() => setAsking(null)} confirmLabel={asking.entry ? 'Çıkar' : 'Sil'} title={asking.entry ? 'Satır defterden çıkarılsın mı?' : 'Koleksiyon silinsin mi?'}
       message={asking.entry ? 'Notun da silinir. Kitaptaki çizgin ya da kaydettiğin alıntı yerinde kalır.' : `“${asking.collection.name}” silinir, içindeki satırlar defterinde kalır.`} />}

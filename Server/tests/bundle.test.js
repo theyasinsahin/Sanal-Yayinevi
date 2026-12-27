@@ -10,8 +10,8 @@ import { connect, clearDatabase, closeDatabase } from './db.js';
 import { DAY, buy, buyer, member, onSale, subscription } from './subscriptionFixtures.js';
 
 const run = async (user, source, variableValues) => graphql({ schema, source, variableValues, contextValue: { user: user && await User.findById(user._id), User } });
-const badge = async (viewer, profile) => (await run(viewer, 'query($id: ID!) { getUserById(id: $id) { bundleBadge bundleBadgeHidden } }', { id: profile.id })).data.getUserById;
-const hide = async (user, hidden) => run(user, 'mutation($hidden: Boolean!) { setBundleBadgeHidden(hidden: $hidden) { bundleBadge bundleBadgeHidden } }', { hidden });
+const badge = async (viewer, profile) => (await run(viewer, 'query($id: ID!) { getUserById(id: $id) { bundleBadge packageFrame bundleBadgeHidden } }', { id: profile.id })).data.getUserById;
+const hide = async (user, hidden) => run(user, 'mutation($hidden: Boolean!) { setBundleBadgeHidden(hidden: $hidden) { bundleBadge packageFrame bundleBadgeHidden } }', { hidden });
 const early = async (value, work) => {
   process.env.EARLY_ACCESS_FEATURES = value;
   try { return await work(); } finally { delete process.env.EARLY_ACCESS_FEATURES; }
@@ -30,23 +30,38 @@ test('the bundle can be bought and opens every right', () => onSale(async () => 
 }));
 
 describe('badge', () => {
-  test('everybody sees it on a Yerli member, nobody on the others', () => onSale(async () => {
-    const yerli = await member(), reader = await member(), admin = await member({ role: 'ADMIN' });
-    await subscription(yerli, 'BUNDLE'); await subscription(reader, 'READER');
-    expect(await badge(null, yerli)).toEqual({ bundleBadge: true, bundleBadgeHidden: null });
-    expect((await badge(yerli, reader)).bundleBadge).toBe(false);
-    expect((await badge(yerli, admin)).bundleBadge).toBe(false);
+  const none = { bundleBadge: false, packageFrame: null, bundleBadgeHidden: null };
+  test('everybody sees the frame of the package; the badge belongs to Yerli members, and administrators have neither', () => onSale(async () => {
+    const admin = await member({ role: 'ADMIN' }), free = await member();
+    for (const plan of ['READER', 'AUTHOR', 'HOST', 'BUNDLE']) {
+      const user = await member(); await subscription(user, plan);
+      expect(await badge(null, user)).toEqual({ bundleBadge: plan === 'BUNDLE', packageFrame: plan, bundleBadgeHidden: null });
+      expect((await badge(free, user)).packageFrame).toBe(plan);
+    }
+    expect(await badge(free, admin)).toEqual(none);
+    expect(await badge(admin, free)).toEqual(none);
   }));
 
-  test('it can be hidden, even after the package; showing it again needs the package', () => onSale(async () => {
-    const user = await member(), stranger = await member(), item = await subscription(user, 'BUNDLE');
-    expect((await hide(user, true)).data.setBundleBadgeHidden).toEqual({ bundleBadge: false, bundleBadgeHidden: true });
-    expect(await badge(stranger, user)).toEqual({ bundleBadge: false, bundleBadgeHidden: null });
-    expect((await hide(user, false)).data.setBundleBadgeHidden.bundleBadge).toBe(true);
+  test('a gift counts; of several packages one is shown, always the same', () => onSale(async () => {
+    const user = await member(), admin = await member({ role: 'ADMIN' });
+    await ComplimentaryGrant.create({ userId: user._id, plan: 'READER', startsAt: new Date(), endsAt: new Date(Date.now() + DAY), reason: 'Deneme üyesi', grantedBy: admin._id });
+    expect((await badge(null, user)).packageFrame).toBe('READER');
+    await subscription(user, 'HOST'); expect((await badge(null, user)).packageFrame).toBe('HOST');
+    await subscription(user, 'AUTHOR'); expect((await badge(null, user)).packageFrame).toBe('AUTHOR');
+  }));
+
+  test('what is free until the sale gives nobody a frame', async () => {
+    expect(await badge(null, await member({ sessionCreationAccess: { status: 'APPROVED' } }))).toEqual(none);
+  });
+
+  test('it can be hidden and shown again; when the package ends it is gone', () => onSale(async () => {
+    const user = await member(), stranger = await member(), item = await subscription(user, 'AUTHOR');
+    expect((await hide(user, true)).data.setBundleBadgeHidden).toEqual({ ...none, bundleBadgeHidden: true });
+    expect(await badge(stranger, user)).toEqual(none);
+    expect((await hide(user, false)).data.setBundleBadgeHidden.packageFrame).toBe('AUTHOR');
     await item.updateOne({ status: 'EXPIRED', open: false });
-    expect((await badge(stranger, user)).bundleBadge).toBe(false);
-    expect((await hide(user, false)).errors[0].extensions).toMatchObject({ code: 'ENTITLEMENT_REQUIRED', entitlement: 'BUNDLE_BADGE', plans: ['BUNDLE'] });
-    expect((await hide(user, true)).errors).toBeUndefined();
+    expect(await badge(stranger, user)).toEqual(none);
+    expect((await hide(user, false)).data.setBundleBadgeHidden.packageFrame).toBeNull();
     expect((await hide(null, true)).errors[0].extensions.code).toBe('UNAUTHENTICATED');
   }));
 
@@ -54,6 +69,7 @@ describe('badge', () => {
     const user = await member({ bundleBadgeHidden: true }); await subscription(user, 'BUNDLE');
     const field = schema.getType('User').getFields().bundleBadge;
     expect(await field.resolve({ _id: user._id }, {}, {}, {})).toBe(false);
+    expect(await schema.getType('User').getFields().packageFrame.resolve({ _id: user._id }, {}, {}, {})).toBeNull();
   }));
 });
 

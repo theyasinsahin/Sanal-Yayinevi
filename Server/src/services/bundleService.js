@@ -1,24 +1,31 @@
-// What only Betik Yerlisi has: the "Yerli" badge and early access. The third right, voting, is in roadmapService.
+// What others see of a package (the frame around the profile picture, the "Yerli" badge) and early access.
+// Voting, the third right that only Betik Yerlisi has, is in roadmapService.
 import User from '../models/user.js';
 import { earlyFeatureNames, featureEnabled } from '../config/environment.js';
 import { EARLY_ACCESS } from '../config/earlyAccess.js';
+import { PLANS } from '../config/plans.js';
 import { getLoaders } from '../graphql/loaders.js';
 import { actor, fail } from '../utils/serviceGuards.js';
 import * as entitlements from './entitlementService.js';
 
 const holds = async (userId, key, context) => (await getLoaders(context).entitlements.load(String(userId))).has(key);
 
-/** Is the badge on this profile? Administrators hold every right without a package, so they do not wear it. */
-export async function showsBundleBadge(profile, context) {
+/** With several packages the first of these is shown; Betik Yerlisi holds the rights of the other three. */
+const FRAME_ORDER = ['BUNDLE', 'AUTHOR', 'HOST', 'READER'];
+
+/** The package others may see on this profile. Administrators hold every right without a package, so they show none. */
+export async function packageFrame(profile, context) {
   // The parent may hold only a few fields; the choice to hide is read from the whole record.
   const user = await getLoaders(context).users.load(profile._id || profile.id);
-  return Boolean(user) && !user.bundleBadgeHidden && user.role !== 'ADMIN' && holds(user._id, 'BUNDLE_BADGE', context);
+  if (!user || user.bundleBadgeHidden || user.role === 'ADMIN') return null;
+  const rights = await getLoaders(context).entitlements.load(String(user._id));
+  return FRAME_ORDER.find(plan => PLANS[plan].entitlements.every(key => rights.has(key))) || null;
 }
+export const showsBundleBadge = async (profile, context) => await packageFrame(profile, context) === 'BUNDLE';
 
-/** Hiding always works; showing it needs the package. */
+/** Hides or shows the frame and the badge. The choice gives no right, so it works with and without a package. */
 export async function setBundleBadgeHidden(context, { hidden }) {
   const user = await actor(context);
-  if (!hidden) await entitlements.require(context, 'BUNDLE_BADGE');
   return User.findByIdAndUpdate(user._id, { $set: { bundleBadgeHidden: hidden } }, { returnDocument: 'after' });
 }
 

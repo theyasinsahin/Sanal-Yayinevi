@@ -7,6 +7,7 @@ import Book from '../src/models/book.js';
 import Chapter from '../src/models/chapter.js';
 import Genre from '../src/models/genre.js';
 import JobRun from '../src/models/jobRun.js';
+import Notification from '../src/models/notification.js';
 import PointEvent from '../src/models/pointEvent.js';
 import Quote from '../src/models/quote.js';
 import ReadingProgress from '../src/models/readingProgress.js';
@@ -116,6 +117,20 @@ describe('the job', () => {
     expect(await YearInReview.countDocuments({ final: true })).toBe(2); expect(await YearInReview.countDocuments()).toBe(2);
     expect((await JobRun.find({ name: 'year-in-review' })).map(run => run.key).sort()).toEqual(['2027-december', '2027-final']);
   });
+  test('tells each member once, on 26 December, and nobody without anything to show', async () => {
+    const idle = await member(); await read('2027-05-05T10:00:00', 600);
+    await runYearInReviews({ now: DECEMBER }); await runYearInReviews({ now: DECEMBER }); await runYearInReviews({ now: JANUARY });
+    const sent = await Notification.find({ type: 'YEAR_IN_REVIEW' });
+    expect(sent.map(row => String(row.userId)).sort()).toEqual([reader.id, author.id].sort()); expect(sent.some(row => String(row.userId) === idle.id)).toBe(false);
+    expect(sent[0]).toMatchObject({ title: 'Sana bir sürprizimiz var', meta: { year: 2027 } });
+  });
+  test('while it is early only members with early access are told', () => onSale(async () => {
+    delete process.env.YEAR_IN_REVIEW_ENABLED; process.env.EARLY_ACCESS_FEATURES = 'yearInReview';
+    try {
+      await subscription(reader, 'BUNDLE'); await read('2027-05-05T10:00:00', 600); await runYearInReviews({ now: DECEMBER });
+      expect((await Notification.find({ type: 'YEAR_IN_REVIEW' })).map(row => String(row.userId))).toEqual([reader.id]);
+    } finally { process.env.YEAR_IN_REVIEW_ENABLED = 'true'; delete process.env.EARLY_ACCESS_FEATURES; }
+  }));
   test('takes no slot while the feature is closed, so opening it later still prepares everyone', async () => {
     delete process.env.YEAR_IN_REVIEW_ENABLED;
     try { expect(yearInReviewSlot(DECEMBER)).toBeNull(); await runYearInReviews({ now: DECEMBER }); } finally { process.env.YEAR_IN_REVIEW_ENABLED = 'true'; }

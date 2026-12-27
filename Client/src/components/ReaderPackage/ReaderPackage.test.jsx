@@ -17,7 +17,7 @@ const goal = { id: 'g1', period: 'WEEKLY', kind: 'MINUTES', target: 120, value: 
 let calls, features, me, goals, picks;
 beforeEach(() => {
   calls = new Map(); goals = [goal]; picks = null; localStorage.clear();
-  features = { subscriptions: true, weeklyReport: true, aiRecommendations: true, yearInReview: false };
+  features = { subscriptions: true, weeklyReport: true, aiRecommendations: true };
   me = { id: 'u1', entitlements: ALL, personalRecommendations: false, notificationSettings: { emailWeeklyReport: true }, readerAppearance: null };
   useQuery.mockImplementation((query, options = {}) => ({ refetch: jest.fn().mockResolvedValue({}), data: options.skip ? undefined
     : query === docs.READING_GOALS ? { readingGoals: goals } : query === docs.PERSONAL_RECOMMENDATIONS ? { personalRecommendations: picks } : { appFeatures: features, me } }));
@@ -41,6 +41,10 @@ describe('the corner on the own profile', () => {
   test('without the package old goals stay readable beside the package card', () => {
     me.entitlements = []; show(<ReaderTools />); expect(screen.getByText('Haftalık 120 dakika')).toBeInTheDocument();
     expect(screen.getByRole('complementary', { name: 'Paket gerekiyor' })).toBeInTheDocument(); expect(screen.queryByRole('button', { name: 'Hedef ekle' })).toBeNull();
+  });
+  test('the year in review stays a surprise', () => {
+    features.yearInReview = true; show(<ReaderTools />);
+    expect(screen.getAllByRole('link').map(link => link.getAttribute('href'))).toEqual(['/defterim', '/karne']);
   });
   test('before packages are on sale nothing closed is advertised', () => {
     Object.assign(features, { subscriptions: false, weeklyReport: false }); me.entitlements = []; goals = [];

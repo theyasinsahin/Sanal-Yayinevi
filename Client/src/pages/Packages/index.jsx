@@ -21,7 +21,7 @@ const PITCH = {
 const FREE = [
   'Sınırsız okuma ve sınırsız kitap paylaşma', 'Alıntı paylaşma', 'Arkadaşlarının seninle paylaştığı altı çizili satırları görme',
   'Okuma puanı, rozetler ve sıralama', 'Okuduklarına benzer kitap önerileri', 'Yazarlara toplam okur ve bitiren sayısı',
-  '“Basılsa alırım” demek ve odalara katılmak', 'Yayınevlerinden gelen teklifleri görmek', 'Yıl sonu okuma özeti',
+  '“Basılsa alırım” demek ve odalara katılmak', 'Yayınevlerinden gelen teklifleri görmek',
 ];
 const checkoutPath = (plan, period, student) => `/paketler/odeme?paket=${plan}&donem=${period === 'YEARLY' ? 'yillik' : 'aylik'}${student ? '&fiyat=ogrenci' : ''}`;
 
@@ -29,20 +29,21 @@ function PackageCard({ item, period, user, trial, owned, included }) {
   const yearly = period === 'YEARLY';
   const to = student => { const path = checkoutPath(item.code, period, student); return user ? path : registrationUrl('login', { returnTo: path }); };
   const rights = item.code === 'BUNDLE' ? ['Okur, Yazar ve Ev Sahibi paketlerindeki her şey', ...['BUNDLE_BADGE', 'EARLY_ACCESS', 'ROADMAP_VOTE'].map(key => ENTITLEMENT_LABELS[key])] : item.entitlements.map(key => ENTITLEMENT_LABELS[key]).filter(Boolean);
-  return <article className={`package-card${owned ? ' package-card--owned' : ''}`} aria-label={`${item.name} paketi`}>
+  return <article className={`package-card package-card--${item.code.toLowerCase()}${owned ? ' package-card--owned' : ''}`} aria-label={`${item.name} paketi`}>
     <h2>{item.name}</h2>
-    <p>{PITCH[item.code]}</p>
+    <p className="package-card__pitch">{PITCH[item.code]}</p>
     <p className="package-card__price">{money(yearly ? item.yearlyMinor : item.monthlyMinor)} <small>/ {yearly ? 'yıl' : 'ay'}</small></p>
     <p className="package-card__note">{yearly ? `Ayda ${money(Math.round(item.yearlyMinor / 12))} eder.` : 'KDV dahil, istediğin zaman iptal et.'}</p>
-    <ul>{rights.map(label => <li key={label}>{label}</li>)}</ul>
+    <ul className="package-checks">{rights.map(label => <li key={label}>{label}</li>)}</ul>
     {item.code === 'BUNDLE' && item.onSale && <Link className="ui-text-link" to="/yol-haritasi">Yol haritasına bak</Link>}
     <div className="package-card__actions">
       {!item.onSale && <p role="note">Yakında</p>}
       {item.onSale && owned && <Link className="btn btn-outline btn-medium" to="/profile?sekme=settings&bolum=abonelik">Paketin açık, yönet</Link>}
       {item.onSale && !owned && included && <p>Betik Yerlisi paketin bunu içeriyor.</p>}
       {item.onSale && !owned && !included && <>
+        {/* The student price stands above, so that the buttons of all packages share one line. */}
+        {!yearly && item.studentMonthlyMinor && <Link className="ui-text-link package-card__student" to={to(true)}>Öğrenciysen ayda {money(item.studentMonthlyMinor)}</Link>}
         <Link className="btn btn-primary btn-medium" to={to(false)}>{trial ? `${item.trialDays} gün ücretsiz dene` : 'Paketi al'}</Link>
-        {!yearly && item.studentMonthlyMinor && <Link className="ui-text-link" to={to(true)}>Öğrenciysen ayda {money(item.studentMonthlyMinor)}</Link>}
       </>}
     </div>
   </article>;
@@ -66,6 +67,6 @@ export default function PackagesPage() {
       </fieldset>
       <div className="package-grid">{plans.map(item => <PackageCard key={item.code} item={item} period={period} user={user} owned={open.includes(item.code)} included={item.code !== 'BUNDLE' && open.includes('BUNDLE')} trial={!mine || mine.availableTrials.includes(item.code)} />)}</div>
     </>}
-    <section className="package-free" aria-labelledby="free-title"><h2 id="free-title">Herkese ücretsiz</h2><ul>{FREE.map(item => <li key={item}>{item}</li>)}</ul></section>
+    <section className="package-free" aria-labelledby="free-title"><h2 id="free-title">Herkese ücretsiz</h2><ul className="package-checks">{FREE.map(item => <li key={item}>{item}</li>)}</ul></section>
   </Container></div></MainLayout>;
 }

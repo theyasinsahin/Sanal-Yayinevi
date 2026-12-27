@@ -1,3 +1,4 @@
+import { ArrowBack, PhotoCameraOutlined } from '@mui/icons-material';
 import CompactNumber from '../../components/UI/CompactNumber';
 import UserProfileLink from '../../components/UI/UserProfileLink';
 import MentionInput from '../../components/Mentions/MentionInput';
@@ -439,78 +440,44 @@ const { session, loading: sessionLoading, error: sessionError } = useGetSession(
       <div className="session-detail">
         <Container maxWidth="3xl">
 
-          {/* GERİ */}
-          <button
-            className="session-detail-back"
-            onClick={() => navigate('/odalar')}
-          >
-            ← Odalara Dön
-          </button>
+          <div className="session-detail-topline">
+            <button className="session-detail-back" onClick={() => navigate('/odalar')}><ArrowBack fontSize="small" aria-hidden="true" />Odalara Dön</button>
+            <span className="session-detail-badges">
+              {!session.isActive && <Badge variant="neutral">Kapalı</Badge>}
+              <Badge variant={SESSION_TYPE_VARIANT[session.type]}>{SESSION_TYPE_LABEL[session.type]}</Badge>
+            </span>
+          </div>
 
           {/* BAŞLIK BLOĞU */}
           <SessionCover key={session.id} src={session.coverImageUrl} title={session.title} className="session-detail-cover" eager />
-          {(isCreator || currentUser?.role === 'ADMIN') && <div className="session-detail-cover-actions">
-            <Button variant="outline" size="small" onClick={() => setEditingCover(previous => !previous)}>Kapak fotoğrafını düzenle</Button>
-          </div>}
-          {editingCover && (isCreator || currentUser?.role === 'ADMIN') && <SessionCoverEditor key={session.id} session={session} onClose={() => setEditingCover(false)} />}
           <div className="session-detail-hero">
-            <div className="session-detail-hero-meta">
-              <Badge variant={SESSION_TYPE_VARIANT[session.type]}>
-                {SESSION_TYPE_LABEL[session.type]}
-              </Badge>
-              {!session.isActive && (
-                <Badge variant="neutral">Kapalı</Badge>
-              )}
-              {session.tags?.map((tag) => (
-                <span key={tag} className="session-detail-tag">#{tag}</span>
-              ))}
-            </div>
-
-            <div className="session-detail-hero-title-row">
-              <h1 className="session-detail-title">{session.title}</h1>
-              {session.type === 'OPEN' && session.isActive && <SocialShareButton type="SESSION" id={session.id} label="Odayı paylaş" />}
-              <ReportButton type="SESSION" id={session.id} ownerId={session.createdBy?.id} label="Odayı şikayet et" />
-              {isCreator && session.isActive && (
-                <Button
-                  variant="danger"
-                  size="small"
-                  onClick={handleCloseSession}
-                >
-                  Odayı Kapat
-                </Button>
-              )}
-            </div>
+            <h1 className="session-detail-title">{session.title}</h1>
 
             {session.description && (
               <p className="session-detail-description"><MentionText>{session.description}</MentionText></p>
             )}
 
+            {session.tags?.length > 0 && <div className="session-detail-tags">{session.tags.map(tag => <span key={tag} className="session-detail-tag">#{tag}</span>)}</div>}
+
             <div className="session-detail-hero-footer">
               <Link className="session-detail-author" to={profilePath(session.createdBy)}>
-                <div className="session-detail-avatar">
+                <span className="session-detail-avatar">
                   {session.createdBy?.profilePicture ? (
                     <img src={session.createdBy.profilePicture} alt="" />
-                  ) : (
-                    <span>
-                      {(session.createdBy?.fullName || session.createdBy?.username || '?')
-                        .charAt(0)
-                        .toUpperCase()}
-                    </span>
-                  )}
-                </div>
-                <span className="session-detail-author-name">
-                  {session.createdBy?.fullName ?? session.createdBy?.username}
+                  ) : (session.createdBy?.fullName || session.createdBy?.username || '?').charAt(0).toUpperCase()}
                 </span>
-                <span className="session-detail-author-sep">·</span>
-                <span className="session-detail-participant-count">
-                  <CompactNumber value={session.participantCount} /> katılımcı
-                </span>
-                <span className="session-detail-author-sep">·</span>
-                <span className="session-detail-participant-count">
-                  <CompactNumber value={entries.length} /> yazı
-                </span>
+                <span className="session-detail-author-name">{session.createdBy?.fullName ?? session.createdBy?.username}</span>
               </Link>
+              <span className="session-detail-counts"><span><CompactNumber value={session.participantCount} /> katılımcı</span><span><CompactNumber value={entries.length} /> yazı</span></span>
             </div>
+
+            <div className="session-detail-actions">
+              {session.type === 'OPEN' && session.isActive && <SocialShareButton type="SESSION" id={session.id} label="Odayı paylaş" />}
+              {(isCreator || currentUser?.role === 'ADMIN') && <Button variant="outline" size="small" icon={<PhotoCameraOutlined fontSize="small" />} aria-expanded={editingCover} onClick={() => setEditingCover(previous => !previous)}>Kapağı düzenle</Button>}
+              {isCreator && session.isActive && <Button variant="danger" size="small" onClick={handleCloseSession}>Odayı Kapat</Button>}
+              <ReportButton type="SESSION" id={session.id} ownerId={session.createdBy?.id} label="Odayı şikayet et" />
+            </div>
+            {editingCover && (isCreator || currentUser?.role === 'ADMIN') && <SessionCoverEditor key={session.id} session={session} onClose={() => setEditingCover(false)} />}
           </div>
 
           <RoomPanels session={session} accessCode={accessCode} signedIn={Boolean(currentUser)} onLeft={() => { client.cache.evict({ id: client.cache.identify({ __typename: 'Session', id: session.id }) }); navigate('/odalar'); }} />

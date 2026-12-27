@@ -19,7 +19,8 @@ import {
   ArrowBack,
   Home,
   ExpandLess,
-  ExpandMore
+  ExpandMore,
+  CheckCircle
 } from '@mui/icons-material';
 
 // --- LOGIC & DATA ---
@@ -523,7 +524,7 @@ const BookDashboard = () => {
                 {isDraft ? 'Yayınla (Görünür Yap)' : 'Taslağa Çek'}
               </Button>
               {!isDraft && (isCompleted
-                ? <span className="stamp">Yazımı tamamlandı</span>
+                ? <span className="dashboard-done"><CheckCircle aria-hidden="true" />Yazımı tamamlandı</span>
                 : <Button variant="primary" size="small" disabled={editorLocked || !hasContent} isLoading={isActionBusy}
                   onClick={() => setPendingStatus('COMPLETED')}>Yazımı tamamlandı olarak işaretle</Button>)}
             </div>

@@ -32,6 +32,9 @@ describe('the package page', () => {
     expect(card('Okur').getByText('₺49,00')).toBeInTheDocument();
     expect(card('Okur').getByText('Okuma hedefleri ve kişisel meydan okumalar')).toBeInTheDocument();
     expect(card('Okur').getByRole('link', { name: 'Öğrenciysen ayda ₺29,00' })).toHaveAttribute('href', '/paketler/odeme?paket=READER&donem=aylik&fiyat=ogrenci');
+    // The student price stands above the button, so that all buttons share one line at the foot of the cards.
+    expect(card('Okur').getAllByRole('link').map(link => link.textContent)).toEqual(['Öğrenciysen ayda ₺29,00', '7 gün ücretsiz dene']);
+    expect(screen.queryByText(/Yıl sonu|özeti/)).not.toBeInTheDocument();
     expect(card('Betik Yerlisi').getByText('Yakında')).toBeInTheDocument();
     expect(card('Betik Yerlisi').queryByRole('link')).not.toBeInTheDocument();
     fireEvent.click(screen.getByLabelText('Yıllık'));

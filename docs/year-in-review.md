@@ -14,6 +14,10 @@ Herkese ücretsizdir. Kişinin okuma yılını, isterse paylaşabileceği iki g�
 
 **Önemli:** Özet, `READING_HISTORY_ENABLED` açıldığı günden sonraki okumayı bilir. Geriye dönük doldurulamaz.
 
+## Sürpriz
+
+Özet okura sürprizdir: Paketler, Aktiflik ve yol haritası sayfalarında adı geçmez. 26 Aralık'ta kaydı hazırlanan ve gösterecek bir şeyi olan üyeye bir site içi bildirim gider ("Sana bir sürprizimiz var", tür `YEAR_IN_REVIEW`), o da `/yilin` sayfasını açar. Kişi ve yıl başına bir bildirim vardır. Özellik erken erişimdeyse yalnızca Yerli üyelere gider; erken erişim listesi `/yol-haritasi` sayfasında adını gösterdiği için sürpriz kalması istenirse erken açılmamalıdır.
+
 ## İçerik ve gizlilik
 
 - Dakika, kitap, bölüm, bitirilen kitap, aktif gün, en uzun seri, puan, türler, en çok okunan 5 kitap, rozetler, en çok paylaşılan çizgi, en çok beğenilen 3 alıntı. Özel alıntılar da olabilir; sayfayı yalnızca sahibi görür.
@@ -42,4 +46,4 @@ npm.cmd --prefix Client run test:e2e -- year-in-review.spec.cjs
 
 ## Bilinen sınırlar
 
-Bildirim ya da e-posta gitmez; bağlantı kendi profilindeki "Aktiflik" sekmesindedir. Mobil uygulamada ekranı yoktur.
+E-posta gitmez. Mobil uygulamada ekranı yoktur; bildirim orada yalnızca okunur.

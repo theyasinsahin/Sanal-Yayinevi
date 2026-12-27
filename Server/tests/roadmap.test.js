@@ -82,6 +82,19 @@ test('administrators write it and every change is in the audit log', () => onSal
   expect((await AdminAudit.find().sort({ createdAt: 1 })).map(row => row.action)).toEqual(['ROADMAP_CREATE', 'ROADMAP_UPDATE']);
 }));
 
+test('an administrator deletes an item with its votes; the others stay', () => onSale(async () => {
+  const admin = await member({ role: 'ADMIN' }), local = await yerli(), [wrong, kept] = [await item('Yanlış madde'), await item('Sesli kitap')];
+  await vote(local, wrong.id); await vote(local, kept.id);
+  const remove = (user, id) => run(user, 'mutation($id: ID!) { deleteRoadmapItem(id: $id) }', { id });
+  expect((await remove(local, wrong.id)).code).toBe('FORBIDDEN'); expect((await remove(null, wrong.id)).code).toBe('FORBIDDEN');
+  expect((await remove(admin, 'x')).code).toBe('BAD_USER_INPUT'); expect(await RoadmapItem.countDocuments()).toBe(2);
+  expect(await remove(admin, wrong.id)).toBe(true);
+  expect((await RoadmapVote.find()).map(row => String(row.itemId))).toEqual([kept.id]);
+  expect((await read(local)).items.map(entry => entry.title)).toEqual(['Sesli kitap']);
+  expect((await remove(admin, wrong.id)).code).toBe('NOT_FOUND');
+  expect((await AdminAudit.find()).map(row => [row.action, row.recordId, row.reason])).toEqual([['ROADMAP_DELETE', wrong.id, '“Yanlış madde” oylarıyla birlikte silindi.']]);
+}));
+
 test('votes go with the account', () => onSale(async () => {
   const planned = await item('Sesli kitap'), [leaving, staying] = [await yerli(), await yerli()];
   await vote(leaving, planned.id); await vote(staying, planned.id);

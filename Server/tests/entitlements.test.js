@@ -26,6 +26,8 @@ test('prices, periods and rights match the decided packages', () => {
 describe('while subscriptions are switched off', () => {
   test('what is free today is open to everybody and nothing new is', async () => {
     expect(await rights(await member())).toEqual(sorted(FREE_UNTIL_SALE));
+    // Reader insights and the print files are paid from the first day.
+    for (const paid of ['AUTHOR_CHAPTER_ANALYTICS', 'AUTHOR_PRINT_EXPORT']) expect(FREE_UNTIL_SALE).not.toContain(paid);
   });
   test('approved room owners keep their rooms; administrators can try everything', async () => {
     expect(await rights(await member({ sessionCreationAccess: { status: 'APPROVED' } }))).toEqual(sorted([...FREE_UNTIL_SALE, ...APPROVED_HOST_UNTIL_SALE]));

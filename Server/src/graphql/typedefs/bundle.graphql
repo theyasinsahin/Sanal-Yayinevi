@@ -38,6 +38,8 @@ type EarlyAccessFeature {
 extend type User {
   "The “Yerli” badge of a Betik Yerlisi member who has not hidden it."
   bundleBadge: Boolean!
+  "The package whose frame everybody sees around the profile picture. Null without a package, or when the member hides it."
+  packageFrame: PackageCode
   "Null on every other profile."
   bundleBadgeHidden: Boolean
 }
@@ -54,4 +56,6 @@ extend type Mutation {
   setBundleBadgeHidden(hidden: Boolean!): User!
   "Administrators only. Without an id a new item is created."
   saveRoadmapItem(id: ID, input: RoadmapItemInput!): RoadmapItem!
+  "Administrators only. The votes of the item are deleted too."
+  deleteRoadmapItem(id: ID!): Boolean!
 }

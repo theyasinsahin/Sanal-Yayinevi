@@ -19,9 +19,12 @@ export const SAVE_ROADMAP_ITEM = gql`
   ${ROADMAP_FIELDS}
   mutation SaveRoadmapItem($id: ID, $input: RoadmapItemInput!) { saveRoadmapItem(id: $id, input: $input) { ...RoadmapFields } }
 `;
+export const DELETE_ROADMAP_ITEM = gql`
+  mutation DeleteRoadmapItem($id: ID!) { deleteRoadmapItem(id: $id) }
+`;
 export const BUNDLE_BADGE = gql`
-  query BundleBadge { me { id entitlements role bundleBadgeHidden } }
+  query BundleBadge { me { id role packageFrame bundleBadgeHidden } }
 `;
 export const SET_BUNDLE_BADGE_HIDDEN = gql`
-  mutation SetBundleBadgeHidden($hidden: Boolean!) { setBundleBadgeHidden(hidden: $hidden) { id bundleBadge bundleBadgeHidden } }
+  mutation SetBundleBadgeHidden($hidden: Boolean!) { setBundleBadgeHidden(hidden: $hidden) { id bundleBadge packageFrame bundleBadgeHidden } }
 `;
