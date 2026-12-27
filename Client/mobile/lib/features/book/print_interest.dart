@@ -75,11 +75,7 @@ class _PrintInterestCardState extends State<PrintInterestCard> {
             ),
             if (!widget.isAuthor) ...[
               const SizedBox(height: 10),
-              BusyButton(
-                label: mine ? 'Basım ilgimi geri çek' : 'Basılmasını istiyorum',
-                outlined: mine,
-                onPressed: _toggle,
-              ),
+              BusyButton(label: mine ? 'Basım ilgimi geri çek' : 'Basılmasını istiyorum', outlined: mine, onPressed: _toggle),
             ],
           ],
         ),
