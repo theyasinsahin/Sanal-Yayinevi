@@ -36,7 +36,7 @@ const policies = {
   changePassword: [10, 15 * 60000], changeEmail: [10, 15 * 60000],
   verifySessionAccessCode: [10, 15 * 60000], sendSuggestion: [5, 15 * 60000],
   checkUsernameAvailability: [60, 10 * 60000],
-  createSharedHighlight: [40, 15 * 60000], muteHighlightSender: [20, 15 * 60000],
+  createSharedHighlight: [40, 15 * 60000], saveNotebookEntry: [120, 15 * 60000], saveNotebookCollection: [40, 15 * 60000], muteHighlightSender: [20, 15 * 60000],
   reportContent: [30, 15 * 60000], appealModeration: [10, 15 * 60000],
   startSubscription: [10, 15 * 60000], resumeSubscription: [10, 15 * 60000], retrySubscriptionPayment: [5, 15 * 60000],
   requestStudentCode: [5, 15 * 60000], confirmStudentCode: [10, 15 * 60000],

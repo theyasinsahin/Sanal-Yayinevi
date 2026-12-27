@@ -25,6 +25,7 @@ import ChapterReaderStat from '../models/chapterReaderStat.js';
 import BookExport from '../models/bookExport.js';
 import ReadingDay from '../models/readingDay.js';
 import SharedHighlight from '../models/sharedHighlight.js';
+import { eraseNotebook } from './notebookService.js';
 import HighlightMute from '../models/highlightMute.js';
 import { eraseRoomRecords } from './sessionHostService.js';
 import ComplimentaryGrant from '../models/complimentaryGrant.js';
@@ -273,6 +274,8 @@ export const deactivateAccount = async (userId) => {
  * Başkasının paylaştığı çizgilerden yalnız bu kişi alıcı olarak çıkarılır; kimseye gösterilecek alıcısı kalmayan çizgi silinir.
  */
 export async function eraseLinkedRecords(objectId) {
+  // Lines shown to nobody but this member go; personal lines of others, which have no recipient, stay.
+  await SharedHighlight.deleteMany({ recipients: [objectId] });
   await Promise.all([
     AuthorSubscription.deleteMany({ $or: [{ subscriberId: objectId }, { authorId: objectId }] }),
     ReadingProgress.deleteMany({ userId: objectId }),
@@ -287,11 +290,11 @@ export async function eraseLinkedRecords(objectId) {
     eraseManuscriptReviews(objectId),
     closeSubscriptionsOf(objectId),
     SharedHighlight.deleteMany({ ownerId: objectId }),
+    eraseNotebook(objectId),
     HighlightMute.deleteMany({ $or: [{ userId: objectId }, { mutedUserId: objectId }] }),
     UserBlock.deleteMany({ $or: [{ blockerId: objectId }, { blockedId: objectId }] }),
     SharedHighlight.updateMany({ $or: [{ recipients: objectId }, { hiddenBy: objectId }] }, { $pull: { recipients: objectId, hiddenBy: objectId } }),
   ]);
-  await SharedHighlight.deleteMany({ recipients: { $size: 0 } });
 }
 
 export const deleteAccountCompletely = async (userId) => {

@@ -7,6 +7,7 @@ import { canViewProfile } from '../utils/profileAccess.js';
 import { inactiveUserIds } from '../utils/activeUsers.js';
 import Quote from '../models/quote.js';
 import QuoteComment from '../models/quoteComment.js';
+import { forgetSource } from './notebookService.js';
 import Book from '../models/book.js';
 import Chapter from '../models/chapter.js';
 import { isPrintedBook } from '../utils/printedBooks.js';
@@ -299,6 +300,7 @@ export const deleteQuote = async (id, userId) => {
   }
 
   await Quote.findByIdAndDelete(id);
+  await forgetSource(quote.userId, 'QUOTE', quote._id);
   return { code: 200, message: 'Alıntı silindi.' };
 };
 

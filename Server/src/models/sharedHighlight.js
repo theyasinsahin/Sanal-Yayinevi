@@ -1,6 +1,6 @@
 import mongoose from 'mongoose';
 
-// A line a reader underlined for a few followed people. The anchor keeps the text and its surroundings so the line can be
+// A line a reader underlined for a few followed people, or only for themselves (no recipients). The anchor keeps the text and its surroundings so the line can be
 // found again after the author edits the chapter (see Client/src/utils/highlightAnchor.js and docs/test-vectors).
 const AnchorSchema = new mongoose.Schema({
   paragraphIndex: { type: Number, required: true, min: 0 },
@@ -17,7 +17,7 @@ const SharedHighlightSchema = new mongoose.Schema({
   bookId: { type: mongoose.Schema.Types.ObjectId, ref: 'Book', required: true },
   ownerId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
   anchor: { type: AnchorSchema, required: true },
-  recipients: { type: [{ type: mongoose.Schema.Types.ObjectId, ref: 'User' }], validate: value => value.length >= 1 && value.length <= 10 },
+  recipients: { type: [{ type: mongoose.Schema.Types.ObjectId, ref: 'User' }], validate: value => value.length <= 10 },
   // Recipients who hid this line for themselves. The owner and the other recipients are not told.
   hiddenBy: [{ type: mongoose.Schema.Types.ObjectId, ref: 'User' }],
 }, { timestamps: true });
