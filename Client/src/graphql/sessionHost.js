@@ -15,7 +15,7 @@ const NOTE = gql`
 `;
 
 export const SESSION_ALLOWANCE = gql`
-  query SessionAllowance { sessionAllowance { canOpen needsApproval closed unlimited types nextAt } }
+  query SessionAllowance { sessionAllowance { canOpen closed unlimited types nextAt } }
 `;
 export const SESSION_EVENTS = gql`
   ${MEETING}

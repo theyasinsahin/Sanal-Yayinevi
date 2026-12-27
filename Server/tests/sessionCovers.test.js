@@ -24,7 +24,7 @@ afterAll(async () => { server.closeAllConnections(); await new Promise(resolve =
 afterEach(clearDatabase);
 beforeEach(async () => {
   [owner, other, admin] = await User.create([
-    { username: 'organizer', fullName: 'Organizatör', email: 'owner@example.test', password: 'test', sessionCreationAccess: { status: 'APPROVED' } },
+    { username: 'organizer', fullName: 'Organizatör', email: 'owner@example.test', password: 'test' },
     { username: 'other', fullName: 'Katılımcı', email: 'other@example.test', password: 'test' },
     { username: 'admin', fullName: 'Admin', email: 'admin@example.test', password: 'test', role: 'ADMIN' },
   ]);
@@ -54,11 +54,10 @@ test.each([undefined, ''])('organizers can create a session without a cover (%s)
   expect((await Session.findById(created.data.createSession.id)).coverImageUrl).toBe('');
 });
 
-test('approved organizers can create sessions with an uploaded cover and unauthorized members cannot', async () => {
+test('a room can be created with an uploaded cover', async () => {
   const created = await run(document('CREATE_SESSION'), { input: { title: 'Kitap Fuarı', description: 'Etkinlik hakkındaki düşünceler.', type: 'OPEN', coverImageUrl: cover } }, owner);
   expect(created.errors).toBeUndefined(); expect(created.data.createSession.coverImageUrl).toBe(cover);
   expect((await Session.findById(created.data.createSession.id)).coverImageUrl).toBe(cover);
-  await expect(sessions.createSession(other.id, { title: 'Yetkisiz', type: 'OPEN', coverImageUrl: cover })).rejects.toThrow('yönetici onaylı');
 });
 
 test('owners can update/reset existing covers and the actual client mutation returns the new image', async () => {

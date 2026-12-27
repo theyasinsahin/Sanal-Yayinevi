@@ -14,7 +14,7 @@ const answers = (events, extra = {}) => ({
   SessionEvents: () => ({ sessionEvents: events }), UpcomingSessionEvents: () => ({ upcomingSessionEvents: events.map(event => ({ ...event, session: room })) }),
   SessionNotes: () => ({ sessionNotes: [typed('SessionNote', { id: 'n1', text: 'Kahramanın geri dönüşünü konuştuk.', publishedAt: at, createdAt: at, event: null, author: ela })] }),
   SessionStats: () => ({ sessionStats: typed('SessionStats', { messages: 48, participants: 9, recentParticipants: 6, firstMessageAt: at, lastMessageAt: soon, spanMinutes: 220, plannedMinutes: 120, events: [typed('SessionEventStats', { messages: 20, participants: 7, event: meeting({ id: 'e0', title: 'Tanışma', startsAt: at }) })] }) }),
-  SessionAllowance: () => ({ sessionAllowance: typed('SessionAllowance', { canOpen: true, needsApproval: false, closed: false, unlimited: true, types: ['OPEN', 'FOLLOWERS_ONLY', 'PRIVATE'], nextAt: null }) }),
+  SessionAllowance: () => ({ sessionAllowance: typed('SessionAllowance', { canOpen: true, closed: false, unlimited: true, types: ['OPEN', 'FOLLOWERS_ONLY', 'PRIVATE'], nextAt: null }) }),
   ...extra,
 });
 

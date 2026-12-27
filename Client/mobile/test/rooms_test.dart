@@ -7,20 +7,13 @@ import 'package:material_ui/material_ui.dart';
 
 import 'support/fake_backend.dart';
 
-const _access = {
-  'status': 'NONE',
-  'reason': '',
-  'reviewNote': '',
-  'revision': 0,
-  'user': {'id': 'me', 'username': 'okur'},
-};
 FakeAnswer _allowance(Map<String, dynamic> changes) =>
     (_) => {
       'data': {
-        'mySessionCreationAccess': _access,
         'sessionAllowance': {
           'canOpen': true,
           'closed': false,
+          'unlimited': false,
           'types': ['OPEN'],
           'nextAt': null,
           ...changes,
@@ -110,18 +103,20 @@ void main() {
     expect(find.text('Odadan Kaldır'), findsOneWidget);
   });
 
-  testWidgets('a used monthly right says when the next one starts, without selling anything', (tester) async {
+  testWidgets('a used monthly right says when the next room can be opened, without selling anything', (tester) async {
     final backend = FakeBackend({
-      'MySessionAccess': _allowance({'canOpen': false, 'nextAt': '2027-01-15T09:00:00Z'}),
+      'SessionAllowance': _allowance({'canOpen': false, 'nextAt': '2027-01-15T09:00:00Z'}),
     });
     await openWidget(tester, backend, SessionAccessPanel(onCreated: () {}));
-    expect(find.textContaining('Yeni hakkın 15 Ocak 2027 günü açılır'), findsOneWidget);
+    expect(find.textContaining('15.01.2027'), findsOneWidget);
     expect(find.textContaining('paket'), findsNothing);
   });
 
   testWidgets('without the right only public rooms can be chosen', (tester) async {
-    final backend = FakeBackend({'MySessionAccess': _allowance({})});
+    final backend = FakeBackend({'SessionAllowance': _allowance({})});
     await openWidget(tester, backend, SessionAccessPanel(onCreated: () {}));
+    expect(find.textContaining('izin'), findsNothing);
+    expect(find.textContaining('Kapatsan ya da silsen de'), findsOneWidget);
     await tester.tap(find.text('OTURUM AÇ'));
     await tester.pumpAndSettle();
     expect(find.text('Takipçilere özel ve kodlu oturumlar hesabında açık değil.'), findsOneWidget);

@@ -19,7 +19,6 @@ import './SessionsPage.css';
 import SessionCover from '../../components/Sessions/SessionCover';
 import SessionCoverField from '../../components/Sessions/SessionCoverField';
 import SocialShareButton from '../../components/Sharing/SocialShareButton';
-import SessionAccessRequest from '../../components/Sessions/SessionAccessRequest';
 import EntitlementCard from '../../components/Packages/EntitlementCard';
 import useEntitlement from '../../hooks/useEntitlement';
 import { lockedBy } from '../../utils/packages';
@@ -27,7 +26,6 @@ import Archive from '../../components/Sessions/Host/Archive';
 import Upcoming from '../../components/Sessions/Host/Upcoming';
 import FollowersOnlyNotice from '../../components/Sessions/FollowersOnlyNotice';
 import useSessionAllowance from '../../hooks/useSessionAllowance';
-import useSessionCreationAccess from '../../hooks/useSessionCreationAccess';
 
 const SESSION_TYPE_LABEL = {
   OPEN: 'Herkese Açık',
@@ -42,7 +40,7 @@ const SESSION_TYPE_VARIANT = {
 };
 
 /** With `beta`, the one private room an author opens for test readers. */
-export const CreateSessionModal = ({ onClose, onCreate, creating = false, beta = false, types = ['OPEN', 'FOLLOWERS_ONLY', 'PRIVATE'] }) => {
+export const CreateSessionModal = ({ onClose, onCreate, creating = false, beta = false, monthly = false, types = ['OPEN', 'FOLLOWERS_ONLY', 'PRIVATE'] }) => {
   const [form, setForm] = useState({
     title: '',
     coverImageUrl: '',
@@ -149,6 +147,7 @@ export const CreateSessionModal = ({ onClose, onCreate, creating = false, beta =
               ))}
             </div>
             {types.length < 3 && <p className="sessions-beta-note">Takipçilere özel ve kodla girilen odalar <Link to="/paketler">Ev Sahibi paketinde</Link> var.</p>}
+            {monthly && <p className="sessions-beta-note">Ayda bir oda açabilirsin. Bu odayı kapatsan ya da silsen de yenisi için bir ay beklersin.</p>}
           </div>}
 
           {form.type === 'PRIVATE' && (
@@ -307,13 +306,12 @@ function BetaRoom({ onCreate, creating, onClose }) {
   }} />;
 }
 
+const nextRoomDay = date => new Date(date).toLocaleString('tr-TR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
+
 const SessionsPage = () => {
   const { user } = useAuth();
-  const accessState = useSessionCreationAccess();
-  const { allowance, refetch: refreshAllowance } = useSessionAllowance(user);
-  // Until the server has answered, the approval decides, as it did before there were packages.
-  const approved = Boolean(user && accessState.access?.status === 'APPROVED' && !accessState.error);
-  const canCreate = allowance ? allowance.canOpen : approved;
+  const { allowance, error: allowanceError, refetch: refreshAllowance } = useSessionAllowance(user);
+  const canCreate = Boolean(allowance?.canOpen);
   const [showModal, setShowModal] = useState(false);
   const [search, setSearch] = useState('');
 
@@ -348,17 +346,19 @@ const SessionsPage = () => {
                 + Oda Aç
               </Button>
             ) : allowance?.closed ? (
-              <p className="sessions-access-cta" role="status">Oda açma iznin yönetici tarafından kapatıldı. Bir yanlışlık olduğunu düşünüyorsan <Link to="/contact">bize yaz</Link>.</p>
+              <p className="sessions-access-cta" role="status">Oda açman yönetici tarafından kapatıldı. Bir yanlışlık olduğunu düşünüyorsan <Link to="/contact">bize yaz</Link>.</p>
             ) : allowance?.nextAt ? (
-              <EntitlementCard entitlement="HOST_MULTI_ROOMS" title="Bu ayki oda hakkını kullandın"><p>Yeni hakkın {new Date(allowance.nextAt).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' })} günü açılır.</p></EntitlementCard>
-            ) : (
-              <SessionAccessRequest key={user?.id || 'guest'} user={user} {...accessState} />
-            )}
+              <EntitlementCard entitlement="HOST_MULTI_ROOMS" title="Bu ayki odanı açtın"><p>Yeni odanı {nextRoomDay(allowance.nextAt)} itibarıyla açabilirsin. Kapatılan ve silinen odalar da sayılır. Beklemeden yeni oda açmak pakete dahil.</p></EntitlementCard>
+            ) : !user ? (
+              <div className="sessions-access-cta"><p>Herkes ayda bir oda açabilir.</p><Link to="/login" className="ui-text-link">Oda açmak için giriş yap</Link></div>
+            ) : allowanceError && !allowance ? (
+              <div className="sessions-access-cta" role="alert"><p>Oda açıp açamayacağın kontrol edilemedi.</p><Button variant="outline" onClick={refreshAllowance}>Tekrar dene</Button></div>
+            ) : null}
           </PageMasthead>
 
           <RoomsIntro />
           <Upcoming signedIn={Boolean(user)} />
-          {(canCreate || approved) && (params.get('arsiv') ? <Archive /> : <p className="sessions-archive-link"><Link to="/odalar?arsiv=1">Kapanan odalarım</Link></p>)}
+          {user && (params.get('arsiv') ? <Archive /> : <p className="sessions-archive-link"><Link to="/odalar?arsiv=1">Kapanan odalarım</Link></p>)}
           {user && params.get('yeni') === 'beta' && <BetaRoom onCreate={createSession} creating={creating} onClose={closeBeta} />}
 
           <div className="sessions-search-wrapper">
@@ -421,6 +421,7 @@ const SessionsPage = () => {
           onCreate={async input => { const room = await createSession(input); refreshAllowance(); return room; }}
           creating={creating}
           types={allowance?.types}
+          monthly={!allowance?.unlimited}
         />
       )}
     </MainLayout>

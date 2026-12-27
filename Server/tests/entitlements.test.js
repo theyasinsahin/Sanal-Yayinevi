@@ -6,7 +6,7 @@ import { DAY, member, onSale, subscription } from './subscriptionFixtures.js';
 import ComplimentaryGrant from '../src/models/complimentaryGrant.js';
 import * as entitlements from '../src/services/entitlementService.js';
 import { createLoaders } from '../src/graphql/loaders.js';
-import { APPROVED_HOST_UNTIL_SALE, ENTITLEMENTS, FREE_UNTIL_SALE, PLANS } from '../src/config/plans.js';
+import { ENTITLEMENTS, FREE_UNTIL_SALE, PLANS } from '../src/config/plans.js';
 
 beforeAll(connect);
 afterAll(closeDatabase);
@@ -26,24 +26,21 @@ test('prices, periods and rights match the decided packages', () => {
 describe('while subscriptions are switched off', () => {
   test('what is free today is open to everybody and nothing new is', async () => {
     expect(await rights(await member())).toEqual(sorted(FREE_UNTIL_SALE));
-    // Reader insights and the print files are paid from the first day.
-    for (const paid of ['AUTHOR_CHAPTER_ANALYTICS', 'AUTHOR_PRINT_EXPORT']) expect(FREE_UNTIL_SALE).not.toContain(paid);
+    // Reader insights, the print files and more than one room a month are paid from the first day.
+    for (const paid of ['AUTHOR_CHAPTER_ANALYTICS', 'AUTHOR_PRINT_EXPORT', 'HOST_MULTI_ROOMS']) expect(FREE_UNTIL_SALE).not.toContain(paid);
   });
-  test('approved room owners keep their rooms; administrators can try everything', async () => {
-    expect(await rights(await member({ sessionCreationAccess: { status: 'APPROVED' } }))).toEqual(sorted([...FREE_UNTIL_SALE, ...APPROVED_HOST_UNTIL_SALE]));
-    expect(await rights(await member({ sessionCreationAccess: { status: 'PENDING' } }))).toEqual(sorted(FREE_UNTIL_SALE));
+  test('administrators can try everything', async () => {
     expect(await rights(await member({ role: 'ADMIN' }))).toEqual(sorted(ENTITLEMENTS));
   });
   test('a complimentary package opens the new features', async () => {
     const user = await member(), admin = await member({ role: 'ADMIN' });
     await ComplimentaryGrant.create({ userId: user._id, plan: 'HOST', startsAt: new Date(), endsAt: new Date(Date.now() + DAY), reason: 'Deneme üyesi', grantedBy: admin._id });
-    expect(await rights(user)).toEqual(sorted([...FREE_UNTIL_SALE, ...PLANS.HOST.entitlements]));
+    expect(await rights(user)).toEqual(sorted(new Set([...FREE_UNTIL_SALE, ...PLANS.HOST.entitlements])));
   });
 });
 
 test('once on sale, a member without a package has no paid right', () => onSale(async () => {
   expect(await rights(await member())).toEqual([]);
-  expect(await rights(await member({ sessionCreationAccess: { status: 'APPROVED' } }))).toEqual([]);
 }));
 
 test('two packages add up, and one member never gets another member\'s rights', () => onSale(async () => {

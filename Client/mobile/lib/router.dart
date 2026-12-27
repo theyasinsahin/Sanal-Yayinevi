@@ -234,7 +234,6 @@ GoRouter buildRouter(AppServices services) {
             AdminRecordEditorScreen(key: ValueKey(state.uri.toString()), resource: param(state, 'resource'), id: param(state, 'id')),
       ),
       GoRoute(path: '/admin/schemas', builder: (_, _) => const AdminDataScreen(schemaOnly: true)),
-      GoRoute(path: '/admin/session-access', builder: (_, _) => const AdminSessionAccessScreen()),
       GoRoute(path: '/admin/printed-books', builder: (_, _) => const AdminPrintedBooksScreen()),
 
       // --- Website URLs (shared links, e-mails, deep links) -----------------

@@ -40,12 +40,11 @@ enum SessionRole {
 
 type SessionAllowance {
   canOpen: Boolean!
-  needsApproval: Boolean!
   "An administrator closed room opening for this member."
   closed: Boolean!
   unlimited: Boolean!
   types: [SessionType!]!
-  "When the next monthly right starts, if this month's is used."
+  "A month after the last room was opened, while that month is running."
   nextAt: DateTime
 }
 

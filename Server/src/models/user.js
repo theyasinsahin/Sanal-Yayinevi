@@ -39,13 +39,6 @@ const AuthorSettingsSchema = new mongoose.Schema({
 }, { _id: false });
 
 const SessionCreationAccessSchema = new mongoose.Schema({
-  status: { type: String, enum: ['NONE', 'PENDING', 'APPROVED', 'REJECTED'], default: 'NONE' },
-  reason: { type: String, default: '', maxlength: 1000 },
-  requestedAt: { type: Date, default: null },
-  reviewedAt: { type: Date, default: null },
-  reviewedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
-  reviewNote: { type: String, default: '', maxlength: 500 },
-  revision: { type: Number, default: 0, min: 0 },
   // Set by an administrator: this member opens no room, whatever package they have.
   closedAt: { type: Date, default: null },
 }, { _id: false });
@@ -125,6 +118,5 @@ User.index({ usernameKey: 1 }, { unique: true, partialFilterExpression: { userna
 User.pre('validate', function setUsernameKey() {
   if (this.isNew || this.isModified('username')) this.usernameKey = usernameKey(this.username);
 });
-User.index({ 'sessionCreationAccess.status': 1, 'sessionCreationAccess.requestedAt': -1, _id: -1 });
 
 export default mongoose.model('User', User);

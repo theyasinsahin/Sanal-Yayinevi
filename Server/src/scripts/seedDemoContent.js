@@ -117,7 +117,6 @@ export async function seedDemoContent(password) {
       usersBooks: authorsBooks.get(person.key) || [],
       savedBooks: (saved[person.key] || []).map(bookId), followedBooks: (followedBooks[person.key] || []).map(bookId),
       ...(person.privateProfile ? { privacySettings: { isProfilePublic: false, isLibraryPublic: false, isFollowListPublic: false, allowMessages: 'followers', showInSearchEngines: false } } : {}),
-      ...(person.salon ? { sessionCreationAccess: { status: 'APPROVED', reason: 'Örnek hesap', requestedAt: joined, reviewedAt: joined, revision: 1 } } : {}),
     });
   }
 

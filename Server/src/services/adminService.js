@@ -304,12 +304,11 @@ export async function getAdminOverview(context) {
       active: await getResource(name).model.countDocuments({ $and: [privacy], ...(getResource(name).model.schema.path('isDeleted') ? { isDeleted: { $ne: true } } : {}), ...(getResource(name).model.schema.path('isActive') ? { isActive: { $ne: false } } : {}) }).exec(),
     };
   }));
-  const [pendingBooks, pendingClaims, pendingSessionAccess, pendingModeration, recent] = await Promise.all([
+  const [pendingBooks, pendingClaims, pendingModeration, recent] = await Promise.all([
     Book.countDocuments({ kind: 'PRINTED', publicationStatus: 'PENDING', isDeleted: false }).exec(),
     getResource('BookClaim').model.countDocuments({ status: 'PENDING' }).exec(),
-    User.countDocuments({ isDeleted: false, isActive: { $ne: false }, 'sessionCreationAccess.status': 'PENDING' }).exec(),
     ModerationCase.countDocuments({ state: { $in: ['OPEN', 'APPEALED'] } }).exec(),
     AdminAudit.find().sort({ createdAt: -1, _id: -1 }).limit(8).exec(),
   ]);
-  return { counts, pendingBooks, pendingClaims, pendingSessionAccess, pendingModeration, recent: recent.map(recordOf) };
+  return { counts, pendingBooks, pendingClaims, pendingModeration, recent: recent.map(recordOf) };
 }

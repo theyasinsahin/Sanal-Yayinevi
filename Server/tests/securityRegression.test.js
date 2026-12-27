@@ -23,7 +23,7 @@ beforeAll(connect, 60000);
 beforeEach(async () => {
   process.env.JWT_SECRET = 'security-regression-synthetic-secret-only';
   process.env.CLIENT_URL = 'https://synthetic.example.test';
-  [owner, reader] = await User.create(['owner', 'reader'].map(username => ({ username, fullName: username, email: `${username}@example.test`, password: bcrypt.hashSync(password, 4), sessionCreationAccess: { status: 'APPROVED' } })));
+  [owner, reader] = await User.create(['owner', 'reader'].map(username => ({ username, fullName: username, email: `${username}@example.test`, password: bcrypt.hashSync(password, 4) })));
   sendMail.mockClear();
 });
 afterEach(clearDatabase);

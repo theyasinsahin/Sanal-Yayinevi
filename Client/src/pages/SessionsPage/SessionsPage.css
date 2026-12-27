@@ -21,7 +21,7 @@ min-height: calc(100vh - var(--navbar-height));
   margin-bottom: 1.5rem;
 }
 
-/* --- SESSION ACCESS REQUEST --- */
+/* --- WHO CAN OPEN A ROOM --- */
 .sessions-access-cta {
   display: flex;
   gap: 10px;
@@ -35,17 +35,6 @@ min-height: calc(100vh - var(--navbar-height));
   max-width: 420px;
   min-width: 0;
   box-sizing: border-box;
-}
-
-.sessions-access-cta h2 {
-  font-size: 1rem;
-  margin: 0;
-}
-
-.sessions-access-cta form {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
 }
 
 /* --- SEARCH --- */

@@ -8,7 +8,7 @@ Paketler, haklar ve satış kapalıyken geçerli kurallar: [abonelik paketleri](
 
 ## Beta okur odası
 
-`createSession(input: { purpose: BETA, type: PRIVATE, … })` oda açma izni istemez, `AUTHOR_BETA_ROOM` ve en az bir dijital kitap ister. Yazarın aynı anda bir açık beta odası olur (`one_open_beta_room` dizini). Oda, genel listede yalnızca sahibine görünür. Web: `/odalar?yeni=beta`.
+`createSession(input: { purpose: BETA, type: PRIVATE, … })` aylık oda hakkını kullanmaz, `AUTHOR_BETA_ROOM` ve en az bir dijital kitap ister. Yazarın aynı anda bir açık beta odası olur (`one_open_beta_room` dizini). Oda, genel listede yalnızca sahibine görünür. Web: `/odalar?yeni=beta`.
 
 ## Planlı bölüm yayını
 

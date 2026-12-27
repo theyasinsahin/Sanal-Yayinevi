@@ -1,7 +1,5 @@
-// Verification batch 6 — writing sessions: creation access with admin
-// review, create, entries, likes, live updates, private gate, cover, share,
+// Verification batch 6 — writing sessions: the monthly right, create, entries, likes, live updates, private gate, cover, share,
 // entry deep link, close.
-import 'package:betik/core/widgets/panels.dart';
 import 'package:betik/features/writing/image_upload.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -20,11 +18,11 @@ void main() {
     await h.start();
     late TestUser a;
     late TestUser b;
+    late TestUser c; // opens the private session: A has used this month's
     String? openId;
     String? privateId;
     final stamp = DateTime.now().millisecondsSinceEpoch.toString().substring(7);
 
-    Future<Map> userRow(String id) async => (await h.dbFind('users', {'_id': Harness.oid(id)})).first as Map;
     Future<Map> sessionRow(String id) async => (await h.dbFind('sessions', {'_id': Harness.oid(id)})).first as Map;
     Future<List> entries(String id) => h.dbFind('sessionentries', {'sessionId': Harness.oid(id), 'isDeleted': false}, 50);
     Future<void> openSession() async {
@@ -37,69 +35,18 @@ void main() {
 
     Finder composer() => find.descendant(of: find.widgetWithText(TextField, 'Düşüncelerini yaz...'), matching: find.byType(EditableText));
 
-    Future<void> requestAccess(TestUser user, String reason) async {
-      await h.login(user.email, password: user.password);
-      await h.go('/sessions');
-      await h.waitFor(find.text('Yazı Oturumları'));
-      await h.reveal(find.text('Oturum açmak ister misin?'));
-      await h.typeIn('Nasıl oturumlar düzenlemek istiyorsunuz?', reason);
-      await h.dismissKeyboard();
-      await h.tap(find.text('OTURUM AÇMA İZNİ İSTE'));
-    }
-
-    await h.scenario('SETUP', 'Register two disposable members', () async {
+    await h.scenario('SETUP', 'Register three disposable members', () async {
       a = await registerUser(h, 'sa');
       b = await registerUser(h, 'sb');
+      c = await registerUser(h, 'sc');
     });
 
-    await h.scenario('F-SESS-02', 'Request creation access: short reason refused, request stored as PENDING', () async {
-      await requestAccess(a, 'kısa');
-      await h.waitFor(find.text('Lütfen en az 10 karakterlik bir açıklama yazın.'));
-      await h.typeIn('Nasıl oturumlar düzenlemek istiyorsunuz?', 'Haftalık öykü atölyesi düzenlemek istiyorum.');
-      await h.dismissKeyboard();
-      await h.tap(find.text('OTURUM AÇMA İZNİ İSTE'));
-      await h.settle(6);
-      await h.reveal(find.text('Oturum açma başvurunuz yönetici onayını bekliyor.'));
-      expect(((await userRow(a.id))['sessionCreationAccess'] as Map)['status'], 'PENDING');
-      await h.shot('access_pending');
-      await requestAccess(b, 'Okur buluşmaları için oturum açmak isterim.');
-      await h.settle(6);
-      await h.reveal(find.text('Oturum açma başvurunuz yönetici onayını bekliyor.'));
-    });
-
-    await h.scenario('F-ADM-06', 'Admin approves A and rejects B with a note', () async {
-      await h.login(adminEmail);
-      await h.go('/');
-      await h.push('/admin/session-access');
-      await h.waitFor(find.textContaining('@${a.username}'));
-      await h.shot('admin_session_access');
-      Finder inCard(String username, Finder f) => find.descendant(
-        of: find.ancestor(of: find.textContaining('@$username ·'), matching: find.byType(PanelCard)).first,
-        matching: f,
-      );
-      await h.tap(inCard(a.username, find.text('ONAYLA')));
-      await h.settle(6);
-      if (find.byType(AlertDialog).evaluate().isNotEmpty) await h.dialogTap('Onayla');
-      await h.waitUntil(() async => ((await userRow(a.id))['sessionCreationAccess'] as Map)['status'] == 'APPROVED', what: 'A approved');
-      await h.waitFor(find.textContaining('@${b.username}'));
-      final note = inCard(b.username, find.byType(EditableText));
-      await h.type(note, 'Lütfen planınızı detaylandırın.');
-      await h.tap(inCard(b.username, find.text('REDDET')));
-      await h.settle(6);
-      if (find.byType(AlertDialog).evaluate().isNotEmpty) await h.dialogTap('Onayla');
-      await h.waitUntil(() async => ((await userRow(b.id))['sessionCreationAccess'] as Map)['status'] == 'REJECTED', what: 'B rejected');
-    });
-
-    await h.scenario('F-SESS-14/02r', 'A refreshes the status and sees approval; B sees the rejection note and can re-apply', () async {
-      await h.login(b.email, password: b.password);
-      await h.go('/sessions');
-      await h.waitFor(find.textContaining('Önceki başvurunuz onaylanmadı.'));
-      expect(find.textContaining('Lütfen planınızı detaylandırın.'), findsOneWidget);
-      expect(find.text('YENİDEN İZİN İSTE'), findsOneWidget);
-      await h.shot('access_rejected');
+    await h.scenario('F-SESS-02', 'A new member can open a session without asking', () async {
       await h.login(a.email, password: a.password);
       await h.go('/sessions');
       await h.waitFor(find.text('OTURUM AÇ'));
+      expect(find.textContaining('Ayda bir oturum açabilirsin.'), findsOneWidget);
+      await h.shot('open_right');
     });
 
     await h.scenario('F-SESS-03/01', 'Create an open session with tags; it appears in the list', () async {
@@ -126,6 +73,11 @@ void main() {
       expect((rows.first as Map)['type'], 'OPEN');
       expect((rows.first as Map)['tags'], contains('öykü'));
       await h.shot('sessions_list');
+    });
+
+    await h.scenario('F-SESS-02r', 'The monthly session is used: the button is gone and the date is shown', () async {
+      expect(find.text('OTURUM AÇ'), findsNothing);
+      await h.reveal(find.textContaining('Bu ayki oturumunu açtın.'));
     });
 
     await h.scenario('F-SESS-04/06', 'Open detail, post an entry with a mention of B', () async {
@@ -230,7 +182,7 @@ void main() {
     });
 
     await h.scenario('F-SESS-05', 'Private session: code rule on create; other member must enter the code; wrong code refused', () async {
-      await h.login(a.email, password: a.password);
+      await h.login(c.email, password: c.password);
       await h.go('/sessions');
       await h.waitFor(find.text('OTURUM AÇ'));
       await h.tap(find.text('OTURUM AÇ'));

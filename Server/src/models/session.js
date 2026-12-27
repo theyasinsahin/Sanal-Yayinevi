@@ -36,8 +36,9 @@ const SessionSchema = new mongoose.Schema({
   // Members the owner chose to help run the room. They manage its content, never the room itself or this list.
   coHostIds: { type: [{ type: mongoose.Schema.Types.ObjectId, ref: 'User' }], default: undefined },
   rules: { type: String, default: '', maxlength: 2000 },
-  // Istanbul month ("2026-12") of a room opened with the monthly free right; the index below lets one request win.
-  freeMonth: { type: String },
+  // For a room opened with the monthly free right: the id of the member's room before it, or "first". Requests sent at
+  // the same moment see the same room before them, so the unique index below lets only one of them win.
+  freeAfter: { type: String },
   isActive: {
     type: Boolean,
     default: true,
@@ -63,7 +64,7 @@ SessionSchema.index({ isActive: 1, createdAt: -1 });
 SessionSchema.index({ isDeleted: 1 });
 SessionSchema.index({ createdBy: 1 }, { name: 'one_open_beta_room', unique: true, partialFilterExpression: { purpose: 'BETA', isActive: true, isDeleted: false } });
 
-SessionSchema.index({ createdBy: 1, freeMonth: 1 }, { unique: true, partialFilterExpression: { freeMonth: { $type: 'string' } } });
+SessionSchema.index({ createdBy: 1, freeAfter: 1 }, { unique: true, partialFilterExpression: { freeAfter: { $type: 'string' } } });
 SessionSchema.index({ createdBy: 1, createdAt: -1 });
 SessionSchema.index({ coHostIds: 1 }, { sparse: true });
 

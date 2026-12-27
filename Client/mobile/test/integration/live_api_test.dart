@@ -418,8 +418,7 @@ void main() {
     }, timeout: const Timeout(Duration(seconds: 30)));
 
     test('roles: admin and publisher operations are refused for a member and work for the role', () async {
-      const overview =
-          'query GetAdminOverview { getAdminOverview { pendingBooks pendingClaims pendingSessionAccess counts { resource label total active } } }';
+      const overview = 'query GetAdminOverview { getAdminOverview { pendingBooks pendingClaims counts { resource label total active } } }';
       await expectLater(reader.api.run(overview), throwsA(isA<ApiException>().having((e) => e.kind, 'kind', ApiErrorKind.forbidden)));
       final data = await admin.api.run(overview);
       expect(jsonList((data['getAdminOverview'] as Map)['counts']), isNotEmpty);

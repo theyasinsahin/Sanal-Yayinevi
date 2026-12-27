@@ -90,14 +90,14 @@ async function mentionSession(userId, session, content, entryId) {
 
 export const createSession = async (userId, input) => {
   const right = await openingRight(userId, input.type);
-  if (!right.freeMonth) return openSession(userId, input);
+  if (!right.freeAfter) return openSession(userId, input);
   await Session.init(); // The index is what keeps two requests at once from using one monthly right twice.
-  try { return await openSession(userId, input, 'ROOM', right.freeMonth); }
-  catch (error) { if (error.code === 11000 && error.keyPattern?.freeMonth) throw right.used(); throw error; }
+  try { return await openSession(userId, input, 'ROOM', right.freeAfter); }
+  catch (error) { if (error.code === 11000 && error.keyPattern?.freeAfter) throw right.used(); throw error; }
 };
 
 const betaRoomError = (message, code) => new GraphQLError(message, { extensions: { code } });
-/** The one private room of an author for test readers. The package replaces the administrator's permission. */
+/** The one private room of an author for test readers. It comes with the author package and does not use the monthly room. */
 export async function createBetaRoom(context, input) {
   const userId = context.user?._id || context.user?.id;
   await entitlements.require(context, 'AUTHOR_BETA_ROOM');
@@ -111,7 +111,7 @@ export async function createBetaRoom(context, input) {
   }
 }
 
-async function openSession(userId, input, purpose = 'ROOM', freeMonth) {
+async function openSession(userId, input, purpose = 'ROOM', freeAfter) {
   const { type, accessCode, tags } = input;
   // Only open rooms are public; the texts of closed ones are looked at when somebody reports them.
   const check = type === 'OPEN' ? moderate('SESSION', { title: input.title, description: input.description }, { maskPersonalInfo: input.maskPersonalInfo, holdable: false }) : null;
@@ -133,7 +133,7 @@ async function openSession(userId, input, purpose = 'ROOM', freeMonth) {
     purpose,
     createdBy: userId,
     tags: tags ?? [],
-    ...(freeMonth && { freeMonth }),
+    ...(freeAfter && { freeAfter }),
   };
 
   // PRIVATE ise kodu hashle

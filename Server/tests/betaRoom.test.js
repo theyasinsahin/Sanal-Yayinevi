@@ -21,16 +21,16 @@ const open = (user = author, input = {}) => run('mutation($input: CreateSessionI
 const code = result => result.errors?.[0].extensions.code;
 const listed = async user => (await run('{ getSessions { id title } }', user)).data.getSessions.map(room => room.title);
 
-test('the author package opens one private room without the room permission', () => onSale(async () => {
+test('the author package opens one private room, and it does not use the monthly room', () => onSale(async () => {
   expect(code(await open())).toBe('ENTITLEMENT_REQUIRED');
   await subscription(author, 'AUTHOR');
   const first = await open();
   expect(first.data.createSession).toMatchObject({ type: 'PRIVATE', purpose: 'BETA' });
   expect(code(await open())).toBe('CONFLICT');
   expect(await Session.countDocuments()).toBe(1);
-  // It is no way around the permission for ordinary rooms.
-  expect((await open(author, { purpose: 'ROOM' })).errors[0].message).toContain('yönetici onaylı');
-  expect((await open(author, { purpose: null })).errors[0].message).toContain('yönetici onaylı');
+  // It is no way around the host package for ordinary private rooms.
+  for (const purpose of ['ROOM', null]) expect((await open(author, { purpose })).errors[0].extensions).toMatchObject({ entitlement: 'HOST_PRIVATE_ROOMS' });
+  expect((await open(author, { purpose: 'ROOM', type: 'OPEN' })).errors).toBeUndefined();
   await run('mutation($id: ID!) { closeSession(sessionId: $id) }', author, { id: first.data.createSession.id });
   expect((await open()).errors).toBeUndefined();
 }));

@@ -51,7 +51,7 @@ describe('badge', () => {
   }));
 
   test('what is free until the sale gives nobody a frame', async () => {
-    expect(await badge(null, await member({ sessionCreationAccess: { status: 'APPROVED' } }))).toEqual(none);
+    expect(await badge(null, await member())).toEqual(none);
   });
 
   test('it can be hidden and shown again; when the package ends it is gone', () => onSale(async () => {

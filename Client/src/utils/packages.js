@@ -19,7 +19,7 @@ export const ENTITLEMENT_LABELS = {
   AUTHOR_BETA_ROOM: 'Beta okurların için özel bir oda',
   AUTHOR_SCHEDULED_CHAPTERS: 'İleri tarihli bölüm yayını',
   AUTHOR_PUBLISHER_REQUESTS: 'Anlaşmalı yayınevlerinden teklif isteme',
-  HOST_MULTI_ROOMS: 'Aynı anda birden çok oda',
+  HOST_MULTI_ROOMS: 'Bir ay beklemeden, dilediğin kadar oda açma',
   HOST_PRIVATE_ROOMS: 'Takipçilere özel ve davetli odalar',
   HOST_SCHEDULE: 'Oturum takvimi ve hatırlatmalar',
   HOST_COHOST: 'Ortak ev sahibi',

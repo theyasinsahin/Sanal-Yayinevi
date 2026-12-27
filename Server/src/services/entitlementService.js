@@ -5,7 +5,7 @@ import User from '../models/user.js';
 import Subscription from '../models/subscription.js';
 import ComplimentaryGrant from '../models/complimentaryGrant.js';
 import { featureEnabled } from '../config/environment.js';
-import { APPROVED_HOST_UNTIL_SALE, ENTITLEMENTS, FREE_UNTIL_SALE, PAYMENT_GRACE_DAYS, PLANS, plansWith } from '../config/plans.js';
+import { ENTITLEMENTS, FREE_UNTIL_SALE, PAYMENT_GRACE_DAYS, PLANS, plansWith } from '../config/plans.js';
 import { getLoaders } from '../graphql/loaders.js';
 
 export const DAY_MS = 86400000;
@@ -21,7 +21,7 @@ export async function list(userId, { now = new Date(), session = null } = {}) {
   if (!mongoose.isObjectIdOrHexString(userId)) return new Set();
   const [member] = await User.aggregate([
     { $match: { _id: new mongoose.Types.ObjectId(String(userId)), isDeleted: false, isActive: { $ne: false } } },
-    { $project: { role: 1, host: '$sessionCreationAccess.status' } },
+    { $project: { role: 1 } },
     { $lookup: { from: Subscription.collection.name, localField: '_id', foreignField: 'userId', as: 'subscriptions',
       pipeline: [{ $match: { open: true } }, { $project: { plan: 1, status: 1, open: 1, currentPeriodEnd: 1, creditDays: 1 } }] } },
     { $lookup: { from: ComplimentaryGrant.collection.name, localField: '_id', foreignField: 'userId', as: 'grants',
@@ -31,10 +31,7 @@ export async function list(userId, { now = new Date(), session = null } = {}) {
   if (member.role === 'ADMIN') return new Set(ENTITLEMENTS);
   const plans = [...member.subscriptions.filter(item => givesAccess(item, now)), ...member.grants];
   const rights = new Set(plans.flatMap(item => PLANS[item.plan]?.entitlements || []));
-  if (!featureEnabled('subscriptions')) {
-    FREE_UNTIL_SALE.forEach(key => rights.add(key));
-    if (member.host === 'APPROVED') APPROVED_HOST_UNTIL_SALE.forEach(key => rights.add(key));
-  }
+  if (!featureEnabled('subscriptions')) FREE_UNTIL_SALE.forEach(key => rights.add(key));
   return rights;
 }
 

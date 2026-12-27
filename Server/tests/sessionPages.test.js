@@ -1,6 +1,6 @@
 import { connect, clearDatabase, closeDatabase } from './db.js';
 import { member, onSale, subscription } from './subscriptionFixtures.js';
-import { approved, roomOf, run } from './sessionFixtures.js';
+import { roomOf, run } from './sessionFixtures.js';
 import ModerationCase from '../src/models/moderationCase.js';
 
 beforeAll(connect, 60000);
@@ -10,7 +10,7 @@ const page = (user, sessionId, input = {}) => run('mutation($sessionId: ID!, $in
   { sessionId, input: { title: 'Yeni ad', description: 'a'.repeat(1500), rules: 'Saygılı ol.', ...input } });
 
 test('the page needs the package; every visitor reads it', () => onSale(async () => {
-  const owner = await approved(), id = await roomOf(owner);
+  const owner = await member(), id = await roomOf(owner);
   expect((await page(owner, id)).code).toBe('ENTITLEMENT_REQUIRED');
   await subscription(owner, 'HOST');
   expect((await page(owner, id)).data.updateSessionPage.rules).toBe('Saygılı ol.');
@@ -30,6 +30,6 @@ test('the text of a public room is checked, that of a private one is not', () =>
 }));
 
 test('opening a room still takes a short description', async () => {
-  const owner = await approved();
+  const owner = await member();
   await expect(roomOf(owner, { description: 'a'.repeat(501) })).rejects.toThrow('en çok 500');
 });

@@ -17,8 +17,6 @@ import '../../core/widgets/panels.dart';
 import '../share/share_sheet.dart';
 import '../writing/image_upload.dart';
 
-const _accessFields = 'status reason requestedAt reviewedAt reviewNote revision user { id username fullName email }';
-
 class SessionCover extends StatelessWidget {
   const SessionCover(this.url, {super.key, this.height = 140});
   final String url;
@@ -246,9 +244,8 @@ class _SessionsScreenState extends State<SessionsScreen> with AutomaticKeepAlive
   }
 }
 
-/// Session-creation permission (F-SESS-02): NONE → request form, PENDING →
-/// waiting + "Durumu yenile", REJECTED → note + re-request, APPROVED →
-/// "+ Oturum Aç". Polled every 30 s like the website.
+/// Who can open a session (F-SESS-02): every member once a month, counted from
+/// the last one they opened, also when it was closed or deleted.
 class SessionAccessPanel extends StatefulWidget {
   const SessionAccessPanel({super.key, required this.onCreated});
   final VoidCallback onCreated;
@@ -258,34 +255,6 @@ class SessionAccessPanel extends StatefulWidget {
 }
 
 class _SessionAccessPanelState extends State<SessionAccessPanel> {
-  final _reason = TextEditingController();
-  final _loader = GlobalKey<LoaderState<Json>>();
-  String? _error;
-
-  @override
-  void dispose() {
-    _reason.dispose();
-    super.dispose();
-  }
-
-  Future<void> _request() async {
-    final reason = _reason.text.trim();
-    if (reason.length < 10 || reason.length > 1000) {
-      return setState(() => _error = 'Lütfen en az 10 karakterlik bir açıklama yazın.');
-    }
-    setState(() => _error = null);
-    try {
-      await context.services.api.run(
-        'mutation RequestSessionAccess(\$reason: String!) { requestSessionCreationAccess(reason: \$reason) { $_accessFields } }',
-        variables: {'reason': reason},
-      );
-      _reason.clear();
-      await _loader.currentState?.reload(silent: true);
-    } on ApiException catch (error) {
-      if (mounted) setState(() => _error = error.message);
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     if (!context.services.auth.isSignedIn) {
@@ -294,82 +263,57 @@ class _SessionAccessPanelState extends State<SessionAccessPanel> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Oturum oluşturma iznine ücretsiz başvurabilirsiniz.', style: sans(size: 13.5)),
+            Text('Herkes ayda bir oturum açabilir.', style: sans(size: 13.5)),
             TextButton(
               onPressed: () => context.push('/login?returnTo=${Uri.encodeComponent('/sessions')}'),
-              child: const Text('Başvurmak için giriş yapın'),
+              child: const Text('Oturum açmak için giriş yap'),
             ),
           ],
         ),
       );
     }
     return Loader<Json>(
-      key: _loader,
-      pollEvery: const Duration(seconds: 30),
       load: () async {
         final data = await context.services.api.run(
-          'query MySessionAccess { mySessionCreationAccess { $_accessFields } sessionAllowance { canOpen closed types nextAt } }',
+          'query SessionAllowance { sessionAllowance { canOpen closed unlimited types nextAt } }',
         );
-        return {...Map<String, dynamic>.from(data['mySessionCreationAccess'] as Map), 'allowance': jsonMap(data['sessionAllowance'])};
+        return Map<String, dynamic>.from(data['sessionAllowance'] as Map);
       },
       errorBuilder: (context, error, retry) => Notice(errorMessage(error), error: true),
-      builder: (context, access, loader) {
-        final status = jsonString(access['status'], 'NONE');
-        final allowance = jsonMap(access['allowance']);
-        if (allowance != null && jsonBool(allowance['closed'])) return const Notice('Oturum açma iznin yönetici tarafından kapatıldı.');
-        final nextAt = parseApiDate(allowance?['nextAt']);
-        if (nextAt != null) return Notice('Bu ayki oturum hakkını kullandın. Yeni hakkın ${formatLongDate(nextAt)} günü açılır.');
-        if (allowance == null ? status == 'APPROVED' : jsonBool(allowance['canOpen'])) {
-          return FilledButton.icon(
-            onPressed: () async {
-              final created = await showCreateSessionSheet(
-                context,
-                types: allowance == null ? null : [for (final type in allowance['types'] as List? ?? const []) '$type'],
-              );
-              if (created == null) return;
-              widget.onCreated();
-              await loader.reload(silent: true);
-            },
-            icon: const Icon(Icons.add, size: 18),
-            label: const Text('OTURUM AÇ'),
+      builder: (context, allowance, loader) {
+        if (jsonBool(allowance['closed'])) return const Notice('Oturum açman yönetici tarafından kapatıldı.');
+        final nextAt = parseApiDate(allowance['nextAt']);
+        if (nextAt != null) {
+          return Notice(
+            'Bu ayki oturumunu açtın. Yeni oturumunu ${formatDateTime(nextAt)} itibarıyla açabilirsin. Kapatılan ve silinen oturumlar da sayılır.',
           );
         }
-        if (status == 'PENDING') {
-          return PaperCard(
-            color: BetikColors.sepiaLight,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text('Oturum açma başvurunuz yönetici onayını bekliyor.', style: sans(size: 13.5)),
-                const SizedBox(height: 6),
-                OutlinedButton(onPressed: () => loader.reload(silent: true), child: const Text('DURUMU YENİLE')),
-              ],
+        if (!jsonBool(allowance['canOpen'])) return const SizedBox.shrink();
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            FilledButton.icon(
+              onPressed: () async {
+                final created = await showCreateSessionSheet(
+                  context,
+                  types: [for (final type in allowance['types'] as List? ?? const []) '$type'],
+                );
+                if (created == null) return;
+                widget.onCreated();
+                await loader.reload(silent: true);
+              },
+              icon: const Icon(Icons.add, size: 18),
+              label: const Text('OTURUM AÇ'),
             ),
-          );
-        }
-        return PaperCard(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text('Oturum açmak ister misin?', style: serif(size: 17, weight: FontWeight.w700)),
-              if (status == 'REJECTED') ...[
-                const SizedBox(height: 6),
-                Notice('Önceki başvurunuz onaylanmadı.${jsonString(access['reviewNote']).isEmpty ? '' : ' Not: ${access['reviewNote']}'}'),
-              ],
-              const SizedBox(height: 8),
-              LabeledField(
-                label: 'Nasıl oturumlar düzenlemek istiyorsunuz?',
-                required: true,
-                child: TextField(controller: _reason, minLines: 2, maxLines: 6, maxLength: 1000),
-              ),
-              if (_error != null)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 8),
-                  child: Text(_error!, style: sans(size: 13, color: BetikColors.danger)),
+            if (!jsonBool(allowance['unlimited']))
+              Padding(
+                padding: const EdgeInsets.only(top: 6),
+                child: Text(
+                  'Ayda bir oturum açabilirsin. Kapatsan ya da silsen de yenisi için bir ay beklersin.',
+                  style: sans(size: 12.5, color: BetikColors.graphite),
                 ),
-              BusyButton(onPressed: _request, label: status == 'REJECTED' ? 'Yeniden izin iste' : 'Oturum açma izni iste'),
-            ],
-          ),
+              ),
+          ],
         );
       },
     );

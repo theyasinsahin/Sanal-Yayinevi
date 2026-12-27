@@ -92,7 +92,7 @@ Bu komutlar açık kalır; testlerden çıkmak için `Ctrl+C` kullanın. Kapsam 
 - Gerçek imzalı JWT: süresi dolmuş, bozuk, yanlış imzalı ve henüz geçerli olmayan token; silinen/pasif hesap; değişmiş `authVersion`; veritabanındaki güncel rol; parolanın dışarı çıkmaması.
 - Otomatik çıkış: token silinmesi/süresinin dolması, sekmeler arası değişiklik, gecikmiş yanıtlar, geçici bağlantı hataları; gerçek masaüstü ve mobil menülerde özel seçeneklerin kaybolması.
 - Admin sayfası koruması: misafir/normal kullanıcı yönlendirmesi, doğrulama sürerken içeriğin gizli kalması, açık sayfada oturum veya rol kaybı.
-- Ücretsiz oturum izni: başvuru–onay–oluşturma, ret–yeniden başvuru, izin kaldırma, başvuru gizliliği, sayfalama, çift istek, eşzamanlı kararlar ve işlem geçmişinin atomik kaydı.
+- Oda açma hakkı: ayda bir oda, kapatılan ve silinen odanın da sayılması, ay sonu ve İstanbul saati, eşzamanlı istekler, paketle sınırsız açma, yöneticinin kapatması ve işlem geçmişinin atomik kaydı.
 - Mevcut testler ayrıca kitap/bölüm işlemleri, otomatik kayıt, basılı kitap ve hak talepleri, okuma ilerlemesi/puanlar, takip ve gizlilik, paylaşım, e-posta şablonları ve admin işlemlerini kontrol eder.
 
 ## Genişletilen davranış testleri

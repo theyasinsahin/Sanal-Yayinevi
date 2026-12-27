@@ -9,6 +9,7 @@ import Notification from '../src/models/notification.js';
 import AuthorSubscription from '../src/models/authorSubscription.js';
 import { updateDigitalStatus } from '../src/services/bookPublicationService.js';
 import { notifyAuthorSubscribers } from '../src/services/authorSubscriptionService.js';
+import { subscription } from './subscriptionFixtures.js';
 import { createSession } from '../src/services/sessionService.js';
 import chapterResolvers from '../src/graphql/resolvers/chapter.js';
 
@@ -20,7 +21,6 @@ afterEach(async () => { jest.restoreAllMocks(); await clearDatabase(); });
 beforeEach(async () => {
   [author, reader, follower, stranger] = await User.create(['author', 'reader', 'follower', 'stranger'].map(username => ({
     username, fullName: username === 'author' ? 'Ayşe Yazar' : username, email: `${username}@example.test`, password: 'hash',
-    sessionCreationAccess: { status: username === 'author' ? 'APPROVED' : 'NONE' },
   })));
 });
 const run = (source, variables, user) => graphql({ schema, source, variableValues: variables, contextValue: { user } });
@@ -97,6 +97,7 @@ test('new chapters honour the book choice, hidden chapters and drafts stay quiet
 
 test('only open rooms are announced; followers-only and private rooms are not', async () => {
   await ring();
+  await subscription(author, 'HOST'); // more than one room a month
   await createSession(author.id, { title: 'Sabah Okuma', type: 'OPEN' });
   await createSession(author.id, { title: 'Takipçi Odası', type: 'FOLLOWERS_ONLY' });
   await createSession(author.id, { title: 'Gizli Oda', type: 'PRIVATE', accessCode: 'abcd1234' });

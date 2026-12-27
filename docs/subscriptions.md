@@ -21,7 +21,7 @@ Fiyatlar KDV dahildir ve kuruş cinsinden tam sayı olarak tutulur. Her pakette 
 
 ## Satış kapalıyken
 
-`SUBSCRIPTIONS_ENABLED=false` iken bugün ücretsiz olan özellikler herkese açıktır (`FREE_UNTIL_SALE`; Okur Analizi ve dışa aktarma bunlara dahil değildir, ilk günden ücretlidir), onaylı oda sahipleri oda haklarını korur, yeni ücretli özellikler yalnızca yöneticilere ve ücretsiz paket verilenlere açıktır. `/paketler` fiyat göstermez.
+`SUBSCRIPTIONS_ENABLED=false` iken bugün ücretsiz olan özellikler herkese açıktır (`FREE_UNTIL_SALE`; Okur Analizi ve dışa aktarma bunlara dahil değildir, ilk günden ücretlidir); ayda bir oda sınırı satıştan önce de geçerlidir ([ayrıntı](session-access.md)). Yeni ücretli özellikler yalnızca yöneticilere ve ücretsiz paket verilenlere açıktır. `/paketler` fiyat göstermez.
 
 ## Satın alma ve yenileme
 

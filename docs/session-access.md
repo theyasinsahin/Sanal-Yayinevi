@@ -1,27 +1,19 @@
-# Oda açma izinleri ve Ev Sahibi paketi
+# Kim oda açabilir? Aylık oda hakkı ve Ev Sahibi paketi
 
-Üyeler iki yoldan oda açar: yönetici onayıyla ayda bir herkese açık oda, ya da Ev Sahibi paketiyle onaysız ve sınırsız. Paketler satışa açılana kadar (`SUBSCRIPTIONS_ENABLED` kapalıyken) onaylı üye bugünkü gibi her türden, sınırsız oda açar. Tek istisna, yetkisi olan yazarın özel beta okur odasıdır ([ayrıntı](author-package.md)). Mevcut oturumların görünürlüğü ve katılım kuralları değişmez.
+Oda açmak için izin istenmez. Paketi olmayan her üye ayda bir oda açar; Ev Sahibi ve Betik Yerlisi paketlerinde sınır yoktur. Tek istisna, yetkisi olan yazarın özel beta okur odasıdır ([ayrıntı](author-package.md)): aylık hakkı kullanmaz.
 
-## Akış ve veriler
+| Durum | Sayı | Tür |
+| --- | --- | --- |
+| Paketsiz | Ayda bir | Herkese açık |
+| Ev Sahibi, Betik Yerlisi | Sınırsız | Herkese açık, takipçilere özel, kodlu |
+| Yazar paketi | Ayrıca açık tek beta okur odası | Kodlu |
 
-- Kullanıcı `/sessions` sayfasından 10–1000 karakterlik açıklamayla izin ister.
-- `User.sessionCreationAccess`: `NONE → PENDING → APPROVED / REJECTED`. Ret veya izin kaldırma sonrasında yeniden başvuru yapılabilir.
-- Başvuru açıklaması, başvuru/karar tarihleri, karar notu, inceleyen yönetici kimliği ve artan revizyon numarası saklanır. Aynı anda yinelenen başvurular tek kayıt olarak kalır.
-- Kullanıcı yalnızca kendi başvurusunu görebilir. Admin `/admin/session-access` ekranında başvuruları durum filtresi ve sayfalama ile inceler. Bekleyenlerin sayısı yönetim özetinde gösterilir.
-- Onay bekleyen başvurular onaylanabilir veya gerekçeyle reddedilebilir. Onaylı izin gerekçeyle kaldırılabilir. Kaldırma, mevcut oturumları kapatmaz; yeni oturum oluşturmayı engeller.
-- Kullanıcı durumu 30 saniyede bir, sekmeye dönüldüğünde ve elle yenilenir. Yeni giriş gerekmez. Backend her oluşturma isteğinde veritabanındaki güncel izni kontrol eder.
-
-## Kim ne açabilir?
-
-| Durum | Onay | Sayı | Tür |
-| --- | --- | --- | --- |
-| Paketsiz | Gerekir | İstanbul ayında bir | Herkese açık |
-| Ev Sahibi, Betik Yerlisi | Gerekmez | Sınırsız | Herkese açık, takipçilere özel, kodlu |
-| Yazar paketi | Gerekmez | Açık tek beta okur odası | Kodlu |
-
-- Aylık hak odanın açıldığı güne (`createdAt`) göre sayılır. Odayı kapatmak ya da silmek hakkı geri vermez. `Session.freeMonth` üzerindeki tekil indeks, aynı anda gelen iki isteğin tek hakkı iki kez kullanmasını önler.
-- `sessionAllowance` ekrana ne açılabileceğini söyler. Reddeden yer her zaman `createSession`'dır (`sessionAllowanceService.js`).
-- Yönetici `/admin/session-access` ekranında bir üyenin oda açmasını gerekçeyle kapatabilir. Bu karar onaydan da paketten de üstündür. Açık odalar etkilenmez, işlem `AdminAudit`'e yazılır.
+- Süre, son odanın açıldığı andan başlayan tam bir aydır (20 Aralık 10.15 → 20 Ocak 10.15, İstanbul saati). Kısa aylarda ayın son günü alınır (31 Ocak → 28 Şubat). Ayın 1’inde sıfırlanmaz.
+- Odayı kapatmak ya da silmek süreyi bitirmez: hesap `createdAt` ile yapılır, silinmiş kayıtlar da sayılır. Paketi biten üye için de son açtığı odaya bakılır.
+- Sınır, paketler satışa açılmadan önce de geçerlidir. Takipçilere özel ve kodlu türler ise satış başlayana kadar (`SUBSCRIPTIONS_ENABLED` kapalıyken) herkese açıktır; bu türler bugün ücretsiz kullanılıyor (`FREE_UNTIL_SALE`).
+- `sessionAllowance` ekrana ne açılabileceğini ve yeni odanın tarihini söyler. Reddeden yer her zaman `createSession`'dır (`sessionAllowanceService.js`).
+- Aynı anda gelen iki istek tek hakkı iki kez kullanamaz: ücretsiz açılan oda, üyenin bir önceki odasının kimliğini (ilk odada `first`) `Session.freeAfter` alanında tutar ve bu alanda üye başına tekil indeks vardır.
+- Yönetici `/admin/session-access` ekranında bir üyenin oda açmasını gerekçeyle kapatabilir ve yeniden açabilir. Bu karar aylık haktan da paketten de üstündür. Açık odalar etkilenmez; karar ve `AdminAudit` kaydı aynı transaction'da yazılır. Bu alan genel kullanıcı düzenleme ekranından değiştirilemez.
 
 ## Ev Sahibi araçları
 
@@ -44,10 +36,6 @@
 
 Doğrulama: `sessionLimits`, `sessionEvents`, `sessionCoHosts`, `sessionStats`, `sessionPages`, `sessionAccess`, `sessionLifecycle` testleri; web `RoomPanels.test`, `SessionsPage.test`, `SessionDetail.test`; Playwright `host-room.spec.cjs`; mobil `rooms_test.dart`.
 
-## Tutarlılık
+## Eski izin kayıtları
 
-Admin işlemleri güncel, aktif yönetici hesabını doğrular. Karar, başvuru revizyonuyla koşullu güncellenir; eski ekrandan verilen karar yeni başvuruyu veya başka yöneticinin kararını ezemez. İzin kararı ve `AdminAudit` kaydı aynı MongoDB transaction'ında yazılır; uygulamanın mevcut admin işlemleri gibi replica set gerektirir. İzin alanları genel kullanıcı düzenleme ekranından değiştirilemez.
-
-## Yayına alma
-
-Önce backend, sonra frontend yayımlanmalı. Eski kullanıcıların eksik izin kaydı `NONE` olarak okunur; veri taşıma komutu gerekmez. Eski `isPremium` alanı uygulamadan kaldırıldı; veritabanındaki değerleri okunmaz ve oturum açma yetkisi sağlamaz. Eski Premium kullanıcıları da başvurup onay almalıdır; otomatik izin aktarımı yapılmaz. Ücretli üyelik yönlendirmesi kaldırılmıştır.
+Başvuru ve onay akışı Aralık 2026'da kaldırıldı. `User.sessionCreationAccess` içinde artık yalnız `closedAt` okunur; veritabanındaki eski başvuru alanları (`status`, `reason` ve benzerleri) silinmez, okunmaz ve kimseyi engellemez. Taşıma komutu gerekmez. Eskiden reddedilmiş bir üyenin oda açması istenmiyorsa yönetici ekranından kapatılmalıdır. Backend ve web birlikte yayımlanmalıdır.

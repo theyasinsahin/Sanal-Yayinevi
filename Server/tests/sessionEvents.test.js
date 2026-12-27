@@ -1,6 +1,6 @@
 import { connect, clearDatabase, closeDatabase } from './db.js';
 import { DAY, member, onSale, subscription } from './subscriptionFixtures.js';
-import { approved, roomOf, run } from './sessionFixtures.js';
+import { roomOf, run } from './sessionFixtures.js';
 import Notification from '../src/models/notification.js';
 import Session from '../src/models/session.js';
 import SessionEvent from '../src/models/sessionEvent.js';
@@ -24,7 +24,7 @@ const upcoming = async user => (await run('{ upcomingSessionEvents { title } }',
 const told = user => Notification.find({ userId: user._id, type: 'SESSION_EVENT' }).lean();
 
 test('planning needs the package, asking for a reminder does not', () => onSale(async () => {
-  const other = await approved(), room = await roomOf(other);
+  const other = await member(), room = await roomOf(other);
   expect((await plan(other, {}, room)).code).toBe('ENTITLEMENT_REQUIRED');
   const event = await planned();
   expect((await remind(reader, event.id)).data.setSessionEventReminder).toMatchObject({ reminded: true, reminderCount: 1 });

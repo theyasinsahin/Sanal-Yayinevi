@@ -75,7 +75,6 @@ const _adminDestinations = [
   (Icons.category, 'Kitap Türleri', '/admin/data/Genre'),
   (Icons.storage, 'Bütün Veriler', '/admin/data'),
   (Icons.schema, 'Şemalar ve Alanlar', '/admin/schemas'),
-  (Icons.forum, 'Oturum İzinleri', '/admin/session-access'),
   (Icons.fact_check, 'Basılı Kitaplar ve Hak Talepleri', '/admin/printed-books'),
 ];
 
@@ -90,7 +89,7 @@ class AdminOverviewScreen extends StatelessWidget {
     body: Loader<Json>(
       load: () async {
         final data = await context.services.api.run('''query GetAdminOverview { getAdminOverview {
-              counts { resource label total active } pendingBooks pendingClaims pendingSessionAccess
+              counts { resource label total active } pendingBooks pendingClaims
               recent { id title revision values } } }''');
         return Map<String, dynamic>.from(data['getAdminOverview'] as Map);
       },
@@ -112,7 +111,6 @@ class AdminOverviewScreen extends StatelessWidget {
                 children: [
                   queue('Basılı kitap istekleri', overview['pendingBooks'], '/admin/printed-books'),
                   queue('Yazar hak talepleri', overview['pendingClaims'], '/admin/printed-books'),
-                  queue('Oturum izni başvuruları', overview['pendingSessionAccess'], '/admin/session-access'),
                 ],
               ),
               PanelCard(
@@ -852,149 +850,6 @@ class _ReferencePickerState extends State<_ReferencePicker> {
       ],
     );
   }
-}
-
-/// Oturum İzinleri (F-ADM-06).
-class AdminSessionAccessScreen extends StatefulWidget {
-  const AdminSessionAccessScreen({super.key});
-  @override
-  State<AdminSessionAccessScreen> createState() => _AdminSessionAccessScreenState();
-}
-
-class _AdminSessionAccessScreenState extends State<AdminSessionAccessScreen> {
-  String _status = 'PENDING';
-  int _page = 1;
-  int _version = 0;
-  final Map<String, TextEditingController> _notes = {};
-
-  @override
-  void dispose() {
-    for (final controller in _notes.values) {
-      controller.dispose();
-    }
-    super.dispose();
-  }
-
-  Future<void> _review(Json item, bool approve) async {
-    final userId = jsonString(jsonMap(item['user'])?['id']);
-    final note = _notes[userId]?.text.trim() ?? '';
-    // A note of at least 5 characters is required to reject or revoke.
-    if (!approve && note.length < 5) {
-      return showToast(context, 'Reddetmek veya izni kaldırmak için en az 5 karakterlik bir not yazın.', type: ToastType.error);
-    }
-    try {
-      await context.services.api.run(
-        r'mutation ReviewSessionAccess($userId: ID!, $revision: Int!, $approve: Boolean!, $note: String) { reviewSessionCreationAccess(userId: $userId, revision: $revision, approve: $approve, note: $note) { status revision } }',
-        variables: {'userId': userId, 'revision': item['revision'], 'approve': approve, 'note': note},
-      );
-      if (!mounted) return;
-      showToast(context, approve ? 'Oturum açma izni verildi.' : 'Başvuru reddedildi / izin kaldırıldı.', type: ToastType.success);
-      setState(() => _version++);
-    } on ApiException catch (error) {
-      if (!mounted) return;
-      showToast(
-        context,
-        error.isConflict ? 'Kayıt başka bir işlemle değişti. Liste yenilendi; lütfen yeniden deneyin.' : error.message,
-        type: ToastType.error,
-      );
-      if (error.isConflict) setState(() => _version++);
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) => PageScaffold(
-    title: 'Oturum İzinleri',
-    body: ListView(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
-      children: [
-        DropdownButtonFormField<String>(
-          initialValue: _status,
-          decoration: const InputDecoration(labelText: 'Durum'),
-          items: const [
-            DropdownMenuItem(value: 'PENDING', child: Text('Onay bekleyenler')),
-            DropdownMenuItem(value: 'APPROVED', child: Text('İzin verilenler')),
-            DropdownMenuItem(value: 'REJECTED', child: Text('Reddedilen / izni kaldırılanlar')),
-          ],
-          onChanged: (value) => setState(() {
-            _status = value ?? 'PENDING';
-            _page = 1;
-          }),
-        ),
-        const SizedBox(height: 8),
-        Align(
-          alignment: Alignment.centerLeft,
-          child: OutlinedButton(onPressed: () => setState(() => _version++), child: const Text('LİSTEYİ YENİLE')),
-        ),
-        const SizedBox(height: 8),
-        Loader<Json>(
-          key: ValueKey('$_status|$_page|$_version'),
-          pollEvery: const Duration(seconds: 30),
-          load: () async {
-            final data = await context.services.api.run(
-              r'''query SessionAccessRequests($status: SessionAccessStatus!, $page: Int!) {
-                  sessionAccessRequests(status: $status, page: $page) {
-                    items { status reason requestedAt reviewedAt reviewNote revision user { id username fullName email } }
-                    total page totalPages
-                  }
-                }''',
-              variables: {'status': _status, 'page': _page},
-            );
-            return Map<String, dynamic>.from(data['sessionAccessRequests'] as Map);
-          },
-          builder: (context, data, _) {
-            final items = jsonList(data['items']);
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                if (items.isEmpty) const EmptyView(title: 'Bu durumda başvuru yok.'),
-                for (final item in items)
-                  () {
-                    final user = jsonMap(item['user']) ?? const {};
-                    final note = _notes.putIfAbsent(jsonString(user['id']), TextEditingController.new);
-                    return PanelCard(
-                      title: jsonString(user['fullName']).isEmpty ? '@${user['username']}' : jsonString(user['fullName']),
-                      children: [
-                        Text('@${user['username']} · ${user['email'] ?? ''}', style: sans(size: 12.5, color: BetikColors.graphite)),
-                        Text(
-                          'Başvuru: ${formatDateTime(parseApiDate(item['requestedAt']))}',
-                          style: sans(size: 12.5, color: BetikColors.ashGray),
-                        ),
-                        const SizedBox(height: 6),
-                        Text(jsonString(item['reason']), style: serif(size: 14, height: 1.5)),
-                        if (jsonString(item['reviewNote']).isNotEmpty)
-                          Padding(padding: const EdgeInsets.only(top: 6), child: Notice('Not: ${item['reviewNote']}')),
-                        const SizedBox(height: 8),
-                        TextField(
-                          controller: note,
-                          maxLength: 500,
-                          decoration: const InputDecoration(hintText: 'Yönetici notu'),
-                        ),
-                        Wrap(
-                          spacing: 8,
-                          children: [
-                            if (_status != 'APPROVED') FilledButton(onPressed: () => _review(item, true), child: const Text('ONAYLA')),
-                            if (_status != 'REJECTED')
-                              OutlinedButton(
-                                onPressed: () => _review(item, false),
-                                child: Text(_status == 'APPROVED' ? 'İZNİ KALDIR' : 'REDDET'),
-                              ),
-                          ],
-                        ),
-                      ],
-                    );
-                  }(),
-                PagerBar(
-                  page: jsonInt(data['page'], 1),
-                  totalPages: jsonInt(data['totalPages'], 1),
-                  onPage: (page) => setState(() => _page = page),
-                ),
-              ],
-            );
-          },
-        ),
-      ],
-    ),
-  );
 }
 
 /// Basılı Kitaplar ve Hak Talepleri (F-ADM-05): two queues polled every

@@ -1,6 +1,6 @@
 import { connect, clearDatabase, closeDatabase } from './db.js';
 import { member, onSale, subscription } from './subscriptionFixtures.js';
-import { approved, roomOf, run } from './sessionFixtures.js';
+import { roomOf, run } from './sessionFixtures.js';
 import SessionEntry from '../src/models/sessionEntry.js';
 import SessionEvent from '../src/models/sessionEvent.js';
 import { sessionStats } from '../src/services/sessionHostService.js';
@@ -29,7 +29,7 @@ test('numbers come from the plan and the messages, and carry no names', () => on
 }));
 
 test('stats, notes and the archive are locked without the package', () => onSale(async () => {
-  const host = await approved(), id = await roomOf(host);
+  const host = await member(), id = await roomOf(host);
   expect((await run('query($id: ID!) { sessionStats(sessionId: $id) { messages } }', host, { id })).code).toBe('ENTITLEMENT_REQUIRED');
   expect((await note(host, id)).code).toBe('ENTITLEMENT_REQUIRED');
   expect((await run('{ sessionArchive { total } }', host)).code).toBe('ENTITLEMENT_REQUIRED');
