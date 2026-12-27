@@ -23,13 +23,13 @@ Oda açmak için izin istenmez. Paketi olmayan her üye ayda bir oda açar; Ev S
 | Ortak ev sahibi (en çok 3) | `HOST_COHOST` | `setSessionCoHosts`, `leaveSessionCoHosts` |
 | İstatistik | `HOST_ROOM_STATS` | `sessionStats` |
 | Oturum notu, arşiv | `HOST_ARCHIVE` | `saveSessionNote`, `deleteSessionNote`, `sessionArchive` |
-| Oda sayfası (ad, uzun açıklama, kurallar) | `HOST_ROOM_PAGE` | `updateSessionPage` |
+| Oda açıklaması ve kuralları (oda adı dahil) | `HOST_ROOM_PAGE` | `updateSessionPage` |
 
 - Hak odanın sahibinde aranır. Ortak ev sahibinin paketi olması gerekmez ve ona paket kartı gösterilmez.
-- Ortak ev sahibi takvimi, notları ve oda sayfasını düzenler, odadaki yazıları kaldırır. Odayı kapatamaz, ortak ekleyemez, oda sahibinin yazısını silemez. Koda gerek kalmadan girer ve istediğinde ayrılır.
+- Ortak ev sahibi takvimi, notları, oda açıklamasını ve kurallarını düzenler, odadaki yazıları kaldırır. Odayı kapatamaz, ortak ekleyemez, oda sahibinin yazısını silemez. Koda gerek kalmadan girer ve istediğinde ayrılır.
 - “Hatırlat” herkese ücretsizdir. Oturumdan bir saat önce yalnız isteyenlere uygulama bildirimi gider. Saat değişirse ya da oturum iptal olursa aynı kişilere haber verilir. İş dakikada bir çalışır; `dedupKey` ikinci bildirimi önler.
 - İstatistikte isim yoktur. Süre, planlanan oturumlardan ve ilk ile son yazının arasından hesaplanır. Kimin odada olduğu izlenmez.
-- Taslak not yalnız odayı yönetenlere gider. Herkese açık odalarda oda sayfası, oturum başlığı ve yayınlanan not içerik denetiminden geçer.
+- Taslak not yalnız odayı yönetenlere gider. Herkese açık odalarda oda adı, açıklaması ve kuralları, oturum başlığı ve yayınlanan not içerik denetiminden geçer.
 - Paket bitince hiçbir şey silinmez: odalar, planlı oturumlar ve notlar kalır; yeni ücretli işlem yapılamaz. Planlanmış oturum yine iptal edilebilir, not yine silinebilir.
 - Hesap silinince odaların takvimi, notları, hatırlatmaları ve ortaklık kayıtları da silinir.
 - Ücretli (biletli) oda yoktur. Para aktarımı iyzico pazaryeri, alt üye işyeri ve vergi kurgusu ister.

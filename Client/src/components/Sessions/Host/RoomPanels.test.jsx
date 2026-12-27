@@ -55,7 +55,7 @@ test('the owner plans, cancels and writes a note', async () => {
 
 test('the owner edits the page and picks co-hosts', async () => {
   show({ viewerRole: 'OWNER' });
-  await press('Oda sayfası'); type('Kurallar', 'Yeni kural'); await press('Kaydet');
+  await press('Oda açıklaması ve kuralları'); type('Kurallar', 'Yeni kural'); await press('Kaydet');
   expect(calls[0]).toEqual([docs.UPDATE_PAGE, { sessionId: 'r1', input: { title: 'Okuma odası', description: '', rules: 'Yeni kural' } }]);
   await press('Ortak ev sahipleri'); type('Kullanıcı adı', '@can'); await press('Ekle');
   expect(calls[1]).toEqual([docs.SET_COHOSTS, { sessionId: 'r1', usernames: ['ela', 'can'] }]);
@@ -66,7 +66,7 @@ test('the owner edits the page and picks co-hosts', async () => {
 test('the numbers say how they are counted', async () => {
   answers.set(docs.SESSION_STATS, { sessionStats: { messages: 1240, participants: 18, recentParticipants: 7, firstMessageAt: before, lastMessageAt: soon, spanMinutes: 95, plannedMinutes: 150, events: [{ messages: 12, participants: 5, event: { ...event, startsAt: before } }] } });
   show({ viewerRole: 'OWNER', isActive: false });
-  expect(screen.queryByRole('button', { name: 'Oda sayfası' })).not.toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: 'Oda açıklaması ve kuralları' })).not.toBeInTheDocument();
   await press('İstatistikler');
   expect(screen.getByText('1.240')).toBeInTheDocument(); expect(screen.getByText('2 sa 30 dk')).toBeInTheDocument();
   expect(screen.getByText(/Kimin odada olduğu izlenmez/)).toBeInTheDocument();
