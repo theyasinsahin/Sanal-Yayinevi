@@ -11,6 +11,8 @@ Okur, tamamlanmış ve yayında olan dijital bir kitap için "basılsa alırım"
 - Yazar 50, 100 ve 200'e ulaşınca birer kez bildirim alır. Sayı düşüp yeniden yükselirse bildirim tekrarlanmaz.
 - Yayınevine her yerde "bağlayıcı olmayan ilgi" olarak gösterilir, kimlerin kayıt verdiği hiçbir yanıtta yoktur.
 
+Kitap sayfasında düğme "Kitabı Oku"nun hemen yanındadır; üye olmayan da görür, basınca kayıt istenir. Tamamlanan kitaba yeni bölüm gelmediği için "Takip Et" orada beğeni ve kaydetmenin yanında durur.
+
 Sayı, yazarın [yayınevine talep](publisher-offers.md) gönderebilmesinin koşuludur.
 
 ## Doğrulama

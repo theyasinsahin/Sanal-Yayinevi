@@ -372,13 +372,14 @@ const BookDetailPage = ({ resolvedId } = {}) => {
                   <Link to={readerPath(book)} className="btn btn-primary btn-large">
                     <MenuBook aria-hidden="true" /> Kitabı Oku
                   </Link>
+                  {isCompleted && !isDraft && <PrintInterestButton bookId={book.id} own={Boolean(isAuthor)} />}
                 </div>
-                {/* Ş6: takip etmek ikincil ikonların arasında kaybolmasın; okuma eylemlerinin hemen altında. */}
-                <div className="detail-follow-row">
+                {/* Ş6: takip etmek ikincil ikonların arasında kaybolmasın; okuma eylemlerinin hemen altında.
+                    Tamamlanan kitaba yeni bölüm gelmez; orada takip, öteki ikincil eylemlerin yanındadır. */}
+                {!isCompleted && <div className="detail-follow-row">
                   <BookFollowButton bookId={book.id} prominent />
                   <span className="detail-follow-hint">Yeni bölüm eklenince bildirim al.</span>
-                </div>
-                {book.kind !== 'PRINTED' && !isDraft && <PrintInterestButton bookId={book.id} own={Boolean(isAuthor)} />}
+                </div>}
                 <div className="secondary-actions">
                    <button
                      type="button"
@@ -402,6 +403,7 @@ const BookDetailPage = ({ resolvedId } = {}) => {
                      {isSaved ? <Bookmark aria-hidden="true" /> : <BookmarkBorder aria-hidden="true" />}
                      <span aria-hidden="true">{isSaved ? 'Kaydedildi' : 'Kaydet'}</span>
                    </button>
+                   {isCompleted && <BookFollowButton bookId={book.id} />}
                    {book.status !== 'DRAFT' && <BookShareButton book={book} variant="ghost" />}
                    {!isDraft && <ReportButton type="BOOK" id={book.id} ownerId={book.author?.id || book.authorId} label="Kitabı şikayet et" />}
                 </div>

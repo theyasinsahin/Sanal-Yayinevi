@@ -1,12 +1,15 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useMutation, useQuery } from '@apollo/client';
-import { MenuBookOutlined } from '@mui/icons-material';
+import { AutoStoriesOutlined, Check } from '@mui/icons-material';
 import { PRINT_INTEREST, SET_PRINT_INTEREST } from '../../../graphql/publishing';
 import { useAuth } from '../../../context/AuthContext';
 import { useRegistration, useRestoredRegistration } from '../../../hooks/useRegistration';
-import '../BookFollowButton/BookFollowButton.css';
+import './PrintInterestButton.css';
 
-/** "Basılsa alırım": interest without any obligation. Only finished, published books have it. */
+/**
+ * "Basılsa alırım": interest without any obligation. Only finished, published books have it.
+ * Renders a button and its note side by side in the row of the main action ("Kitabı Oku").
+ */
 export default function PrintInterestButton({ bookId, own = false }) {
   const { user } = useAuth();
   const requestRegistration = useRegistration();
@@ -24,11 +27,12 @@ export default function PrintInterestButton({ bookId, own = false }) {
     try { await save({ variables: { bookId, interested: !interest.mine } }); } catch (error) { setFailure(error.message); }
   };
   const count = interest.count.toLocaleString('tr-TR');
-  return <div className="detail-follow-row print-interest">
-    {!own && <button ref={button} type="button" className={`book-follow-btn book-follow-btn--prominent${interest.mine ? ' following' : ''}`} aria-pressed={interest.mine} disabled={loading} onClick={toggle}>
-      <MenuBookOutlined fontSize="small" aria-hidden="true" /><span>Basılsa alırım</span></button>}
-    <span className="detail-follow-hint">{interest.count > 0 ? `${count} kişi basılsa alırım dedi. ` : ''}{own
-      ? 'Bu bir ilgi göstergesidir, satış ya da ön sipariş değildir.' : 'Ön sipariş değildir, seni hiçbir şeye bağlamaz. İstediğin zaman geri alabilirsin.'}</span>
-    {failure && <span role="alert" className="detail-follow-hint">{failure}</span>}
-  </div>;
+  return <>
+    {!own && <button ref={button} type="button" className={`btn btn-large print-interest-btn${interest.mine ? ' is-active' : ''}`} aria-pressed={interest.mine} aria-describedby="print-interest-note" disabled={loading} onClick={toggle}>
+      {interest.mine ? <Check aria-hidden="true" /> : <AutoStoriesOutlined aria-hidden="true" />}Basılsa alırım</button>}
+    <p id="print-interest-note" className="print-interest-note">
+      {interest.count > 0 && <strong>{count} kişi basılsa alırım dedi. </strong>}
+      {own ? 'Bu bir ilgi göstergesidir, satış ya da ön sipariş değildir.' : 'Ön sipariş değildir, istediğin zaman geri alabilirsin.'}</p>
+    {failure && <p role="alert" className="print-interest-note print-interest-note--error">{failure}</p>}
+  </>;
 }

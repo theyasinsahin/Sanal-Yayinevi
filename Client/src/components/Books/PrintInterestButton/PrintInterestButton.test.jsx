@@ -22,8 +22,10 @@ test('says that the answer binds nobody and can be taken back', async () => {
   interest = { count: 1240, mine: true };
   render(<PrintInterestButton bookId="b1" />);
   expect(screen.getByText(/1\.240 kişi basılsa alırım dedi/)).toBeInTheDocument();
-  expect(screen.getByText(/Ön sipariş değildir, seni hiçbir şeye bağlamaz/)).toBeInTheDocument();
-  expect(screen.getByRole('button', { name: 'Basılsa alırım' })).toHaveAttribute('aria-pressed', 'true');
+  expect(screen.getByText(/Ön sipariş değildir, istediğin zaman geri alabilirsin/)).toBeInTheDocument();
+  const button = screen.getByRole('button', { name: 'Basılsa alırım' });
+  expect(button).toHaveAttribute('aria-pressed', 'true');
+  expect(button).toHaveAccessibleDescription(/1\.240 kişi/);
   await press('Basılsa alırım');
   expect(save).toHaveBeenCalledWith({ variables: { bookId: 'b1', interested: false } });
 });
@@ -41,7 +43,8 @@ test('a visitor is asked to sign up first', async () => {
 test('the author sees the number without a button', () => {
   interest = { count: 12, mine: false }; render(<PrintInterestButton bookId="b1" own />);
   expect(screen.queryByRole('button')).not.toBeInTheDocument();
-  expect(screen.getByText(/12 kişi/)).toHaveTextContent('satış ya da ön sipariş değildir');
+  expect(screen.getByText(/12 kişi/)).toBeInTheDocument();
+  expect(screen.getByText(/satış ya da ön sipariş değildir/)).toBeInTheDocument();
 });
 test('a refusal is said aloud', async () => {
   save.mockRejectedValue(new Error('Önce e-posta adresini doğrula.')); render(<PrintInterestButton bookId="b1" />);

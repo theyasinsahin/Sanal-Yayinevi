@@ -1,0 +1,7 @@
+/* "Basılsa alırım": "Kitabı Oku"nun yanında, ondan sonra gelen ikinci eylem */
+.print-interest-btn { border: 2px solid var(--accent); background: transparent; color: var(--ink); }
+.print-interest-btn svg { color: var(--accent-strong); }
+.print-interest-btn:hover:not(:disabled), .print-interest-btn.is-active { background: var(--ember-soft); }
+.print-interest-note { flex-basis: 100%; grid-column: 1 / -1; margin: 0; font-family: var(--font-ui); font-size: var(--fs-small); color: var(--ink-soft); }
+.print-interest-note strong { color: var(--ink); }
+.print-interest-note--error, .print-interest-note--error strong { color: var(--accent-strong); }
