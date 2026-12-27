@@ -3,13 +3,13 @@ import { MainLayout } from '../../components/Layout/MainLayout';
 import HeroSection from '../../components/Landing/HeroSection';
 import FeaturedBooks from '../../components/Landing/FeaturedBooks';
 import HowItWorks from '../../components/Landing/HowItWorks';
-import TrustedPublishers from '../../components/Landing/TrustedPublishers';
+import PublisherOffers from '../../components/Landing/PublisherOffers';
 
 const LandingPage = () => {
   const [search, setSearch] = useState('');
   useEffect(() => {
     const previousTitle = document.title;
-    document.title = 'Betik — Yaz, yayınla, okurla buluş';
+    document.title = 'Betik';
     const metadata = { description: 'Betik’te yeni kitaplar keşfet, hikâyeni paylaş; okurların ilgisiyle yayınevlerinin dikkatini çek.', 'og:title': 'Betik — Yaz, yayınla, okurla buluş', 'og:description': 'Hikâyenin ilk satırından kitaplığın rafına. Betik’te yaz, oku ve hangi kitapların basılmasını istediğini göster.', 'og:type': 'website', 'twitter:card': 'summary_large_image' };
     const cleanup = Object.entries(metadata).map(([name, content]) => {
       const attribute = name.startsWith('og:') ? 'property' : 'name';
@@ -28,7 +28,7 @@ const LandingPage = () => {
       <HeroSection search={search} onSearchChange={setSearch} />
       <FeaturedBooks search={search} onClearSearch={() => setSearch('')} />
       <HowItWorks />
-      <TrustedPublishers />
+      <PublisherOffers />
     </MainLayout>
   );
 };

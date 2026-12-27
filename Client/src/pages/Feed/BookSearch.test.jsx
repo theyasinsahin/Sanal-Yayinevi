@@ -13,7 +13,7 @@ jest.mock('../../context/AuthContext', () => ({ useAuth: () => ({ user: null }) 
 jest.mock('@mui/icons-material', () => ({ Search: () => null }));
 jest.mock('../../components/Layout/MainLayout', () => ({ MainLayout: ({ children }) => <div>{children}</div> }));
 jest.mock('../../components/Landing/HowItWorks', () => () => null);
-jest.mock('../../components/Landing/TrustedPublishers', () => () => null);
+jest.mock('../../components/Landing/PublisherOffers', () => () => null);
 jest.mock('../../components/Books/BookCard', () => ({ book, skeleton }) => skeleton ? <div />
   : <a href={book.publicPath} data-testid="book-card">{book.title}</a>);
 
