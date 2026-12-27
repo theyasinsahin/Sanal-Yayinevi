@@ -18,6 +18,7 @@
 
 import React, { useEffect, useState } from 'react';
 import { GetApp, Close, IosShare, AddBox } from '@mui/icons-material';
+import Logo from '../Logo';
 import './InstallPrompt.css';
 
 const DISMISS_KEY = 'betik_install_prompt_dismissed_at';
@@ -121,8 +122,8 @@ const InstallPrompt = () => {
   return (
     <div className="install-prompt" role="dialog" aria-label="Uygulamayı kur">
       <div className="install-prompt-inner">
-        <div className="install-prompt-icon">
-          <img src={`${process.env.PUBLIC_URL}/icons/icon-192.png`} alt="" width="40" height="40" />
+        <div className="install-prompt-icon" aria-hidden="true">
+          <Logo emblem />
         </div>
 
         <div className="install-prompt-text">
