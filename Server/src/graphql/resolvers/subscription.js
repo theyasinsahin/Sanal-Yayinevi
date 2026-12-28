@@ -11,7 +11,11 @@ const features = ['subscriptions', 'publisherOffers', 'printInterest', 'weeklyRe
 export default {
   Query: {
     // A feature in early access is open for Betik Yerlisi members only.
-    appFeatures: async (_, __, context) => Object.fromEntries(await Promise.all(features.map(async name => [name, await featureOpenFor(context, name)]))),
+    appFeatures: async (_, __, context) => ({
+      ...Object.fromEntries(await Promise.all(features.map(async name => [name, await featureOpenFor(context, name)]))),
+      // Only shows the packages; it opens neither the sale nor a right, and a real sale replaces it.
+      packagePreview: featureEnabled('packagePreview') && !featureEnabled('subscriptions'),
+    }),
     plans: () => PLAN_CODES.map(code => ({ code, name: PLANS[code].name, monthlyMinor: PLANS[code].prices.MONTHLY, yearlyMinor: PLANS[code].prices.YEARLY,
       studentMonthlyMinor: PLANS[code].prices.STUDENT_MONTHLY ?? null, trialDays: TRIAL_DAYS, entitlements: PLANS[code].entitlements,
       onSale: featureEnabled('subscriptions') && PLANS[code].onSale })),

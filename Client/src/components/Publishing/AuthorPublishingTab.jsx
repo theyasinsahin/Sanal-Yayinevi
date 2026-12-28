@@ -110,7 +110,7 @@ function Partner({ publisher, publishing, labels, bookId, onSent, openRequest })
     <div className="publishing-partner">{publisher.logoUrl && <img className="publishing-logo" src={publisher.logoUrl} alt="" loading="lazy" />}
       <div><h4>{publisher.name}</h4><p>{publisher.intro}</p>
         <p className="publishing-note">{publisher.genres.length > 0 && `Yayımladığı türler: ${publisher.genres.map(genre => genre.name).join(', ')}. `}
-          Talep için en az {publisher.interestThreshold} kişinin “Basılsa alırım” demiş olması gerekir; kitabında {publishing.interestCount.toLocaleString('tr-TR')}.</p></div></div>
+          Talep için en az {publisher.interestThreshold} kişinin “Basılmasını istiyorum” demiş olması gerekir; kitabında {publishing.interestCount.toLocaleString('tr-TR')}.</p></div></div>
     <details><summary>Anlaşma biçimleri</summary><ul>{publisher.dealTemplates.map(item => <li key={item.id}><strong>{item.title}</strong> ({item.typeLabel}): telif {percent(item.royaltyPercent)}{item.authorCostPercent > 0 && `, baskı masrafının ${percent(item.authorCostPercent)} kadarı yazardan`}. {item.summary}</li>)}</ul></details>
     {publisher.openRequestId ? <div className="publishing-actions"><Button type="button" variant="outline" onClick={() => openRequest(publisher.openRequestId)}>Açık talebini gör</Button></div>
       : publisher.pricesExpired || !publisher.options?.length ? <p>{publisher.pricesExpired ? 'Fiyat tablosunun süresi doldu.' : 'Yayınevi henüz fiyat tablosu girmedi.'} Yenilenince hesap yapabilirsin.</p>
@@ -139,7 +139,7 @@ export default function AuthorPublishingTab({ book }) {
   if (offerId) return <div className="publishing"><ReceivedOffer id={offerId} back={() => go({})} changed={refresh} /></div>;
   if (requestId) return <div className="publishing"><SentRequest id={requestId} back={() => go({})} changed={refresh} labels={labels} /></div>;
   return <section className="publishing" aria-label="Yayınevi">
-    <header className="publishing-lead">{publishing && <p className="publishing-lead__count"><strong>{publishing.interestCount.toLocaleString('tr-TR')}</strong> okur “Basılsa alırım” dedi</p>}<div><h2>Yayınevi</h2><p>Betik sözleşmenin tarafı değildir. <Link to="/imza-oncesi">İmzadan önce nelere bakmalı?</Link></p></div></header>
+    <header className="publishing-lead">{publishing && <p className="publishing-lead__count"><strong>{publishing.interestCount.toLocaleString('tr-TR')}</strong> okur “Basılmasını istiyorum” dedi</p>}<div><h2>Yayınevi</h2><p>Betik sözleşmenin tarafı değildir. <Link to="/imza-oncesi">İmzadan önce nelere bakmalı?</Link></p></div></header>
     {main.error && !publishing && <p role="alert">{main.error.message} <Button type="button" variant="link" onClick={refresh}>Tekrar dene</Button></p>}
     {!publishing && !main.error && <p role="status">Yükleniyor…</p>}
     <section aria-label="Gelen teklifler"><h3>Gelen teklifler</h3><p className="publishing-note">Teklif almak ve yanıtlamak ücretsizdir. Kabul etmek yalnızca görüşme açar, hiçbir şey imzalamış olmazsın.</p>

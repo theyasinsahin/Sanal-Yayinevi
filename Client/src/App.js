@@ -78,6 +78,7 @@ const AdminData = lazy(() => import('./pages/Admin/Data'));
 const AdminModeration = lazy(() => import('./pages/Admin/Moderation'));
 const ModerationDecisions = lazy(() => import('./pages/ModerationDecisions'));
 const PackagesPage = lazy(() => import('./pages/Packages'));
+const PackagePreview = lazy(() => import('./pages/Packages/Preview'));
 const PackageCheckout = lazy(() => import('./pages/Packages/Checkout'));
 const SubscriptionResult = lazy(() => import('./pages/Packages/Result'));
 const AdminPublishers = lazy(() => import('./pages/Admin/Publishers'));
@@ -205,6 +206,7 @@ const router = createBrowserRouter([
       { path: '/yilin/:year', element: <ProtectedRoute><YearInReviewPage /></ProtectedRoute> },
       { path: '/yol-haritasi', element: <RoadmapPage /> },
       { path: '/paketler', element: <PackagesPage /> },
+      { path: '/paketler/test', element: <PackagePreview /> },
       { path: '/paketler/odeme', element: <ProtectedRoute><PackageCheckout /></ProtectedRoute> },
       { path: '/abonelik/sonuc', element: <SubscriptionResult /> },
       { path: '/publisher', element: <PublisherRoute><PublisherPortal /></PublisherRoute> },

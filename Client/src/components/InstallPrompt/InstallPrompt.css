@@ -50,11 +50,8 @@
   border: 1px solid var(--rule);
 }
 
-.install-prompt-icon img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+.install-prompt-icon .logo {
+  height: 32px;
 }
 
 .install-prompt-text {

@@ -1,6 +1,6 @@
 // Counts, exports and (only when asked by hand) deletes the records of the print funding system that
 // was removed on 26 December 2026. It works on collection names, because the models no longer exist.
-// Print interest ("Basılsa alırım") is still in use and is deliberately not listed.
+// Print interest ("Basılmasını istiyorum") is still in use and is deliberately not listed.
 //
 // Count only (default):  PRINT_ARCHIVE_MONGO_URI=... npm run archive:print-funding
 // Write JSON files:      ... npm run archive:print-funding -- --export <new directory>

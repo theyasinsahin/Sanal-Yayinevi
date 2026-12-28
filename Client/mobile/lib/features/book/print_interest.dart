@@ -8,7 +8,7 @@ import '../../core/widgets/ui.dart';
 
 const _fields = 'id printInterest { count mine }';
 
-/// "Basılsa alırım": interest without any obligation, never a sale. The
+/// "Bu kitabın basılmasını istiyorum": interest without any obligation, never a sale. The
 /// server answers with null for books that cannot have it.
 class PrintInterestCard extends StatefulWidget {
   const PrintInterestCard({super.key, required this.bookId, required this.isAuthor});
@@ -64,26 +64,18 @@ class _PrintInterestCardState extends State<PrintInterestCard> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            Text('Bu kitabın basılmasını istiyorum', style: Theme.of(context).textTheme.titleMedium),
+            const SizedBox(height: 6),
             Text(
               [
-                if (count > 0) '${formatExactCount(count)} kişi basılsa alırım dedi.',
-                widget.isAuthor
-                    ? 'Bu bir ilgi göstergesidir, satış ya da ön sipariş değildir.'
-                    : 'Ön sipariş değildir, seni hiçbir şeye bağlamaz. İstediğin zaman geri alabilirsin.',
+                if (count > 0) '${formatExactCount(count)} okur basılı kitabı görmek istiyor.',
+                'Bu ücretsiz ilgi bildirimi ödeme veya teslimat hakkı oluşturmaz.',
               ].join(' '),
               style: sans(size: 13, color: BetikColors.graphite),
             ),
             if (!widget.isAuthor) ...[
               const SizedBox(height: 10),
-              Semantics(
-                toggled: mine,
-                child: BusyButton(
-                  label: mine ? 'Basılsa alırım dedin' : 'Basılsa alırım',
-                  icon: mine ? Icons.check : null,
-                  outlined: !mine,
-                  onPressed: _toggle,
-                ),
-              ),
+              BusyButton(label: mine ? 'Basım ilgimi geri çek' : 'Basılmasını istiyorum', outlined: mine, onPressed: _toggle),
             ],
           ],
         ),

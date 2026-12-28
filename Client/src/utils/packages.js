@@ -25,7 +25,7 @@ export const ENTITLEMENT_LABELS = {
   HOST_COHOST: 'Ortak ev sahibi',
   HOST_ROOM_STATS: 'Oda istatistikleri',
   HOST_ARCHIVE: 'Oturum notu ve arşiv',
-  HOST_ROOM_PAGE: 'Odana özel sayfa',
+  HOST_ROOM_PAGE: 'Oda açıklaması ve kuralları',
   BUNDLE_BADGE: '“Yerli” rozeti',
   EARLY_ACCESS: 'Yeni özelliklere erken erişim',
 };

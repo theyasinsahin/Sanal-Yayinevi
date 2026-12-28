@@ -27,7 +27,7 @@ async function mockCatalog(page) {
       const responses = {
         GetClassificationOptions: { getClassificationOptions: { formats: [], genres: [], narrativeFeatures: [], targetAudiences: [], contentWarnings: [] } },
         GetAllGenres: { getAllGenres: [] },
-        GetCommunityConfig: { getCommunityConfig: { email: '', phone: '', socials: {} } }, FooterFeatures: { appFeatures: { __typename: 'AppFeatures', subscriptions: false, roadmap: false } },
+        GetCommunityConfig: { getCommunityConfig: { email: '', phone: '', socials: {} } }, FooterFeatures: { appFeatures: { __typename: 'AppFeatures', subscriptions: false, packagePreview: false, roadmap: false } },
       };
       if (!responses[operation]) unexpected.push(operation);
       return route.fulfill({ headers, json: { data: responses[operation] || {} } });

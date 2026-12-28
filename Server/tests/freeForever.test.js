@@ -77,7 +77,7 @@ test('seeing a line somebody shared with you', async () => {
   expect(await getSharedHighlights(chapter.id, reader)).toHaveLength(1);
 });
 
-test('saying "Basılsa alırım", and answering an offer from a publisher', async () => {
+test('saying "Basılmasını istiyorum", and answering an offer from a publisher', async () => {
   const close = openPublishing();
   try {
     const writer = await adult(), { book: finished } = await finishedBook(writer), { user: editor } = await partner();

@@ -4,6 +4,7 @@ import { MockedProvider } from '@apollo/client/testing';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import PackagesPage from './index';
 import PackageCheckout from './Checkout';
+import PackagePreview from './Preview';
 import SubscriptionResult from './Result';
 import { CHECKOUT_DETAILS, CONFIRM_STUDENT_CODE, MY_PACKAGE_STATE, PACKAGES, REQUEST_STUDENT_CODE, RESUME_SUBSCRIPTION, START_SUBSCRIPTION } from '../../graphql/subscription';
 import { UPDATE_BIRTH_DATE } from '../../graphql/mutations/user';
@@ -17,11 +18,12 @@ beforeEach(() => { mockUser = { id: 'u1' }; leaveTo.mockReset(); });
 
 const plan = (code, name, monthlyMinor, yearlyMinor, extra = {}) => ({ __typename: 'Package', code, name, monthlyMinor, yearlyMinor, studentMonthlyMinor: null, trialDays: 7, entitlements: [], onSale: true, ...extra });
 const plans = [plan('READER', 'Okur', 4900, 44900, { studentMonthlyMinor: 2900, entitlements: ['READER_GOALS'] }), plan('AUTHOR', 'Yazar', 11900, 109900), plan('HOST', 'Ev Sahibi', 9900, 89900), plan('BUNDLE', 'Betik Yerlisi', 17900, 164900, { onSale: false })];
-const list = (items = plans) => ({ request: { query: PACKAGES }, result: { data: { plans: items } } });
+const list = (items = plans, packagePreview = false) => ({ request: { query: PACKAGES }, result: { data: { appFeatures: { __typename: 'AppFeatures', packagePreview }, plans: items } } });
+const closed = plans.map(item => ({ ...item, onSale: false }));
 const state = (mySubscriptions = [], availableTrials = ['READER', 'AUTHOR', 'HOST', 'BUNDLE']) => ({ request: { query: MY_PACKAGE_STATE }, result: { data: { availableTrials, mySubscriptions: mySubscriptions.map(item => ({ __typename: 'PackageSubscription', id: item.plan, open: true, status: 'ACTIVE', ...item })) } } });
 const documents = [['PRE_INFORMATION', 'Ön bilgilendirme'], ['WITHDRAWAL_WAIVER', 'Cayma hakkı']].map(([type, title]) => ({ __typename: 'PurchaseDocument', type, title, version: 'v1', body: `TODO(HUKUK) ${title}` }));
 const details = (extra = {}) => ({ request: { query: CHECKOUT_DETAILS }, result: { data: { plans: plans.map(({ entitlements, ...item }) => item), purchaseDocuments: documents, availableTrials: ['READER'], myStudentStatus: { __typename: 'StudentStatus', verified: false, expiresAt: null }, me: { __typename: 'User', id: 'u1', birthDateNeeded: false }, ...extra } } });
-const show = (path, mocks) => render(<MockedProvider mocks={mocks}><MemoryRouter initialEntries={[path]}><Routes><Route path="/paketler" element={<PackagesPage />} /><Route path="/paketler/odeme" element={<PackageCheckout />} /><Route path="/abonelik/sonuc" element={<SubscriptionResult />} /></Routes></MemoryRouter></MockedProvider>);
+const show = (path, mocks) => render(<MockedProvider mocks={mocks}><MemoryRouter initialEntries={[path]}><Routes><Route path="/paketler" element={<PackagesPage />} /><Route path="/paketler/test" element={<PackagePreview />} /><Route path="/paketler/odeme" element={<PackageCheckout />} /><Route path="/abonelik/sonuc" element={<SubscriptionResult />} /></Routes></MemoryRouter></MockedProvider>);
 const card = name => within(screen.getByRole('article', { name: `${name} paketi` }));
 const type = (label, value) => fireEvent.change(screen.getByLabelText(label), { target: { value } });
 
@@ -61,10 +63,36 @@ describe('the package page', () => {
   });
 
   test('before the sale opens there is no price and no button', async () => {
-    show('/paketler', [list(plans.map(item => ({ ...item, onSale: false }))), state()]);
+    show('/paketler', [list(closed), state()]);
     expect(await screen.findByText(/henüz satışta değil/)).toBeInTheDocument();
     expect(screen.queryByText(/₺/)).not.toBeInTheDocument();
     expect(screen.queryAllByRole('article')).toHaveLength(0);
+  });
+});
+
+describe('the preview before the sale', () => {
+  test('a visitor sees every package and reaches the test screen without signing in', async () => {
+    mockUser = null; show('/paketler', [list(closed, true)]);
+    expect(await screen.findAllByRole('article')).toHaveLength(4);
+    expect(screen.getByText(/ücret alınmaz, paket açılmaz/)).toBeInTheDocument();
+    expect(screen.queryByText('Yakında')).not.toBeInTheDocument();
+    fireEvent.click(screen.getByLabelText('Yıllık'));
+    fireEvent.click(card('Betik Yerlisi').getByRole('link'));
+    expect(await screen.findByText('Betik Yerlisi · Yıllık · ₺1.649,00')).toBeInTheDocument();
+    expect(screen.getByText(/Bu bir test ekranı/)).toBeInTheDocument();
+    ['textbox', 'checkbox', 'button'].forEach(role => expect(screen.queryByRole(role)).not.toBeInTheDocument());
+    expect(leaveTo).not.toHaveBeenCalled();
+  });
+
+  test('the student price keeps its own line', async () => {
+    show('/paketler/test?paket=READER&donem=aylik&fiyat=ogrenci', [list(closed, true)]);
+    expect(await screen.findByText('Okur · Öğrenci, aylık · ₺29,00')).toBeInTheDocument();
+  });
+
+  test.each([['paket=READER&donem=aylik', false], ['paket=yok', true], ['paket=AUTHOR&donem=aylik&fiyat=ogrenci', true]])('%s shows nothing with the preview %s', async (query, open) => {
+    show(`/paketler/test?${query}`, [list(closed, open)]);
+    expect(await screen.findByText('Bu paket şu anda gösterilmiyor.')).toBeInTheDocument();
+    expect(screen.queryByText(/₺/)).not.toBeInTheDocument();
   });
 });
 

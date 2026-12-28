@@ -1,4 +1,4 @@
-"\"Basılsa alırım\": interest without any obligation. Never a sale."
+"\"Basılmasını istiyorum\": interest without any obligation. Never a sale."
 type PrintInterest {
   count: Int!
   "Whether the signed-in member is on the list."

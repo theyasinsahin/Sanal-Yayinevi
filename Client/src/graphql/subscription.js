@@ -47,11 +47,12 @@ export const CLOSE_SUBSCRIPTION_ISSUE = gql`
 `;
 
 export const FOOTER_FEATURES = gql`
-  query FooterFeatures { appFeatures { subscriptions roadmap } }
+  query FooterFeatures { appFeatures { subscriptions packagePreview roadmap } }
 `;
 
 export const PACKAGES = gql`
   query Packages {
+    appFeatures { packagePreview }
     plans { code name monthlyMinor yearlyMinor studentMonthlyMinor trialDays entitlements onSale }
   }
 `;

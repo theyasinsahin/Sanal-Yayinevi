@@ -20,11 +20,11 @@ function PageForm({ session }) {
     setSaved(await action.run(() => update({ variables: { sessionId: session.id, input: form } })));
   };
   if (action.locked) return <EntitlementCard {...action.locked} />;
-  return <form className="room-form" onSubmit={submit} aria-label="Oda sayfası">
+  return <form className="room-form" onSubmit={submit} aria-label="Oda açıklaması ve kuralları">
     <Input label="Oda adı" name="title" maxLength={150} value={form.title} onChange={change} />
     <Textarea label="Açıklama" name="description" rows={5} maxLength={2000} value={form.description} onChange={change} />
     <Textarea label="Kurallar" name="rules" rows={4} maxLength={2000} value={form.rules} onChange={change} />
-    {action.failure && <p role="alert" className="ui-notice ui-notice--error">{action.failure}</p>}{saved && <p role="status">Oda sayfası güncellendi.</p>}
+    {action.failure && <p role="alert" className="ui-notice ui-notice--error">{action.failure}</p>}{saved && <p role="status">Oda bilgileri güncellendi.</p>}
     <div className="room-actions"><Button type="submit" isLoading={action.busy} disabled={action.busy}>Kaydet</Button></div>
   </form>;
 }
@@ -64,7 +64,7 @@ function Stats({ session }) {
   </>;
 }
 
-const TABS = [['page', 'Oda sayfası', 'HOST_ROOM_PAGE', PageForm], ['hosts', 'Ortak ev sahipleri', 'HOST_COHOST', CoHosts], ['stats', 'İstatistikler', 'HOST_ROOM_STATS', Stats]];
+const TABS = [['page', 'Oda açıklaması ve kuralları', 'HOST_ROOM_PAGE', PageForm], ['hosts', 'Ortak ev sahipleri', 'HOST_COHOST', CoHosts], ['stats', 'İstatistikler', 'HOST_ROOM_STATS', Stats]];
 /** For the owner and the co-hosts. A co-host never sees a package card: the package is the owner's. */
 export default function Manage({ session, onLeft }) {
   const [open, setOpen] = useState(null), owner = session.viewerRole === 'OWNER';

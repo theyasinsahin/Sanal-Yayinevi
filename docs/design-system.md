@@ -25,7 +25,7 @@ Renk kuralı: bileşen CSS'inde sabit renk yazmayın. Saydamlık için `color-mi
 
 ## Paket, defter, oda ve yayınevi sayfaları
 - **Turuncu yaklaşık onda birdir:** zemin kâğıt, yazı mürekkep; turuncu sayfanın ana sayısında, seçili sekmede, ana düğmede ve bölüm başlığındaki küçük ayraçta (logodaki ayraç) durur.
-- **Bir ekranda bir manşet:** karnede okuma süresi, yazarın Yayınevi sekmesinde "Basılsa alırım" sayısı dolu turuncu kutudadır, kalan sayılar sade kutudadır.
+- **Bir ekranda bir manşet:** karnede okuma süresi, yazarın Yayınevi sekmesinde "Basılmasını istiyorum" sayısı dolu turuncu kutudadır, kalan sayılar sade kutudadır.
 - **Durum, düğmeye benzemez:** "Yazımı tamamlandı", "Yanıtlandı" gibi durumlar `--accent-soft` zeminli ve çerçevesizdir; döndürülmez.
 - **Yan yana kartlarda düğmeler aynı çizgide biter:** ek bağlantılar düğmenin üstüne yazılır.
 - Renk tek başına anlam taşımaz: paket çerçevesinin adı ipucu ve ekran okuyucu metninde de yazar.
