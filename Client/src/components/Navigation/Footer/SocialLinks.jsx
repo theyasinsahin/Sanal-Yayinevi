@@ -1,6 +1,6 @@
 
 import React from 'react';
-import { FaInstagram, FaLinkedinIn, FaTiktok } from 'react-icons/fa';
+import { FaFacebookF, FaInstagram, FaLinkedinIn, FaTiktok } from 'react-icons/fa';
 import { FaXTwitter } from 'react-icons/fa6';
 
 const platforms = [
@@ -8,6 +8,11 @@ const platforms = [
     name: 'Instagram',
     url: 'https://www.instagram.com/betik.digital/',
     Icon: FaInstagram
+  },
+  {
+    name: 'Facebook',
+    url: 'https://www.facebook.com/betik.digital/',
+    Icon: FaFacebookF
   },
   {
     name: 'X',
