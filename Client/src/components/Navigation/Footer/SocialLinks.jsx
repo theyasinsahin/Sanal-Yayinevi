@@ -6,7 +6,7 @@ import { FaXTwitter } from 'react-icons/fa6';
 const platforms = [
   {
     name: 'Instagram',
-    url: 'https://www.instagram.com/betik.tr/',
+    url: 'https://www.instagram.com/betik.digital/',
     Icon: FaInstagram
   },
   {
