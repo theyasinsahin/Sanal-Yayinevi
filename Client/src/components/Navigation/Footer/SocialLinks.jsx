@@ -26,7 +26,7 @@ const platforms = [
   },
   {
     name: 'TikTok',
-    url: 'https://www.tiktok.com/@betik.tr',
+    url: 'https://www.tiktok.com/@betik.digital',
     Icon: FaTiktok
   }
 ];
