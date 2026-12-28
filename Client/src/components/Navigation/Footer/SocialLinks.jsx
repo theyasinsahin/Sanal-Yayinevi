@@ -16,7 +16,7 @@ const platforms = [
   },
   {
     name: 'X',
-    url: 'https://twitter.com/betiktr',
+    url: 'https://x.com/betikdigital',
     Icon: FaXTwitter
   },
   {
