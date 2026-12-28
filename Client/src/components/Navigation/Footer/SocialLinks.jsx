@@ -21,7 +21,7 @@ const platforms = [
   },
   {
     name: 'LinkedIn',
-    url: 'https://www.linkedin.com/company/betiktr/',
+    url: 'https://www.linkedin.com/company/betik-digital/',
     Icon: FaLinkedinIn
   },
   {
