@@ -79,7 +79,13 @@ test('a single book shows no rotation controls and no books shows only the place
   show([]);
   expect(screen.queryByRole('link')).not.toBeInTheDocument();
   const cover = within(screen.getByTestId('hero-book-fallback')).getByRole('img', { hidden: true });
-  expect(cover).toHaveAttribute('src', '/images/book-placeholder.svg');
+  expect(cover).toHaveAttribute('src', '/images/book-cover-betik.webp');
+});
+
+test('a real book without a cover gets the untitled cover, not the one titled Betik', () => {
+  show([book('a', 'Rüzgâr', '')]);
+  const cover = within(screen.getByTestId('hero-book-fallback')).getByRole('img', { hidden: true });
+  expect(cover).toHaveAttribute('src', '/images/book-placeholder.webp');
 });
 
 describe('adaptive 3D tiers', () => {

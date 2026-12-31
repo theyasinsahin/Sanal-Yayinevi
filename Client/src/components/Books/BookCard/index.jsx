@@ -78,7 +78,7 @@ const BookCard = ({ book: bookProp, bookId, skeleton, reason }) => {
   const displayAuthor    = author?.fullName || author?.username || 'Anonim';
   const finalCoverImage  = imageUrl
     ? getOptimizedImage(imageUrl, 300, 450)
-    : '/images/book-placeholder.svg';
+    : '/images/book-placeholder.webp';
   const category = cardCategory(book);
   const readMinutes = estimatedReadMinutes(pageCount);
   const statusStamp = bookStatusStamp(status);
@@ -121,7 +121,7 @@ const BookCard = ({ book: bookProp, bookId, skeleton, reason }) => {
             className="cover-image"
             loading="lazy"
             width={300} height={450} decoding="async"
-            onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = '/images/book-placeholder.svg'; }}
+            onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = '/images/book-placeholder.webp'; }}
           />
 
         </div>

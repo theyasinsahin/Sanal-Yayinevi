@@ -53,7 +53,12 @@ export function heroSceneTier() {
 export const canRenderWebGL = () => heroSceneTier() !== 'static';
 
 const authorName = book => book?.author?.fullName || book?.author?.username || book?.printedAuthor || '';
-const coverOf = book => (book?.imageUrl ? getOptimizedImage(book.imageUrl, 480, 720) : '');
+// Kitaplar gelene kadar Betik'in kendi kapağı görünür. Kapağı olmayan gerçek kitaplar yazısız kapağı alır: BETİK yazısı kitabın adı sanılmasın.
+const BETIK_COVER = '/images/book-cover-betik.webp';
+const coverOf = book => {
+  if (!book) return BETIK_COVER;
+  return book.imageUrl ? getOptimizedImage(book.imageUrl, 480, 720) : '';
+};
 
 const HeroBook3D = () => {
   const { books } = useBookFeed(POPULAR, true, FEED_OPTIONS);

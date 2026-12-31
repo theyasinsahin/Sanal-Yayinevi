@@ -2,7 +2,7 @@ import React from 'react';
 import PropTypes from 'prop-types';
 import './Book3D.css';
 
-const PLACEHOLDER = '/images/book-placeholder.svg';
+const PLACEHOLDER = '/images/book-placeholder.webp';
 
 /**
  * WebGL kullanmadan, yalnızca CSS transform ile çizilen 3D kitap.
