@@ -342,8 +342,8 @@ const BookDetailPage = ({ resolvedId } = {}) => {
             <div className={`detail-cover-page${coverIn3D ? ' detail-cover-page--3d' : ''}`} data-testid="detail-cover-page">
               {coverIn3D
                 ? <Book3D src={book.imageUrl ? getOptimizedImage(book.imageUrl, 480, 720) : ''} alt={book.title} size="lg" angle={-18} loading="eager" className="detail-cover-3d" />
-                : <img src={book.imageUrl ? getOptimizedImage(book.imageUrl, 720, 1120) : '/images/book-placeholder.svg'}
-                  alt={book.title} loading="eager" onError={event => { event.currentTarget.onerror = null; event.currentTarget.src = '/images/book-placeholder.svg'; }} />}
+                : <img src={book.imageUrl ? getOptimizedImage(book.imageUrl, 720, 1120) : '/images/book-placeholder.webp'}
+                  alt={book.title} loading="eager" onError={event => { event.currentTarget.onerror = null; event.currentTarget.src = '/images/book-placeholder.webp'; }} />}
             </div>
             <div className="detail-title-page">
               <div className="detail-eyebrow">

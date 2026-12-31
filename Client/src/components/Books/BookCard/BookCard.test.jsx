@@ -31,9 +31,9 @@ test('author links open the profile without also opening the book', () => {
 test('missing or failed cover images use the shared placeholder', () => {
   show({ book });
   const image = screen.getByRole('img', { name: 'Forest' });
-  expect(image).toHaveAttribute('src', '/images/book-placeholder.svg');
+  expect(image).toHaveAttribute('src', '/images/book-placeholder.webp');
   fireEvent.error(image);
-  expect(image).toHaveAttribute('src', '/images/book-placeholder.svg');
+  expect(image).toHaveAttribute('src', '/images/book-placeholder.webp');
 });
 test('metadata provides reading time and popularity while long descriptions are capped', () => {
   show({ book: { ...book, description: 'a'.repeat(150) } });

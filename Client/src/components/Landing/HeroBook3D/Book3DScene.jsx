@@ -24,7 +24,7 @@ const inkAlpha = alpha => {
 
 const BOOK = { w: 2, h: 3, d: 0.38, board: 0.035 };
 const FLIP_MS = 1300;
-const PLACEHOLDER = '/images/book-placeholder.svg';
+const PLACEHOLDER = '/images/book-placeholder.webp';
 
 const easeInOut = t => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 
