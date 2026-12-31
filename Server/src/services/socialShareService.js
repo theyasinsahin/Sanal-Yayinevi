@@ -91,10 +91,11 @@ export function chapterOpening(content, title = '', limit = 1300) {
   return text.length > limit ? text.slice(0, limit).replace(/\s+\S*$/, '') : text;
 }
 
-// Only the opening page leaves the reader, and not for a book with a content warning.
+// Only the opening page leaves the reader. A content warning does not blank it: the reader
+// shows the same page openly, and a card without text looks broken.
 async function chapterCard(chapter, book) {
   return { scene: 'bolum', heading: chapter.title, detail: book.title, byline: await authorName(book),
-    text: book.contentWarningIds?.length ? '' : chapterOpening(chapter.content, chapter.title) };
+    text: chapterOpening(chapter.content, chapter.title) };
 }
 
 async function quoteCard(quote) {
