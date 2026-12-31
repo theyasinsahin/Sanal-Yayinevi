@@ -382,7 +382,7 @@ Avoid: aged or stained paper, sepia or golden light, vignette, background blur, 
 - **Nesne:** Bölüm başında açık duran kitap; sol sayfa kadrajdan taşıyor
 - **Neden bu nesne:** Bölüm bütünün parçasıdır. Kesilen sol sayfa öncesinin olduğunu söyler, boş sağ sayfa ise bölüm başlığının yeridir.
 - **Turuncunun görevi:** Sayfa kenarındaki dizin etiketi: bölümün kitaptaki yeri
-- **Kural:** Gizli bölüm paylaşılamaz. Kitapta içerik uyarısı varsa ilk cümleler yazılmaz.
+- **Kural:** Gizli bölüm paylaşılamaz. Kitapta içerik uyarısı olsa da ilk cümleler yazılır; okuyucuda da aynı metin açıktır (31 Aralık 2026).
 
 | Veri | Not |
 | --- | --- |

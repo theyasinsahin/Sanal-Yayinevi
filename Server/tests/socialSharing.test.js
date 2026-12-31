@@ -172,7 +172,8 @@ test('share cards give the image its data for every type without exposing hidden
   const second = await Chapter.create({ bookId: book._id, authorId: user._id, title: 'İkinci', content: '<p>İkinci</p><p>Sabah&nbsp;oldu.</p>' });
   expect(await cardOf('CHAPTER', second.id)).toEqual({ scene: 'bolum', heading: 'İkinci', detail: book.title, text: 'Sabah oldu.', byline: 'Yazar Adı' });
   await Book.updateOne({ _id: book._id }, { contentWarningIds: [genre._id] });
-  expect((await cardOf('CHAPTER', second.id)).text).toBe('');
+  // Readers open such a chapter without a gate, so its image shows the opening like any other.
+  expect((await cardOf('CHAPTER', second.id)).text).toBe('Sabah oldu.');
   expect(await cardOf('QUOTE', quote.id)).toMatchObject({ scene: 'alinti', heading: book.title, byline: 'Yazar Adı', text: quote.text, username: 'writer' });
   await Quote.updateOne({ _id: quote._id }, { isSpoiler: true });
   const spoiler = await cardOf('QUOTE', quote.id);
