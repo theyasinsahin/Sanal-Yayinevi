@@ -6,6 +6,8 @@ import { isAuthenticationError } from '../../utils/authLink';
 import { clearRegistrationIntent } from '../../utils/registrationIntent';
 
 const AuthContext = createContext();
+// How long another tab gets to finish writing a sign-in before incomplete credentials count as broken.
+const PARTIAL_SESSION_MS = 500;
 const LOGOUT = gql`mutation Logout { logout { code message } }`;
 
 export const AuthProvider = ({ children }) => {
@@ -49,13 +51,15 @@ export const AuthProvider = ({ children }) => {
     const promise = (async () => {
       try {
         const { data } = await client.query({ query: ME_QUERY, fetchPolicy: 'no-cache', context: { queryDeduplication: false } });
-        if (readSession()?.token !== session.token) return;
-        if (!data?.me || data.me.id !== session.id) {
+        // Read again: another tab may have written the user of this token after the check began.
+        const latest = readSession();
+        if (latest?.token !== session.token) return;
+        if (!data?.me || data.me.id !== latest.id) {
           invalidateSession(session.token);
           return;
         }
         // Privileged navigation uses the current server role, never a stored role.
-        const next = { ...session, role: data.me.role || 'USER' };
+        const next = { ...latest, role: data.me.role || 'USER' };
         writeSession(session.token, next);
         updateUser(next);
       } catch (error) {
@@ -71,7 +75,17 @@ export const AuthProvider = ({ children }) => {
   }, [client, syncSession, updateUser]);
 
   useEffect(() => {
+    let partialCheck = null;
     const synchronize = () => {
+      // A sign-in in another tab arrives here key by key. Clearing the half-written session would delete it
+      // for every tab, so incomplete credentials are only removed if they stay incomplete.
+      if (!current.current && !readSession() && hasSessionCredentials()) {
+        partialCheck ??= window.setTimeout(() => {
+          partialCheck = null;
+          if (syncSession()) validateSession();
+        }, PARTIAL_SESSION_MS);
+        return;
+      }
       const stored = syncSession();
       if (stored && stored.token !== observedToken.current) validateSession();
     };
@@ -100,6 +114,7 @@ export const AuthProvider = ({ children }) => {
       document.removeEventListener('visibilitychange', resume);
       document.removeEventListener('pointerdown', synchronize, true);
       document.removeEventListener('keydown', synchronize, true);
+      window.clearTimeout(partialCheck);
       window.clearInterval(localCheck);
       window.clearInterval(serverCheck);
     };

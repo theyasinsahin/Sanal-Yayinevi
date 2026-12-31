@@ -58,7 +58,7 @@ export async function sendOfferRequest(context, { bookId, publisherId, specs, pr
   const blockers = await blockersOf(book);
   if (blockers.includes('NOT_COMPLETED')) throw fail('Talep göndermek için kitap yayımlanmış ve tamamlanmış olmalı.', 'BOOK_NOT_READY');
   if (blockers.includes('RIGHTS_ISSUE')) throw fail('Kitapla ilgili sonuçlanmamış bir telif şikâyeti ya da kaldırma kararı var. Sonuçlanmadan talep gönderemezsin.', 'BOOK_NOT_READY');
-  if (await interestCount(book._id) < publisher.interestThreshold) throw fail(`Bu yayınevi en az ${publisher.interestThreshold} "Basılsa alırım" istiyor.`, 'BELOW_THRESHOLD');
+  if (await interestCount(book._id) < publisher.interestThreshold) throw fail(`Bu yayınevi en az ${publisher.interestThreshold} "Basılmasını istiyorum" istiyor.`, 'BELOW_THRESHOLD');
   const chapterIds = [...new Set(sampleChapterIds.map(value => String(id(value))))];
   if (!chapterIds.length || chapterIds.length > SAMPLE_CHAPTERS) throw fail(`1–${SAMPLE_CHAPTERS} örnek bölüm seç.`);
   const price = await priceFor(publisher, specs, { now });

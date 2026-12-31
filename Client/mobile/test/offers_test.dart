@@ -44,11 +44,12 @@ void main() {
       },
     });
     await openWidget(tester, backend, const PrintInterestCard(bookId: 'b1', isAuthor: false));
-    expect(find.textContaining('11 kişi basılsa alırım dedi. Ön sipariş değildir'), findsOneWidget);
-    await tester.tap(find.text('BASILSA ALIRIM'));
+    expect(find.textContaining('11 okur basılı kitabı görmek istiyor. Bu ücretsiz ilgi bildirimi'), findsOneWidget);
+    await tester.tap(find.text('BASILMASINI İSTİYORUM'));
     await tester.pumpAndSettle();
     expect(backend.of('SetPrintInterest').single.variables, {'bookId': 'b1', 'interested': true});
-    expect(find.textContaining('12 kişi'), findsOneWidget);
+    expect(find.textContaining('12 okur'), findsOneWidget);
+    expect(find.text('BASIM İLGİMİ GERİ ÇEK'), findsOneWidget);
   });
 
   testWidgets('a book that cannot have it shows nothing', (tester) async {
@@ -60,7 +61,7 @@ void main() {
       },
     });
     await openWidget(tester, backend, const PrintInterestCard(bookId: 'b1', isAuthor: false));
-    expect(find.textContaining('Ön sipariş'), findsNothing);
+    expect(find.textContaining('basılmasını'), findsNothing);
   });
 
   testWidgets('offers and requests of a book are listed', (tester) async {

@@ -35,9 +35,9 @@ const COLUMNS = [
 
 /** Pages behind a feature flag; while it is closed nothing in the menu points to them. */
 function FeatureLinks() {
-  const { data } = useQuery(FOOTER_FEATURES), { subscriptions, roadmap } = data?.appFeatures || {};
+  const { data } = useQuery(FOOTER_FEATURES), { subscriptions, packagePreview, roadmap } = data?.appFeatures || {};
   return <>
-    {subscriptions && <li><Link to="/paketler">Paketler</Link></li>}
+    {(subscriptions || packagePreview) && <li><Link to="/paketler">Paketler</Link></li>}
     {roadmap && <li><Link to="/yol-haritasi">Yol Haritası</Link></li>}
   </>;
 }

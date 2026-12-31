@@ -17,6 +17,7 @@ afterAll(closeDatabase);
 const user = (username, extra = {}) => User.create({ username, fullName: extra.fullName || username, email: `${usernameKey(username).replace(/[^a-z0-9]/g, '')}${Math.random().toString(36).slice(2, 6)}@example.test`, password: 'hash', ...extra });
 const run = (source, variables, viewer) => graphql({ schema, source, variableValues: variables, contextValue: { ...models, user: viewer } });
 const DAY = 86400000;
+const longDate = date => date.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Istanbul' });
 
 test('names are trimmed, lower-cased and Turkish letters converted before the format rules', () => {
   expect(normalizeUsername('  Yasin.ŞAHİN ')).toBe('yasin.sahin');
@@ -76,10 +77,11 @@ test('Google sign-up picks a free name from the full name', async () => {
 test('a profile name change happens at most every 30 days and holds the old name for its owner for 30 days', async () => {
   const owner = await user('eski.ad', { fullName: 'Eski Ad' });
   const other = await user('baska');
-  const now = new Date('2026-12-01T10:00:00Z');
+  // Holds expire by the real clock, so a fixed date here would make the test fail 30 days later.
+  const now = new Date();
   await changeUsername(owner, 'Yeni.Ad', now);
   expect(await User.findById(owner._id)).toMatchObject({ username: 'yeni.ad', usernameKey: 'yeni.ad' });
-  await expect(changeUsername(owner, 'ucuncu.ad', new Date(now.getTime() + 10 * DAY))).rejects.toThrow('30 günde bir değiştirebilirsin. Bir sonraki değişiklik: 31 Aralık 2026.');
+  await expect(changeUsername(owner, 'ucuncu.ad', new Date(now.getTime() + 10 * DAY))).rejects.toThrow(`30 günde bir değiştirebilirsin. Bir sonraki değişiklik: ${longDate(new Date(now.getTime() + 30 * DAY))}.`);
   // Nobody else may take the given-up name while it is held.
   await expect(changeUsername(other, 'eski.ad', now)).rejects.toThrow('alınmış');
   expect((await checkUsernameAvailability('eski.ad')).available).toBe(false);

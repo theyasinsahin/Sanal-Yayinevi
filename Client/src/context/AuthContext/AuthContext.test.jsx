@@ -165,3 +165,39 @@ test('signing out forgets a pending registration destination so the next sign-in
   expect(readRegistrationIntent()).toBeNull();
   expect(localStorage.getItem('token')).toBeNull();
 });
+
+// Another tab writes the token, the user id and the user one by one, and every step is announced on its own.
+const written = key => act(() => { window.dispatchEvent(new StorageEvent('storage', { key })); });
+
+test('a sign-in that another tab is still writing is adopted, not deleted', async () => {
+  show(); await flush();
+  const value = token();
+  localStorage.setItem('token', value); written('token');
+  expect(localStorage.getItem('token')).toBe(value);
+  localStorage.setItem('userId', 'reader'); written('userId');
+  localStorage.setItem('user', JSON.stringify({ id: 'reader', role: 'USER' })); written('user');
+  await flush();
+  act(() => jest.advanceTimersByTime(5000)); await flush();
+  expect(screen.getByText('reader')).toBeInTheDocument();
+  expect(localStorage.getItem('token')).toBe(value);
+});
+
+test('credentials that stay incomplete are still removed', async () => {
+  show(); await flush();
+  localStorage.setItem('token', token()); written('token');
+  act(() => jest.advanceTimersByTime(3000)); await flush();
+  expect(screen.getByText('guest')).toBeInTheDocument();
+  expect(localStorage.getItem('token')).toBeNull();
+});
+
+test('another account signing in elsewhere is kept although its token arrives before its user', async () => {
+  store(); show(); await flush(); let resolve;
+  client.query.mockImplementation(() => new Promise(done => { resolve = done; }));
+  const value = token(3600, 'other');
+  localStorage.setItem('token', value); written('token');
+  localStorage.setItem('userId', 'other'); written('userId');
+  localStorage.setItem('user', JSON.stringify({ id: 'other', role: 'USER' })); written('user');
+  await act(async () => resolve({ data: { me: { id: 'other' } } }));
+  expect(screen.getByText('other')).toBeInTheDocument();
+  expect(localStorage.getItem('token')).toBe(value);
+});

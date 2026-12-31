@@ -4,6 +4,7 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { MockedProvider } from '@apollo/client/testing';
 import { useQuery, useMutation } from '@apollo/client';
 import { useAuth } from '../../context/AuthContext';
+import { PRINT_INTEREST } from '../../graphql/publishing';
 import BookDetail from './index';
 import { GET_BOOK_DETAIL } from '../../graphql/queries/book';
 import { GET_COMMENTS_BY_BOOK_ID } from '../../graphql/queries/comment';
@@ -19,7 +20,7 @@ jest.mock('../../components/Books/BookFollowButton', () => () => null);
 jest.mock('../../components/Comments/CommentList', () => () => null);
 jest.mock('../../components/Quote/QuoteCard', () => ({ quote }) => <p data-testid="quote-card">{quote.text}</p>);
 jest.mock('../../components/Messaging/ShareModal', () => ({ __esModule: true, default: ({ attachedBookId, currentUserId }) => <div role="dialog" aria-label="Betik mesajı">{attachedBookId} / {currentUserId}</div> }));
-jest.mock('@mui/icons-material', () => Object.fromEntries(['FlagOutlined', 'AddPhotoAlternate', 'ArrowBack', 'FavoriteBorder', 'Favorite', 'BookmarkBorder', 'Bookmark', 'MenuBook', 'Edit', 'Delete', 'CardGiftcard', 'Comment', 'CheckCircle', 'Error', 'Info', 'Close', 'Warning'].map(name => [name, () => null])));
+jest.mock('@mui/icons-material', () => Object.fromEntries(['FlagOutlined', 'AddPhotoAlternate', 'ArrowBack', 'FavoriteBorder', 'Favorite', 'BookmarkBorder', 'Bookmark', 'MenuBook', 'InfoOutlined', 'Edit', 'Delete', 'CardGiftcard', 'Comment', 'CheckCircle', 'Error', 'Info', 'Close', 'Warning'].map(name => [name, () => null])));
 
 const baseBook = { id: 'book-1', kind: 'DIGITAL', title: 'Paylaşılacak kitap', description: 'Kitabın tanıtım metni.', status: 'WRITING', authorId: 'author', author: { id: 'author', username: 'author', fullName: 'Yazar' }, chapters: [], likedBy: [], stats: { likes: 0 }, pageCount: 200, imageUrl: '', tags: [], commentCount: 0 };
 let book, topQuotes;
@@ -283,4 +284,22 @@ test('the chapter count appears beside the page count and in the contents headin
 test('following the book has its own row under the reading actions', () => {
   show();
   expect(within(screen.getByRole('region', { name: 'Kitabın başlık sayfası' })).getByText('Yeni bölüm eklenince bildirim al.')).toBeInTheDocument();
+});
+
+test('a finished book asks about print above its contents, a book still being written does not', () => {
+  book = { ...book, status: 'COMPLETED', digitalStatus: 'PUBLISHED', writingStatus: 'COMPLETED', chapters: [{ id: 'c1', title: 'Birinci' }] };
+  const original = useQuery.getMockImplementation();
+  useQuery.mockImplementation((document, options) => document === PRINT_INTEREST
+    ? { data: { getBookById: { id: 'book-1', printInterest: { count: 3, mine: false } } } } : original(document, options));
+  const view = show();
+  const interest = screen.getByRole('button', { name: 'Basılmasını istiyorum' });
+  const follows = (first, second) => Boolean(first.compareDocumentPosition(second) & Node.DOCUMENT_POSITION_FOLLOWING);
+  expect(screen.getByRole('heading', { name: 'Bu kitabın basılmasını istiyorum' })).toBeInTheDocument();
+  expect(follows(screen.getByRole('button', { name: 'Beğen' }), interest)).toBe(true);
+  expect(follows(interest, screen.getByRole('heading', { name: /İçindekiler/ }))).toBe(true);
+  expect(screen.getByRole('button', { name: 'Takip etmek ne sağlar?' })).toHaveAccessibleDescription('Yeni bölüm eklenince bildirim al.');
+  view.unmount();
+  book = { ...book, status: 'WRITING', writingStatus: 'WRITING' };
+  show();
+  expect(screen.queryByRole('button', { name: 'Basılmasını istiyorum' })).not.toBeInTheDocument();
 });

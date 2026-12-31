@@ -21,14 +21,14 @@ const PITCH = {
 const FREE = [
   'Sınırsız okuma ve sınırsız kitap paylaşma', 'Alıntı paylaşma', 'Arkadaşlarının seninle paylaştığı altı çizili satırları görme',
   'Okuma puanı, rozetler ve sıralama', 'Okuduklarına benzer kitap önerileri', 'Yazarlara toplam okur ve bitiren sayısı',
-  '“Basılsa alırım” demek', 'Odalara katılmak ve ayda bir oda açmak', 'Yayınevlerinden gelen teklifleri görmek',
+  '“Basılmasını istiyorum” demek', 'Odalara katılmak ve ayda bir oda açmak', 'Yayınevlerinden gelen teklifleri görmek',
   'Yol haritasında oy vermek',
 ];
-const checkoutPath = (plan, period, student) => `/paketler/odeme?paket=${plan}&donem=${period === 'YEARLY' ? 'yillik' : 'aylik'}${student ? '&fiyat=ogrenci' : ''}`;
+const checkoutPath = (plan, period, student, page = 'odeme') => `/paketler/${page}?paket=${plan}&donem=${period === 'YEARLY' ? 'yillik' : 'aylik'}${student ? '&fiyat=ogrenci' : ''}`;
 
-function PackageCard({ item, period, user, trial, owned, included }) {
+function PackageCard({ item, period, user, trial, owned, included, preview }) {
   const yearly = period === 'YEARLY';
-  const to = student => { const path = checkoutPath(item.code, period, student); return user ? path : registrationUrl('login', { returnTo: path }); };
+  const to = student => { if (preview) return checkoutPath(item.code, period, student, 'test'); const path = checkoutPath(item.code, period, student); return user ? path : registrationUrl('login', { returnTo: path }); };
   const rights = item.code === 'BUNDLE' ? ['Okur, Yazar ve Ev Sahibi paketlerindeki her şey', ...['BUNDLE_BADGE', 'EARLY_ACCESS'].map(key => ENTITLEMENT_LABELS[key])] : item.entitlements.map(key => ENTITLEMENT_LABELS[key]).filter(Boolean);
   return <article className={`package-card package-card--${item.code.toLowerCase()}${owned ? ' package-card--owned' : ''}`} aria-label={`${item.name} paketi`}>
     <h2>{item.name}</h2>
@@ -54,18 +54,21 @@ export default function PackagesPage() {
   const [period, setPeriod] = useState('MONTHLY');
   const { data, loading, error } = useQuery(PACKAGES);
   const { data: mine } = useQuery(MY_PACKAGE_STATE, { skip: !user, fetchPolicy: 'network-only' });
-  const plans = data?.plans || [], onSale = plans.some(item => item.onSale);
+  // Before the sale the packages may be shown with a test screen in place of the payment.
+  const preview = Boolean(data?.appFeatures.packagePreview);
+  const plans = (data?.plans || []).map(item => preview ? { ...item, onSale: true } : item), onSale = plans.some(item => item.onSale);
   const open = user ? (mine?.mySubscriptions || []).filter(item => item.open && ['TRIALING', 'ACTIVE'].includes(item.status)).map(item => item.plan) : [];
   return <MainLayout><div className="packages-page"><Container maxWidth="7xl">
     <PageMasthead eyebrow="Paketler" title={<>Betik ücretsiz. <em>Fazlası</em> sana kalmış.</>} description="Okumak ve yayınlamak her zaman ücretsiz. Paketler, daha fazlasını isteyenler için." />
     {loading && <p role="status">Paketler yükleniyor…</p>}
     <Feedback error={error && 'Paketler yüklenemedi. Sayfayı yenileyip yeniden dene.'} />
     {data && !onSale && <p className="ui-notice" role="status">Paketler henüz satışta değil. Bugün kullandığın her şey açık kalıyor.</p>}
+    {preview && <p className="ui-notice package-preview-note" role="status"><strong>Test görünümü.</strong> Paketler henüz satışta değil. Birini seçince yalnızca test ekranı açılır; ücret alınmaz, paket açılmaz. Bugün kullandığın her şey açık kalıyor.</p>}
     {onSale && <>
       <fieldset className="package-period"><legend>Ödeme dönemi</legend>
         {[['MONTHLY', 'Aylık'], ['YEARLY', 'Yıllık']].map(([value, label]) => <label key={value}><input type="radio" name="period" value={value} checked={period === value} onChange={() => setPeriod(value)} /><span>{label}</span></label>)}
       </fieldset>
-      <div className="package-grid">{plans.map(item => <PackageCard key={item.code} item={item} period={period} user={user} owned={open.includes(item.code)} included={item.code !== 'BUNDLE' && open.includes('BUNDLE')} trial={!mine || mine.availableTrials.includes(item.code)} />)}</div>
+      <div className="package-grid">{plans.map(item => <PackageCard key={item.code} item={item} period={period} user={user} preview={preview} owned={open.includes(item.code)} included={item.code !== 'BUNDLE' && open.includes('BUNDLE')} trial={!mine || mine.availableTrials.includes(item.code)} />)}</div>
     </>}
     <section className="package-free" aria-labelledby="free-title"><h2 id="free-title">Herkese ücretsiz</h2><ul className="package-checks">{FREE.map(item => <li key={item}>{item}</li>)}</ul></section>
   </Container></div></MainLayout>;

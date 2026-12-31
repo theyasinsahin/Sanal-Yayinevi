@@ -19,7 +19,7 @@ bildirimler, puan olayları (günlük/haftalık/aylık liderlik), rozetler, okum
 `./dev features` (önce `./dev demo`) yeni ekranları doldurur, `./dev features --remove` yalnız bu kayıtları siler:
 hediye paketler (`aylin` Yazar, `baris` Okur, `selin` Ev Sahibi, `zeynep` Betik Yerlisi; `kerem` ve `cem` paketsiz),
 fiyat listesi olan ortak yayınevi (`golge`), süren bir talep, `kerem`'i bekleyen bir teklif, başarı bedeli, giriş yapamayan 130 örnek okurun
-"Basılsa alırım" işaretleri, okuma günleri, oda takvimi ve yol haritası. Gerekli bayraklar: docs/docker-development.md.
+"Basılmasını istiyorum" işaretleri, okuma günleri, oda takvimi ve yol haritası. Gerekli bayraklar: docs/docker-development.md.
 Yılın özeti için ayrıca `./dev year baris.tan`.
 
 ## Giriş

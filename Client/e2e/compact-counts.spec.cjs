@@ -41,7 +41,7 @@ async function mockCounts(page) {
       BookPrintInterest: { getBookById: { __typename: 'Book', id: books[2].id, printInterest: null } },
       GetCommentsByBookId: { getCommentsByBookId: [] }, GetQuotesByBook: { getQuotesByBook: [] },
       GetBookTopQuotes: { top: { __typename: 'QuotePage', total: 0, items: [] }, all: { __typename: 'QuotePage', total: 0 } },
-      GetCommunityConfig: { getCommunityConfig: { email: '', phone: '', socials: {} } }, FooterFeatures: { appFeatures: { __typename: 'AppFeatures', subscriptions: false, roadmap: false } },
+      GetCommunityConfig: { getCommunityConfig: { email: '', phone: '', socials: {} } }, FooterFeatures: { appFeatures: { __typename: 'AppFeatures', subscriptions: false, packagePreview: false, roadmap: false } },
     };
     if (!responses[operationName]) unexpected.push(operationName);
     return route.fulfill({ headers, json: { data: responses[operationName] || {} } });
