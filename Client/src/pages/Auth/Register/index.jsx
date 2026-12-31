@@ -9,6 +9,7 @@ import {
   Lock, 
   HowToReg, 
   AlternateEmail,
+  CalendarMonth,
   VpnKey 
 } from '@mui/icons-material';
 
@@ -326,7 +327,7 @@ const RegisterPage = () => {
                   <PasswordStrengthIndicator password={formData.password} />
                 </div>
                 <div data-field="birthDate">
-                  <BirthDateField value={formData.birthDate} onChange={handleChange} error={fieldErrors.birthDate}
+                  <BirthDateField value={formData.birthDate} onChange={handleChange} icon={<CalendarMonth fontSize="small" />} error={fieldErrors.birthDate}
                     aria-invalid={Boolean(fieldErrors.birthDate)} disabled={codeLoading} />
                 </div>
                 
